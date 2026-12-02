@@ -50,9 +50,35 @@ class Ingested:
     warnings: list[Warn]
 
 
-def _grid_warn(text: str) -> Warn:
+def grid_warn(text: str) -> Warn:
+    """Aviso de grade (`CODIGO: mensagem`, como `GridResult.warnings` os entrega) como `Warn`."""
     code, _, message = text.partition(":")
     return Warn(code.strip(), message.strip())
+
+
+def relative_to_root(path: Path, root: Path) -> str:
+    """`path` relativo à raiz do repositório (posix); fora dela, o próprio caminho."""
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def grid_record(grid: GridResult) -> dict:
+    """O bloco `source.grid` de uma entrada de manifest."""
+    return {
+        "cls": grid.cls,
+        "mode": grid.mode,
+        "bx": float(round(grid.bx, 4)),
+        "by": float(round(grid.by, 4)),
+        "z_x": float(round(grid.z_x, 1)),
+        "z_y": float(round(grid.z_y, 1)),
+    }
+
+
+def palette_record(pal: Palette) -> dict:
+    """O bloco `palette` de uma entrada de manifest."""
+    return {"name": pal.name, "version": pal.version, "sha256": pal.sha256()}
 
 
 def tool_versions() -> dict[str, str]:
@@ -165,7 +191,7 @@ def ingest_image(path: Path, item: dict, *, free_search: bool = False) -> Ingest
             grid = detect_grid_local(native, box, source=path.name)
     rgb = snap_to_grid(native, grid)
     ko = keyout(rgb, bg, grid=grid)
-    warnings = [_grid_warn(w) for w in grid.warnings] + list(ko.warnings)
+    warnings = [grid_warn(w) for w in grid.warnings] + list(ko.warnings)
     return Ingested(rgb=rgb, grid=grid, bg=bg, native=native, alpha=ko.alpha, warnings=warnings)
 
 

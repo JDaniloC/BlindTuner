@@ -35,7 +35,7 @@ from pixelpipe.floor import (
 from pixelpipe.grid import detect_grid
 from pixelpipe.io_utils import load_rgb, sha256_file
 from pixelpipe.manifest import safe_output_path
-from pixelpipe.recipes.common import RecipeResult, RunContext, load_or_new_manifest, tool_versions
+from pixelpipe.recipes.common import RecipeResult, RunContext, grid_warn, load_or_new_manifest, palette_record, relative_to_root, tool_versions
 from pixelpipe.snap import snap_to_grid
 
 DEFAULT_OUTPUT = "tilemap/floor_wood_atlas_64x32.png"
@@ -64,13 +64,6 @@ class Prepared:
     rejected: int  # reprovados pelo QA antes da paleta
 
 
-def _relative(path: Path, root: Path) -> str:
-    try:
-        return path.resolve().relative_to(root.resolve()).as_posix()
-    except ValueError:
-        return path.as_posix()
-
-
 def _load_table(item: dict, ctx: RunContext) -> dict:
     path = Path(item["sources_file"]) if item.get("sources_file") else SOURCES_FILE
     path = path if path.is_absolute() else ctx.root / path
@@ -81,11 +74,6 @@ def _load_table(item: dict, ctx: RunContext) -> dict:
 
 def _pairs(spec: dict, key: str) -> list[tuple[int, int]]:
     return [(int(r), int(c)) for r, c in spec.get(key, [])]
-
-
-def _warn(text: str) -> Warn:
-    code, _, message = text.partition(":")
-    return Warn(code.strip(), message.strip())
 
 
 def prepare(item: dict, ctx: RunContext) -> Prepared:
@@ -113,12 +101,12 @@ def prepare(item: dict, ctx: RunContext) -> Prepared:
             raise FileNotFoundError(f"fonte de piso {sid!r}: arquivo ausente: {path}")
         rgb = load_rgb(path)
         grid = detect_grid(rgb, source=path.name)
-        warnings += [_warn(w) for w in grid.warnings]
+        warnings += [grid_warn(w) for w in grid.warnings]
         native = snap_to_grid(rgb, grid)
         camera = spec["camera"]
         if camera not in lattices:  # a malha é calibrada uma vez por câmera e reaproveitada (mesma fase, sem refitar)
             lattices[camera] = fit_lattice(native)
-        sources.append({"id": sid, "camera": camera, "path": _relative(path, ctx.root), "sha256": sha256_file(path)})
+        sources.append({"id": sid, "camera": camera, "path": relative_to_root(path, ctx.root), "sha256": sha256_file(path)})
 
         inpaint = _pairs(spec, "inpaint")
         for row, col in dict.fromkeys(_pairs(spec, "clean") + inpaint):
@@ -199,7 +187,7 @@ def build(item: dict, ctx: RunContext, prepared: Prepared) -> RecipeResult:
                 "kept": len(kept),
             },
         },
-        "palette": {"name": pal.name, "version": pal.version, "sha256": pal.sha256()},
+        "palette": palette_record(pal),
         "output": {"path": rel, "w": width, "h": height, "tile_w": TILE_W, "tile_h": TILE_H, "cols": ATLAS_COLS, "sha256": sha256_file(target)},
         "tiles": [
             {"col": ix["col"], "row": ix["row"], "light_class": t.light_class, "origin": {"source": t.source, "tile": [t.row, t.col]}}

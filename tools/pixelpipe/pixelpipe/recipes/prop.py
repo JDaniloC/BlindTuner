@@ -4,8 +4,6 @@ S1-S3 (prior; senão busca livre na região do sujeito) -> recorte do sujeito ->
 escala `height_px / altura do sujeito em blocos` -> contorno redesenhado -> órfãos fora -> bbox + 1 px de margem.
 """
 
-from pathlib import Path
-
 import numpy as np
 from PIL import Image
 
@@ -19,8 +17,11 @@ from pixelpipe.recipes.common import (
     RecipeResult,
     RunContext,
     auto_scale,
+    grid_record,
     ingest_image,
     load_or_new_manifest,
+    palette_record,
+    relative_to_root,
     target_height_px,
     tool_versions,
 )
@@ -28,13 +29,6 @@ from pixelpipe.resample import block_mode_resample
 from pixelpipe.segment import significant_components
 
 MARGIN = 1  # px transparentes em volta do sujeito (convenção dos estáticos atuais)
-
-
-def _relative(path: Path, root: Path) -> str:
-    try:
-        return path.resolve().relative_to(root.resolve()).as_posix()
-    except ValueError:
-        return path.as_posix()
 
 
 def _bbox(alpha: np.ndarray) -> tuple[int, int, int, int]:
@@ -123,15 +117,8 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
         "kind": "prop",
         "status": "placeholder" if placeholder else "candidate",
         "source": {
-            "files": [{"path": _relative(src, ctx.root), "sha256": sha256_file(src)}],
-            "grid": {
-                "cls": grid.cls,
-                "mode": grid.mode,
-                "bx": float(round(grid.bx, 4)),
-                "by": float(round(grid.by, 4)),
-                "z_x": float(round(grid.z_x, 1)),
-                "z_y": float(round(grid.z_y, 1)),
-            },
+            "files": [{"path": relative_to_root(src, ctx.root), "sha256": sha256_file(src)}],
+            "grid": grid_record(grid),
         },
         "recipe": "prop",
         "params": {
@@ -140,7 +127,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             "subject_blocks": subject_blocks,
             "grid_fallback": item.get("grid_fallback", "none"),
         },
-        "palette": {"name": pal.name, "version": pal.version, "sha256": pal.sha256()},
+        "palette": palette_record(pal),
         "output": {"path": rel, "w": width, "h": height, "sha256": sha256_file(target)},
         "pivot": {"anchor": "base_center", "x": width // 2, "y": height - 1 - MARGIN},
         "known_issues": [],

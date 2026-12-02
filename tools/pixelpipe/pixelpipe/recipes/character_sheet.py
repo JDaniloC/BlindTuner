@@ -1,7 +1,6 @@
 """Receita `character_sheet`: a folha de vistas do Arthur vira uma folha 64x320 (linhas s, se, e, ne, n)."""
 
 import math
-from pathlib import Path
 
 import numpy as np
 from PIL import Image
@@ -15,7 +14,17 @@ from pixelpipe.io_utils import sha256_file
 from pixelpipe.manifest import safe_output_path
 from pixelpipe.outline import add_outline, defringe, drop_orphans
 from pixelpipe.palette import Palette, normalize_outline, quantize_rgb
-from pixelpipe.recipes.common import RecipeResult, RunContext, auto_scale, ingest_image, load_or_new_manifest, tool_versions
+from pixelpipe.recipes.common import (
+    RecipeResult,
+    RunContext,
+    auto_scale,
+    grid_record,
+    ingest_image,
+    load_or_new_manifest,
+    palette_record,
+    relative_to_root,
+    tool_versions,
+)
 from pixelpipe.resample import block_mode_resample
 from pixelpipe.segment import split_views
 
@@ -66,13 +75,6 @@ def _render_view(rgb: np.ndarray, alpha: np.ndarray, pal: Palette, scale: float)
 def _body_height(alpha: np.ndarray, cane_mask: np.ndarray) -> int:
     rows = np.flatnonzero((alpha & ~cane_mask).any(axis=1))
     return int(rows[-1] - rows[0] + 1)
-
-
-def _relative(path: Path, root: Path) -> str:
-    try:
-        return path.resolve().relative_to(root.resolve()).as_posix()
-    except ValueError:
-        return path.as_posix()
 
 
 def run(item: dict, ctx: RunContext) -> RecipeResult:
@@ -134,15 +136,8 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
         "kind": "character_sheet",
         "status": "placeholder" if placeholder else "candidate",
         "source": {
-            "files": [{"path": _relative(src, ctx.root), "sha256": sha256_file(src)}],
-            "grid": {
-                "cls": grid.cls,
-                "mode": grid.mode,
-                "bx": float(round(grid.bx, 4)),
-                "by": float(round(grid.by, 4)),
-                "z_x": float(round(grid.z_x, 1)),
-                "z_y": float(round(grid.z_y, 1)),
-            },
+            "files": [{"path": relative_to_root(src, ctx.root), "sha256": sha256_file(src)}],
+            "grid": grid_record(grid),
         },
         "recipe": "character_sheet",
         "params": {
@@ -152,7 +147,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             "cane": "layer",
             "grid_fallback": item.get("grid_fallback", "none"),
         },
-        "palette": {"name": pal.name, "version": pal.version, "sha256": pal.sha256()},
+        "palette": palette_record(pal),
         "output": {
             "path": rel,
             "w": width,
