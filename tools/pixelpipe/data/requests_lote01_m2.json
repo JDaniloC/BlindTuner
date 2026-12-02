@@ -1,0 +1,107 @@
+{
+  "batch": "lote01",
+  "requests": [
+    {
+      "id": "arthur_ne",
+      "kind": "character_view",
+      "subject": "Arthur, an elderly man with white hair, a flat cap with a directional brim, a long coat and a red-and-white striped cane",
+      "view": "ne",
+      "refs": [
+        "art_in/lote01/raw/arthur.jpg",
+        "art_in/lote01/raw/blindtuner_style_ref.jpg"
+      ],
+      "aspect": "16:9"
+    },
+    {
+      "id": "arthur_n_brim",
+      "kind": "character_view",
+      "subject": "Arthur, an elderly man with white hair, a flat cap with a directional brim, a long coat and a red-and-white striped cane",
+      "view": "n",
+      "refs": [
+        "art_in/lote01/raw/arthur.jpg",
+        "art_in/lote01/raw/blindtuner_style_ref.jpg"
+      ],
+      "aspect": "16:9"
+    },
+    {
+      "id": "armchair",
+      "kind": "prop",
+      "subject": "cozy wooden-framed armchair with a worn cushioned seat and backrest, empty (no blanket, no pillow, no other furniture)",
+      "view": "isometric three-quarter view with the front corner toward the camera",
+      "refs": [
+        "art_in/lote01/raw/blindtuner_style_ref.jpg"
+      ],
+      "aspect": "1:1"
+    },
+    {
+      "id": "dresser",
+      "kind": "prop",
+      "subject": "wooden chest of drawers (dresser) with the top completely bare: WITHOUT the radio, no lamp and no objects on top",
+      "view": "isometric three-quarter view with the front corner toward the camera",
+      "refs": [
+        "art_in/lote01/raw/blindtuner_style_ref.jpg"
+      ],
+      "aspect": "1:1"
+    },
+    {
+      "id": "radio",
+      "kind": "prop",
+      "subject": "vintage tabletop wooden radio with a round tuning dial and a speaker grille, standing alone (no furniture under it)",
+      "view": "isometric three-quarter view with the front corner toward the camera",
+      "refs": [
+        "art_in/lote01/raw/blindtuner_style_ref.jpg"
+      ],
+      "aspect": "1:1"
+    },
+    {
+      "id": "mirror",
+      "kind": "prop",
+      "subject": "standing full-length floor mirror in a wooden frame on two feet",
+      "view": "isometric three-quarter view with the front corner toward the camera",
+      "refs": [
+        "art_in/lote01/raw/blindtuner_style_ref.jpg"
+      ],
+      "aspect": "1:1"
+    },
+    {
+      "id": "coat_rack",
+      "kind": "prop",
+      "subject": "freestanding wooden coat rack with pegs on a round base, empty (no coats, no hats, no scarves)",
+      "view": "isometric three-quarter view with the front corner toward the camera",
+      "refs": [
+        "art_in/lote01/raw/blindtuner_style_ref.jpg"
+      ],
+      "aspect": "1:1"
+    },
+    {
+      "id": "wardrobe",
+      "kind": "prop",
+      "subject": "tall two-door wooden wardrobe with the doors closed",
+      "view": "isometric three-quarter view with the front corner toward the camera",
+      "refs": [
+        "art_in/lote01/raw/blindtuner_style_ref.jpg"
+      ],
+      "aspect": "1:1"
+    },
+    {
+      "id": "bed_single",
+      "kind": "prop",
+      "subject": "single bed with a wooden frame, one pillow and a patchwork quilt made of colorful fabric squares",
+      "view": "isometric three-quarter view with the front corner toward the camera",
+      "refs": [
+        "art_in/lote01/raw/blindtuner_style_ref.jpg"
+      ],
+      "aspect": "1:1"
+    },
+    {
+      "id": "blanket_folded",
+      "kind": "prop",
+      "subject": "neatly folded patchwork blanket, a small flat stack of fabric squares",
+      "view": "isometric three-quarter view with the front corner toward the camera",
+      "refs": [
+        "art_in/lote01/raw/blindtuner_style_ref.jpg"
+      ],
+      "aspect": "1:1"
+    }
+  ]
+}
