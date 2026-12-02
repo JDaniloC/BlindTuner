@@ -1,0 +1,174 @@
+"""Receita `character_sheet`: a folha de vistas do Arthur vira uma folha 64x320 (linhas s, se, e, ne, n)."""
+
+import math
+from pathlib import Path
+
+import numpy as np
+import PIL
+import scipy
+from PIL import Image
+from scipy import ndimage as ndi
+
+from pixelpipe.canvas import FRAME, FRAME_PIVOT, place_in_frame, shoe_pivot
+from pixelpipe.cane import CaneAxis, cane_axis, isolate_cane_mask, paint_cane, remove_cane
+from pixelpipe.color import hex_to_rgb
+from pixelpipe.errors import Warn
+from pixelpipe.io_utils import sha256_file
+from pixelpipe.manifest import safe_output_path
+from pixelpipe.outline import add_outline, defringe, drop_orphans
+from pixelpipe.palette import Palette, normalize_outline, quantize_rgb
+from pixelpipe.recipes.common import RecipeResult, RunContext, auto_scale, ingest_image, load_or_new_manifest
+from pixelpipe.resample import block_mode_resample
+from pixelpipe.segment import split_views
+
+DEFAULT_VIEWS = ["s", "se", "e", "n"]
+DEFAULT_ROWS = ["s", "se", "e", "ne", "n"]
+DEFAULT_FILL = {"ne": "n"}
+FLIP_FOR = {"sw": "se", "w": "e", "nw": "ne"}  # o jogo espelha (flip_h); não são gravadas
+KNOWN_ISSUES = {"n": ["aba da boina não visível de costas (style.md §3)"]}
+MIN_AREA_PX = 2000  # área mínima de uma figura, em pixels da imagem cheia
+PAD = 2  # margem (blocos) em volta da vista, para o contorno da bengala não ser cortado
+CLOSE_ITERATIONS = 2  # a bengala que cruza o corpo (3/4) fica preenchida se o fecho do corpo a cobre
+_BOX = np.ones((3, 3), dtype=bool)
+
+
+def _scaled_axis(axis: CaneAxis, scale: float) -> CaneAxis:
+    """Eixo da bengala da resolução do snap para a de saída (centros de pixel: `(v + 0,5) * scale - 0,5`)."""
+
+    def point(p):
+        return tuple((v + 0.5) * scale - 0.5 for v in p)
+
+    return CaneAxis(hand=point(axis.hand), tip=point(axis.tip))
+
+
+def _render_view(rgb: np.ndarray, alpha: np.ndarray, pal: Palette, scale: float):
+    """Uma vista do snap (rgb, alfa) -> `(idx, alfa, máscara da bengala, pivô)` na resolução de saída, sem quadro."""
+    outline_hex = pal.system["outline_espresso"]
+    outline_i = pal.colors.index(outline_hex)
+    rgb, alpha = np.pad(rgb, ((PAD, PAD), (PAD, PAD), (0, 0))), np.pad(alpha, PAD)
+
+    cane = isolate_cane_mask(rgb, alpha)
+    axis = cane_axis(cane) if cane.any() else None
+    if axis is not None:
+        body = alpha & ~cane
+        # a máscara dilatada deixaria um fantasma de alfa: só fica o que o corpo envolve (bengala sobre as pernas)
+        alpha = body | (cane & ndi.binary_closing(body, structure=_BOX, iterations=CLOSE_ITERATIONS))
+        rgb = remove_cane(rgb, alpha | cane, cane)
+    rgb = defringe(rgb, alpha, hex_to_rgb(outline_hex))
+    idx = quantize_rgb(normalize_outline(rgb), pal)
+    idx, alpha = block_mode_resample(idx, alpha, scale, outline_idx=outline_i)
+    idx, alpha = add_outline(idx, alpha, outline_i)
+    idx, alpha = drop_orphans(idx, alpha)
+    cane_mask = np.zeros_like(alpha)
+    if axis is not None:
+        idx, alpha, cane_mask = paint_cane(idx, alpha, _scaled_axis(axis, scale), pal)
+    return idx, alpha, cane_mask, shoe_pivot(idx, alpha, cane_mask)
+
+
+def _body_height(alpha: np.ndarray, cane_mask: np.ndarray) -> int:
+    rows = np.flatnonzero((alpha & ~cane_mask).any(axis=1))
+    return int(rows[-1] - rows[0] + 1)
+
+
+def _relative(path: Path, root: Path) -> str:
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def run(item: dict, ctx: RunContext) -> RecipeResult:
+    pal = ctx.palette
+    src = ctx.root / item["src"]
+    ing = ingest_image(src, item)
+    warnings: list[Warn] = list(ing.warnings)
+
+    names = list(item.get("views", DEFAULT_VIEWS))
+    order = list(item.get("rows", DEFAULT_ROWS))
+    fill = dict(item.get("fill_missing", DEFAULT_FILL))
+    unresolved = [d for d in order if d not in names and fill.get(d) not in names]
+    if len(set(names)) != len(names) or unresolved:
+        raise ValueError(f"rows {order} não se resolve com views {names} e fill_missing {fill}")
+    scale = auto_scale(ing.grid) if item.get("scale", "auto") == "auto" else float(item["scale"])
+
+    min_area = math.ceil(MIN_AREA_PX / (ing.grid.bx * ing.grid.by))
+    views = split_views(ing.alpha, expected=len(names), min_area_blocks=min_area, grid=ing.grid)
+
+    frames: dict[str, tuple[np.ndarray, np.ndarray, int]] = {}
+    for name, view in zip(names, views):
+        x0, y0, x1, y1 = view.bbox
+        idx, alpha, cane_mask, pivot = _render_view(ing.rgb[y0:y1, x0:x1], view.mask, pal, scale)
+        if not cane_mask.any():
+            warnings.append(Warn("BENGALA_AUSENTE", f"vista {name}: nenhuma bengala isolada; a linha sai sem bengala"))
+        height = _body_height(alpha, cane_mask)
+        frames[name] = (*place_in_frame(idx, alpha, pivot), height)
+
+    rows, sheet_idx, sheet_alpha = [], [], []
+    for d in order:
+        source = d if d in frames else fill[d]
+        idx, alpha, height = frames[source]
+        sheet_idx.append(idx)
+        sheet_alpha.append(alpha)
+        rows.append(
+            {
+                "dir": d,
+                "status": "candidate" if d in frames else "placeholder",
+                "known_issues": list(KNOWN_ISSUES.get(d, [])) if d in frames else [],
+                "waiver": None,
+                "body_height_px": height,
+            }
+        )
+    idx, alpha = np.concatenate(sheet_idx), np.concatenate(sheet_alpha)
+    rgba = np.zeros((*idx.shape, 4), dtype=np.uint8)
+    rgba[alpha, :3] = pal.rgb()[idx[alpha]]
+    rgba[alpha, 3] = 255
+    height, width = rgba.shape[:2]
+
+    rel = item.get("output", f"characters/{item['id']}_idle_{width}x{height}.png")
+    target = safe_output_path(ctx.out_dir, rel, load_or_new_manifest(ctx))  # antes de qualquer escrita
+    target.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(rgba, "RGBA").save(target, format="PNG")
+
+    grid = ing.grid
+    entry = {
+        "id": item["id"],
+        "kind": "character_sheet",
+        "status": "candidate",
+        "source": {
+            "files": [{"path": _relative(src, ctx.root), "sha256": sha256_file(src)}],
+            "grid": {
+                "cls": grid.cls,
+                "mode": grid.mode,
+                "bx": float(round(grid.bx, 4)),
+                "by": float(round(grid.by, 4)),
+                "z_x": float(round(grid.z_x, 1)),
+                "z_y": float(round(grid.z_y, 1)),
+            },
+        },
+        "recipe": "character_sheet",
+        "params": {
+            "views": names,
+            "fill_missing": fill,
+            "scale": scale,
+            "cane": "layer",
+            "grid_fallback": item.get("grid_fallback", "none"),
+        },
+        "palette": {"name": pal.name, "version": pal.version, "sha256": pal.sha256()},
+        "output": {
+            "path": rel,
+            "w": width,
+            "h": height,
+            "frame_w": FRAME[1],
+            "frame_h": FRAME[0],
+            "frames": 1,
+            "rows": len(order),
+            "sha256": sha256_file(target),
+        },
+        "pivot": {"x": FRAME_PIVOT[0], "y": FRAME_PIVOT[1]},
+        "flip_for": dict(FLIP_FOR),
+        "rows": rows,
+        "known_issues": [],
+        "waiver": None,
+        "tools": {"pillow": PIL.__version__, "numpy": np.__version__, "scipy": scipy.__version__},
+    }
+    return RecipeResult(entries={item["id"]: entry}, files=[target], warnings=warnings)
