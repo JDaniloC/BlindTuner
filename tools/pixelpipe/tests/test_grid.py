@@ -7,21 +7,7 @@ from PIL import Image
 from pixelpipe import grid
 from pixelpipe.errors import GradeNaoDetectada, ResolucaoInsuficiente
 from pixelpipe.io_utils import load_rgb
-from tests.support import corpus_file, make_ai_render
-
-BG = (33, 32, 38)
-COARSE = 11.4667
-FINE = 5.7333
-
-
-def _sprite(w: int = 40, h: int = 90, seed: int = 3) -> np.ndarray:
-    """Sprite RGBA: paleta de 10 cores variadas sorteadas por bloco, ~10% transparente."""
-    rng = np.random.default_rng(seed)
-    palette = rng.integers(0, 256, size=(10, 3), dtype=np.uint8)
-    sprite = np.zeros((h, w, 4), dtype=np.uint8)
-    sprite[..., :3] = palette[rng.integers(0, len(palette), size=(h, w))]
-    sprite[..., 3] = np.where(rng.random((h, w)) > 0.1, 255, 0)
-    return sprite
+from tests.support import BG, COARSE, FINE, corpus_file, make_ai_render, synthetic_sprite
 
 
 def _fade(sprite: np.ndarray, alpha: float) -> np.ndarray:
@@ -34,7 +20,7 @@ def _fade(sprite: np.ndarray, alpha: float) -> np.ndarray:
 
 
 def _render(sprite=None, **kwargs) -> np.ndarray:
-    sprite = _sprite() if sprite is None else sprite
+    sprite = synthetic_sprite() if sprite is None else sprite
     return np.asarray(make_ai_render(sprite, **kwargs))
 
 
@@ -74,7 +60,7 @@ class DetectWithPriorTest(unittest.TestCase):
         for alpha in (0.1, 0.04):
             for name, period in (("fina", FINE), ("grossa", COARSE)):
                 with self.subTest(alpha=alpha, cls=name):
-                    sprite = _fade(_sprite(), alpha)
+                    sprite = _fade(synthetic_sprite(), alpha)
                     res = grid.detect_grid(_render(sprite, period=(period, period)))
                     self.assertEqual(res.cls, name)
 
@@ -107,7 +93,7 @@ class DetectWithPriorTest(unittest.TestCase):
 
 class FreeSearchTest(unittest.TestCase):
     def test_free_search_never_locks_on_jpeg_block(self):
-        rgb = _render(_fade(_sprite(), 0.1), period=(7.3, 7.3))
+        rgb = _render(_fade(synthetic_sprite(), 0.1), period=(7.3, 7.3))
         try:
             res = grid.detect_grid(rgb, classes=[])
         except GradeNaoDetectada:
@@ -133,8 +119,8 @@ class FreeSearchTest(unittest.TestCase):
 class LocalFallbackTest(unittest.TestCase):
     def test_local_fallback_recovers_object_with_other_period(self):
         # cena global em 5,7333 (retalho pequeno, à esquerda) com um objeto grande em 5,15
-        patch = np.asarray(make_ai_render(_sprite(20, 60, seed=5), period=(FINE, FINE), origin=(10, 10)))
-        obj_sprite = _sprite(80, 90, seed=6)
+        patch = np.asarray(make_ai_render(synthetic_sprite(20, 60, seed=5), period=(FINE, FINE), origin=(10, 10)))
+        obj_sprite = synthetic_sprite(80, 90, seed=6)
         obj = np.asarray(make_ai_render(obj_sprite, period=(5.15, 5.15), origin=(150, 20)))
         scene = patch.copy()
         scene[:, 500:] = obj[:, 500:]

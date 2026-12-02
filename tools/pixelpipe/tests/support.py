@@ -12,6 +12,21 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_CORPUS = "C:/Users/danil/Documents/code/blindtuner_video/assets"
 
 
+BG = (33, 32, 38)  # carvão do fundo dos renders sintéticos
+COARSE = 11.4667  # período da grade grossa (px)
+FINE = 5.7333  # período da grade fina (px)
+
+
+def synthetic_sprite(w: int = 40, h: int = 90, seed: int = 3) -> np.ndarray:
+    """Sprite RGBA: paleta de 10 cores variadas sorteadas por bloco, ~10% transparente."""
+    rng = np.random.default_rng(seed)
+    palette = rng.integers(0, 256, size=(10, 3), dtype=np.uint8)
+    sprite = np.zeros((h, w, 4), dtype=np.uint8)
+    sprite[..., :3] = palette[rng.integers(0, len(palette), size=(h, w))]
+    sprite[..., 3] = np.where(rng.random((h, w)) > 0.1, 255, 0)
+    return sprite
+
+
 def _block_index(n_pixels: int, period: float, phase: float, origin: int) -> np.ndarray:
     """Índice do bloco do sprite sob cada pixel (negativo ou além do sprite = fora).
 

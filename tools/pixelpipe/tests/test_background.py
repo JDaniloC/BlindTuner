@@ -7,10 +7,9 @@ from pixelpipe.background import BgModel, KeyoutResult, estimate_bg, keyout
 from pixelpipe.errors import FundoNaoPlano
 from pixelpipe.grid import GridResult, block_lattice
 from pixelpipe.snap import snap_to_grid
-from tests.support import make_ai_render
+from tests.support import BG, COARSE, make_ai_render
 
-CHARCOAL = (33, 32, 38)
-COARSE = 11.4667
+CHARCOAL = BG
 COAT = (74, 46, 32)
 SKIN = (232, 175, 143)
 VEST = (30, 30, 36)  # a ~4,1 do charcoal: escuro de verdade, mas acima do limite de ilha

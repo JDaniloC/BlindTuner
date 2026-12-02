@@ -6,8 +6,7 @@ from pixelpipe import grid
 from pixelpipe.grid import GridResult, block_lattice
 from pixelpipe.io_utils import load_rgb
 from pixelpipe.snap import snap_to_grid
-from tests.support import corpus_file, make_ai_render
-from tests.test_grid import BG, COARSE, FINE, _sprite
+from tests.support import BG, COARSE, FINE, corpus_file, make_ai_render, synthetic_sprite
 
 
 def _manual_grid(cls, bx, by, phase_x, phase_y, n_cols, n_rows) -> GridResult:
@@ -35,14 +34,14 @@ def _match_fraction(img, res, sprite, *, period, phase, origin, tol) -> float:
 
 class SnapRecoveryTest(unittest.TestCase):
     def test_snap_recovers_sprite_without_noise(self):
-        sprite = _sprite()
+        sprite = synthetic_sprite()
         kwargs = dict(period=(FINE, FINE), phase=(0.0, 0.0), origin=(20, 10))
         img = make_ai_render(sprite, jpeg_quality=None, noise_sigma=0.0, **kwargs)
         res = grid.detect_grid(np.asarray(img))
         self.assertGreaterEqual(_match_fraction(img, res, sprite, tol=0, **kwargs), 0.99)
 
     def test_snap_recovers_sprite_with_jpeg_and_noise(self):
-        sprite = _sprite()
+        sprite = synthetic_sprite()
         for name, period in (("fina", FINE), ("grossa", COARSE)):
             with self.subTest(cls=name):
                 kwargs = dict(period=(period, period), phase=(0.0, 0.0), origin=(20, 10))
@@ -52,7 +51,7 @@ class SnapRecoveryTest(unittest.TestCase):
                 self.assertGreaterEqual(_match_fraction(img, res, sprite, tol=10, **kwargs), 0.95)
 
     def test_snap_nonsquare_blocks(self):
-        sprite = _sprite()
+        sprite = synthetic_sprite()
         kwargs = dict(period=(5.8667, 5.7333), phase=(0.0, 0.0), origin=(20, 10))
         img = make_ai_render(sprite, size=(2816, 1536), **kwargs)
         res = grid.detect_grid(np.asarray(img))
