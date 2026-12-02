@@ -38,3 +38,7 @@ dist/
 /Top-Down_Retro_Interior/
 scratch/
 godot/assets/sprites/character/16x32_elderly_backup/
+
+# Pipeline de pixel art (entradas e trabalho local)
+art_in/
+art_work/
