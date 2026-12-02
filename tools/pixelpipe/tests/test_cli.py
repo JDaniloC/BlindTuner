@@ -229,6 +229,17 @@ class AuditTests(CliBase):
         self.assertEqual(code, 1)
         self.assertIn("fora do baseline", text)
 
+    def test_audit_exclude_skips_folders_when_walking_a_directory(self):
+        base = self.make_pngs()
+        out = self.root / "baseline.json"
+        run_cli("audit", "--make-baseline", base, "--exclude", "backup", "--exclude", "pipeline", "--out", out)
+        code, text, _ = run_cli("audit", base, "--baseline", out)  # varrer a pasta toda pega pipeline/ e *_backup/ como novos
+        self.assertEqual(code, 1)
+        self.assertIn("fora do baseline", text)
+        code, text, err = run_cli("audit", base, "--baseline", out, "--exclude", "backup", "--exclude", "pipeline")
+        self.assertEqual(code, 0, text + err)
+        self.assertIn("2 arquivo(s)", text)
+
     def test_audit_usage_errors(self):
         self.assertEqual(run_cli("audit")[0], 2)
         self.assertEqual(run_cli("audit", self.root / "nada.png")[0], 2)

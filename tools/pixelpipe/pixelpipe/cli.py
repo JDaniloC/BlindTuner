@@ -293,7 +293,7 @@ def cmd_audit(args) -> int:
     for raw in args.paths:
         path = _input_path(raw)
         if path.is_dir():
-            paths += _pngs_under(path)
+            paths += _pngs_under(path, args.exclude)
         elif path.is_file():
             paths.append(path)
         else:
@@ -406,7 +406,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--manifest", metavar="manifest.json")
     p.add_argument("--baseline", metavar="baseline.json", help="só reprova regressão ou arquivo novo")
     p.add_argument("--make-baseline", metavar="PASTA", help="grava o retrato dos PNGs de PASTA em --out")
-    p.add_argument("--exclude", action="append", default=[], metavar="TRECHO", help="com --make-baseline: ignora caminhos que contenham TRECHO (repetível)")
+    p.add_argument("--exclude", action="append", default=[], metavar="TRECHO", help="ignora, ao varrer pastas, os caminhos que contenham TRECHO (repetível; vale também com --make-baseline)")
     p.add_argument("--out", metavar="baseline.json", help="com --make-baseline: arquivo de saída")
     p.add_argument("--release", action="store_true", help="gate de release: reprova placeholder e known_issues sem waiver")
     p.set_defaults(func=cmd_audit)
