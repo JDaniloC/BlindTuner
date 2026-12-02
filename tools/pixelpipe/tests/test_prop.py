@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from pixelpipe.errors import CaminhoProibido, EscalaIndefinida, GradeNaoDetectada
+from pixelpipe.errors import CaminhoProibido, ComponentesInesperados, EscalaIndefinida, GradeNaoDetectada
 from pixelpipe.grid import detect_grid
 from pixelpipe.io_utils import load_rgb, sha256_file
 from pixelpipe.outline import add_outline, drop_orphans
@@ -90,6 +90,46 @@ class PropBase(unittest.TestCase):
 
     def sprite_of(self, result) -> np.ndarray:
         return np.array(Image.open(result.files[0]).convert("RGBA"))
+
+
+class SubjectComponentTests(PropBase):
+    """O sujeito é a maior componente: segundo objeto e corte pela borda são erros tipados; grão solto é ignorado."""
+
+    def canvas(self, rows: int, cols: int) -> np.ndarray:
+        return np.zeros((rows, cols, 4), dtype=np.uint8)
+
+    def test_two_objects_in_one_image_are_an_error_and_nothing_is_written(self):
+        sprite = self.canvas(48, 130)
+        sprite[:, :56], sprite[:, 70:126] = SPRITE, SPRITE
+        src = self.save(make_ai_render(sprite, period=(COARSE, COARSE)))
+        with self.assertRaises(ComponentesInesperados) as err:
+            run(self.item(src), self.ctx)
+        self.assertIn("2", str(err.exception))
+        self.assertTrue(err.exception.hint)
+        self.assertFalse(self.ctx.out_dir.exists())
+
+    def test_stray_speck_below_five_percent_is_ignored_and_scale_is_unaffected(self):
+        clean = run(self.item(self.save(self.render((COARSE, COARSE)), "clean.png")), self.ctx).entries["reading_desk"]
+        sprite = self.canvas(60, 56)
+        sprite[12:60] = SPRITE
+        sprite[0:3, 25:28] = (200, 40, 40, 255)  # 9 blocos soltos acima do móvel: com a bbox da união a altura do sujeito cresceria
+        src = self.save(make_ai_render(sprite, period=(COARSE, COARSE), origin=(20, 10)), "speck.png")
+        result = run(self.item(src, id="speck"), self.ctx)
+        entry = result.entries["speck"]
+        self.assertEqual(entry["params"]["subject_blocks"], clean["params"]["subject_blocks"])
+        self.assertEqual(entry["params"]["scale"], clean["params"]["scale"])
+        self.assertEqual(entry["status"], "candidate")
+        self.assertEqual((entry["output"]["w"], entry["output"]["h"]), (clean["output"]["w"], clean["output"]["h"]))
+        self.assertGreaterEqual(_similarity(self.sprite_of(result), _expected()), 0.95)
+
+    def test_subject_cut_by_the_image_border_is_an_error(self):
+        for label, origin in (("esquerda", (-10, 10)), ("topo", (20, -6))):
+            with self.subTest(label):
+                src = self.save(self.render((COARSE, COARSE), origin=origin), f"cut_{label}.png")
+                with self.assertRaises(ComponentesInesperados) as err:
+                    run(self.item(src, id=f"cut_{label}"), self.ctx)
+                self.assertIn("borda", str(err.exception))
+                self.assertFalse(self.ctx.out_dir.exists())
 
 
 class RoundTripTests(PropBase):

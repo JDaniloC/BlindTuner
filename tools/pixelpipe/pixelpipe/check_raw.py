@@ -17,7 +17,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from scipy import ndimage as ndi
 
 from pixelpipe.background import estimate_bg, keyout
 from pixelpipe.errors import FundoNaoPlano, GradeNaoDetectada, ResolucaoInsuficiente
@@ -31,10 +30,10 @@ from pixelpipe.grid import (
     detect_grid,
 )
 from pixelpipe.io_utils import load_rgb
+from pixelpipe.segment import significant_components
 
 KINDS = ("character", "floor", "prop")
 DEFAULT_VIEWS = 4  # vistas de uma folha de personagem
-SIGNIFICANT_FRACTION = 0.05  # componente com menos de 5% da maior é sujeira solta, não figura
 MIN_SUBJECT_FRACTION = 0.02  # caixa do sujeito abaixo de 2% da imagem: pequeno demais para medir a grade
 MIN_LONG_SIDE = 2000  # "2K": lado maior >= 2000 px (os geradores entregam 2048 ou 2752)
 EDGE_PX = 2  # faixa da borda da imagem onde o sujeito não pode tocar
@@ -76,16 +75,6 @@ def _touches_edge(alpha: np.ndarray) -> bool:
 
 def _plural(n: int, word: str) -> str:
     return f"{n} {word}" if n == 1 else f"{n} {word}s"
-
-
-def _figures(alpha: np.ndarray) -> tuple[np.ndarray, list[int]]:
-    """Rótulos (8-conexos) do keyout e os rótulos das figuras: área >= 5% da maior componente."""
-    labels, count = ndi.label(alpha, structure=np.ones((3, 3), dtype=bool))
-    if count == 0:
-        return labels, []
-    areas = np.bincount(labels.ravel(), minlength=count + 1)
-    areas[0] = 0
-    return labels, [int(i) for i in np.flatnonzero(areas >= SIGNIFICANT_FRACTION * areas.max())]
 
 
 def _border_hit(labels: np.ndarray, figures: list[int]) -> bool:
@@ -191,7 +180,7 @@ def check_raw(path: Path, kind: str = "character", views: int = DEFAULT_VIEWS) -
     if kind == "floor":
         box = _subject_box(alpha)
     else:
-        labels, figures = _figures(alpha)
+        labels, figures = significant_components(alpha)
         box = None
         if figures:
             keep = np.isin(labels, figures)

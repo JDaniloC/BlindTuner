@@ -10,6 +10,19 @@ from pixelpipe.errors import ComponentesInesperados
 from pixelpipe.grid import GridResult
 
 
+SIGNIFICANT_FRACTION = 0.05  # componente com menos de 5% da área da maior é grão solto, não figura
+
+
+def significant_components(alpha: np.ndarray) -> tuple[np.ndarray, list[int]]:
+    """Rótulos (8-conexos) de `alpha` e os rótulos das figuras: área >= 5% da maior componente (a maior sempre entra)."""
+    labels, count = ndi.label(np.asarray(alpha, dtype=bool), structure=np.ones((3, 3), dtype=bool))
+    if count == 0:
+        return labels, []
+    areas = np.bincount(labels.ravel(), minlength=count + 1)
+    areas[0] = 0
+    return labels, [int(i) for i in np.flatnonzero(areas >= SIGNIFICANT_FRACTION * areas.max())]
+
+
 @dataclass(frozen=True)
 class View:
     """Uma figura da folha: `bbox` = `(x0, y0, x1, y1)` em blocos (fim exclusivo); `mask` é
