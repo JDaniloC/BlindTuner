@@ -54,7 +54,7 @@ Avisos não fatais (por exemplo `FIGURA_FURADA`, `Z_BAIXO`) aparecem nos relató
 1. **Pedidos:** `python -m pixelpipe prompts <requests.json> --out ../../art_in/<lote>/prompts` gera um `.md` por imagem (instruções em português + prompt em inglês, com 2K, fundo `#FF00FF` e, para adereços, isométrico 2:1 verdadeiro, não 30°).
 2. **Gerar:** o agente anexa as referências listadas no `.md` e gera UMA imagem por pedido.
 3. **Copiar** a imagem de `~/.gemini/antigravity/brain/<conversa>/` para `art_in/<lote>/raw/<id>.<ext>`. Nunca gravar em `godot/assets/sprites`.
-4. **Validar:** `python -m pixelpipe check-raw ../../art_in/<lote>/raw/<id>.<ext>`. `REGENERAR: ...` ⇒ seguir a instrução, gerar de novo, validar de novo (após 3 seguidos, parar e relatar ao dono).
+4. **Validar:** `python -m pixelpipe check-raw [--kind character|floor|prop] ../../art_in/<lote>/raw/<id>.<ext>` (adereço: `--kind prop`; o padrão `character` espera uma folha de 4 vistas). `REGENERAR: ...` ⇒ seguir a instrução, gerar de novo, validar de novo (após 3 seguidos, parar e relatar ao dono).
 5. **Processar:** `python -m pixelpipe run data/batch_<lote>.json`.
 6. **Revisar:** `python -m pixelpipe contact-sheet ... --out ../../art_work/<lote>/contact_sheet.png`.
 7. **O dono aprova** (ou escreve um `waiver`, texto + data, no manifest). Só então os assets viram `approved`.
@@ -65,7 +65,7 @@ Não abra `blindtuner_video` como raiz do workspace (contém `.env`); copie só 
 
 `data/requests_lote01_m2.json` tem 10 pedidos: `arthur_ne` (vista 3/4 de costas), `arthur_n_brim` (costas com a aba da boina visível na borda direita da silhueta) e 8 adereços (`armchair`, `dresser` sem o rádio, `radio`, `mirror`, `coat_rack`, `wardrobe`, `bed_single`, `blanket_folded`). O pacote já gerado fica em `art_in/lote01/prompts/` (regere com o comando `prompts` acima). As referências `arthur.jpg` e `blindtuner_style_ref.jpg` precisam estar em `art_in/lote01/raw/` (gitignorado).
 
-Depois de gerar: copiar as imagens para `art_in/lote01/raw/`, rodar `check-raw` em cada uma, acrescentar ao `data/batch_lote01.json` os itens `prop` (`id`, `recipe`, `src`, `height_px` de `data/props_lote01.json`) e a vista `ne` do Arthur, rodar `run` e revisar a contact sheet.
+Depois de gerar: copiar as imagens para `art_in/lote01/raw/`, rodar `check-raw` em cada uma (`--kind prop` nos adereços), acrescentar ao `data/batch_lote01.json` os itens `prop` (`id`, `recipe`, `src`, `height_px` de `data/props_lote01.json`) e a vista `ne` do Arthur, rodar `run` e revisar a contact sheet.
 
 `data/props_lote01.json` guarda a altura final de cada adereço (`height_px`), proporcional ao Arthur (61 px; na cena `01_01_a` ele mede 66 px nativos, fator 0,924). Os valores atuais são iniciais: conferir na maquete isométrica 7x7 da contact sheet e ajustar.
 
