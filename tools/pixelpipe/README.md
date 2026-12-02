@@ -125,6 +125,26 @@ python -m pixelpipe audit ../../godot/assets/sprites/pipeline --manifest ../../g
 
 Mantenha a política padrão `request-review`. Se quiser reduzir os pedidos de confirmação, use uma regra estreita como `command(regex:python -m pixelpipe .*)`, nunca `python .*` (autoriza qualquer script Python sem revisão). Esta ferramenta não altera as configurações do Antigravity.
 
+## Pré-visualização no Godot
+
+`godot/scenes/PipelinePreview.tscn` mostra a arte do pipeline na escala real do jogo (decisão D1: 1 px de arte = 1 px de mundo): piso 7x7 com o atlas novo, o Arthur novo (quadro 64x64 @1x) no tile central e, para comparar, o personagem atual (32x32 @2x) numa tile vizinha. Câmera com zoom 1,6 no viewport 720x1280, filtro nearest, z-order e sombra de contato iguais aos do jogo. A cena não altera nada do jogo e funciona mesmo antes de o editor importar os PNGs novos.
+
+Para abrir: no editor do Godot 4.6, abra `godot/scenes/PipelinePreview.tscn` e rode a cena atual com **F6** (não F5, que roda a cena principal).
+
+| Controle | Efeito |
+| --- | --- |
+| seta esquerda / direita | gira a direção entre as 8 (N, NE, E, SE, S, SW, W, NW), as duas figuras juntas; oeste é leste espelhado (`flip_for` do manifest); a legenda mostra a direção e a linha da folha (a vista NE é cópia provisória de N) |
+| `L` | mostra/esconde o personagem atual |
+| clique numa tile | move o Arthur até lá (tween curto) e vira os dois para a direção do movimento |
+
+Captura de tela em linha de comando (precisa de janela, não roda com `--headless`), a partir da raiz do repositório:
+
+```bash
+godot --path godot res://scenes/PipelinePreview.tscn -- --screenshot=C:/caminho/absoluto/preview_scene.png
+```
+
+Depois de 3 quadros a cena grava o PNG (720x1280) e fecha. `--facing=<n|ne|e|se|s|sw|w|nw>` (opcional, também depois do `--`) escolhe a direção da captura; o padrão é `s`.
+
 ## Layout
 
 ```
