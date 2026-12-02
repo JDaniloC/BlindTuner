@@ -49,6 +49,14 @@ class PromptPackTests(unittest.TestCase):
         ):
             self.assertIn(clause, text)
 
+    def test_check_raw_command_carries_the_flags_each_kind_needs(self):
+        # o padrão do check-raw é --kind character --views 4: sem flags, toda imagem boa
+        # de vista única ou de adereço seria recusada com "esperado 4 figuras"
+        self.assertIn("check-raw --kind prop ../../", self.md("armchair_cozy"))
+        for request_id in ("arthur_ne", "arthur_n_brim"):
+            with self.subTest(request_id):
+                self.assertIn("check-raw --views 1 ../../", self.md(request_id))
+
     def test_character_views_do_not_get_the_furniture_isometric_clause(self):
         self.assertNotIn("NOT 30° isometric", self.md("arthur_ne"))
 

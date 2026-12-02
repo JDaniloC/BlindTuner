@@ -146,7 +146,9 @@ def build_markdown(request: dict, batch_name: str) -> str:
     out = request["output"]
     refs = request["refs"]
     ref_lines = "\n".join(f"   - `{r}`" for r in refs) if refs else "   - (nenhuma listada: anexe a imagem de estilo aprovada e a folha do personagem, se houver)"
-    check = f"python -m pixelpipe check-raw ../../{out}"
+    # o padrão do check-raw é --kind character --views 4; cada pedido gerado é de UMA imagem
+    flags = "--kind prop" if request["kind"] == "prop" else "--views 1"
+    check = f"python -m pixelpipe check-raw {flags} ../../{out}"
     return "\n".join(
         [
             f"# Pedido `{request['id']}` ({request['kind']})",
