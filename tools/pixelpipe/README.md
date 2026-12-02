@@ -20,7 +20,7 @@ Todo comando roda **de `tools/pixelpipe`** (os caminhos dos exemplos abaixo são
 | Comando | Para que serve | Exemplo |
 | --- | --- | --- |
 | `probe` | relatório de formato, fundo e grade de cada imagem (diagnóstico, não grava nada) | `python -m pixelpipe probe ../../art_in/lote01/raw/arthur.jpg` |
-| `check-raw` | valida uma imagem recém-gerada; responde `OK` ou `REGENERAR: <motivo e instrução>`; `--kind character` (padrão, folha com `--views` 4), `floor` ou `prop` (único que aceita grade fora de 240/480 colunas) | `python -m pixelpipe check-raw ../../art_in/lote01/raw/arthur_ne.png` |
+| `check-raw` | valida uma imagem recém-gerada; responde `OK` ou `REGENERAR: <motivo e instrução>`; `--kind character` (padrão, folha com `--views` 4), `floor` ou `prop` (único que aceita grade fora de 240/480 colunas) | `python -m pixelpipe check-raw --views 1 ../../art_in/lote01/raw/arthur_ne.png` |
 | `run` | executa um batch spec e grava os PNGs e o `manifest.json` em `godot/assets/sprites/pipeline` | `python -m pixelpipe run data/batch_lote01.json` |
 | `palette build` | deriva a paleta (`draft`) de famílias de imagens aprovadas | `python -m pixelpipe palette build --family arthur=../../art_in/lote01/raw/arthur.jpg --family cenario=../../art_in/lote01/raw/01_01_a.jpg,../../art_in/lote01/raw/00_00_d.jpg --n 80 --out pixelpipe/palettes/blindtuner_v1.json` |
 | `palette freeze` | marca a paleta como `frozen` (mesmas cores) | `python -m pixelpipe palette freeze pixelpipe/palettes/blindtuner_v1.json` |
@@ -54,7 +54,7 @@ Avisos não fatais (por exemplo `FIGURA_FURADA`, `Z_BAIXO`) aparecem nos relató
 1. **Pedidos:** `python -m pixelpipe prompts <requests.json> --out ../../art_in/<lote>/prompts` gera um `.md` por imagem (instruções em português + prompt em inglês, com 2K, fundo `#FF00FF` e, para adereços, isométrico 2:1 verdadeiro, não 30°).
 2. **Gerar:** o agente anexa as referências listadas no `.md` e gera UMA imagem por pedido.
 3. **Copiar** a imagem de `~/.gemini/antigravity/brain/<conversa>/` para `art_in/<lote>/raw/<id>.<ext>`. Nunca gravar em `godot/assets/sprites`.
-4. **Validar:** `python -m pixelpipe check-raw [--kind character|floor|prop] ../../art_in/<lote>/raw/<id>.<ext>` (adereço: `--kind prop`; o padrão `character` espera uma folha de 4 vistas). `REGENERAR: ...` ⇒ seguir a instrução, gerar de novo, validar de novo (após 3 seguidos, parar e relatar ao dono).
+4. **Validar:** `python -m pixelpipe check-raw [--kind character|floor|prop] ../../art_in/<lote>/raw/<id>.<ext>` (adereço: `--kind prop`; pedido de vista única como `arthur_ne`: `--views 1`; o padrão `character` espera uma folha de 4 vistas). `REGENERAR: ...` ⇒ seguir a instrução, gerar de novo, validar de novo (após 3 seguidos, parar e relatar ao dono).
 5. **Processar:** `python -m pixelpipe run data/batch_<lote>.json`.
 6. **Revisar:** `python -m pixelpipe contact-sheet ... --out ../../art_work/<lote>/contact_sheet.png`.
 7. **O dono aprova** (ou escreve um `waiver`, texto + data, no manifest). Só então os assets viram `approved`.
