@@ -10,7 +10,9 @@ from dataclasses import dataclass
 import numpy as np
 from scipy import ndimage as ndi
 
-from pixelpipe.errors import GradeNaoDetectada
+from pixelpipe.color import hex_to_rgb
+from pixelpipe.errors import AtlasVazio, GradeNaoDetectada
+from pixelpipe.palette import Palette, quantize_rgb
 
 TILE_W, TILE_H = 64, 32
 LUMA = np.array([0.299, 0.587, 0.114])  # Rec.601
@@ -28,6 +30,22 @@ PITCH_WEIGHT = 0.004  # a priori fraco no passo (por px^2 de desvio): só desemp
 COARSE_STEP = 2.0
 REFINE_STEPS = (1.0, 0.5, 0.25)
 REFINE_ROUNDS = 4  # voltas por passo (cada uma só continua se melhorou)
+
+LIGHT_TARGETS = {"dark": 72, "mid": 92, "light": 112}  # luma Rec.601 (0-255) mediana de cada classe de luz
+AMBER_MIN = (215, 165, 80)  # marcador de passo: R > 215, 165 < G < 225, 80 < B < 165 e bem mais claro que o entorno
+AMBER_MAX = (255, 225, 165)
+AMBER_CONTRAST = 22  # luma acima da mediana 9x9 (o piso é mais escuro que o marcador)
+X_CONTRAST = 7  # o `×` é mais escuro que a mediana 7x7 em ao menos isto ...
+X_ZONE = ((32, 16), (10, 6))  # ... e só na elipse central (centro, raios) do ladrilho
+BORDER_RING = 2  # largura (px) do anel herdado da IA que `discard_border` troca
+GAIN_RANGE = (0.5, 2.0)  # o plano de luz nunca amplia ou reduz um ponto além disto
+QA_DELTA = 35  # |(R-B) - mediana| acima disto é cor estranha (móvel, personagem) ...
+QA_MIN_PIXELS = 10  # ... em tantos pixels ou mais reprova o ladrilho
+QA_ERODE = 2  # o anel de 2 px (caixa 3x3) do losango não conta: ali ficam o contorno e a fresta, que não são piso
+DEDUPE_MAE = 4.0
+ATLAS_COLS = 8
+_CROSS = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], dtype=bool)
+_BOX = np.ones((3, 3), dtype=bool)
 
 
 @dataclass(frozen=True)
@@ -148,3 +166,169 @@ def fit_lattice(native: np.ndarray, *, n: int = 5, pitch_prior: tuple[float, flo
             best, best_cost = near[int(np.argmin(cost))], float(cost.min())
     cx, cy, hw, hh = (float(v) for v in best)
     return Lattice(top=(cx, cy - hh), u=(hw / n, hh / n), v=(-hw / n, hh / n), n=n)
+
+
+# --- limpeza, luz, QA e atlas -------------------------------------------------------------
+
+
+def _luma(rgb: np.ndarray) -> np.ndarray:
+    return np.asarray(rgb, dtype=float) @ LUMA
+
+
+def _nearest_valid(rgb: np.ndarray, valid: np.ndarray) -> np.ndarray:
+    """Cada pixel recebe a cor do pixel válido mais próximo (os válidos ficam como estão)."""
+    iy, ix = ndi.distance_transform_edt(~valid, return_distances=False, return_indices=True)
+    return rgb[iy, ix]
+
+
+def _check_tile(rgb: np.ndarray, mask: np.ndarray) -> None:
+    if rgb.shape != (TILE_H, TILE_W, 3) or mask.shape != (TILE_H, TILE_W):
+        raise ValueError(f"ladrilho deve ser {(TILE_H, TILE_W, 3)} com máscara {(TILE_H, TILE_W)}; recebido {rgb.shape} / {mask.shape}")
+    if not mask.any():
+        raise ValueError("máscara do ladrilho vazia")
+
+
+def discard_border(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Descarta o contorno herdado da IA: o anel de 2 px do losango recebe a cor do miolo mais próximo.
+
+    A fresta entre ladrilhos (escura, às vezes com um fio claro na quina) cai nesse anel; o contorno de 1 px
+    é redesenhado depois e o anel não contamina a luz nem as cores.
+    """
+    rgb = np.asarray(rgb, dtype=np.uint8)
+    _check_tile(rgb, mask)
+    interior = ndi.binary_erosion(mask, structure=_CROSS, iterations=BORDER_RING, border_value=0)
+    if not interior.any():
+        return rgb.copy()
+    filled = _nearest_valid(rgb, interior)
+    out = rgb.copy()
+    out[mask & ~interior] = filled[mask & ~interior]
+    return out
+
+
+def inpaint_overlays(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Apaga marcador âmbar (≈5x3), seta (≈6x4) e `×` (≈7x7) preenchendo com o vizinho não mascarado mais próximo.
+
+    Só pinta com cores que o próprio ladrilho já tem. O marcador é âmbar bem mais claro que o entorno; o `×` é
+    mais escuro que a mediana local, só na elipse central. Ladrilho sem nada disso volta idêntico.
+    """
+    rgb = np.asarray(rgb, dtype=np.uint8)
+    _check_tile(rgb, mask)
+    bg = _nearest_valid(rgb, mask)  # fora do losango o zero não entra nas medianas
+    luma = _luma(bg)
+    r, g, b = (bg[..., k].astype(int) for k in range(3))
+    amber = (
+        (r > AMBER_MIN[0]) & (g > AMBER_MIN[1]) & (g < AMBER_MAX[1]) & (b > AMBER_MIN[2]) & (b < AMBER_MAX[2])
+        & (luma - ndi.median_filter(luma, size=9) > AMBER_CONTRAST)
+    )  # fmt: skip
+    oy, ox = np.mgrid[0:TILE_H, 0:TILE_W]
+    (cx, cy), (rx, ry) = X_ZONE
+    zone = ((ox - cx) / rx) ** 2 + ((oy - cy) / ry) ** 2 <= 1
+    cross = (luma < ndi.median_filter(luma, size=7) - X_CONTRAST) & zone
+    marks = (ndi.binary_dilation(amber) | (ndi.binary_dilation(cross) & zone)) & mask
+    if not marks.any() or not (mask & ~marks).any():
+        return rgb.copy()
+    filled = _nearest_valid(rgb, mask & ~marks)
+    out = rgb.copy()
+    out[marks] = filled[marks]
+    return out
+
+
+def flatten_light(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Tira o gradiente de luz assada: ajusta um plano à luma do ladrilho e divide por ele (mantém a luma média)."""
+    rgb = np.asarray(rgb, dtype=np.uint8)
+    _check_tile(rgb, mask)
+    oy, ox = np.mgrid[0:TILE_H, 0:TILE_W]
+    luma = _luma(rgb)
+    design = np.c_[ox[mask], oy[mask], np.ones(int(mask.sum()))]
+    coef = np.linalg.lstsq(design, luma[mask], rcond=None)[0]
+    plane = coef[0] * ox + coef[1] * oy + coef[2]
+    gain = np.clip(luma[mask].mean() / np.maximum(plane, 1.0), *GAIN_RANGE)
+    out = np.zeros_like(rgb)
+    out[mask] = np.clip(np.rint(rgb[mask].astype(float) * gain[mask][:, None]), 0, 255).astype(np.uint8)
+    return out
+
+
+def classify_light(rgb: np.ndarray, mask: np.ndarray) -> str:
+    """`dark`, `mid` ou `light`: a classe de alvo (72/92/112) mais próxima da luma mediana do losango."""
+    rgb = np.asarray(rgb, dtype=np.uint8)
+    _check_tile(rgb, mask)
+    median = float(np.median(_luma(rgb)[mask]))
+    return min(LIGHT_TARGETS, key=lambda c: abs(LIGHT_TARGETS[c] - median))
+
+
+def normalize_light(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Escala o ladrilho para a luma mediana do alvo da sua classe (72/92/112)."""
+    rgb = np.asarray(rgb, dtype=np.uint8)
+    cls = classify_light(rgb, mask)
+    gain = LIGHT_TARGETS[cls] / max(float(np.median(_luma(rgb)[mask])), 1.0)
+    out = np.zeros_like(rgb)
+    out[mask] = np.clip(np.rint(rgb[mask].astype(float) * gain), 0, 255).astype(np.uint8)
+    return out
+
+
+def is_anomalous(rgb: np.ndarray, mask: np.ndarray) -> bool:
+    """True se `|(R-B) - mediana| > 35` em >= 10 px do miolo (losango menos 2 px de borda): cor de móvel ou personagem."""
+    rgb = np.asarray(rgb, dtype=np.uint8)
+    _check_tile(rgb, mask)
+    inner = ndi.binary_erosion(mask, structure=_BOX, iterations=QA_ERODE, border_value=0)
+    if not inner.any():
+        return False
+    diff = rgb[..., 0].astype(int) - rgb[..., 2].astype(int)
+    return int((np.abs(diff - np.median(diff[inner])) > QA_DELTA)[inner].sum()) >= QA_MIN_PIXELS
+
+
+def draw_outline(rgb: np.ndarray, mask: np.ndarray, outline: tuple[int, int, int]) -> np.ndarray:
+    """Contorno de 1 px na borda do losango (4-vizinhança); o desenhado pela IA é descartado."""
+    out = np.array(rgb, dtype=np.uint8)
+    out[mask & ~ndi.binary_erosion(mask, structure=_CROSS, border_value=0)] = outline
+    return out
+
+
+def quantize_tile(rgb: np.ndarray, mask: np.ndarray, pal: Palette) -> np.ndarray:
+    """Ladrilho RGB só com cores da paleta (sem dithering, fora do losango zero) e contorno `outline_espresso` redesenhado."""
+    rgb = np.asarray(rgb, dtype=np.uint8)
+    _check_tile(rgb, mask)
+    out = np.zeros_like(rgb)
+    out[mask] = pal.rgb()[quantize_rgb(rgb, pal)][mask]
+    return draw_outline(out, mask, hex_to_rgb(pal.system["outline_espresso"]))
+
+
+def dedupe(tiles: list[np.ndarray], mae_min: float = DEDUPE_MAE) -> list[int]:
+    """Índices a manter: um ladrilho que difere (MAE) menos que `mae_min` de um já mantido é duplicado.
+
+    Ladrilhos RGBA comparam só o que é opaco nos dois; RGB, todos os pixels (o chamador zera o que está fora).
+    """
+    keep: list[int] = []
+    for i, tile in enumerate(tiles):
+        tile = np.asarray(tile)
+        for j in keep:
+            other = np.asarray(tiles[j])
+            both = np.ones(tile.shape[:2], dtype=bool)
+            if tile.shape[2] == 4 and other.shape[2] == 4:
+                both = (tile[..., 3] > 0) & (other[..., 3] > 0)
+            if not both.any():
+                continue
+            mae = float(np.abs(tile[..., :3].astype(int) - other[..., :3].astype(int))[both].mean())
+            if mae < mae_min:
+                break
+        else:
+            keep.append(i)
+    return keep
+
+
+def pack_atlas(tiles: list[np.ndarray], masks: list[np.ndarray], cols: int = ATLAS_COLS) -> tuple[np.ndarray, list[dict]]:
+    """Atlas RGBA de `cols` colunas x N linhas de 64x32 (alfa 0/255 pela máscara) e o índice `{col, row}` de cada ladrilho."""
+    if not tiles:
+        raise AtlasVazio("nenhum ladrilho para empacotar no atlas", hint="revise as listas clean/inpaint das fontes de piso")
+    if len(tiles) != len(masks):
+        raise ValueError(f"{len(tiles)} ladrilhos para {len(masks)} máscaras")
+    rows = -(-len(tiles) // cols)
+    atlas = np.zeros((rows * TILE_H, cols * TILE_W, 4), dtype=np.uint8)
+    index = []
+    for k, (tile, mask) in enumerate(zip(tiles, masks)):
+        row, col = divmod(k, cols)
+        cell = atlas[row * TILE_H : (row + 1) * TILE_H, col * TILE_W : (col + 1) * TILE_W]
+        cell[mask, :3] = np.asarray(tile)[..., :3][mask]
+        cell[mask, 3] = 255
+        index.append({"col": col, "row": row})
+    return atlas, index
