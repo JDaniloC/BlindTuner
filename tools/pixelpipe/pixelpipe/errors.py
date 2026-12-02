@@ -57,6 +57,10 @@ class CaminhoProibido(PixelpipeError):
     code = "CAMINHO_PROIBIDO"
 
 
+class EscalaIndefinida(PixelpipeError):
+    code = "ESCALA_INDEFINIDA"
+
+
 @dataclass(frozen=True)
 class Warn:
     """Aviso não fatal (ex.: `FIGURA_FURADA`), acumulado nos relatórios."""

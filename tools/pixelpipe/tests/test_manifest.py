@@ -137,6 +137,32 @@ class ManifestTests(unittest.TestCase):
         merge_entry(m, "arthur_idle", _entry(status="candidate"))
         self.assertEqual(m["assets"]["arthur_idle"], approved)
 
+    def test_merge_entry_keeps_owner_waiver_when_sha_equal_and_not_approved(self):
+        m = new_manifest(_palette())
+        old = _entry(known_issues=["x"], waiver=dict(WAIVER))
+        old["rows"][4].update(known_issues=["aba"], waiver=dict(WAIVER))
+        m["assets"]["arthur_idle"] = copy.deepcopy(old)
+        fresh = _entry(known_issues=["x"])
+        fresh["rows"][4].update(known_issues=["aba"])
+        merge_entry(m, "arthur_idle", fresh)
+        got = m["assets"]["arthur_idle"]
+        self.assertEqual(got["waiver"], WAIVER)
+        self.assertEqual(got["known_issues"], ["x"])
+        self.assertEqual(got["rows"][4]["waiver"], WAIVER)
+        self.assertEqual(got["rows"][4]["known_issues"], ["aba"])
+        self.assertEqual(release_blockers(m), [])
+        merge_entry(m, "arthur_idle", _entry(sha="b" * 64, known_issues=["x"]))  # arte mudou: o waiver era da outra imagem
+        self.assertIsNone(m["assets"]["arthur_idle"]["waiver"])
+        self.assertTrue(all(r["waiver"] is None for r in m["assets"]["arthur_idle"]["rows"]))
+
+    def test_merge_entry_sha_equal_never_turns_placeholder_into_waived_candidate(self):
+        m = new_manifest(_palette())
+        m["assets"]["prop_x"] = _entry(status="candidate", waiver=dict(WAIVER), rows=[])
+        merge_entry(m, "prop_x", _entry(status="placeholder", rows=[]))
+        got = m["assets"]["prop_x"]
+        self.assertEqual(got["status"], "placeholder")
+        self.assertEqual(got["waiver"], WAIVER)  # o waiver assinado fica; o status vem da receita
+
     def test_merge_entry_adds_new_and_replaces_non_approved(self):
         m = new_manifest(_palette())
         merge_entry(m, "arthur_idle", _entry())

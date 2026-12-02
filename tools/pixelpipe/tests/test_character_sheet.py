@@ -9,7 +9,7 @@ from PIL import Image
 
 from pixelpipe.background import estimate_bg, keyout
 from pixelpipe.color import hex_to_rgb
-from pixelpipe.errors import CaminhoProibido, ComponentesInesperados, GradeNaoDetectada
+from pixelpipe.errors import CaminhoProibido, ComponentesInesperados, EscalaIndefinida, GradeNaoDetectada
 from pixelpipe.grid import GridResult, detect_grid
 from pixelpipe.io_utils import load_rgb
 from pixelpipe.palette import build_palette
@@ -128,6 +128,12 @@ class CommonTests(unittest.TestCase):
         fine = GridResult("fina", "prior", 5.7, 5.7, 0.0, 0.0, 20.0, 20.0, 480, 268)
         self.assertEqual(auto_scale(fine), 1.0)
 
+    def test_auto_scale_refuses_grid_without_class(self):
+        local = GridResult(None, "local", 8.0, 8.0, 0.0, 0.0, 20.0, 20.0, 100, 100)  # blocos de ~8 px nao sao a grade grossa
+        with self.assertRaises(EscalaIndefinida) as err:
+            auto_scale(local)
+        self.assertIn("height_px", err.exception.hint)
+
     def test_ingest_grid_fallback_modes(self):
         with tempfile.TemporaryDirectory() as tmp:
             flat = Path(tmp) / "flat.png"
@@ -135,8 +141,9 @@ class CommonTests(unittest.TestCase):
             Image.fromarray(noise.astype(np.uint8), "RGB").save(flat)
             with self.assertRaises(GradeNaoDetectada):
                 ingest_image(flat, {})
-            with self.assertRaises(NotImplementedError):
-                ingest_image(flat, {"grid_fallback": "area_placeholder"})
+            for item in ({"grid_fallback": "area_placeholder"}, {"grid_fallback": "area_placeholder", "height_px": 40}, {"grid_fallback": "local"}):
+                with self.assertRaises(GradeNaoDetectada, msg=str(item)):  # so fundo: nao ha sujeito para reduzir nem grade propria
+                    ingest_image(flat, item)
             with self.assertRaises(ValueError):
                 ingest_image(flat, {"grid_fallback": "bogus"})
 
@@ -171,7 +178,7 @@ class CharacterSheetTests(unittest.TestCase):
         self.assertEqual([r["dir"] for r in self.entry["rows"]], DIRS)
         out = self.entry["output"]
         self.assertEqual((out["w"], out["h"], out["frame_w"], out["frame_h"], out["frames"], out["rows"]), (64, 320, 64, 64, 1, 5))
-        self.assertEqual(out["path"], "characters/arthur_idle_64x320.png")
+        self.assertEqual(out["path"], "character/arthur_idle_64x320.png")
         self.assertTrue(self.png.is_file())
         self.assertEqual(self.entry["kind"], "character_sheet")
         self.assertEqual(self.entry["status"], "candidate")
@@ -260,7 +267,7 @@ class CharacterSheetTests(unittest.TestCase):
         other = Path(tempfile.mkdtemp())
         try:
             ctx = RunContext(root=self.tmp, palette=self.palette, out_dir=other / "pipeline", work_dir=other / "w", corpus=None)
-            target = other / "pipeline" / "characters" / "arthur_idle_64x320.png"
+            target = other / "pipeline" / "character" / "arthur_idle_64x320.png"
             target.parent.mkdir(parents=True)
             target.write_bytes(b"nao e nosso")
             with self.assertRaises(CaminhoProibido):

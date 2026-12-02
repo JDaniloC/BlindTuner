@@ -106,3 +106,29 @@ def corpus_file(rel: str) -> Path:
     if not path.is_file():
         raise unittest.SkipTest(f"corpus ausente: {path}")
     return path
+
+
+def palette_for(sprite: np.ndarray):
+    """Paleta de teste: os 8 slots de sistema + as cores opacas do `sprite` (sem k-means: reproduz as cores exatas)."""
+    from pixelpipe.color import rgb_to_hex
+    from pixelpipe.palette import SYSTEM_TOKENS, Palette
+
+    system = dict(SYSTEM_TOKENS)
+    colors = list(system.values())
+    for rgb in np.unique(sprite[sprite[..., 3] > 0][:, :3], axis=0):
+        hex_color = rgb_to_hex(rgb)
+        if hex_color not in colors:
+            colors.append(hex_color)
+    return Palette("test_props", 1, "draft", system, tuple(colors), {})
+
+
+def no_grid_render(size: tuple[int, int] = (1100, 800), bg: tuple[int, int, int] = (255, 0, 255)) -> Image.Image:
+    """Elipse lisa com gradiente suave sobre fundo chapado: tem sujeito e fundo plano, mas nenhuma grade de blocos."""
+    width, height = size
+    yy, xx = np.mgrid[0:height, 0:width].astype(np.float64)
+    inside = ((xx - width * 0.5) / (width * 0.28)) ** 2 + ((yy - height * 0.55) / (height * 0.36)) ** 2 < 1.0
+    img = np.empty((height, width, 3), dtype=np.float64)
+    img[:] = bg
+    t = xx / width
+    img[inside] = np.stack([90 + 120 * t, 60 + 50 * (yy / height), 40 + 30 * t], axis=-1)[inside]
+    return Image.fromarray(np.clip(np.rint(img), 0, 255).astype(np.uint8), "RGB")

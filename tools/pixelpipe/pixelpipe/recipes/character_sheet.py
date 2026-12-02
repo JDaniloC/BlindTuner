@@ -4,8 +4,6 @@ import math
 from pathlib import Path
 
 import numpy as np
-import PIL
-import scipy
 from PIL import Image
 from scipy import ndimage as ndi
 
@@ -17,7 +15,7 @@ from pixelpipe.io_utils import sha256_file
 from pixelpipe.manifest import safe_output_path
 from pixelpipe.outline import add_outline, defringe, drop_orphans
 from pixelpipe.palette import Palette, normalize_outline, quantize_rgb
-from pixelpipe.recipes.common import RecipeResult, RunContext, auto_scale, ingest_image, load_or_new_manifest
+from pixelpipe.recipes.common import RecipeResult, RunContext, auto_scale, ingest_image, load_or_new_manifest, tool_versions
 from pixelpipe.resample import block_mode_resample
 from pixelpipe.segment import split_views
 
@@ -82,6 +80,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     src = ctx.root / item["src"]
     ing = ingest_image(src, item)
     warnings: list[Warn] = list(ing.warnings)
+    placeholder = ing.grid.mode == "area"  # reduzido por área, sem grade: nada aqui é arte final
 
     names = list(item.get("views", DEFAULT_VIEWS))
     order = list(item.get("rows", DEFAULT_ROWS))
@@ -112,7 +111,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
         rows.append(
             {
                 "dir": d,
-                "status": "candidate" if d in frames else "placeholder",
+                "status": "candidate" if d in frames and not placeholder else "placeholder",
                 "known_issues": list(KNOWN_ISSUES.get(d, [])) if d in frames else [],
                 "waiver": None,
                 "body_height_px": height,
@@ -124,7 +123,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     rgba[alpha, 3] = 255
     height, width = rgba.shape[:2]
 
-    rel = item.get("output", f"characters/{item['id']}_idle_{width}x{height}.png")
+    rel = item.get("output", f"character/{item['id']}_idle_{width}x{height}.png")
     target = safe_output_path(ctx.out_dir, rel, load_or_new_manifest(ctx))  # antes de qualquer escrita
     target.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgba, "RGBA").save(target, format="PNG")
@@ -133,7 +132,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     entry = {
         "id": item["id"],
         "kind": "character_sheet",
-        "status": "candidate",
+        "status": "placeholder" if placeholder else "candidate",
         "source": {
             "files": [{"path": _relative(src, ctx.root), "sha256": sha256_file(src)}],
             "grid": {
@@ -169,6 +168,6 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
         "rows": rows,
         "known_issues": [],
         "waiver": None,
-        "tools": {"pillow": PIL.__version__, "numpy": np.__version__, "scipy": scipy.__version__},
+        "tools": tool_versions(),
     }
     return RecipeResult(entries={item["id"]: entry}, files=[target], warnings=warnings)

@@ -10,8 +10,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-import PIL
-import scipy
 from PIL import Image
 
 from pixelpipe.errors import AtlasVazio, EscopoDoManifest, Warn
@@ -37,7 +35,7 @@ from pixelpipe.floor import (
 from pixelpipe.grid import detect_grid
 from pixelpipe.io_utils import load_rgb, sha256_file
 from pixelpipe.manifest import safe_output_path
-from pixelpipe.recipes.common import RecipeResult, RunContext, load_or_new_manifest
+from pixelpipe.recipes.common import RecipeResult, RunContext, load_or_new_manifest, tool_versions
 from pixelpipe.snap import snap_to_grid
 
 DEFAULT_OUTPUT = "tilemap/floor_wood_atlas_64x32.png"
@@ -209,7 +207,7 @@ def build(item: dict, ctx: RunContext, prepared: Prepared) -> RecipeResult:
         ],
         "known_issues": [],
         "waiver": None,
-        "tools": {"pillow": PIL.__version__, "numpy": np.__version__, "scipy": scipy.__version__},
+        "tools": tool_versions(),
     }
     return RecipeResult(entries={entry_id: entry}, files=[target], warnings=warnings)
 

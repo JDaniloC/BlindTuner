@@ -42,23 +42,41 @@ def _output_sha(entry: dict | None) -> str | None:
     return ((entry or {}).get("output") or {}).get("sha256")
 
 
+def _keep_signed(new: dict, old: dict) -> None:
+    """Passa para `new` o `waiver` válido de `old` e os `known_issues` que ele cobria (o dono assinou essa imagem)."""
+    if _waived(old.get("waiver")) and not _waived(new.get("waiver")):
+        new["waiver"] = copy.deepcopy(old["waiver"])
+        new["known_issues"] = list(dict.fromkeys([*old.get("known_issues", []), *new.get("known_issues", [])]))
+
+
 def merge_entry(m: dict, asset_id: str, entry: dict) -> None:
     """Grava `entry` em `m["assets"][asset_id]`, sem perder aprovação do dono por engano.
 
     Asset já `approved` com o mesmo `output.sha256` fica intocado (reexecutar não muda nada).
-    Se o PNG mudou, a nova entrada volta a `candidate` e os `waiver`s (do asset e das linhas)
-    são descartados: a aprovação era de outra imagem.
+    Qualquer outro asset com o mesmo `output.sha256` recebe a entrada nova (o status vem da
+    receita) mas conserva os `waiver`s do dono, no asset e nas linhas (por `dir`), com os
+    `known_issues` que eles cobriam. Se o PNG mudou, a nova entrada volta a `candidate` e os
+    `waiver`s são descartados: a aprovação era de outra imagem.
     """
     old = m["assets"].get(asset_id)
-    if old is not None and old.get("status") == "approved":
-        if _output_sha(old) == _output_sha(entry):
-            return
-        entry = copy.deepcopy(entry)
-        if entry.get("status") == "approved":  # nunca apaga um `placeholder` novo
-            entry["status"] = "candidate"
-        entry["waiver"] = None
-        for row in entry.get("rows") or []:
-            row["waiver"] = None
+    if old is not None:
+        same_png = _output_sha(old) == _output_sha(entry)
+        if old.get("status") == "approved":
+            if same_png:
+                return
+            entry = copy.deepcopy(entry)
+            if entry.get("status") == "approved":  # nunca apaga um `placeholder` novo
+                entry["status"] = "candidate"
+            entry["waiver"] = None
+            for row in entry.get("rows") or []:
+                row["waiver"] = None
+        elif same_png and _output_sha(old) is not None:
+            entry = copy.deepcopy(entry)
+            _keep_signed(entry, old)
+            old_rows = {r.get("dir"): r for r in old.get("rows") or []}
+            for row in entry.get("rows") or []:
+                if row.get("dir") in old_rows:
+                    _keep_signed(row, old_rows[row["dir"]])
     m["assets"][asset_id] = entry
 
 

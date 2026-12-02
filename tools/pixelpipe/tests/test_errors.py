@@ -6,6 +6,7 @@ from pixelpipe.errors import (
     AtlasVazio,
     CaminhoProibido,
     ComponentesInesperados,
+    EscalaIndefinida,
     EscopoDoManifest,
     FundoNaoPlano,
     GradeNaoDetectada,
@@ -41,6 +42,9 @@ class ErrorCodesTest(unittest.TestCase):
     def test_caminho_proibido_code(self):
         self.assertEqual(CaminhoProibido.code, "CAMINHO_PROIBIDO")
 
+    def test_escala_indefinida_code(self):
+        self.assertEqual(EscalaIndefinida.code, "ESCALA_INDEFINIDA")
+
     def test_all_subclasses_are_pixelpipe_errors_with_distinct_codes(self):
         subclasses = [
             obj
@@ -49,9 +53,9 @@ class ErrorCodesTest(unittest.TestCase):
             and issubclass(obj, PixelpipeError)
             and obj is not PixelpipeError
         ]
-        self.assertEqual(len(subclasses), 8)
+        self.assertEqual(len(subclasses), 9)
         codes = {cls.code for cls in subclasses}
-        self.assertEqual(len(codes), 8)
+        self.assertEqual(len(codes), 9)
         for cls in subclasses:
             self.assertTrue(issubclass(cls, Exception))
 
