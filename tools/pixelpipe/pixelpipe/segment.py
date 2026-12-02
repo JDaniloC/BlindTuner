@@ -13,14 +13,25 @@ from pixelpipe.grid import GridResult
 SIGNIFICANT_FRACTION = 0.05  # componente com menos de 5% da área da maior é grão solto, não figura
 
 
-def significant_components(alpha: np.ndarray) -> tuple[np.ndarray, list[int]]:
-    """Rótulos (8-conexos) de `alpha` e os rótulos das figuras: área >= 5% da maior componente (a maior sempre entra)."""
+MIN_AREA_PX = 2000  # área mínima de uma figura da folha de personagem, em pixels da imagem cheia (receita e check-raw)
+
+
+def significant_components(alpha: np.ndarray, min_area_px: int | None = None) -> tuple[np.ndarray, list[int]]:
+    """Rótulos (8-conexos) de `alpha` e os rótulos das figuras: área >= 5% da maior componente (a maior sempre entra).
+
+    Com `min_area_px`, também entra toda componente de área >= `min_area_px` (a união das duas regras): é como
+    a receita `character_sheet` conta figuras, e o `check-raw` nunca pode ser mais permissivo que ela.
+    """
     labels, count = ndi.label(np.asarray(alpha, dtype=bool), structure=np.ones((3, 3), dtype=bool))
     if count == 0:
         return labels, []
     areas = np.bincount(labels.ravel(), minlength=count + 1)
     areas[0] = 0
-    return labels, [int(i) for i in np.flatnonzero(areas >= SIGNIFICANT_FRACTION * areas.max())]
+    keep = areas >= SIGNIFICANT_FRACTION * areas.max()
+    if min_area_px is not None:
+        keep |= areas >= min_area_px
+    keep[0] = False
+    return labels, [int(i) for i in np.flatnonzero(keep)]
 
 
 @dataclass(frozen=True)

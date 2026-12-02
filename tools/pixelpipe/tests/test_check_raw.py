@@ -91,6 +91,23 @@ class CheckRawTests(unittest.TestCase):
         arr[:, 1500:] = arr[0, 0]  # apaga a 3a e a 4a vista (fundo chapado)
         self.assertRegenerar(self.save(arr), "2 figuras", "4 vistas")
 
+    def _sheet_with_blob(self, side: int) -> np.ndarray:
+        """Folha de 4 vistas mais um quadrado cinza `side`x`side` px solto no fundo, longe das figuras e da borda."""
+        arr = np.array(_sheet_image())
+        region = arr[1300 : 1300 + side, 1200 : 1200 + side]
+        self.assertLess(int(np.abs(region.astype(int) - arr[0, 0].astype(int)).max()), 24)  # a área escolhida é só fundo (com ruído)
+        arr[1300 : 1300 + side, 1200 : 1200 + side] = (128, 128, 128)
+        return arr
+
+    def test_check_raw_character_counts_a_blob_the_recipe_would_count(self):
+        # 50x50 = 2500 px >= MIN_AREA_PX (2000), mas < 5% da maior figura: a receita `character_sheet`
+        # conta 5 figuras e recusa; o check-raw tem que avisar antes, nunca ser mais permissivo que ela
+        message = self.assertRegenerar(self.save(self._sheet_with_blob(50)), "5 figuras", "4 figuras")
+        self.assertIn("4 vistas", message)
+
+    def test_check_raw_character_ignores_a_blob_below_the_recipe_min_area(self):
+        self.assertEqual(check_raw(self.save(self._sheet_with_blob(40))), CheckResult(True, "OK"))  # 1600 px < 2000
+
     def test_check_raw_off_class_grid_is_regenerar_unless_kind_is_prop(self):
         off_class = self.save(make_ai_render(SPRITE, period=(9.1, 9.1), origin=(40, 30)))
         for kind in ("character", "floor"):

@@ -26,14 +26,13 @@ from pixelpipe.recipes.common import (
     tool_versions,
 )
 from pixelpipe.resample import block_mode_resample
-from pixelpipe.segment import split_views
+from pixelpipe.segment import MIN_AREA_PX, split_views  # MIN_AREA_PX: a mesma contagem de figuras do check-raw
 
 DEFAULT_VIEWS = ["s", "se", "e", "n"]
 DEFAULT_ROWS = ["s", "se", "e", "ne", "n"]
 DEFAULT_FILL = {"ne": "n"}
 FLIP_FOR = {"sw": "se", "w": "e", "nw": "ne"}  # o jogo espelha (flip_h); não são gravadas
 KNOWN_ISSUES = {"n": ["aba da boina não visível de costas (style.md §3)"]}
-MIN_AREA_PX = 2000  # área mínima de uma figura, em pixels da imagem cheia
 PAD = 2  # margem (blocos) em volta da vista, para o contorno da bengala não ser cortado
 CLOSE_ITERATIONS = 2  # a bengala que cruza o corpo (3/4) fica preenchida se o fecho do corpo a cobre
 _BOX = np.ones((3, 3), dtype=bool)

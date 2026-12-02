@@ -30,7 +30,7 @@ from pixelpipe.grid import (
     detect_grid,
 )
 from pixelpipe.io_utils import load_rgb
-from pixelpipe.segment import significant_components
+from pixelpipe.segment import MIN_AREA_PX, significant_components
 
 KINDS = ("character", "floor", "prop")
 DEFAULT_VIEWS = 4  # vistas de uma folha de personagem
@@ -180,7 +180,8 @@ def check_raw(path: Path, kind: str = "character", views: int = DEFAULT_VIEWS) -
     if kind == "floor":
         box = _subject_box(alpha)
     else:
-        labels, figures = significant_components(alpha)
+        # folha de personagem: conta como a receita (>= MIN_AREA_PX); adereço: só a regra dos 5% da maior
+        labels, figures = significant_components(alpha, MIN_AREA_PX if kind == "character" else None)
         box = None
         if figures:
             keep = np.isin(labels, figures)
