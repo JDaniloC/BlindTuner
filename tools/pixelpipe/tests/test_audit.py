@@ -105,6 +105,37 @@ class AlphaHaloTests(unittest.TestCase):
         self.assertIn("ORFAOS", codes(audit_png(path), severity="warn"))
         self.assertEqual(audit.ORPHANS_MAX_PER_100PX, 3.0)
 
+    def test_orphans_only_checked_for_characters_and_props_not_tiles(self):
+        rng = np.random.default_rng(1)
+        mask = diamond_mask()
+        noisy = np.zeros((32, 64, 4), dtype=np.uint8)
+        noisy[mask] = (*OUTLINE, 255)
+        noisy[..., :3][mask] = rng.integers(0, 256, size=(int(mask.sum()), 3))  # veio de madeira: quase todo pixel sem vizinho igual
+        path = save(self.dir / "grain_64x32.png", noisy)
+        self.assertNotIn("ORFAOS", codes(audit_png(path, kind="tile")))
+        for kind in ("static", "strip", "character"):
+            self.assertIn("ORFAOS", codes(audit_png(path, kind=kind), severity="warn"), kind)
+
+    def test_orphans_via_manifest_kind(self):
+        rng = np.random.default_rng(1)
+        noisy = np.zeros((32, 64, 4), dtype=np.uint8)
+        noisy[diamond_mask()] = (*OUTLINE, 255)
+        noisy[..., :3][diamond_mask()] = rng.integers(0, 256, size=(int(diamond_mask().sum()), 3))
+        floor = save(self.dir / "floor_64x32.png", noisy)
+        prop = save(self.dir / "prop_64x32.png", noisy)
+        manifest = {
+            "assets": {
+                "floor": {"kind": "floor_atlas", "output": {"path": "floor_64x32.png", "w": 64, "h": 32}},
+                "prop": {"kind": "prop", "output": {"path": "prop_64x32.png", "w": 64, "h": 32}},
+            }
+        }
+        by_path = {}
+        report = audit_paths([floor, prop], manifest=manifest)
+        for f in report.findings:
+            by_path.setdefault(Path(f.path).name, set()).add(f.code)
+        self.assertNotIn("ORFAOS", by_path["floor_64x32.png"])
+        self.assertIn("ORFAOS", by_path["prop_64x32.png"])
+
 
 class GeometryAndNameTests(unittest.TestCase):
     def setUp(self):

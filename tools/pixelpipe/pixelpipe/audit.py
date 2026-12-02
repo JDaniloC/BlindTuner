@@ -2,8 +2,8 @@
 
 `audit_png` olha um arquivo; `audit_paths` junta vários, cruza com o manifest (gate de release)
 e, com `baseline`, só reprova regressão (mais alfa parcial, mais cores, contorno perdido) ou
-arquivo fora do baseline. Os limiares `OUTLINE_MIN_FRACTION` e `ORPHANS_MAX_PER_100PX` são
-iniciais: serão calibrados na revisão do dono (C1).
+arquivo fora do baseline. `OUTLINE_MIN_FRACTION` e `ORPHANS_MAX_PER_100PX` foram aprovados no C1;
+o limite de órfãos vale só para personagens e adereços (ladrilhos e atlas de piso são isentos).
 """
 
 import math
@@ -25,6 +25,7 @@ OUTLINE_MIN_FRACTION = 0.90  # fração mínima dos pixels de borda que são `#1
 ORPHANS_MAX_PER_100PX = 3.0  # órfãos (opaco sem vizinho-8 da mesma cor) por 100 pixels opacos
 HALO_MIN_LSTAR = 70.0  # pixel de borda (fora o contorno) claro assim ...
 HALO_MIN_GAP = 15.0  # ... e mais claro que a mediana da figura em ao menos isto é halo
+ORPHAN_EXEMPT_KINDS = ("tile",)  # veio de madeira do piso gera pixels isolados por natureza; o limite vale para personagens e adereços
 KINDS = ("static", "strip", "tile", "character")
 KIND_OF_RECIPE = {"character_sheet": "character", "floor_atlas": "tile", "prop": "static"}
 LEGIBILITY_PATH = Path(__file__).with_name("legibility.json")
@@ -109,7 +110,7 @@ def _name_size(path: Path) -> tuple[int, int] | None:
     return (int(found[-1][0]), int(found[-1][1])) if found else None
 
 
-def _check_alpha_halo_palette(rgba, palette, add) -> None:
+def _check_alpha_halo_palette(rgba, palette, add, kind="static") -> None:
     alpha = rgba[..., 3]
     solid = alpha > 0
     semi = int(((alpha > 0) & (alpha < 255)).sum())
@@ -137,6 +138,8 @@ def _check_alpha_halo_palette(rgba, palette, add) -> None:
     fraction = outline_fraction(rgba)
     if fraction < OUTLINE_MIN_FRACTION:
         add("SEM_CONTORNO", "warn", f"só {fraction:.0%} da borda tem o contorno #1A120C (mínimo {OUTLINE_MIN_FRACTION:.0%})")
+    if kind in ORPHAN_EXEMPT_KINDS:
+        return
     orphans = int(_orphans(_pack(rgb), solid).sum())
     rate = orphans / int(solid.sum()) * 100
     if rate > ORPHANS_MAX_PER_100PX:
@@ -264,7 +267,7 @@ def audit_png(path: Path, *, palette: Palette | None = None, entry: dict | None 
     def add(code: str, severity: str, message: str) -> None:
         findings.append(Finding(path.as_posix(), code, severity, message))
 
-    _check_alpha_halo_palette(rgba, palette, add)
+    _check_alpha_halo_palette(rgba, palette, add, kind)
     _check_name_size(path, rgba, kind, entry, add)
     if kind == "tile":
         _check_tile_geometry(rgba, entry, add)
