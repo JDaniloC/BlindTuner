@@ -128,5 +128,6 @@ def run_batch(batch: dict, ctx: RunContext) -> BatchReport:
             message = str(err) if isinstance(err, PixelpipeError) else f"{type(err).__name__}: {err}{hint}"
             reports[item_id] = ItemReport("error", _error_code(err), message)
     if changed:
+        manifest["palette"] = new_manifest(ctx.palette)["palette"]  # paleta recém-congelada ou trocada: o bloco de topo acompanha a deste run
         save_manifest(manifest, manifest_path)
     return BatchReport(reports)

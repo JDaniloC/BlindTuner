@@ -1,3 +1,4 @@
+import dataclasses
 import json
 import platform
 import shutil
@@ -188,6 +189,16 @@ class RunBatchTests(BatchBase):
         manifest = self.manifest()
         self.assertEqual(sorted(manifest["assets"]), ["desk", "desk2"])
         self.assertEqual(manifest["palette"]["sha256"], PALETTE.sha256())
+
+    def test_rerun_with_new_palette_refreshes_manifest_palette(self):
+        run_batch(self.batch(_prop("desk", self.good)), self.ctx)
+        self.assertEqual(self.manifest()["palette"]["status"], PALETTE.status)
+        frozen = dataclasses.replace(PALETTE, status="frozen", colors=(*PALETTE.colors, "#123456"), derivation={})
+        ctx = dataclasses.replace(self.ctx, palette=frozen)
+        run_batch(self.batch(_prop("desk", self.good)), ctx)
+        palette = self.manifest()["palette"]
+        self.assertEqual((palette["status"], palette["sha256"]), ("frozen", frozen.sha256()))
+        self.assertEqual(palette["colors"], list(frozen.colors))
 
     def test_entry_records_sources_hash_params_and_tool_versions(self):
         run_batch(self.batch(_prop("desk", self.good)), self.ctx)
