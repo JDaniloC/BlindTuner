@@ -45,7 +45,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     pal = ctx.palette
     manifest = load_or_new_manifest(ctx)
     if "output" in item:
-        safe_output_path(ctx.out_dir, item["output"], manifest)  # caminho inseguro falha antes de ler qualquer imagem
+        safe_output_path(ctx.out_dir, item["output"], manifest, asset_id=item["id"])  # caminho inseguro falha antes de ler qualquer imagem
     src = ctx.root / item["src"]
     ing = ingest_image(src, item, free_search=True)
     warnings: list[Warn] = list(ing.warnings)
@@ -86,7 +86,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     inner[window, 3] = 255
 
     rel = item.get("output", f"furniture/{item['id']}_{width}x{height}.png")
-    target = safe_output_path(ctx.out_dir, rel, manifest)  # antes de qualquer escrita
+    target = safe_output_path(ctx.out_dir, rel, manifest, asset_id=item["id"])  # antes de qualquer escrita
     target.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgba, "RGBA").save(target, format="PNG")
 

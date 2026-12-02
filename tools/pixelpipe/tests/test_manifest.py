@@ -185,6 +185,26 @@ class ManifestTests(unittest.TestCase):
             self.assertEqual(safe_output_path(root, "sub/new.png", m), (root / "sub" / "new.png").resolve())
             self.assertFalse((root / "sub").exists())  # so valida: nao cria nada
 
+    def test_safe_output_path_refuses_a_path_listed_under_another_asset_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "pipeline"
+            (root / "tilemap").mkdir(parents=True)
+            m = new_manifest(_palette())
+            merge_entry(m, "arthur_idle", _entry())  # dono de arthur_idle.png
+            (root / "arthur_idle.png").write_bytes(b"aprovado")
+            for spelling in ("arthur_idle.png", "./arthur_idle.png", "tilemap/../arthur_idle.png", "tilemap\\..\\arthur_idle.png"):
+                with self.subTest(spelling=spelling):
+                    with self.assertRaises(CaminhoProibido) as err:
+                        safe_output_path(root, spelling, m, asset_id="outro_id")
+                    self.assertIn("arthur_idle", str(err.exception))
+                    self.assertTrue(err.exception.hint)
+                    self.assertEqual(safe_output_path(root, spelling, m, asset_id="arthur_idle"), (root / "arthur_idle.png").resolve())
+            self.assertEqual(safe_output_path(root, "arthur_idle.png", m), (root / "arthur_idle.png").resolve())  # sem id: comportamento antigo
+            (root / "arthur_idle.png").unlink()  # o dono é o manifest, não o arquivo: apagar o PNG não libera o caminho
+            with self.assertRaises(CaminhoProibido):
+                safe_output_path(root, "arthur_idle.png", m, asset_id="outro_id")
+            self.assertEqual(safe_output_path(root, "tilemap/livre.png", m, asset_id="outro_id"), (root / "tilemap" / "livre.png").resolve())
+
     def test_validate_manifest_reports_missing_file_and_size_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

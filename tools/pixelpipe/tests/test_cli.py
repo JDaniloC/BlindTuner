@@ -289,6 +289,18 @@ class PromptsCliTests(CliBase):
                 self.assertTrue((out / "requests.json").is_file() and (out / "wardrobe.md").is_file())
                 self.assertIn("wardrobe.md", text)
 
+    def test_cli_prompts_default_dir_needs_a_batch_name_that_is_one_path_component(self):
+        request = {"id": "wardrobe", "kind": "prop", "subject": "wardrobe", "refs": []}
+        (self.root / "tools" / "pixelpipe").mkdir(parents=True)
+        for name in ("..", "a/b"):
+            with self.subTest(name):
+                src = self.root / "x.json"
+                src.write_text(json.dumps({"batch": name, "requests": [request]}), encoding="utf-8")
+                code, _, err = run_cli("prompts", src, "--root", self.root)
+                self.assertEqual(code, 2)
+                self.assertIn("batch", err)
+        self.assertFalse((self.root / "art_in").exists())
+
     def test_cli_prompts_rejects_file_without_requests(self):
         src = self.root / "x.json"
         src.write_text(json.dumps({"batch": "lote01"}), encoding="utf-8")

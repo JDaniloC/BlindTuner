@@ -10,7 +10,7 @@ from pathlib import Path
 
 from pixelpipe.errors import CaminhoProibido, PixelpipeError
 from pixelpipe.io_utils import read_json
-from pixelpipe.manifest import load_manifest, merge_entry, new_manifest, safe_output_path, save_manifest
+from pixelpipe.manifest import load_manifest, merge_entry, new_manifest, output_key, safe_output_path, save_manifest
 from pixelpipe.recipes import RECIPES, RunContext
 from pixelpipe.recipes.common import GRID_FALLBACKS
 
@@ -45,6 +45,9 @@ def _problems(data) -> list[str]:
     for key in ("batch", "palette"):
         if not isinstance(data.get(key), str) or not data[key].strip():
             problems.append(f"campo {key!r} ausente ou vazio (texto)")
+    name = data.get("batch")
+    if isinstance(name, str) and name.strip() and not ID_PATTERN.fullmatch(name):  # vira art_work/<lote> e art_in/<lote>: um só componente de caminho
+        problems.append(f"campo 'batch' deve ser texto com letras, dígitos, '_' ou '-' (vira nome de pasta); recebido {name!r}")
     items = data.get("items")
     if not isinstance(items, list) or not items:
         problems.append("campo 'items' deve ser uma lista com pelo menos um item")
@@ -62,7 +65,8 @@ def _problems(data) -> list[str]:
             problems.append(f"{where}: id duplicado")
         else:
             seen.add(item_id)
-        if item.get("recipe") not in RECIPES:
+        recipe = item.get("recipe")
+        if not isinstance(recipe, str) or recipe not in RECIPES:
             problems.append(f"{where}: receita {item.get('recipe')!r} desconhecida; receitas: {', '.join(sorted(RECIPES))}")
         if item.get("grid_fallback", "none") not in GRID_FALLBACKS:
             problems.append(f"{where}: grid_fallback {item.get('grid_fallback')!r} inválido; use um de {', '.join(GRID_FALLBACKS)}")
@@ -90,19 +94,25 @@ def _error_code(err: Exception) -> str:
     return "ITEM_INVALIDO"
 
 
+def _claimed(ctx: RunContext, rel, claimed: set[str]) -> bool:
+    """True se `rel` (em qualquer grafia equivalente: `./x`, `a/../x`, barra invertida) já é saída de outro item do lote."""
+    key = output_key(ctx.out_dir, rel)
+    return key is not None and key in claimed
+
+
 def _run_item(item: dict, ctx: RunContext, manifest: dict, claimed: set[str]) -> ItemReport:
     declared = item.get("output")
-    if isinstance(declared, str) and declared.replace("\\", "/") in claimed:  # antes de a receita sobrescrever o arquivo do outro
+    if _claimed(ctx, declared, claimed):  # antes de a receita sobrescrever o arquivo do outro
         raise CaminhoProibido(f"{declared!r} já é saída de outro item deste lote", hint="cada item precisa de um caminho de saída próprio")
     result = RECIPES[item["recipe"]](item, ctx)
     for entry_id, entry in result.entries.items():
         rel = (entry.get("output") or {}).get("path", "")
-        safe_output_path(ctx.out_dir, rel, {"assets": {entry_id: entry}})  # a mesma checagem das receitas, agora sobre a entrada
-        if rel in claimed:
+        safe_output_path(ctx.out_dir, rel, {"assets": {entry_id: entry}}, asset_id=entry_id)  # a mesma checagem das receitas, agora sobre a entrada
+        if _claimed(ctx, rel, claimed):
             raise CaminhoProibido(f"{rel!r} já é saída de outro item deste lote", hint="cada item precisa de um caminho de saída próprio")
     for entry_id, entry in result.entries.items():
         merge_entry(manifest, entry_id, entry)
-        claimed.add(entry["output"]["path"])
+        claimed.add(output_key(ctx.out_dir, entry["output"]["path"]))
     files = [Path(f).resolve().relative_to(Path(ctx.out_dir).resolve()).as_posix() for f in result.files]
     return ItemReport("ok", None, "ok", [f"{w.code}: {w.message}" for w in result.warnings], files)
 

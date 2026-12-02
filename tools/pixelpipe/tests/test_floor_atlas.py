@@ -360,6 +360,20 @@ class RecipeSyntheticTests(unittest.TestCase):
             floor_atlas.run(dict(item, output="tilemap/alheio.png"), self.ctx)
         self.assertEqual(foreign.read_bytes(), b"nao e do pipeline")
 
+    def test_another_id_cannot_overwrite_the_default_atlas_of_a_listed_asset(self):
+        manifest_path = self.ctx.out_dir / "manifest.json"
+        manifest = new_manifest(self.palette)
+        merge_entry(manifest, "floor_wood", self.entry)  # o atlas padrão pertence a floor_wood
+        save_manifest(manifest, manifest_path)
+        self.addCleanup(manifest_path.unlink)
+        before = self.path.read_bytes()
+        intruder = {k: v for k, v in self.item.items() if k != "output"} | {"id": "floor_outro"}  # sem `output`: cai no caminho padrão fixo
+        with self.assertRaises(CaminhoProibido) as err:
+            floor_atlas.run(intruder, self.ctx)
+        self.assertIn("floor_wood", str(err.exception))
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(floor_atlas.run(self.item, self.ctx).entries["floor_wood"], self.entry)  # o dono pode refazer
+
     def test_furniture_tile_listed_as_clean_is_rejected_by_qa(self):
         item = dict(self.item, id="floor_mov", sources=["cena_a", "cena_mov"], output="tilemap/floor_mov.png")
         result = floor_atlas.run(item, self.ctx)

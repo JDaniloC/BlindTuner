@@ -15,7 +15,7 @@ from PIL import Image
 
 from pixelpipe.audit import audit_paths, make_baseline
 from pixelpipe.background import estimate_bg, keyout
-from pixelpipe.batch import load_batch, run_batch
+from pixelpipe.batch import ID_PATTERN, load_batch, run_batch
 from pixelpipe.check_raw import DEFAULT_VIEWS, KINDS, check_raw
 from pixelpipe.contact_sheet import render_contact_sheet
 from pixelpipe.errors import FundoNaoPlano, GradeNaoDetectada, PixelpipeError
@@ -357,7 +357,13 @@ def cmd_prompts(args) -> int:
     data = read_json(_input_path(args.requests))
     if not isinstance(data, dict) or "requests" not in data:
         raise UsageError(f"{args.requests}: esperado um objeto com a chave 'requests' (arquivo de pedidos ou batch spec completo)")
-    out = Path(args.out) if args.out else _root(args) / "art_in" / str(data.get("batch", "lote")) / "prompts"
+    if args.out:
+        out = Path(args.out)
+    else:
+        name = data.get("batch", "lote")
+        if not isinstance(name, str) or not ID_PATTERN.fullmatch(name):  # vira art_in/<lote>/prompts: um só componente de caminho
+            raise UsageError(f"campo 'batch' deve ser texto com letras, dígitos, '_' ou '-' (vira nome de pasta); recebido {name!r}")
+        out = _root(args) / "art_in" / name / "prompts"
     for path in write_prompt_pack(data, out):
         print(path.as_posix())
     return 0

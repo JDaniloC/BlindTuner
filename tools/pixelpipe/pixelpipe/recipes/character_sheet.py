@@ -124,7 +124,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     height, width = rgba.shape[:2]
 
     rel = item.get("output", f"character/{item['id']}_idle_{width}x{height}.png")
-    target = safe_output_path(ctx.out_dir, rel, load_or_new_manifest(ctx))  # antes de qualquer escrita
+    target = safe_output_path(ctx.out_dir, rel, load_or_new_manifest(ctx), asset_id=item["id"])  # antes de qualquer escrita
     target.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgba, "RGBA").save(target, format="PNG")
 

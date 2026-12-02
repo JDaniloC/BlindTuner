@@ -151,6 +151,36 @@ class RunBatchTests(BatchBase):
         self.assertEqual((report.items["b"].status, report.items["b"].code), ("error", "CAMINHO_PROIBIDO"))
         self.assertEqual(list(self.manifest()["assets"]), ["a"])
 
+    def test_equivalent_spellings_of_the_same_output_collide_within_a_batch(self):
+        for n, (label, first, second) in enumerate(
+            (
+                ("./", "furniture/x.png", "./furniture/x.png"),
+                ("barra invertida", "furniture/y.png", "furniture\\y.png"),
+                ("..", "furniture/z.png", "furniture/sub/../z.png"),
+            )
+        ):
+            with self.subTest(label):
+                report = run_batch(self.batch(_prop(f"first{n}", self.good, output=first), _prop(f"second{n}", self.good, output=second)), self.ctx)
+                self.assertEqual(report.items[f"first{n}"].status, "ok")
+                self.assertEqual((report.items[f"second{n}"].status, report.items[f"second{n}"].code), ("error", "CAMINHO_PROIBIDO"))
+        self.assertEqual(sorted(self.manifest()["assets"]), ["first0", "first1", "first2"])
+
+    def test_another_asset_id_cannot_overwrite_an_approved_output_in_a_later_batch(self):
+        run_batch(self.batch(_prop("desk", self.good, output="furniture/shared.png")), self.ctx)
+        shared = self.ctx.out_dir / "furniture" / "shared.png"
+        manifest = self.manifest()
+        manifest["assets"]["desk"].update(status="approved", waiver=dict(WAIVER))
+        (self.ctx.out_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        before = shared.read_bytes()
+        other = self.save(make_ai_render(SPRITE, period=(COARSE, COARSE), seed=4), "desk2.png")
+        report = run_batch(self.batch(_prop("intruder", other, output="furniture/shared.png", target={"height_px": 20})), self.ctx)
+        self.assertEqual((report.items["intruder"].status, report.items["intruder"].code), ("error", "CAMINHO_PROIBIDO"))
+        self.assertEqual(shared.read_bytes(), before)  # nada foi escrito
+        self.assertEqual(sorted(self.manifest()["assets"]), ["desk"])
+        self.assertEqual(self.manifest()["assets"]["desk"]["status"], "approved")
+        again = run_batch(self.batch(_prop("desk", self.good, output="furniture/shared.png")), self.ctx)  # o mesmo id pode refazer
+        self.assertTrue(again.ok)
+
     def test_rerun_changed_art_resets_approved(self):
         item = _prop("desk", self.good, output="furniture/desk.png")
         run_batch(self.batch(item), self.ctx)
@@ -256,6 +286,28 @@ class LoadBatchTests(unittest.TestCase):
                 load_batch(self.write(tmp, dup))
             self.assertIn("arthur", str(err.exception))
             self.assertIn("duplicado", str(err.exception))
+
+    def test_load_batch_rejects_batch_names_that_are_not_a_single_path_component(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("..", "a/b", "a\\b", ".", "lote 01", "/abs", "-x"):
+                with self.subTest(name):
+                    data = self.valid()
+                    data["batch"] = name
+                    with self.assertRaises(ValueError) as err:
+                        load_batch(self.write(tmp, data))
+                    self.assertIn("'batch'", str(err.exception))
+            self.assertEqual(load_batch(self.write(tmp, self.valid()))["batch"], "lote01")
+
+    def test_load_batch_rejects_unhashable_recipe_with_a_clear_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for value in (["prop"], {"a": 1}, 7, None):
+                with self.subTest(value=value):
+                    data = self.valid()
+                    data["items"][2]["recipe"] = value
+                    with self.assertRaises(ValueError) as err:
+                        load_batch(self.write(tmp, data))
+                    self.assertIn("receita", str(err.exception))
+                    self.assertIn("armchair_cozy", str(err.exception))
 
     def test_load_batch_rejects_bad_structure_fallback_and_ids(self):
         with tempfile.TemporaryDirectory() as tmp:

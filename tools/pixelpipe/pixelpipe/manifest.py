@@ -5,7 +5,8 @@ O manifest embute as cores da paleta (o teste do Godot as lê daqui, sem depende
 """
 
 import copy
-from pathlib import Path, PurePosixPath
+import os
+from pathlib import Path
 
 from PIL import Image
 
@@ -110,10 +111,6 @@ def release_blockers(m: dict) -> list[str]:
     return blockers
 
 
-def _normalize(rel: str) -> PurePosixPath:
-    return PurePosixPath(rel.replace("\\", "/"))
-
-
 def _inside(root: Path, rel: str) -> Path | None:
     """`root/rel` resolvido, ou None se `rel` é vazio, absoluto, com unidade ou escapa de `root`."""
     if not rel or rel.startswith(("/", "\\")) or Path(rel).is_absolute() or Path(rel).drive:
@@ -127,11 +124,18 @@ def _inside(root: Path, rel: str) -> Path | None:
     return None if target == base else target
 
 
-def safe_output_path(root: Path, rel: str, m: dict) -> Path:
+def output_key(root: Path, rel: str) -> str | None:
+    """Chave canônica de um caminho de saída (`./x`, `a/../x` e `x` coincidem, com `/` ou barra invertida; sem caixa no Windows); None se inseguro."""
+    target = _inside(root, rel.replace("\\", "/")) if isinstance(rel, str) else None
+    return None if target is None else os.path.normcase(str(target))
+
+
+def safe_output_path(root: Path, rel: str, m: dict, asset_id: str | None = None) -> Path:
     """Caminho de saída validado, sem criar nada. Chamar ANTES de qualquer escrita.
 
-    `CaminhoProibido` se `rel` escapa de `root` (`..`, absoluto) ou se já existe um arquivo ali
-    que não está listado no manifest (nunca sobrescrever o que não é nosso).
+    `CaminhoProibido` se `rel` escapa de `root` (`..`, absoluto), se já existe um arquivo ali que não está
+    listado no manifest (nunca sobrescrever o que não é nosso) ou, com `asset_id`, se o manifest lista o
+    caminho para OUTRO asset (o mesmo id pode refazer a própria saída).
     """
     target = _inside(root, rel)
     if target is None:
@@ -139,8 +143,14 @@ def safe_output_path(root: Path, rel: str, m: dict) -> Path:
             f"caminho de saída fora de {Path(root).name}/: {rel!r}",
             hint="use um caminho relativo dentro da pasta de saída do pipeline",
         )
-    known = {_normalize(e["output"]["path"]) for e in m.get("assets", {}).values() if e.get("output", {}).get("path")}
-    if (target.exists() or target.is_symlink()) and _normalize(rel) not in known:
+    key = output_key(root, rel)
+    owners = sorted(aid for aid, e in m.get("assets", {}).items() if (path := (e.get("output") or {}).get("path")) and output_key(root, path) == key)
+    if asset_id is not None and owners and asset_id not in owners:
+        raise CaminhoProibido(
+            f"{rel!r} é a saída de {', '.join(owners)} no manifest, não de {asset_id!r}",
+            hint="cada asset tem o próprio caminho de saída; dê outro `output` ao item ou remova o asset antigo do manifest de propósito",
+        )
+    if (target.exists() or target.is_symlink()) and not owners:
         raise CaminhoProibido(
             f"{rel!r} já existe e não pertence ao manifest",
             hint="o pipeline não sobrescreve arquivos que não gerou; mude o caminho ou apague o arquivo",

@@ -142,7 +142,7 @@ def prepare(item: dict, ctx: RunContext) -> Prepared:
 
 def _target(item: dict, ctx: RunContext) -> tuple[str, Path]:
     rel = item.get("output", DEFAULT_OUTPUT)
-    return rel, safe_output_path(ctx.out_dir, rel, load_or_new_manifest(ctx))
+    return rel, safe_output_path(ctx.out_dir, rel, load_or_new_manifest(ctx), asset_id=item["id"])
 
 
 def build(item: dict, ctx: RunContext, prepared: Prepared) -> RecipeResult:
