@@ -228,6 +228,9 @@ def _parse_families(specs: list[str]) -> dict[str, list[Path]]:
 
 def cmd_palette_build(args) -> int:
     families = _parse_families(args.family)
+    out = Path(args.out)
+    if out.is_file() and load_palette(out).status == "frozen":
+        raise UsageError(f"{out} já é uma paleta frozen e não é sobrescrita; para mudar as cores, grave uma paleta nova com outro nome (ex.: blindtuner_v2.json)")
     pixels: dict[str, list[np.ndarray]] = {}
     for name, paths in families.items():
         scene = name.lower() in SCENE_FAMILIES
@@ -405,7 +408,7 @@ def _parser() -> argparse.ArgumentParser:
     psub = p.add_subparsers(dest="palette_command", metavar="<ação>", required=True)
     b = psub.add_parser("build", help="deriva a paleta (draft) de famílias de imagens aprovadas")
     b.add_argument("--family", action="append", required=True, metavar="NOME=caminho[,caminho...]", help="família de imagens; repita para várias (peso igual por família)")
-    b.add_argument("--n", type=int, default=64, help="tamanho da paleta (padrão 64)")
+    b.add_argument("--n", type=int, default=80, help="tamanho da paleta (padrão 80, o da blindtuner_v1)")
     b.add_argument("--out", required=True, metavar="paleta.json")
     b.set_defaults(func=cmd_palette_build)
     f = psub.add_parser("freeze", help="marca a paleta como frozen (mesmas cores)")

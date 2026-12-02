@@ -113,7 +113,7 @@ python -m pixelpipe audit ../../godot/assets/sprites/pipeline --manifest ../../g
 ## Paleta
 
 - Ciclo: `draft` → `frozen`. `blindtuner_v1` está **congelada** com **80 cores** = 8 slots de sistema fixos (`outline_espresso`, `background_void`, `hud_cardstock`, `hud_staff_line`, `accent_tactile_cyan`, `accent_acoustic_amber`, `danger_blocked`, `cane_red`) + 72 livres (k-means em Lab, peso igual por família). Qualquer mudança depois de congelar é uma nova paleta, `blindtuner_v2`.
-- Atenção ao tamanho: `palette build --n` e `build_palette` têm padrão **64**, mas `blindtuner_v1` foi construída com `--n 80`. Ao reproduzir a paleta (as famílias de origem, `arthur` e `cenario`, e os parâmetros estão em `derivation` no JSON; o exemplo da tabela de comandos é ilustrativo), passe `--n 80`. O 64 também é o valor usado em alguns testes unitários, e isso é intencional.
+- Tamanho e sobrescrita: `palette build --n` tem padrão **80** (o tamanho da `blindtuner_v1`); só a função `build_palette` mantém 64, valor usado em alguns testes unitários, e isso é intencional. As famílias de origem (`arthur` e `cenario`) e os parâmetros estão em `derivation` no JSON; o exemplo da tabela de comandos é ilustrativo. `palette build` **recusa** (saída 2) gravar sobre uma paleta `frozen`: para mudar as cores, use outro nome, como `blindtuner_v2`.
 - A paleta de quantização nunca contém transparência; o magenta `#FF00FF` é só a cor-chave do pedido e nunca entra na paleta nem no asset.
 
 ## Limitações conhecidas

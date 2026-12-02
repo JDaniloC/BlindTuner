@@ -201,6 +201,25 @@ class PaletteTests(CliBase):
         self.assertEqual(code, 0)
         self.assertIn("já está frozen", text)
 
+    def test_palette_build_refuses_to_overwrite_a_frozen_palette(self):
+        arthur = self.save(self.good, "arthur.png")
+        out = self.root / "p.json"
+        args = ("palette", "build", "--family", f"arthur={self.root / arthur}", "--n", "16", "--out", out)
+        self.assertEqual(run_cli(*args)[0], 0)
+        self.assertEqual(run_cli("palette", "build", *args[2:])[0], 0)  # draft pode ser refeita
+        self.assertEqual(run_cli("palette", "freeze", out)[0], 0)
+        before = out.read_bytes()
+        code, text, err = run_cli(*args)
+        self.assertEqual(code, 2)
+        self.assertIn("frozen", err)
+        self.assertIn("blindtuner_v2", err)  # a dica: outro nome para a nova paleta
+        self.assertEqual(out.read_bytes(), before)
+        self.assertEqual(text, "")
+
+    def test_palette_build_default_size_matches_the_frozen_palette(self):
+        parsed = cli._parser().parse_args(["palette", "build", "--family", "a=x.png", "--out", "p.json"])
+        self.assertEqual(parsed.n, 80)  # blindtuner_v1 foi construída com 80 cores
+
     def test_palette_build_reports_an_image_without_grid_and_writes_nothing(self):
         flat = self.save(no_grid_render(), "blob.png")
         out = self.root / "p.json"
