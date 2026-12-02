@@ -16,7 +16,7 @@ from PIL import Image
 from pixelpipe.audit import audit_paths, make_baseline
 from pixelpipe.background import estimate_bg, keyout
 from pixelpipe.batch import load_batch, run_batch
-from pixelpipe.check_raw import check_raw
+from pixelpipe.check_raw import DEFAULT_VIEWS, KINDS, check_raw
 from pixelpipe.contact_sheet import render_contact_sheet
 from pixelpipe.errors import FundoNaoPlano, GradeNaoDetectada, PixelpipeError
 from pixelpipe.grid import detect_grid
@@ -63,6 +63,16 @@ def _input_path(raw: str) -> Path:
         if root is not None and (root / path).exists():
             return root / path
     return path
+
+
+def _positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"deve ser um inteiro >= 1; recebido {text!r}") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"deve ser um inteiro >= 1; recebido {text!r}")
+    return value
 
 
 def _first_line(text: str) -> str:
@@ -128,7 +138,7 @@ def cmd_probe(args) -> int:
 
 
 def cmd_check_raw(args) -> int:
-    result = check_raw(_input_path(args.image))
+    result = check_raw(_input_path(args.image), kind=args.kind, views=args.views)
     print(result.message)
     return 0 if result.ok else 1
 
@@ -381,6 +391,8 @@ def _parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("check-raw", help="valida uma imagem recém-gerada: responde OK ou REGENERAR: <motivo e instrução>")
     p.add_argument("image", metavar="imagem")
+    p.add_argument("--kind", choices=KINDS, default="character", help="tipo da imagem: character (folha de vistas, padrão), floor (cenário) ou prop (adereço; único que aceita grade fora das classes)")
+    p.add_argument("--views", type=_positive_int, default=DEFAULT_VIEWS, help="com --kind character: figuras esperadas na folha (padrão 4)")
     p.set_defaults(func=cmd_check_raw)
 
     p = sub.add_parser("run", help="executa um batch spec e grava os PNGs e o manifest em godot/assets/sprites/pipeline")

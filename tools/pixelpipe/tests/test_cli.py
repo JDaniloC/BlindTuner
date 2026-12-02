@@ -151,10 +151,20 @@ class ProbeAndCheckRawTests(CliBase):
         self.assertEqual(code, 1)  # a segunda não tem grade
         self.assertIn("ERRO GRADE_NAO_DETECTADA", out)
 
+    def test_check_raw_kind_defaults_to_character_sheet_and_views_is_validated(self):
+        good = self.save(self.good, "desk.png")  # um móvel só: serve como adereço, não como folha de 4 vistas
+        code, out, _ = run_cli("check-raw", self.root / good)
+        self.assertEqual(code, 1)
+        self.assertIn("1 figura", out)
+        code, out, _ = run_cli("check-raw", "--kind", "character", "--views", "1", self.root / good)
+        self.assertEqual((code, out.strip()), (0, "OK"))
+        self.assertEqual(run_cli("check-raw", "--kind", "cenario", self.root / good)[0], 2)
+        self.assertEqual(run_cli("check-raw", "--views", "0", self.root / good)[0], 2)
+
     def test_check_raw_prints_message_and_sets_exit_code(self):
         good = self.save(self.good, "desk.png")
         small = self.save(make_ai_render(SPRITE, period=(COARSE, COARSE), size=(1376, 768)), "small.png")
-        code, out, _ = run_cli("check-raw", self.root / good)
+        code, out, _ = run_cli("check-raw", "--kind", "prop", self.root / good)
         self.assertEqual((code, out.strip()), (0, "OK"))
         code, out, _ = run_cli("check-raw", self.root / small)
         self.assertEqual(code, 1)

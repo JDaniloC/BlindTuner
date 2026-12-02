@@ -6,10 +6,13 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from pixelpipe.check_raw import CheckResult, check_raw
+from pixelpipe.background import estimate_bg, keyout
+from pixelpipe.check_raw import EDGE_MIN_PIXELS, EDGE_PX, CheckResult, check_raw
 from tests.support import COARSE, FINE, corpus_file, legacy_sprite, make_ai_render, no_grid_render
+from tests.test_character_sheet import _sheet_image
 
 SPRITE = legacy_sprite("reading_desk_56x48")
+PROP = {"kind": "prop"}  # as imagens sintéticas com um único móvel são o caso `--kind prop`
 
 
 class CheckRawTests(unittest.TestCase):
@@ -27,8 +30,8 @@ class CheckRawTests(unittest.TestCase):
         img.save(path, compress_level=1)
         return path
 
-    def assertRegenerar(self, path: Path, *needles: str) -> str:
-        result = check_raw(path)
+    def assertRegenerar(self, path: Path, *needles: str, **kwargs) -> str:
+        result = check_raw(path, **kwargs)
         self.assertIsInstance(result, CheckResult)
         self.assertFalse(result.ok)
         self.assertTrue(result.message.startswith("REGENERAR: "), result.message)
@@ -37,7 +40,7 @@ class CheckRawTests(unittest.TestCase):
         return result.message
 
     def test_check_raw_ok_on_good_sheet(self):
-        result = check_raw(self.save(self.good_arr))
+        result = check_raw(self.save(self.good_arr), **PROP)
         self.assertEqual(result, CheckResult(True, "OK"))
 
     def test_check_raw_ok_on_real_arthur_sheet(self):
@@ -59,20 +62,89 @@ class CheckRawTests(unittest.TestCase):
                 other = np.array(make_ai_render(SPRITE, period=(period, period), origin=origin))
                 mixed = coarse.copy()
                 mixed[:, 1376:] = other[:, 1376:]  # esquerda em blocos de 11,5 px, direita em outra escala
-                self.assertRegenerar(self.save(mixed), "uma única escala de pixel")
+                self.assertRegenerar(self.save(mixed), "uma única escala de pixel", views=2)
 
     def test_check_raw_regenerar_on_small_fine_part_in_coarse_figure(self):
         part = np.array(make_ai_render(SPRITE[:24, :28], period=(FINE, FINE), origin=(260, 60)))
         mixed = self.good_arr.copy()
         mixed[:, 1376:] = part[:, 1376:]
-        self.assertRegenerar(self.save(mixed), "uma única escala de pixel")
+        self.assertRegenerar(self.save(mixed), "uma única escala de pixel", views=2)
 
     def test_check_raw_regenerar_when_no_grid_mentions_uniform_square_blocks(self):
-        self.assertRegenerar(self.save(no_grid_render(size=(2752, 1536))), "grade", "blocos de pixel quadrados")
+        self.assertRegenerar(self.save(no_grid_render(size=(2752, 1536))), "grade", "blocos de pixel quadrados", views=1)
 
     def test_check_raw_regenerar_when_subject_is_cut_by_the_edge(self):
         cut = make_ai_render(SPRITE, period=(COARSE, COARSE), origin=(-10, 10))
-        self.assertRegenerar(self.save(cut), "borda", "15%")
+        self.assertRegenerar(self.save(cut), "borda", "15%", **PROP)
+
+    # --- tipo de imagem (--kind) e componentes -------------------------------------------
+
+    def test_check_raw_default_kind_is_character_sheet_with_four_views(self):
+        sheet = self.save(_sheet_image())
+        self.assertEqual(check_raw(sheet), CheckResult(True, "OK"))
+        self.assertEqual(check_raw(sheet, kind="character", views=4), CheckResult(True, "OK"))
+        self.assertRegenerar(sheet, "4 figuras", "3", views=3)  # pediu 3 vistas e há 4: avisa as duas contagens
+        self.assertRegenerar(sheet, "1 figura", **PROP)
+
+    def test_check_raw_character_sheet_with_a_missing_view_is_regenerar(self):
+        arr = np.array(_sheet_image())
+        arr[:, 1500:] = arr[0, 0]  # apaga a 3a e a 4a vista (fundo chapado)
+        self.assertRegenerar(self.save(arr), "2 figuras", "4 vistas")
+
+    def test_check_raw_off_class_grid_is_regenerar_unless_kind_is_prop(self):
+        off_class = self.save(make_ai_render(SPRITE, period=(9.1, 9.1), origin=(40, 30)))
+        for kind in ("character", "floor"):
+            with self.subTest(kind=kind):
+                message = self.assertRegenerar(off_class, "fora das classes conhecidas", "240 ou 480 colunas", "--kind prop", "uniformes e quadrados", kind=kind, views=1)
+                self.assertIn("blocos de pixel uniformes e quadrados", message)
+        self.assertEqual(check_raw(off_class, kind="prop"), CheckResult(True, "OK"))
+
+    def test_check_raw_prop_with_two_subjects_is_regenerar(self):
+        two = np.zeros((48, 130, 4), dtype=np.uint8)
+        two[:, :56], two[:, 70:126] = SPRITE, SPRITE
+        path = self.save(make_ai_render(two, period=(COARSE, COARSE), origin=(20, 10)))
+        self.assertRegenerar(path, "2 figuras", "único sujeito", **PROP)
+
+    def test_check_raw_prop_ignores_specks_below_five_percent_of_the_subject(self):
+        arr = self.good_arr.copy()
+        arr[1400:1412, 2500:2512] = (250, 250, 20)  # 12x12 px de sujeira solta
+        self.assertEqual(check_raw(self.save(arr), **PROP), CheckResult(True, "OK"))
+
+    def test_check_raw_tiny_blob_is_not_a_subject(self):
+        arr = np.empty((1536, 2752, 3), dtype=np.uint8)
+        arr[:] = (255, 0, 255)
+        arr[760:768, 1370:1378] = (40, 160, 60)  # um bloco de 8x8 px: dava para passar como sujeito
+        for kind in ("character", "prop"):
+            with self.subTest(kind=kind):
+                self.assertRegenerar(self.save(arr), "pequeno demais", kind=kind, views=1)
+
+    def test_check_raw_small_subject_below_two_percent_of_the_frame_is_regenerar(self):
+        small = make_ai_render(SPRITE[:20, :24], period=(COARSE, COARSE), origin=(100, 50))
+        self.assertRegenerar(self.save(small), "pequeno demais", **PROP)
+
+    def test_check_raw_figure_clipped_by_one_pixel_is_regenerar_even_with_few_contact_pixels(self):
+        sprite = np.zeros((84, 60, 4), dtype=np.uint8)
+        sprite[4:] = (120, 80, 50, 255)  # corpo
+        sprite[:4, 29] = (230, 180, 150, 255)  # antena de 1 bloco (~6 px) de largura no topo
+        clipped = make_ai_render(sprite, period=(FINE, FINE), phase=(0.0, 1.0), origin=(200, 0))  # o topo cai na linha 1 da imagem
+        arr = np.array(clipped)
+        contact = int(keyout(arr, estimate_bg(arr)).alpha[:EDGE_PX].sum())
+        self.assertGreater(contact, 0)
+        self.assertLess(contact, EDGE_MIN_PIXELS)  # abaixo da tolerância antiga de 20 px: antes passava
+        self.assertRegenerar(self.save(clipped), "borda", "15%", **PROP)
+
+    def test_check_raw_floor_kind_skips_component_checks(self):
+        two = np.zeros((48, 130, 4), dtype=np.uint8)
+        two[:, :56], two[:, 70:126] = SPRITE, SPRITE
+        path = self.save(make_ai_render(two, period=(COARSE, COARSE), origin=(20, 10)))
+        self.assertEqual(check_raw(path, kind="floor"), CheckResult(True, "OK"))
+
+    def test_check_raw_rejects_unknown_kind_and_views(self):
+        path = self.save(self.good_arr)
+        with self.assertRaises(ValueError):
+            check_raw(path, kind="cenario")
+        with self.assertRaises(ValueError):
+            check_raw(path, views=0)
 
     def test_check_raw_regenerar_on_real_transparency(self):
         rgba = np.dstack([self.good_arr, np.full(self.good_arr.shape[:2], 255, dtype=np.uint8)])

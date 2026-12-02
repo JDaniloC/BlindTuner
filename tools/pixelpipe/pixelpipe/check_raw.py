@@ -5,13 +5,19 @@
 porque quem lê a resposta é o agente (ou o dono) e não deve precisar decifrar um código.
 
 Ordem das checagens (a primeira que falha responde): arquivo legível e sem transparência,
-resolução >= 2K, fundo plano, sujeito presente e inteiro, grade medível, uma única escala de pixel.
+resolução >= 2K, fundo plano, sujeito presente, com a contagem certa de figuras, grande o bastante
+e inteiro, grade medível, uma única escala de pixel.
+
+O tipo da imagem (`kind`) decide o rigor: `character` (folha de vistas, padrão) e `floor` (cenário) só
+passam se a grade bate com as classes do projeto (240 ou 480 colunas), porque as receitas
+`character_sheet` e `floor_atlas` não têm busca livre; só `prop` (adereço) aceita a grade livre.
 """
 
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage as ndi
 
 from pixelpipe.background import estimate_bg, keyout
 from pixelpipe.errors import FundoNaoPlano, GradeNaoDetectada, ResolucaoInsuficiente
@@ -26,6 +32,10 @@ from pixelpipe.grid import (
 )
 from pixelpipe.io_utils import load_rgb
 
+KINDS = ("character", "floor", "prop")
+DEFAULT_VIEWS = 4  # vistas de uma folha de personagem
+SIGNIFICANT_FRACTION = 0.05  # componente com menos de 5% da maior é sujeira solta, não figura
+MIN_SUBJECT_FRACTION = 0.02  # caixa do sujeito abaixo de 2% da imagem: pequeno demais para medir a grade
 MIN_LONG_SIDE = 2000  # "2K": lado maior >= 2000 px (os geradores entregam 2048 ou 2752)
 EDGE_PX = 2  # faixa da borda da imagem onde o sujeito não pode tocar
 EDGE_MIN_PIXELS = 20  # pixels de sujeito na faixa para contar como "tocando" (ruído isolado não conta)
@@ -62,6 +72,26 @@ def _subject_box(alpha: np.ndarray) -> tuple[int, int, int, int] | None:
 def _touches_edge(alpha: np.ndarray) -> bool:
     edge = int(alpha[:EDGE_PX].sum() + alpha[-EDGE_PX:].sum() + alpha[:, :EDGE_PX].sum() + alpha[:, -EDGE_PX:].sum())
     return edge >= EDGE_MIN_PIXELS
+
+
+def _plural(n: int, word: str) -> str:
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
+def _figures(alpha: np.ndarray) -> tuple[np.ndarray, list[int]]:
+    """Rótulos (8-conexos) do keyout e os rótulos das figuras: área >= 5% da maior componente."""
+    labels, count = ndi.label(alpha, structure=np.ones((3, 3), dtype=bool))
+    if count == 0:
+        return labels, []
+    areas = np.bincount(labels.ravel(), minlength=count + 1)
+    areas[0] = 0
+    return labels, [int(i) for i in np.flatnonzero(areas >= SIGNIFICANT_FRACTION * areas.max())]
+
+
+def _border_hit(labels: np.ndarray, figures: list[int]) -> bool:
+    """True se alguma figura tem ao menos um pixel na faixa de `EDGE_PX` da borda (qualquer corte conta)."""
+    band = np.concatenate([labels[:EDGE_PX].ravel(), labels[-EDGE_PX:].ravel(), labels[:, :EDGE_PX].ravel(), labels[:, -EDGE_PX:].ravel()])
+    return bool(np.isin(band, figures).any())
 
 
 def _window_ratios(maps, axis: int, box: tuple[int, int, int, int], b: float, phase: float):
@@ -114,8 +144,16 @@ def has_mixed_scales(rgb: np.ndarray, box: tuple[int, int, int, int], grid: Grid
     return False
 
 
-def check_raw(path: Path) -> CheckResult:
-    """Valida uma imagem bruta; `FileNotFoundError` se o arquivo não existe (não é caso de regerar)."""
+def check_raw(path: Path, kind: str = "character", views: int = DEFAULT_VIEWS) -> CheckResult:
+    """Valida uma imagem bruta; `FileNotFoundError` se o arquivo não existe (não é caso de regerar).
+
+    `kind`: `character` (folha com `views` figuras), `floor` (cenário: sem checagem de componentes) ou
+    `prop` (uma figura; única que aceita grade fora das classes do projeto).
+    """
+    if kind not in KINDS:
+        raise ValueError(f"kind deve ser um de {KINDS}; recebido {kind!r}")
+    if isinstance(views, bool) or not isinstance(views, int) or views < 1:
+        raise ValueError(f"views deve ser um inteiro >= 1; recebido {views!r}")
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(f"arquivo não encontrado: {path}")
@@ -150,13 +188,40 @@ def check_raw(path: Path) -> CheckResult:
         )
 
     alpha = keyout(rgb, bg).alpha
-    box = _subject_box(alpha)
+    if kind == "floor":
+        box = _subject_box(alpha)
+    else:
+        labels, figures = _figures(alpha)
+        box = None
+        if figures:
+            keep = np.isin(labels, figures)
+            rows, cols = np.flatnonzero(keep.any(axis=1)), np.flatnonzero(keep.any(axis=0))
+            box = (int(cols[0]), int(rows[0]), int(cols[-1]) + 1, int(rows[-1]) + 1)
     if box is None:
         return _regen(
             "não achei nenhum sujeito (a imagem é só fundo)",
             "Gere de novo com um único sujeito, centrado, sobre fundo magenta #FF00FF chapado",
         )
-    if _touches_edge(alpha):
+    if kind != "floor":
+        expected = views if kind == "character" else 1
+        if len(figures) != expected:
+            what = "na folha" if kind == "character" else "na imagem"
+            ask = (
+                f"Gere de novo com exatamente {_plural(expected, 'vista')} do personagem, separadas entre si e sem objeto extra, sobre fundo magenta #FF00FF chapado"
+                if kind == "character"
+                else "Gere de novo com um único sujeito, centrado, sem segundo objeto, sombra projetada nem sujeira solta, sobre fundo magenta #FF00FF chapado"
+            )
+            return _regen(f"achei {_plural(len(figures), 'figura')} {what}, mas o esperado é {_plural(expected, 'figura')}", ask)
+        fraction = (box[2] - box[0]) * (box[3] - box[1]) / (width * height)
+        if fraction < MIN_SUBJECT_FRACTION:
+            return _regen(
+                f"o sujeito é pequeno demais (ocupa {fraction:.1%} da imagem; mínimo {MIN_SUBJECT_FRACTION:.0%})",
+                "Gere de novo com o sujeito grande, ocupando boa parte do quadro, sobre fundo magenta #FF00FF chapado",
+            )
+        touches = _border_hit(labels, figures)
+    else:
+        touches = _touches_edge(alpha)
+    if touches:
         return _regen(
             "o sujeito toca a borda da imagem (pode estar cortado)",
             "Gere de novo com o sujeito inteiro, único e centrado, com margem de pelo menos 15% em todos os lados",
@@ -166,7 +231,13 @@ def check_raw(path: Path) -> CheckResult:
         try:
             grid = detect_grid(rgb, source=path.name)
         except GradeNaoDetectada:
-            grid = detect_grid(rgb, classes=[], region=box, source=path.name)
+            free = detect_grid(rgb, classes=[], region=box, source=path.name)
+            if kind != "prop":
+                return _regen(
+                    "grade fora das classes conhecidas (240 ou 480 colunas) — só serve para adereços (--kind prop)",
+                    "Regenerar com blocos de pixel uniformes e quadrados, em 2K, na grade do projeto",
+                )
+            grid = free
     except ResolucaoInsuficiente as err:
         return _regen(
             f"o bloco de pixel mede {min(err.details.get('b_x', 0.0), err.details.get('b_y', 0.0)):.1f} px (mínimo {MIN_BLOCK_PX:g} px)",

@@ -12,7 +12,7 @@ O pipeline fica em `tools/pixelpipe`. Rode tudo a partir dessa pasta e use `pyth
 1. **Pedidos.** O lote vem de um `requests.json` (pacote em `art_in/<lote>/prompts/`, com um `.md` por pedido). Para gerar o pacote: `python -m pixelpipe prompts <requests.json>`.
 2. **Gerar** cada imagem com as regras abaixo. O modelo de prompt está em `references/prompt-template.md`.
 3. **Copiar** a imagem de `~/.gemini/antigravity/brain/<conversa>/` para `art_in/<lote>/raw/<id>.<ext>`. Nunca aponte o lote para o arquivo dentro de `brain/`.
-4. **Validar** com `python -m pixelpipe check-raw art_in/<lote>/raw/<id>.<ext>`. Resposta `OK` segue; resposta `REGENERAR: ...` significa gerar de novo seguindo a instrução do motivo (não edite a imagem à mão).
+4. **Validar** com `python -m pixelpipe check-raw art_in/<lote>/raw/<id>.<ext>`. Resposta `OK` segue; resposta `REGENERAR: ...` significa gerar de novo seguindo a instrução do motivo (não edite a imagem à mão). Informe o tipo com `--kind character` (padrão: folha de 4 vistas, `--views N` ajusta), `--kind floor` (cenário) ou `--kind prop` (adereço, único que aceita grade fora de 240/480 colunas).
 5. **Executar o lote** (`run`) com `python -m pixelpipe run <batch.json>`, só depois de todas as imagens passarem no `check-raw`. A saída vai para `godot/assets/sprites/pipeline/` (nunca direto em `godot/assets/sprites`).
 6. **Folha de revisão:** `python -m pixelpipe contact-sheet --out <folha.png> <manifest.json>`. Entregue o caminho da folha ao dono.
 7. **Aprovação é do dono.** Você nunca marca um asset como `approved` e nunca escreve `waiver`. Relate problemas conhecidos em `known_issues` (ver `references/manifest-schema.md`).

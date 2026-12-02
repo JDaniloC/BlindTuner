@@ -20,7 +20,7 @@ Todo comando roda **de `tools/pixelpipe`** (os caminhos dos exemplos abaixo são
 | Comando | Para que serve | Exemplo |
 | --- | --- | --- |
 | `probe` | relatório de formato, fundo e grade de cada imagem (diagnóstico, não grava nada) | `python -m pixelpipe probe ../../art_in/lote01/raw/arthur.jpg` |
-| `check-raw` | valida uma imagem recém-gerada; responde `OK` ou `REGENERAR: <motivo e instrução>` | `python -m pixelpipe check-raw ../../art_in/lote01/raw/arthur_ne.png` |
+| `check-raw` | valida uma imagem recém-gerada; responde `OK` ou `REGENERAR: <motivo e instrução>`; `--kind character` (padrão, folha com `--views` 4), `floor` ou `prop` (único que aceita grade fora de 240/480 colunas) | `python -m pixelpipe check-raw ../../art_in/lote01/raw/arthur_ne.png` |
 | `run` | executa um batch spec e grava os PNGs e o `manifest.json` em `godot/assets/sprites/pipeline` | `python -m pixelpipe run data/batch_lote01.json` |
 | `palette build` | deriva a paleta (`draft`) de famílias de imagens aprovadas | `python -m pixelpipe palette build --family arthur=../../art_in/lote01/raw/arthur.jpg --family cenario=../../art_in/lote01/raw/01_01_a.jpg,../../art_in/lote01/raw/00_00_d.jpg --n 80 --out pixelpipe/palettes/blindtuner_v1.json` |
 | `palette freeze` | marca a paleta como `frozen` (mesmas cores) | `python -m pixelpipe palette freeze pixelpipe/palettes/blindtuner_v1.json` |
