@@ -1,0 +1,354 @@
+{
+  "files": {
+    "character/16x16/16x16 All Animations-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x16/16x16 Attack-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x16/16x16 Idle-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x16/16x16 Interact-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x16/16x16 Jump-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x16/16x16 Rotate-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x16/16x16 Run-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x16/16x16 Walk-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x32/16x32 All Animations-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x32/16x32 Attack-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x32/16x32 Idle-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x32/16x32 Interact-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x32/16x32 Jump-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x32/16x32 Rotate-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x32/16x32 Run-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x32/16x32 Walk-Sheet.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "character/16x32_elderly/16x32 Attack-Sheet.png": {
+      "colors": 32,
+      "has_outline": false,
+      "semi_alpha": 174
+    },
+    "character/16x32_elderly/16x32 Idle-Sheet.png": {
+      "colors": 31,
+      "has_outline": false,
+      "semi_alpha": 102
+    },
+    "character/16x32_elderly/16x32 Interact-Sheet.png": {
+      "colors": 31,
+      "has_outline": false,
+      "semi_alpha": 100
+    },
+    "character/16x32_elderly/16x32 Jump-Sheet.png": {
+      "colors": 31,
+      "has_outline": false,
+      "semi_alpha": 182
+    },
+    "character/16x32_elderly/16x32 Rotate-Sheet.png": {
+      "colors": 31,
+      "has_outline": false,
+      "semi_alpha": 100
+    },
+    "character/16x32_elderly/16x32 Run-Sheet.png": {
+      "colors": 31,
+      "has_outline": false,
+      "semi_alpha": 151
+    },
+    "character/16x32_elderly/16x32 Walk-Sheet.png": {
+      "colors": 31,
+      "has_outline": false,
+      "semi_alpha": 92
+    },
+    "furniture/armchair_cozy_64x64.png": {
+      "colors": 1306,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "furniture/bathtub_retro_80x64.png": {
+      "colors": 1106,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "furniture/bed_elderly_96x80.png": {
+      "colors": 1305,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "furniture/clock_grandfather_32x80.png": {
+      "colors": 1617,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "furniture/coffee_table_64x48.png": {
+      "colors": 897,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "furniture/dresser_wood_96x80.png": {
+      "colors": 1801,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "furniture/nightstand_lamp_48x64.png": {
+      "colors": 948,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "furniture/sink_bathroom_48x48.png": {
+      "colors": 630,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "furniture/toilet_retro_32x48.png": {
+      "colors": 366,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "mobs/baker_alberto_32x32.png": {
+      "colors": 13,
+      "has_outline": false,
+      "semi_alpha": 158
+    },
+    "mobs/canary_24x24.png": {
+      "colors": 5,
+      "has_outline": false,
+      "semi_alpha": 224
+    },
+    "mobs/cat_mimi_32x32.png": {
+      "colors": 10,
+      "has_outline": false,
+      "semi_alpha": 266
+    },
+    "mobs/dog_thor_32x32.png": {
+      "colors": 8,
+      "has_outline": false,
+      "semi_alpha": 335
+    },
+    "mobs/pedestrian_rosa_32x32.png": {
+      "colors": 21,
+      "has_outline": false,
+      "semi_alpha": 143
+    },
+    "mobs/pigeon_24x24.png": {
+      "colors": 6,
+      "has_outline": false,
+      "semi_alpha": 185
+    },
+    "mobs/postman_bike_48x40.png": {
+      "colors": 14,
+      "has_outline": false,
+      "semi_alpha": 624
+    },
+    "obstacles/bath_mat_48x32.png": {
+      "colors": 437,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "obstacles/rug_folded_80x44.png": {
+      "colors": 921,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "obstacles/slippers_floor_36x32.png": {
+      "colors": 340,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/bakery_counter_64x48.png": {
+      "colors": 18,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/broom_bucket_36x48.png": {
+      "colors": 8,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/cello_stand_48x64.png": {
+      "colors": 10,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/church_portal_64x80.png": {
+      "colors": 26,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/fountain_stone_64x64.png": {
+      "colors": 21,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/hallway_stand_48x64.png": {
+      "colors": 16,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/hanging_fern_48x64.png": {
+      "colors": 19,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/iron_gate_48x64.png": {
+      "colors": 15,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/porcelain_cupboard_48x64.png": {
+      "colors": 16,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/radio_vintage_32x32.png": {
+      "colors": 543,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/radio_vintage_48x48.png": {
+      "colors": 1046,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/reading_desk_56x48.png": {
+      "colors": 15,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/seaside_bench_56x40.png": {
+      "colors": 16,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/station_lantern_40x64.png": {
+      "colors": 13,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/wind_chimes_stand_48x64.png": {
+      "colors": 18,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/window_breeze_48x64.png": {
+      "colors": 10,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "props/yarn_basket_40x36.png": {
+      "colors": 8,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "tilemap/floor_wood_oak_a.png": {
+      "colors": 11,
+      "has_outline": false,
+      "semi_alpha": 3
+    },
+    "tilemap/floor_wood_oak_b.png": {
+      "colors": 12,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "tilemap/wall_ne.png": {
+      "colors": 10,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "tilemap/wall_nw.png": {
+      "colors": 9,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "tilemap/wall_wood_quarto.png": {
+      "colors": 17,
+      "has_outline": false,
+      "semi_alpha": 0
+    },
+    "ui/portrait/portrait_bump.png": {
+      "colors": 6419,
+      "has_outline": false,
+      "semi_alpha": 1197
+    },
+    "ui/portrait/portrait_confused.png": {
+      "colors": 6515,
+      "has_outline": false,
+      "semi_alpha": 1200
+    },
+    "ui/portrait/portrait_elderly_sheet.png": {
+      "colors": 19499,
+      "has_outline": false,
+      "semi_alpha": 6002
+    },
+    "ui/portrait/portrait_happy.png": {
+      "colors": 6394,
+      "has_outline": false,
+      "semi_alpha": 1203
+    },
+    "ui/portrait/portrait_idle.png": {
+      "colors": 6457,
+      "has_outline": false,
+      "semi_alpha": 1203
+    },
+    "ui/portrait/portrait_listening.png": {
+      "colors": 6227,
+      "has_outline": false,
+      "semi_alpha": 1199
+    }
+  }
+}
