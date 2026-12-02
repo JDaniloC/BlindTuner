@@ -1,0 +1,12 @@
+[
+  {
+    "cells_x": 240,
+    "name": "grossa",
+    "period_y": 11.4667
+  },
+  {
+    "cells_x": 480,
+    "name": "fina",
+    "period_y": 5.7333
+  }
+]
