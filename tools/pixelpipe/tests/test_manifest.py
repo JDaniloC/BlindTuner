@@ -118,6 +118,18 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(got["output"]["sha256"], "b" * 64)
         self.assertTrue(all(r["waiver"] is None for r in got["rows"]))
 
+    def test_merge_entry_does_not_launder_placeholder_over_approved(self):
+        m = new_manifest(_palette())
+        approved = _entry(status="approved", waiver=dict(WAIVER))
+        m["assets"]["arthur_idle"] = approved
+        merge_entry(m, "arthur_idle", _entry(sha="b" * 64, status="placeholder"))
+        got = m["assets"]["arthur_idle"]
+        self.assertEqual(got["status"], "placeholder")
+        self.assertIsNone(got["waiver"])
+        self.assertEqual(got["output"]["sha256"], "b" * 64)
+        self.assertEqual(len(release_blockers(m)), 1)
+        self.assertIn("placeholder", release_blockers(m)[0])
+
     def test_merge_entry_keeps_approved_when_sha_equal(self):
         m = new_manifest(_palette())
         approved = _entry(status="approved", waiver=dict(WAIVER))

@@ -54,7 +54,8 @@ def merge_entry(m: dict, asset_id: str, entry: dict) -> None:
         if _output_sha(old) == _output_sha(entry):
             return
         entry = copy.deepcopy(entry)
-        entry["status"] = "candidate"
+        if entry.get("status") == "approved":  # nunca apaga um `placeholder` novo
+            entry["status"] = "candidate"
         entry["waiver"] = None
         for row in entry.get("rows") or []:
             row["waiver"] = None
