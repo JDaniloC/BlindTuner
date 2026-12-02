@@ -12,6 +12,7 @@ from pixelpipe.color import hex_to_rgb
 from pixelpipe.errors import CaminhoProibido, ComponentesInesperados, EscalaIndefinida, GradeNaoDetectada
 from pixelpipe.grid import GridResult, detect_grid
 from pixelpipe.io_utils import load_rgb
+from pixelpipe.manifest import merge_entry, new_manifest, release_blockers
 from pixelpipe.palette import build_palette
 from pixelpipe.recipes import RECIPES, RunContext
 from pixelpipe.recipes.character_sheet import run
@@ -66,6 +67,19 @@ def _sheet_image() -> Image.Image:
     for i in range(4):
         sprite[:, 4 + 50 * i : 46 + 50 * i] = _figure(i)
     return make_ai_render(sprite, period=(COARSE, COARSE), seed=1)
+
+
+def _no_grid_sheet() -> Image.Image:
+    """Folha de 4 figuras lisas (elipses com gradiente suave) sobre magenta chapado: tem sujeito e fundo plano, mas nenhuma grade."""
+    width, height = 2752, 1536
+    yy, xx = np.mgrid[0:height, 0:width].astype(np.float64)
+    img = np.empty((height, width, 3), dtype=np.float64)
+    img[:] = (255, 0, 255)
+    for k, cx in enumerate((420, 1050, 1700, 2330)):
+        inside = ((xx - cx) / 130) ** 2 + ((yy - 768) / 380) ** 2 < 1.0
+        t = (xx - cx) / 260 + 0.5
+        img[inside] = np.stack([90 + 120 * t, 60 + 50 * (yy / height), 40 + 30 * t + 5 * k], axis=-1)[inside]
+    return Image.fromarray(np.clip(np.rint(img), 0, 255).astype(np.uint8), "RGB")
 
 
 def _palette_from(path: Path):
@@ -275,6 +289,30 @@ class CharacterSheetTests(unittest.TestCase):
             self.assertEqual(target.read_bytes(), b"nao e nosso")
         finally:
             shutil.rmtree(other, ignore_errors=True)
+
+    def test_area_placeholder_run_marks_entry_and_every_row_placeholder_and_blocks_release(self):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        (root / "art_in" / "lote01" / "raw").mkdir(parents=True)
+        _no_grid_sheet().save(root / "art_in" / "lote01" / "raw" / "flat.png")
+        src, ctx = "art_in/lote01/raw/flat.png", _ctx(root, self.palette)
+
+        with self.assertRaises(GradeNaoDetectada):  # padrão "none": sem grade a receita para e não grava nada
+            run(_item(src), ctx)
+        self.assertFalse(ctx.out_dir.exists())
+
+        result = run(_item(src, grid_fallback="area_placeholder", height_px=60, scale=1.0), ctx)  # `scale` explícito: a grade por área não tem classe
+        entry = result.entries["arthur"]
+        self.assertEqual(entry["status"], "placeholder")
+        self.assertEqual(entry["source"]["grid"]["mode"], "area")
+        self.assertEqual(entry["params"]["grid_fallback"], "area_placeholder")
+        self.assertEqual([r["status"] for r in entry["rows"]], ["placeholder"] * 5)  # inclusive as vistas que existem
+        self.assertIn("GRADE_AUSENTE_PLACEHOLDER", [w.code for w in result.warnings])
+        manifest = new_manifest(self.palette)
+        merge_entry(manifest, "arthur", entry)
+        blockers = release_blockers(manifest)
+        self.assertTrue(any(b.startswith("arthur: status placeholder") for b in blockers), blockers)
+        self.assertTrue(any(b.startswith("arthur[s]: status placeholder") for b in blockers), blockers)
 
     def test_wrong_number_of_views_raises(self):
         with self.assertRaises(ComponentesInesperados):
