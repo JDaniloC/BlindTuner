@@ -2,9 +2,9 @@
 
 Fonte de verdade: `docs/style.md` (§4 regras de pixel art isométrico, §8 restrições negativas). Este arquivo resume só o que a geração precisa.
 
-## Paleta `blindtuner_v1` (64 cores)
+## Paleta `blindtuner_v1` (80 cores, congelada)
 
-8 slots de sistema fixos; as outras 56 cores saem do agrupamento das imagens aprovadas. Todo pixel opaco do asset final pertence à paleta.
+8 slots de sistema fixos + 72 cores livres, que saem do agrupamento das imagens aprovadas. A paleta está congelada (`frozen`): qualquer mudança vira `blindtuner_v2`. Todo pixel opaco do asset final pertence à paleta.
 
 | token | hex | uso |
 | --- | --- | --- |
