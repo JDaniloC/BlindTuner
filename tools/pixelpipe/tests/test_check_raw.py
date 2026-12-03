@@ -91,6 +91,22 @@ class CheckRawTests(unittest.TestCase):
         arr[:, 1500:] = arr[0, 0]  # apaga a 3a e a 4a vista (fundo chapado)
         self.assertRegenerar(self.save(arr), "2 figuras", "4 vistas")
 
+    def _framed(self, arr: np.ndarray) -> np.ndarray:
+        """Escurece uma moldura de 3 px na borda de baixo e na direita (defeito do gerador)."""
+        out = np.array(arr).astype(np.int16)
+        out[-3:] -= 15
+        out[:-3, -3:] -= 15
+        return np.clip(out, 0, 255).astype(np.uint8)
+
+    def test_check_raw_ignores_thin_generator_frame_on_the_edges(self):
+        framed = self._framed(_sheet_image())
+        self.assertTrue(keyout(framed, estimate_bg(framed)).alpha[-1].all(), "a moldura sintética precisa sobreviver ao keyout")
+        self.assertEqual(check_raw(self.save(framed)), CheckResult(True, "OK"))
+
+    def test_check_raw_cut_figure_is_still_regenerar_with_the_frame(self):
+        cut = make_ai_render(SPRITE, period=(COARSE, COARSE), origin=(-10, 10))
+        self.assertRegenerar(self.save(self._framed(cut)), "borda", "15%", **PROP)
+
     def _sheet_with_blob(self, side: int) -> np.ndarray:
         """Folha de 4 vistas mais um quadrado cinza `side`x`side` px solto no fundo, longe das figuras e da borda."""
         arr = np.array(_sheet_image())
