@@ -101,6 +101,21 @@ func test_facing_label_shows_current_direction() -> void:
 	var label := _preview.get_node("UI/FacingLabel") as Label
 	assert_string_contains(label.text, "SW")
 
+# A folha de 5 vistas trouxe a vista NE de verdade: não é cópia de N, o manifest não tem
+# linha provisória e a legenda não avisa mais nada.
+func test_arthur_ne_is_a_real_view_not_a_copy_of_n() -> void:
+	var image: Image = PreviewScript.load_texture_from_file(PreviewScript.ARTHUR_SHEET).get_image()
+	var ne := image.get_region(Rect2i(0, 3 * 64, 64, 64))
+	var n := image.get_region(Rect2i(0, 4 * 64, 64, 64))
+	assert_ne(ne.get_data(), n.get_data(), "linha NE não pode ser cópia da linha N")
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/sprites/pipeline/manifest.json"))
+	for row in manifest["assets"]["arthur"]["rows"]:
+		assert_eq(row["status"], "candidate", "linha %s do Arthur no manifest" % row["dir"])
+	for dir_name in ["ne", "nw"]:
+		_preview.set_facing(PreviewScript.DIRECTIONS.find(dir_name))
+		var label := _preview.get_node("UI/FacingLabel") as Label
+		assert_false(label.text.contains("provisória"), label.text)
+
 func test_toggle_old_character_visibility() -> void:
 	var old := _preview.get_node("AtualCharacter") as Node2D
 	assert_true(old.visible)

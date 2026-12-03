@@ -5,12 +5,13 @@
     {
       "id": "arthur",
       "recipe": "character_sheet",
-      "src": "art_in/lote01/raw/arthur.jpg",
-      "views": ["s", "se", "e", "n"],
+      "src": "art_in/lote01/raw/arthur_sheet5.jpg",
+      "views": ["s", "se", "e", "ne", "n"],
       "rows": ["s", "se", "e", "ne", "n"],
-      "fill_missing": {"ne": "n"},
+      "fill_missing": {},
+      "flip_views": ["se"],
       "frame": [64, 64],
-      "scale": "auto",
+      "scale": 0.63,
       "cane": "layer",
       "grid_fallback": "none"
     },

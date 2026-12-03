@@ -41,8 +41,6 @@ const DIRECTION_FRAMES := {
 	"w":  { "row": 2, "flip": true },
 	"nw": { "row": 3, "flip": true },
 }
-## Linhas provisórias (cópia de outra vista) para avisar na legenda.
-const PLACEHOLDER_ROWS := [3]
 const FALLBACK_LIGHT_CLASS := "mid"
 
 const CENTER_TILE := Vector2i(3, 3)
@@ -351,8 +349,6 @@ func _update_facing_label(row: int, flipped: bool) -> void:
 	var detail := "linha %d da folha" % row
 	if flipped:
 		detail += ", espelhada"
-	if row in PLACEHOLDER_ROWS:
-		detail += ", vista provisória (cópia de N)"
 	_facing_label.text = "Direção: %s  (%s)" % [name_up, detail]
 
 # ---------- captura de tela ----------

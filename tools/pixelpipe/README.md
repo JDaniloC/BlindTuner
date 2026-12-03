@@ -65,7 +65,9 @@ Não abra `blindtuner_video` como raiz do workspace (contém `.env`); copie só 
 
 `data/requests_lote01_m2.json` tem 10 pedidos: `arthur_ne` (vista 3/4 de costas), `arthur_n_brim` (costas com a aba da boina visível na borda direita da silhueta) e 8 adereços (`armchair`, `dresser` sem o rádio, `radio`, `mirror`, `coat_rack`, `wardrobe`, `bed_single`, `blanket_folded`). O pacote já gerado fica em `art_in/lote01/prompts/` (regere com o comando `prompts` acima). As referências `arthur.jpg` e `blindtuner_style_ref.jpg` precisam estar em `art_in/lote01/raw/` (gitignorado).
 
-Depois de gerar: copiar as imagens para `art_in/lote01/raw/`, rodar `check-raw` em cada uma (`--kind prop` nos adereços), acrescentar ao `data/batch_lote01.json` os itens `prop` (`id`, `recipe`, `src`, `height_px` de `data/props_lote01.json`) e a vista `ne` do Arthur, rodar `run` e revisar a contact sheet.
+Depois de gerar: copiar as imagens para `art_in/lote01/raw/`, rodar `check-raw` em cada uma (`--kind prop` nos adereços), acrescentar ao `data/batch_lote01.json` os itens `prop` (`id`, `recipe`, `src`, `height_px` de `data/props_lote01.json`), rodar `run` e revisar a contact sheet.
+
+O Arthur do lote já vem de uma folha de **5 vistas** (`arthur_sheet5.jpg`: s, se, e, ne, n; validar com `check-raw --views 5`), então `arthur_ne` não é mais necessário. Opções do item `character_sheet`: `views`/`rows`/`fill_missing`, `scale` (0,63 nesta folha, mais alta que a antiga) e `flip_views` (vistas geradas viradas para o lado errado, espelhadas antes da bengala e do pivô; aqui `["se"]`, que veio olhando para sudoeste). A bengala pode vir cinza ou já branca/vermelha: nos dois casos a receita apaga a original e repinta uma de 3 px.
 
 `data/props_lote01.json` guarda a altura final de cada adereço (`height_px`), proporcional ao Arthur (61 px; na cena `01_01_a` ele mede 66 px nativos, fator 0,924). Os valores atuais são iniciais: conferir na maquete isométrica 7x7 da contact sheet e ajustar.
 
@@ -108,7 +110,7 @@ Gate de release dos assets do pipeline:
 python -m pixelpipe audit ../../godot/assets/sprites/pipeline --manifest ../../godot/assets/sprites/pipeline/manifest.json --release
 ```
 
-**Hoje isto sai com código 1, de propósito.** O gate reprova linha ou asset `placeholder` e qualquer `known_issues` não vazio, salvo `waiver` (texto + data) escrito pelo DONO. Os bloqueios atuais são a linha `ne` do Arthur (`placeholder`, preenchida com a vista `n`) e a linha `n` (`candidate` com o problema conhecido "aba da boina não visível de costas"). Ficam resolvidos quando o marco 2 entregar as vistas NE e N com aba e o dono aprovar, ou se o dono assinar um `waiver`. Quem não é o dono nunca escreve o `waiver`.
+**Hoje isto sai com código 1, de propósito.** O gate reprova linha ou asset `placeholder` e qualquer `known_issues` não vazio, salvo `waiver` (texto + data) escrito pelo DONO. O bloqueio atual é a linha `n` do Arthur (`candidate` com o problema conhecido "aba da boina não visível de costas"). Fica resolvido quando houver uma vista N com a aba e o dono aprovar, ou se o dono assinar um `waiver`. Quem não é o dono nunca escreve o `waiver`.
 
 ## Paleta
 
@@ -133,7 +135,7 @@ Para abrir: no editor do Godot 4.6, abra `godot/scenes/PipelinePreview.tscn` e r
 
 | Controle | Efeito |
 | --- | --- |
-| seta esquerda / direita | gira a direção entre as 8 (N, NE, E, SE, S, SW, W, NW), as duas figuras juntas; oeste é leste espelhado (`flip_for` do manifest); a legenda mostra a direção e a linha da folha (a vista NE é cópia provisória de N) |
+| seta esquerda / direita | gira a direção entre as 8 (N, NE, E, SE, S, SW, W, NW), as duas figuras juntas; oeste é leste espelhado (`flip_for` do manifest); a legenda mostra a direção e a linha da folha |
 | `L` | mostra/esconde o personagem atual |
 | clique numa tile | move o Arthur até lá (tween curto) e vira os dois para a direção do movimento |
 

@@ -16,7 +16,7 @@
         "h": 320,
         "path": "character/arthur_idle_64x320.png",
         "rows": 5,
-        "sha256": "a3126761f26357efd9277b72b21ad55d01a2dd091c6c4bfbc8da5b934e49dcfa",
+        "sha256": "002fd725842886af74fe5d883c13715fcbbbad517ee4a58946d67114bd2eb5d4",
         "w": 64
       },
       "palette": {
@@ -26,15 +26,17 @@
       },
       "params": {
         "cane": "layer",
-        "fill_missing": {
-          "ne": "n"
-        },
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
         "grid_fallback": "none",
-        "scale": 0.6666666666666666,
+        "scale": 0.63,
         "views": [
           "s",
           "se",
           "e",
+          "ne",
           "n"
         ]
       },
@@ -45,35 +47,35 @@
       "recipe": "character_sheet",
       "rows": [
         {
-          "body_height_px": 61,
+          "body_height_px": 58,
           "dir": "s",
           "known_issues": [],
           "status": "candidate",
           "waiver": null
         },
         {
-          "body_height_px": 61,
+          "body_height_px": 60,
           "dir": "se",
           "known_issues": [],
           "status": "candidate",
           "waiver": null
         },
         {
-          "body_height_px": 61,
+          "body_height_px": 59,
           "dir": "e",
           "known_issues": [],
           "status": "candidate",
           "waiver": null
         },
         {
-          "body_height_px": 61,
+          "body_height_px": 60,
           "dir": "ne",
           "known_issues": [],
-          "status": "placeholder",
+          "status": "candidate",
           "waiver": null
         },
         {
-          "body_height_px": 61,
+          "body_height_px": 60,
           "dir": "n",
           "known_issues": [
             "aba da boina não visível de costas (style.md §3)"
@@ -85,17 +87,17 @@
       "source": {
         "files": [
           {
-            "path": "art_in/lote01/raw/arthur.jpg",
-            "sha256": "ddb8e3a2fd71e0bd446fc13888d8d610667a1bf988e3c6d166e7cd37e8689638"
+            "path": "art_in/lote01/raw/arthur_sheet5.jpg",
+            "sha256": "b5526f04dd8ac2caef766684865c28d0b0ffc0683a94804a5811d1e2850ddc50"
           }
         ],
         "grid": {
-          "bx": 11.4661,
-          "by": 11.4656,
+          "bx": 11.4664,
+          "by": 11.4678,
           "cls": "grossa",
           "mode": "prior",
-          "z_x": 40.6,
-          "z_y": 27.1
+          "z_x": 33.0,
+          "z_y": 31.6
         }
       },
       "status": "candidate",
