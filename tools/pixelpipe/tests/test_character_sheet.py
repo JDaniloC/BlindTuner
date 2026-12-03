@@ -321,6 +321,55 @@ class CharacterSheetTests(unittest.TestCase):
             run(_item(self.src, views=["s", "se", "e", "ne", "n"]), self.ctx)  # 5 vistas pedidas, 4 figuras
 
 
+class FlipViewsTests(unittest.TestCase):
+    """`flip_views` espelha o recorte antes da bengala e do pivô (vista 3/4 gerada virada para o lado errado)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp())
+        raw = cls.tmp / "art_in" / "lote01" / "raw"
+        raw.mkdir(parents=True)
+        _sheet_image().save(raw / "arthur.png")
+        cls.palette = _palette_from(raw / "arthur.png")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def _run(self, **over):
+        out = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, out, ignore_errors=True)
+        ctx = RunContext(root=self.tmp, palette=self.palette, out_dir=out / "pipeline", work_dir=out / "w", corpus=None)
+        result = run(_item("art_in/lote01/raw/arthur.png", **over), ctx)
+        return result.entries["arthur"], np.array(Image.open(result.files[0]))
+
+    @staticmethod
+    def _cane_side(frame, white) -> str:
+        """Lado do pivô (coluna 32) em que está o miolo branco da bengala."""
+        xs = np.nonzero((frame[40:, :, :3] == white).all(axis=-1) & (frame[40:, :, 3] > 0))[1]
+        return "direita" if np.median(xs) > 32 else "esquerda"
+
+    def test_flip_views_mirrors_only_the_named_view_and_is_recorded(self):
+        plain_entry, plain = self._run()
+        entry, flipped = self._run(flip_views=["se"])
+        white = hex_to_rgb(self.palette.system["hud_cardstock"])
+        self.assertEqual(self._cane_side(plain[64:128], white), "direita")
+        self.assertEqual(self._cane_side(flipped[64:128], white), "esquerda")
+        for i in (0, 2, 3, 4):
+            np.testing.assert_array_equal(flipped[64 * i : 64 * (i + 1)], plain[64 * i : 64 * (i + 1)], DIRS[i])
+        self.assertTrue(flipped[64 + 60, :, 3].any())  # o pivô continua na sola
+        self.assertEqual(entry["params"]["flip_views"], ["se"])
+        self.assertEqual(plain_entry["params"]["flip_views"], [])
+
+    def test_flip_views_unknown_name_or_wrong_type_raises_with_a_hint(self):
+        for bad in (["sw"], ["se", "x"], "se"):
+            with self.subTest(flip_views=bad):
+                with self.assertRaises(ValueError) as err:
+                    self._run(flip_views=bad)
+                self.assertIn("flip_views", str(err.exception))
+                self.assertIn("s, se, e, n", str(err.exception))  # dica: os nomes válidos
+
+
 class BandedCaneSheetTests(unittest.TestCase):
     """Folha cuja bengala já vem branca/vermelha: sai uma só bengala contínua, sem restos da original."""
 

@@ -90,7 +90,10 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     unresolved = [d for d in order if d not in names and fill.get(d) not in names]
     if len(set(names)) != len(names) or unresolved:
         raise ValueError(f"rows {order} não se resolve com views {names} e fill_missing {fill}")
-    scale = auto_scale(ing.grid) if item.get("scale", "auto") == "auto" else float(item["scale"])
+    flip = item.get("flip_views", [])  # vistas geradas viradas para o lado errado: espelhadas antes da bengala e do pivô
+    if not isinstance(flip, list) or any(f not in names for f in flip):
+        raise ValueError(f"flip_views {flip!r} inválido; use uma lista com nomes de views: {', '.join(names)}")
+    scale =auto_scale(ing.grid) if item.get("scale", "auto") == "auto" else float(item["scale"])
 
     min_area = math.ceil(MIN_AREA_PX / (ing.grid.bx * ing.grid.by))
     views = split_views(ing.alpha, expected=len(names), min_area_blocks=min_area, grid=ing.grid)
@@ -98,7 +101,8 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     frames: dict[str, tuple[np.ndarray, np.ndarray, int]] = {}
     for name, view in zip(names, views):
         x0, y0, x1, y1 = view.bbox
-        idx, alpha, cane_mask, pivot = _render_view(ing.rgb[y0:y1, x0:x1], view.mask, pal, scale)
+        mirror = -1 if name in flip else 1
+        idx, alpha, cane_mask, pivot = _render_view(ing.rgb[y0:y1, x0:x1][:, ::mirror], view.mask[:, ::mirror], pal, scale)
         if not cane_mask.any():
             warnings.append(Warn("BENGALA_AUSENTE", f"vista {name}: nenhuma bengala isolada; a linha sai sem bengala"))
         height = _body_height(alpha, cane_mask)
@@ -143,6 +147,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
         "params": {
             "views": names,
             "fill_missing": fill,
+            "flip_views": list(flip),
             "scale": scale,
             "cane": "layer",
             "grid_fallback": item.get("grid_fallback", "none"),
