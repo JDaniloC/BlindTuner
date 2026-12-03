@@ -1,5 +1,66 @@
 {
   "assets": {
+    "armchair": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "armchair",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 58,
+        "path": "furniture/armchair_49x58.png",
+        "sha256": "56607159763378a1043841178f198fb70b0314cbf774adeb8fec9804e5cff9b2",
+        "w": 49
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 56,
+        "scale": 0.777778,
+        "subject_blocks": 72
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 24,
+        "y": 47
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/armchair.jpg",
+            "sha256": "b0e6931191e10e853eb6e7f917583e23571f07de58f151cd9c4e1cefd56d94b0"
+          }
+        ],
+        "grid": {
+          "bx": 17.226,
+          "by": 17.0148,
+          "cls": null,
+          "mode": "free",
+          "z_x": 4.8,
+          "z_y": 9.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "arthur": {
       "flip_for": {
         "nw": "ne",
@@ -98,6 +159,250 @@
           "mode": "prior",
           "z_x": 33.0,
           "z_y": 31.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "bed_single": {
+      "footprint": [
+        2,
+        1
+      ],
+      "id": "bed_single",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 66,
+        "path": "furniture/bed_single_79x66.png",
+        "sha256": "65699bce5eb97a934eedbb1b281cb83737f6ff2c8ebe9e8294ea073a3bac40c6",
+        "w": 79
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          2,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 64,
+        "scale": 0.481203,
+        "subject_blocks": 133
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 39,
+        "y": 47
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/bed_single.jpg",
+            "sha256": "0a62430406d97ccd827c4ff20169ece4aea6c93018a5d70776e7bafb9e9e7c3d"
+          }
+        ],
+        "grid": {
+          "bx": 11.4667,
+          "by": 11.4672,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 20.8,
+          "z_y": 64.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "blanket_folded": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "blanket_folded",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 26,
+        "path": "furniture/blanket_folded_36x26.png",
+        "sha256": "75d1eb20f7cfd79c5619a4773f5f172748a85f0df2f07417f377f2939a5097aa",
+        "w": 36
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 24,
+        "scale": 0.266667,
+        "subject_blocks": 90
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 18,
+        "y": 18
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/blanket_folded.jpg",
+            "sha256": "82717fce0e56095335be6ccb6754d486bf2a1fc0a1e152ac86f6637014a480a9"
+          }
+        ],
+        "grid": {
+          "bx": 11.4667,
+          "by": 11.4688,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 46.8,
+          "z_y": 73.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "coat_rack": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "coat_rack",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 60,
+        "path": "furniture/coat_rack_30x60.png",
+        "sha256": "d0404d75850c89af99a2a62667495fe4f2416fbbe5622be9d13daa409a9c6583",
+        "w": 30
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 58,
+        "scale": 0.95082,
+        "subject_blocks": 61
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 14,
+        "y": 54
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/coat_rack.jpg",
+            "sha256": "5f82d035fc7e6c064f1817b7c77c2e755f0cceb2d366faf6586df11e472d6886"
+          }
+        ],
+        "grid": {
+          "bx": 19.9235,
+          "by": 19.9245,
+          "cls": null,
+          "mode": "free",
+          "z_x": 5.9,
+          "z_y": 16.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "dresser": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "dresser",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 54,
+        "path": "furniture/dresser_48x54.png",
+        "sha256": "740bb2c67adfb405e9a28035473d0759c03e4041589330615a11181549a14989",
+        "w": 48
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 52,
+        "scale": 0.393939,
+        "subject_blocks": 132
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 24,
+        "y": 42
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/dresser.jpg",
+            "sha256": "1f215d85b49ae640113d3bcf5098f59890f44be2c237662eb202fad04f758991"
+          }
+        ],
+        "grid": {
+          "bx": 11.4643,
+          "by": 11.4672,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 21.4,
+          "z_y": 60.5
         }
       },
       "status": "candidate",
@@ -401,6 +706,189 @@
           "row": 2
         }
       ],
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "mirror": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "mirror",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 60,
+        "path": "furniture/mirror_37x60.png",
+        "sha256": "568213623a91006bb1d26d37cc6497707f1dd5e253699acf1917bdd214c17a25",
+        "w": 37
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 58,
+        "scale": 0.43609,
+        "subject_blocks": 133
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 18,
+        "y": 50
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/mirror.jpg",
+            "sha256": "93c96aca8bbd8449f32abc776ba912c5826f5f4c93382466e49f9e9149d20ca5"
+          }
+        ],
+        "grid": {
+          "bx": 11.4664,
+          "by": 11.4683,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 38.1,
+          "z_y": 26.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "radio": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "radio",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 22,
+        "path": "furniture/radio_21x22.png",
+        "sha256": "5c38a2f35fbc9d1542141f55bce27b102576ebb88e64c470e93175e957990679",
+        "w": 21
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 20,
+        "scale": 0.2,
+        "subject_blocks": 100
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 10,
+        "y": 16
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/radio.jpg",
+            "sha256": "0e3b0bd64851d124f9f388baf6fb49d3e795969b92775d015c67a22a29a8048a"
+          }
+        ],
+        "grid": {
+          "bx": 11.4676,
+          "by": 11.4694,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 25.4,
+          "z_y": 50.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "wardrobe": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "wardrobe",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 68,
+        "path": "furniture/wardrobe_48x68.png",
+        "sha256": "70346dc0bb61e158f075069450a9fe8befa00406437dec25a97a821c88601c01",
+        "w": 48
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 66,
+        "scale": 0.5,
+        "subject_blocks": 132
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 24,
+        "y": 56
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/wardrobe.jpg",
+            "sha256": "f0e0828a506283634e4fa2e66fd922184745073e63b730a10fd6e363c860eb6f"
+          }
+        ],
+        "grid": {
+          "bx": 11.4676,
+          "by": 11.4683,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 22.4,
+          "z_y": 36.7
+        }
+      },
+      "status": "candidate",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",

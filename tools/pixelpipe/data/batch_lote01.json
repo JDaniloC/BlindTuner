@@ -21,6 +21,78 @@
       "tile": [64, 32],
       "cols": 8,
       "sources": ["00_00_d", "01_02_c", "00_00_b", "01_01_a"]
+    },
+    {
+      "id": "armchair",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/armchair.jpg",
+      "height_px": 56,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "bed_single",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/bed_single.jpg",
+      "height_px": 64,
+      "footprint": [2, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "blanket_folded",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/blanket_folded.jpg",
+      "height_px": 24,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "coat_rack",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/coat_rack.jpg",
+      "height_px": 58,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "dresser",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/dresser.jpg",
+      "height_px": 52,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "mirror",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/mirror.jpg",
+      "height_px": 58,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "radio",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/radio.jpg",
+      "height_px": 20,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "wardrobe",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/wardrobe.jpg",
+      "height_px": 66,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
     }
   ]
 }
