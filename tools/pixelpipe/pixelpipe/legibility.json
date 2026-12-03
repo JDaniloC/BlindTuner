@@ -1,0 +1,23 @@
+{
+  "cane_core": {
+    "against": [
+      "lit",
+      "cone"
+    ],
+    "informative": [
+      "void"
+    ],
+    "min_contrast": 3.0
+  },
+  "coat": {
+    "against": "lit",
+    "min_delta_lstar": 25
+  },
+  "floors": {
+    "cone": "#C26B36",
+    "dark": "#352B22",
+    "lit": "#A46B47",
+    "mid": "#46322B",
+    "void": "#1B1821"
+  }
+}

@@ -1,0 +1,503 @@
+{
+  "assets": {
+    "arthur": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 320,
+        "path": "character/arthur_idle_64x320.png",
+        "rows": 5,
+        "sha256": "002fd725842886af74fe5d883c13715fcbbbad517ee4a58946d67114bd2eb5d4",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 58,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 59,
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_sheet5.jpg",
+            "sha256": "b5526f04dd8ac2caef766684865c28d0b0ffc0683a94804a5811d1e2850ddc50"
+          }
+        ],
+        "grid": {
+          "bx": 11.4664,
+          "by": 11.4678,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 33.0,
+          "z_y": 31.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "floor_wood": {
+      "id": "floor_wood",
+      "kind": "floor_atlas",
+      "known_issues": [],
+      "output": {
+        "cols": 8,
+        "h": 96,
+        "path": "tilemap/floor_wood_atlas_64x32.png",
+        "sha256": "2e47d66cf91845a2ae13a5b132d7b95bced799dd702dac49eee7ad542fd4066a",
+        "tile_h": 32,
+        "tile_w": 64,
+        "w": 512
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cols": 8,
+        "lattices": {
+          "quarto": {
+            "top": [
+              240.5,
+              60.5
+            ],
+            "u": [
+              32.15,
+              18.2
+            ],
+            "v": [
+              -32.15,
+              18.2
+            ]
+          }
+        },
+        "light_targets": {
+          "dark": 72,
+          "light": 112,
+          "mid": 92
+        },
+        "mae_min": 4.0,
+        "qa": {
+          "anomalous": 3,
+          "candidates": 36,
+          "duplicates": 16,
+          "kept": 17
+        },
+        "sources": [
+          "00_00_d",
+          "01_02_c",
+          "00_00_b",
+          "01_01_a"
+        ]
+      },
+      "recipe": "floor_atlas",
+      "source": {
+        "files": [
+          {
+            "camera": "quarto",
+            "id": "00_00_d",
+            "path": "art_in/lote01/raw/00_00_d.jpg",
+            "sha256": "5b8a5b92567f3e40cfda77563d5be9d64464570abf341e503a39000fbc0c00be"
+          },
+          {
+            "camera": "quarto",
+            "id": "01_02_c",
+            "path": "art_in/lote01/raw/01_02_c.jpg",
+            "sha256": "3b8140ab57b20c27bb0174b90fcdebdbbbd16333b9f2e9c5be360265b5b12245"
+          },
+          {
+            "camera": "quarto",
+            "id": "00_00_b",
+            "path": "art_in/lote01/raw/00_00_b.jpg",
+            "sha256": "6892e3f2f4b09beaac9eff4645466a030093ccd4e01afddf3f7d97e92b1c6eb5"
+          },
+          {
+            "camera": "quarto",
+            "id": "01_01_a",
+            "path": "art_in/lote01/raw/01_01_a.jpg",
+            "sha256": "cfecf353aeb3c5b4919a63f83608adcb9c93453ef8a6174739491887f465aa57"
+          }
+        ]
+      },
+      "status": "candidate",
+      "tiles": [
+        {
+          "col": 0,
+          "light_class": "dark",
+          "origin": {
+            "source": "00_00_d",
+            "tile": [
+              3,
+              4
+            ]
+          },
+          "row": 0
+        },
+        {
+          "col": 1,
+          "light_class": "dark",
+          "origin": {
+            "source": "00_00_d",
+            "tile": [
+              4,
+              1
+            ]
+          },
+          "row": 0
+        },
+        {
+          "col": 2,
+          "light_class": "mid",
+          "origin": {
+            "source": "00_00_d",
+            "tile": [
+              3,
+              1
+            ]
+          },
+          "row": 0
+        },
+        {
+          "col": 3,
+          "light_class": "mid",
+          "origin": {
+            "source": "00_00_d",
+            "tile": [
+              4,
+              2
+            ]
+          },
+          "row": 0
+        },
+        {
+          "col": 4,
+          "light_class": "mid",
+          "origin": {
+            "source": "00_00_d",
+            "tile": [
+              4,
+              4
+            ]
+          },
+          "row": 0
+        },
+        {
+          "col": 5,
+          "light_class": "mid",
+          "origin": {
+            "source": "01_01_a",
+            "tile": [
+              3,
+              3
+            ]
+          },
+          "row": 0
+        },
+        {
+          "col": 6,
+          "light_class": "mid",
+          "origin": {
+            "source": "01_01_a",
+            "tile": [
+              4,
+              4
+            ]
+          },
+          "row": 0
+        },
+        {
+          "col": 7,
+          "light_class": "light",
+          "origin": {
+            "source": "00_00_d",
+            "tile": [
+              1,
+              1
+            ]
+          },
+          "row": 0
+        },
+        {
+          "col": 0,
+          "light_class": "light",
+          "origin": {
+            "source": "00_00_d",
+            "tile": [
+              2,
+              1
+            ]
+          },
+          "row": 1
+        },
+        {
+          "col": 1,
+          "light_class": "light",
+          "origin": {
+            "source": "00_00_d",
+            "tile": [
+              2,
+              2
+            ]
+          },
+          "row": 1
+        },
+        {
+          "col": 2,
+          "light_class": "light",
+          "origin": {
+            "source": "00_00_d",
+            "tile": [
+              2,
+              3
+            ]
+          },
+          "row": 1
+        },
+        {
+          "col": 3,
+          "light_class": "light",
+          "origin": {
+            "source": "00_00_d",
+            "tile": [
+              3,
+              2
+            ]
+          },
+          "row": 1
+        },
+        {
+          "col": 4,
+          "light_class": "light",
+          "origin": {
+            "source": "00_00_d",
+            "tile": [
+              3,
+              3
+            ]
+          },
+          "row": 1
+        },
+        {
+          "col": 5,
+          "light_class": "light",
+          "origin": {
+            "source": "01_02_c",
+            "tile": [
+              2,
+              2
+            ]
+          },
+          "row": 1
+        },
+        {
+          "col": 6,
+          "light_class": "light",
+          "origin": {
+            "source": "01_02_c",
+            "tile": [
+              4,
+              4
+            ]
+          },
+          "row": 1
+        },
+        {
+          "col": 7,
+          "light_class": "light",
+          "origin": {
+            "source": "01_01_a",
+            "tile": [
+              2,
+              3
+            ]
+          },
+          "row": 1
+        },
+        {
+          "col": 0,
+          "light_class": "light",
+          "origin": {
+            "source": "01_01_a",
+            "tile": [
+              3,
+              2
+            ]
+          },
+          "row": 2
+        }
+      ],
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    }
+  },
+  "palette": {
+    "colors": [
+      "#1A120C",
+      "#1B1821",
+      "#F5EFE4",
+      "#D8CFC0",
+      "#00E5FF",
+      "#FFD27A",
+      "#E11D48",
+      "#B9414B",
+      "#231213",
+      "#1F171A",
+      "#151B22",
+      "#371815",
+      "#2F1D1D",
+      "#2E2424",
+      "#22282D",
+      "#392521",
+      "#332828",
+      "#2F2930",
+      "#3F2526",
+      "#462926",
+      "#3D2E2E",
+      "#4D2822",
+      "#542418",
+      "#422E28",
+      "#403532",
+      "#413732",
+      "#4E3329",
+      "#284044",
+      "#4C3736",
+      "#353D56",
+      "#453B42",
+      "#573731",
+      "#5D372C",
+      "#593B2D",
+      "#722D23",
+      "#643F2E",
+      "#59453A",
+      "#5C4746",
+      "#6E4130",
+      "#68443A",
+      "#873119",
+      "#555252",
+      "#7A4832",
+      "#565467",
+      "#8A462F",
+      "#78503E",
+      "#7D4D48",
+      "#6B554D",
+      "#526186",
+      "#88563E",
+      "#915A3C",
+      "#7F6552",
+      "#6D6B77",
+      "#995F55",
+      "#92674B",
+      "#A1633F",
+      "#A16947",
+      "#847571",
+      "#B96231",
+      "#697B9F",
+      "#AD6C44",
+      "#7A868E",
+      "#B67463",
+      "#A27E5E",
+      "#C37E50",
+      "#BA845B",
+      "#6E96BD",
+      "#989487",
+      "#E28239",
+      "#D28D77",
+      "#DC9058",
+      "#C19E86",
+      "#AEA9B1",
+      "#DF9E83",
+      "#B4B1B5",
+      "#F6B06F",
+      "#F0B995",
+      "#F0BE9D",
+      "#DCD9D7",
+      "#FBE6B8"
+    ],
+    "name": "blindtuner_v1",
+    "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+    "status": "frozen",
+    "version": 1
+  },
+  "version": 1
+}

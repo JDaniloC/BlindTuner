@@ -1,0 +1,28 @@
+{
+  "props": {
+    "armchair": {
+      "height_px": 64
+    },
+    "bed_single": {
+      "height_px": 90
+    },
+    "blanket_folded": {
+      "height_px": 26
+    },
+    "coat_rack": {
+      "height_px": 54
+    },
+    "dresser": {
+      "height_px": 68
+    },
+    "mirror": {
+      "height_px": 67
+    },
+    "radio": {
+      "height_px": 20
+    },
+    "wardrobe": {
+      "height_px": 90
+    }
+  }
+}

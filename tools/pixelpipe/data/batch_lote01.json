@@ -1,0 +1,26 @@
+{
+  "batch": "lote01",
+  "palette": "blindtuner_v1",
+  "items": [
+    {
+      "id": "arthur",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_sheet5.jpg",
+      "views": ["s", "se", "e", "ne", "n"],
+      "rows": ["s", "se", "e", "ne", "n"],
+      "fill_missing": {},
+      "flip_views": ["se"],
+      "frame": [64, 64],
+      "scale": 0.63,
+      "cane": "layer",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "floor_wood",
+      "recipe": "floor_atlas",
+      "tile": [64, 32],
+      "cols": 8,
+      "sources": ["00_00_d", "01_02_c", "00_00_b", "01_01_a"]
+    }
+  ]
+}
