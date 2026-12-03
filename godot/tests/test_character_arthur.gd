@@ -1,11 +1,14 @@
 extends GutTest
-## Sr. Arthur novo (folha do pipeline de pixel art): idle estático 64x64, 5 linhas de direção.
-## O movimento é procedural (offset por quadro); nomes, contagens e fps das animações são os de antes.
+## Sr. Arthur novo (folhas do pipeline de pixel art): idle estático 64x64 e caminhada de 4 quadros,
+## 5 linhas de direção. walk/run usam a folha de caminhada; o resto é o idle com movimento procedural
+## (offset por quadro). Nomes, contagens e fps das animações são os de antes.
 
 const CharacterScene := preload("res://scenes/Character.tscn")
 const CaneAcousticPulseScript := preload("res://scripts/CaneAcousticPulse.gd")
 
 const SHEET := "res://assets/sprites/pipeline/character/arthur_idle_64x320.png"
+const WALK_SHEET := "res://assets/sprites/pipeline/character/arthur_walk_64x64.png"
+const WALK_STATES := ["walk", "run"]
 const BASE_OFFSET := Vector2(0, -28)
 const PIVOT := Vector2(32, 60)
 const CANE_COLORS := ["f5efe4", "b9414b"]
@@ -46,7 +49,7 @@ func _assert_idle_at_base(c: Node, context: String) -> void:
 	assert_eq(c._animated_sprite.frame, 0, "%s: quadro 0" % context)
 	assert_eq(c._animated_sprite.offset, BASE_OFFSET, "%s: offset base" % context)
 
-func test_sprite_frames_use_pipeline_sheet_with_same_counts_and_fps():
+func test_sprite_frames_use_pipeline_sheets_with_same_counts_and_fps():
 	var c = _make_character()
 	var sf: SpriteFrames = c._animated_sprite.sprite_frames
 	assert_eq(sf.get_animation_names().size(), 35, "7 estados x 5 linhas")
@@ -61,8 +64,10 @@ func test_sprite_frames_use_pipeline_sheet_with_same_counts_and_fps():
 			for i in range(sf.get_frame_count(anim)):
 				var atlas := sf.get_frame_texture(anim, i) as AtlasTexture
 				assert_not_null(atlas, "%s[%d] é AtlasTexture" % [anim, i])
-				assert_eq(atlas.atlas.resource_path, SHEET, "%s[%d] usa a folha nova" % [anim, i])
-				assert_eq(atlas.region, Rect2(0, row * 64, 64, 64), "%s[%d] região" % [anim, i])
+				var walking: bool = state_name in WALK_STATES
+				assert_eq(atlas.atlas.resource_path, WALK_SHEET if walking else SHEET, "%s[%d] folha" % [anim, i])
+				var column := i % 4 if walking else 0
+				assert_eq(atlas.region, Rect2(column * 64, row * 64, 64, 64), "%s[%d] região" % [anim, i])
 				assert_eq(sf.get_frame_duration(anim, i), 1.0, "%s[%d] duração" % [anim, i])
 
 func test_scene_scale_and_pivot_offset():
@@ -77,7 +82,8 @@ func test_motion_offset_tables():
 	for dir_name in GRID:
 		var g: Vector2i = GRID[dir_name]
 		var d: Vector2 = SCREEN[dir_name]
-		var bob := { "idle": [0, 0, -1, -1], "walk": [0, -1, -2, -1], "jump": [0, 1, 1, 0, 0] }
+		# walk: o bob já está desenhado nos quadros, então o offset é zero.
+		var bob := { "idle": [0, 0, -1, -1], "walk": [0, 0, 0, 0], "jump": [0, 1, 1, 0, 0] }
 		for state_name in bob:
 			for i in range(bob[state_name].size()):
 				assert_eq(c.motion_offset(state_name, i, false, g), Vector2(0, bob[state_name][i]),
@@ -251,3 +257,77 @@ func test_cane_tip_matches_drawn_cane_in_all_directions():
 		assert_eq(pulses.size(), 1, "um pulso em %s" % dir_name)
 		if pulses.size() == 1:
 			assert_eq(pulses[0].position, c.get_cane_tip_world_position(), "pulso nasce na ponta em %s" % dir_name)
+
+func _frame_pixels(c: Node, anim: String, index: int) -> PackedByteArray:
+	var atlas := c._animated_sprite.sprite_frames.get_frame_texture(anim, index) as AtlasTexture
+	var img := Image.load_from_file(ProjectSettings.globalize_path(atlas.atlas.resource_path))
+	return img.get_region(Rect2i(atlas.region)).get_data()
+
+func test_walk_and_run_frames_come_from_walk_sheet_and_differ():
+	var c = _make_character()
+	for row in ROWS:
+		var idle := _frame_pixels(c, "idle_" + row, 0)
+		for state_name in WALK_STATES:
+			var anim := "%s_%s" % [state_name, row]
+			var seen := {}
+			for i in range(STATES[state_name].count):
+				var atlas := c._animated_sprite.sprite_frames.get_frame_texture(anim, i) as AtlasTexture
+				assert_eq(atlas.atlas.resource_path, WALK_SHEET, "%s[%d]" % [anim, i])
+				var pixels := _frame_pixels(c, anim, i)
+				assert_ne(pixels, idle, "%s[%d] não é o idle" % [anim, i])
+				seen[pixels] = true
+			assert_eq(seen.size(), 4, "%s: 4 quadros diferentes" % anim)
+		for i in range(6):
+			assert_eq(_frame_pixels(c, "run_" + row, i), _frame_pixels(c, "walk_" + row, i % 4),
+				"run_%s[%d] repete o ciclo da caminhada" % [row, i])
+
+func test_consecutive_steps_alternate_the_starting_foot():
+	var c = _make_character()
+	var sprite: AnimatedSprite2D = c._animated_sprite
+	for expected in [0, 2, 0, 2]:
+		c._try_walk(GRID["se"])
+		assert_eq(sprite.animation, &"walk_se")
+		assert_eq(sprite.frame, expected, "passo começa no quadro %d" % expected)
+		assert_eq(sprite.offset, BASE_OFFSET, "walk sem offset")
+		c._on_tween_finished()
+	# o pé seguinte vale também quando a direção muda
+	c._try_walk(GRID["n"])
+	assert_eq(sprite.frame, 0)
+	c._on_tween_finished()
+	c._try_walk(GRID["w"])
+	assert_eq(sprite.frame, 2)
+	assert_true(sprite.flip_h, "w é espelhado")
+
+func test_step_started_mid_walk_jumps_to_the_next_foot():
+	var c = _make_character()
+	var sprite: AnimatedSprite2D = c._animated_sprite
+	c._try_walk(GRID["s"])
+	sprite.set_frame_and_progress(1, 0.5)
+	c._try_walk(GRID["s"])   # mesma anim ainda tocando: play() sozinho não recomeça
+	assert_eq(sprite.frame, 2)
+	assert_eq(sprite.frame_progress, 0.0)
+
+func test_blocked_step_does_not_consume_the_foot():
+	var c = _make_character()
+	c._try_walk(GRID["se"])          # esquerdo (quadro 0)
+	c._on_tween_finished()
+	c.blocked_tiles = { c.grid_position + GRID["se"]: true }
+	c._try_walk(GRID["se"])          # parede: tropeço
+	assert_eq(c.state, c.State.TRIP)
+	c._exit_trip()
+	c.blocked_tiles = {}
+	c._try_walk(GRID["se"])
+	assert_eq(c._animated_sprite.frame, 2)
+
+func test_reset_restores_the_first_foot():
+	var c = _make_character()
+	c._try_walk(GRID["se"])
+	c.reset()
+	c._try_walk(GRID["se"])
+	assert_eq(c._animated_sprite.frame, 0)
+
+func test_flips_unchanged_while_walking():
+	var c = _make_character()
+	for dir_name in GRID:
+		_play(c, "walk", dir_name)
+		assert_eq(c._animated_sprite.flip_h, dir_name in ["nw", "w", "sw"], "flip em %s" % dir_name)

@@ -50,25 +50,29 @@ var _last_note_key: String = ""
 var _last_note_time_ms: int = 0
 var _run_next: bool = false   # armado por handle_action(As4); consumido pelo próximo handle_note de movimento
 var _jump_next: bool = false  # armado por handle_action(B4); idem, mas pula 1 tile com anim jump
+## Um tile andando mostra só 2 dos 4 quadros: o passo seguinte começa no pé oposto (0 ou 2).
+var _next_walk_frame: int = 0
 
-## Folha do pipeline de pixel art: idle estático, 1 quadro por linha de direção.
+## Folhas do pipeline de pixel art, 1 linha por direção: idle estático e caminhada de 4 quadros.
 const SHEET_PATH := "res://assets/sprites/pipeline/character/arthur_idle_64x320.png"
+const WALK_SHEET_PATH := "res://assets/sprites/pipeline/character/arthur_walk_64x64.png"
+const WALK_SHEET_FRAMES := 4
 const FRAME_SIZE := Vector2i(64, 64)
-## Cada estado repete o quadro da direção `cols` vezes (as durações do jogo dependem
-## disso); o movimento em si vem de motion_offset().
+## `cols` é a contagem de quadros (as durações do jogo dependem dela). Estados com `walk_sheet`
+## ciclam a folha de caminhada; os demais repetem o idle e se movem por motion_offset().
 const SHEETS := {
 	"idle":     { "cols": 4, "loop": true,  "fps": 6 },
-	"walk":     { "cols": 4, "loop": true,  "fps": 10 },
-	"run":      { "cols": 6, "loop": true,  "fps": 14 },
+	"walk":     { "cols": 4, "loop": true,  "fps": 10, "walk_sheet": true },
+	"run":      { "cols": 6, "loop": true,  "fps": 14, "walk_sheet": true },
 	"rotate":   { "cols": 4, "loop": false, "fps": 10 },
 	"jump":     { "cols": 5, "loop": false, "fps": 10 },
 	"interact": { "cols": 4, "loop": false, "fps": 10 },
 	"attack":   { "cols": 7, "loop": false, "fps": 12 },
 }
 ## Tabelas de movimento em px, índice = quadro. y negativo sobe.
+## walk não tem entrada: o bob já está desenhado nos quadros.
 const MOTION_Y := {
 	"idle": [0, 0, -1, -1],
-	"walk": [0, -1, -2, -1],
 	"run":  [0, -2, -3, -2, -1, 0],
 	"jump": [0, 1, 1, 0, 0],
 }
@@ -119,20 +123,29 @@ func _animation_for(state_name: String, direction: Vector2i) -> Dictionary:
 func _build_sprite_frames() -> SpriteFrames:
 	var sprite_frames := SpriteFrames.new()
 	sprite_frames.remove_animation("default")
-	var sheet: Texture2D = load(SHEET_PATH)
+	var idle_sheet: Texture2D = load(SHEET_PATH)
+	var walk_sheet: Texture2D = load(WALK_SHEET_PATH)
 	for row in range(DIRECTION_ROWS.size()):
-		var atlas := AtlasTexture.new()
-		atlas.atlas = sheet
-		atlas.region = Rect2(Vector2(0, row * FRAME_SIZE.y), FRAME_SIZE)
+		var idle := _atlas_frame(idle_sheet, 0, row)
+		var walk: Array[AtlasTexture] = []
+		for col in range(WALK_SHEET_FRAMES):
+			walk.append(_atlas_frame(walk_sheet, col, row))
 		for state_name in SHEETS:
 			var info = SHEETS[state_name]
 			var anim_name = "%s_%s" % [state_name, DIRECTION_ROWS[row]]
 			sprite_frames.add_animation(anim_name)
 			sprite_frames.set_animation_loop(anim_name, info.loop)
 			sprite_frames.set_animation_speed(anim_name, info.fps)
-			for _i in range(info.cols):
-				sprite_frames.add_frame(anim_name, atlas)
+			for i in range(info.cols):
+				sprite_frames.add_frame(anim_name,
+					walk[i % WALK_SHEET_FRAMES] if info.get("walk_sheet", false) else idle)
 	return sprite_frames
+
+func _atlas_frame(sheet: Texture2D, col: int, row: int) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = sheet
+	atlas.region = Rect2(Vector2(col, row) * Vector2(FRAME_SIZE), FRAME_SIZE)
+	return atlas
 
 ## Deslocamento (px) somado ao offset base do sprite no quadro `frame` de `anim_state`.
 ## `direction` é o vetor de grade (como em _animation_for); `d` é ele projetado na tela.
@@ -242,6 +255,7 @@ func reset() -> void:
 	_set_jump_loop(false)
 	_run_next = false
 	_jump_next = false
+	_next_walk_frame = 0
 	state = State.IDLE
 	_last_note_key = ""
 	_last_note_time_ms = 0
@@ -294,6 +308,8 @@ func _try_walk(dir: Vector2i) -> void:
 	grid_position = target
 	moved.emit(grid_position)
 	_play_animation("walk", dir)
+	_animated_sprite.set_frame_and_progress(_next_walk_frame, 0.0)
+	_next_walk_frame = 2 - _next_walk_frame
 	spawn_cane_acoustic_pulse(_last_note_key)
 	AudioManager.play_cane_step_sfx()
 	_tween_to(grid_to_world(target), MOVE_DURATION)
