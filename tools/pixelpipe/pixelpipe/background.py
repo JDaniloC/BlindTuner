@@ -19,6 +19,7 @@ ISLAND_DIST = 4.0  # ilha fechada = região a até 4 da cor do fundo
 MAX_SIGMA = 6.0  # acima disso o fundo não é plano
 MIN_BORDER_FRACTION = 0.5  # fração da borda que deve cair dentro da tolerância
 HOLE_WARN_FRACTION = 0.0025  # >= 0,25% dos pixels "tipo fundo" presos na figura
+FRAME_BAND_PX = 8  # moldura fina que o gerador/upscaler deixa nas bordas externas
 _MAD_TO_SIGMA = 1.4826
 
 
@@ -132,3 +133,18 @@ def keyout(
             )
         )
     return KeyoutResult(alpha=figure, warnings=tuple(warnings))
+
+
+def drop_edge_frame(alpha: np.ndarray) -> np.ndarray:
+    """`alpha` sem os componentes (8-conexos) que cabem inteiros na faixa de `FRAME_BAND_PX` da borda.
+
+    São a moldura fina do gerador, não um sujeito. Uma figura cortada entra muito além da faixa,
+    então continua inteira na máscara e segue reprovada por tocar a borda.
+    """
+    labels, count = ndi.label(alpha, structure=np.ones((3, 3), dtype=bool))
+    if count == 0:
+        return alpha
+    reaches_inside = np.zeros(count + 1, dtype=bool)
+    reaches_inside[np.unique(labels[FRAME_BAND_PX:-FRAME_BAND_PX, FRAME_BAND_PX:-FRAME_BAND_PX])] = True
+    reaches_inside[0] = False
+    return reaches_inside[labels]

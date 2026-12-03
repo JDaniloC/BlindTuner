@@ -27,7 +27,7 @@ O pipeline fica em `tools/pixelpipe`. Rode tudo a partir dessa pasta e use `pyth
 - Móveis e adereços em **isométrico 2:1 verdadeiro (26,57°), não 30°**.
 - Anexe como referência a imagem de estilo e a folha de turnaround do Arthur.
 
-Detalhes: `references/style-contract.md` (paleta e proibições), `references/prompt-template.md` (esqueleto do prompt e pedidos NE/N do Arthur), `references/manifest-schema.md` (status e gate de release).
+Detalhes: `references/style-contract.md` (paleta e proibições), `references/prompt-template.md` (esqueleto do prompt e pedidos NE/N do Arthur), `references/manifest-schema.md` (status e gate de release), `references/flow-generation-learnings.md` (rota 2K no Google Flow via Chrome CDP, referências limpas sem HUD, câmera isométrica elevada e armadilhas conhecidas).
 
 ## Segurança
 

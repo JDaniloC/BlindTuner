@@ -115,6 +115,24 @@ class FreeSearchTest(unittest.TestCase):
         with self.assertRaises(GradeNaoDetectada):
             grid.detect_grid(noise, classes=[])
 
+    def test_free_search_accepts_confirmed_square_grid_with_asymmetric_z(self):
+        # Sprite pequeno/assimétrico onde min(z) < Z_FREE (10), mas grade quadrada nítida (edge >= 1.35)
+        wide = _fade(synthetic_sprite(12, 90, seed=9), 0.12)
+        rgb = _render(wide, period=(7.3, 7.3), noise_sigma=2.0)
+        res = grid.detect_grid(rgb, classes=[], region=(80, 30, 820, 200))
+        self.assertEqual(res.mode, "free")
+        self.assertIsNone(res.cls)
+        self.assertLess(min(res.z_x, res.z_y), grid.Z_FREE)
+        self.assertTrue(res.warnings and res.warnings[0].startswith("Z_BAIXO"))
+        self.assertLess(abs(res.bx - 7.3), 0.1)
+        self.assertLess(abs(res.by - 7.3), 0.1)
+
+    def test_free_search_rejects_nonsquare_grid_below_z10(self):
+        wide = _fade(synthetic_sprite(12, 90, seed=9), 0.12)
+        rgb = _render(wide, period=(7.3, 8.2), noise_sigma=2.0)
+        with self.assertRaises(GradeNaoDetectada):
+            grid.detect_grid(rgb, classes=[], region=(80, 30, 820, 200))
+
 
 class LocalFallbackTest(unittest.TestCase):
     def test_local_fallback_recovers_object_with_other_period(self):

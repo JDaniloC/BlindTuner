@@ -7,6 +7,8 @@ escala `height_px / altura do sujeito em blocos` -> contorno redesenhado -> órf
 import numpy as np
 from PIL import Image
 
+from pixelpipe.background import drop_edge_frame, keyout
+from pixelpipe.check_raw import EDGE_PX
 from pixelpipe.color import hex_to_rgb
 from pixelpipe.errors import ComponentesInesperados, Warn
 from pixelpipe.io_utils import sha256_file
@@ -29,6 +31,7 @@ from pixelpipe.resample import block_mode_resample
 from pixelpipe.segment import significant_components
 
 MARGIN = 1  # px transparentes em volta do sujeito (convenção dos estáticos atuais)
+PIVOT_ANCHORS = ("base_center", "footprint_center")
 
 
 def _bbox(alpha: np.ndarray) -> tuple[int, int, int, int]:
@@ -36,7 +39,92 @@ def _bbox(alpha: np.ndarray) -> tuple[int, int, int, int]:
     return int(rows[0]), int(rows[-1]) + 1, int(cols[0]), int(cols[-1]) + 1
 
 
-def _subject_mask(alpha: np.ndarray, name: str) -> np.ndarray:
+def footprint_span(alpha: np.ndarray) -> tuple[int, int, float, float, bool]:
+    """Calcula `(cx, cy, lu, lv, is_box)` da base isométrica de `alpha` (bool `(h, w)`)."""
+    height, width = alpha.shape
+    y_bot = np.array([int(np.flatnonzero(alpha[:, x])[-1]) if alpha[:, x].any() else -1 for x in range(width)])
+    cols = np.flatnonzero(y_bot >= 0)
+    c0, c1 = int(cols[0]), int(cols[-1])
+    pts = [(x, int(y_bot[x])) for x in range(c0, c1 + 1) if y_bot[x] >= 0]
+    hull: list[tuple[int, int]] = []
+    for p in pts:
+        while len(hull) >= 2:
+            o, b = hull[-2], hull[-1]
+            if (b[0] - o[0]) * (p[1] - o[1]) - (b[1] - o[1]) * (p[0] - o[0]) >= 0:
+                hull.pop()
+            else:
+                break
+        hull.append(p)
+    max_y = max(y for _, y in hull)
+    front_xs = [x for x, y in hull if y == max_y]
+    x_f = 0.5 * (front_xs[0] + front_xs[-1])
+    i_fl = next(i for i, (_, y) in enumerate(hull) if y == max_y)
+    i_fr = len(hull) - 1 - next(i for i, (_, y) in enumerate(reversed(hull)) if y == max_y)
+
+    il = i_fl
+    while il > 0:
+        x1, y1 = hull[il - 1]
+        x2, y2 = hull[il]
+        slope = (y2 - y1) / max(x2 - x1, 1e-6)
+        if 0.20 <= slope <= 0.85:
+            il -= 1
+        else:
+            break
+
+    ir = i_fr
+    while ir < len(hull) - 1:
+        x1, y1 = hull[ir]
+        x2, y2 = hull[ir + 1]
+        slope = (y2 - y1) / max(x2 - x1, 1e-6)
+        if -0.85 <= slope <= -0.20:
+            ir += 1
+        else:
+            break
+
+    p_l, p_r = hull[il], hull[ir]
+    lu, lv = float(x_f - p_l[0]), float(p_r[0] - x_f)
+    span_w = c1 - c0 + 1
+
+    if p_l[1] == max_y and p_r[1] == max_y:
+        cx = int(round(0.5 * (p_l[0] + p_r[0])))
+        cy = int(round(max_y - (p_r[0] - p_l[0]) * 0.14))
+        is_box = False
+    elif lu >= 4.0 and lv >= 4.0:
+        cx = int(round(0.5 * (p_l[0] + p_r[0])))
+        cy = int(round(0.5 * (p_l[1] + p_r[1])))
+        dy_up = max(0, min(max_y - cy, int(round(0.30 * span_w))))
+        cy = max_y - dy_up
+        is_box = True
+    else:
+        cx = int(round(0.5 * (c0 + c1)))
+        cy = int(round(max_y - (c1 - c0) * 0.14))
+        is_box = False
+
+    cx = max(0, min(width - 1, cx))
+    cy = max(0, min(height - 1, cy))
+    return cx, cy, lu, lv, is_box
+
+
+def footprint_pivot(alpha: np.ndarray) -> tuple[int, int]:
+    """Centro `(x, y)` da pegada no chão para âncora `footprint_center`."""
+    cx, cy, _, _, _ = footprint_span(alpha)
+    return cx, cy
+
+
+def _parse_footprint(raw) -> list[int] | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, (list, tuple)) or len(raw) != 2:
+        raise ValueError(f"footprint deve ser [fu, fv] com 2 inteiros >= 1; recebido {raw!r}")
+    out: list[int] = []
+    for v in raw:
+        if isinstance(v, bool) or not isinstance(v, int) or v < 1:
+            raise ValueError(f"footprint deve ser [fu, fv] com 2 inteiros >= 1; recebido {raw!r}")
+        out.append(v)
+    return out
+
+
+def _subject_mask(alpha: np.ndarray, name: str, *, native_clipped: bool = False) -> np.ndarray:
     """A figura única do adereço: a maior componente. Segundo objeto (>= 5% da maior) ou corte pela borda são erros.
 
     Grãos soltos abaixo de 5% da maior componente saem da máscara, para não inflar a altura em blocos
@@ -50,19 +138,20 @@ def _subject_mask(alpha: np.ndarray, name: str) -> np.ndarray:
             found=len(figures),
             expected=1,
         )
-    mask = labels == figures[0]
-    r0, r1, c0, c1 = _bbox(mask)
-    if r0 == 0 or c0 == 0 or r1 == mask.shape[0] or c1 == mask.shape[1]:
+    if native_clipped:
         raise ComponentesInesperados(
             f"{name}: o objeto toca a borda da imagem (figura cortada pela borda)",
             hint="regenere com o objeto inteiro e margem livre em volta",
-            bbox=(c0, r0, c1, r1),
         )
-    return mask
+    return labels == figures[0]
 
 
 def run(item: dict, ctx: RunContext) -> RecipeResult:
     pal = ctx.palette
+    pivot_anchor = item.get("pivot", "base_center")
+    if pivot_anchor not in PIVOT_ANCHORS:
+        raise ValueError(f"pivot deve ser um de {PIVOT_ANCHORS}; recebido {pivot_anchor!r}")
+    footprint = _parse_footprint(item.get("footprint"))
     manifest = load_or_new_manifest(ctx)
     if "output" in item:
         safe_output_path(ctx.out_dir, item["output"], manifest, asset_id=item["id"])  # caminho inseguro falha antes de ler qualquer imagem
@@ -76,7 +165,16 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             f"{src.name}: nenhum sujeito depois do keyout",
             hint="gere o objeto inteiro sobre fundo magenta #FF00FF chapado, sem a figura colada à borda",
         )
-    subject = _subject_mask(ing.alpha, src.name)
+    native_alpha = drop_edge_frame(keyout(ing.native, ing.bg).alpha)
+    n_labels, n_figs = significant_components(native_alpha)
+    band = np.concatenate([
+        n_labels[:EDGE_PX].ravel(),
+        n_labels[-EDGE_PX:].ravel(),
+        n_labels[:, :EDGE_PX].ravel(),
+        n_labels[:, -EDGE_PX:].ravel(),
+    ])
+    native_clipped = bool(n_figs and np.isin(band, n_figs).any())
+    subject = _subject_mask(ing.alpha, src.name, native_clipped=native_clipped)
     r0, r1, c0, c1 = _bbox(subject)
     subject_blocks = r1 - r0
     height_px = target_height_px(item)
@@ -111,6 +209,21 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     target.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgba, "RGBA").save(target, format="PNG")
 
+    if pivot_anchor == "footprint_center":
+        px, py = footprint_pivot(rgba[..., 3] > 0)
+        pivot = {"anchor": "footprint_center", "x": px, "y": py}
+    else:
+        pivot = {"anchor": "base_center", "x": width // 2, "y": height - 1 - MARGIN}
+
+    params = {
+        "height_px": height_px,
+        "scale": float(round(scale, 6)),
+        "subject_blocks": subject_blocks,
+        "grid_fallback": item.get("grid_fallback", "none"),
+    }
+    if footprint is not None:
+        params["footprint"] = footprint
+
     grid = ing.grid
     entry = {
         "id": item["id"],
@@ -121,17 +234,14 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             "grid": grid_record(grid),
         },
         "recipe": "prop",
-        "params": {
-            "height_px": height_px,
-            "scale": float(round(scale, 6)),
-            "subject_blocks": subject_blocks,
-            "grid_fallback": item.get("grid_fallback", "none"),
-        },
+        "params": params,
         "palette": palette_record(pal),
         "output": {"path": rel, "w": width, "h": height, "sha256": sha256_file(target)},
-        "pivot": {"anchor": "base_center", "x": width // 2, "y": height - 1 - MARGIN},
+        "pivot": pivot,
         "known_issues": [],
         "waiver": None,
         "tools": tool_versions(),
     }
+    if footprint is not None:
+        entry["footprint"] = footprint
     return RecipeResult(entries={item["id"]: entry}, files=[target], warnings=warnings)
