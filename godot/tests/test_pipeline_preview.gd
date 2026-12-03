@@ -181,3 +181,24 @@ func test_fallback_loads_pipeline_pngs_without_import() -> void:
 	assert_not_null(atlas)
 	assert_eq(atlas.get_size(), Vector2(512, 96))
 	assert_null(PreviewScript.load_texture_from_file("res://assets/sprites/pipeline/nao_existe.png"))
+
+func test_furniture_node_places_all_eight_props_with_manifest_pivots() -> void:
+	var furniture := _preview.get_node_or_null("Furniture") as Node2D
+	assert_not_null(furniture, "deve ter nó Furniture")
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PreviewScript.FLOOR_MANIFEST))
+	var expected_ids := ["coat_rack", "wardrobe", "dresser", "armchair", "mirror", "blanket_folded", "bed_single", "radio"]
+	for prop_id in expected_ids:
+		var sprite := furniture.get_node_or_null(prop_id) as Sprite2D
+		assert_not_null(sprite, "móvel %s deve estar em Furniture" % prop_id)
+		assert_not_null(sprite.texture, "%s deve ter textura" % prop_id)
+		assert_false(sprite.centered, "%s usa pivô explícito (centered=false)" % prop_id)
+		var piv: Dictionary = manifest["assets"][prop_id]["pivot"]
+		assert_eq(sprite.offset, -Vector2(float(piv["x"]), float(piv["y"])), "offset de %s = -pivot" % prop_id)
+	var bed := furniture.get_node("bed_single") as Sprite2D
+	var bed_center := (PreviewScript.grid_to_world(Vector2i(0, 5)) + PreviewScript.grid_to_world(Vector2i(1, 5))) * 0.5
+	assert_eq(bed.position, bed_center, "cama 2x1 centrada entre (0,5) e (1,5)")
+	assert_true(furniture.visible)
+	_preview.toggle_furniture()
+	assert_false(furniture.visible)
+	_preview.toggle_furniture()
+	assert_true(furniture.visible)

@@ -13,6 +13,7 @@ const AmbientAtmosphere2DScript := preload("res://scripts/AmbientAtmosphere2D.gd
 const CharacterPortraitScript := preload("res://scripts/CharacterPortrait.gd")
 const CaneAcousticPulseScript := preload("res://scripts/CaneAcousticPulse.gd")
 const ProceduralFurniture25DScript := preload("res://scripts/ProceduralFurniture25D.gd")
+const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
 const BaseMobScript := preload("res://scripts/mobs/BaseMob.gd")
 const CatMobScript := preload("res://scripts/mobs/CatMob.gd")
 const DogMobScript := preload("res://scripts/mobs/DogMob.gd")
@@ -23,9 +24,10 @@ const PostmanMobScript := preload("res://scripts/mobs/PostmanMob.gd")
 const BakerMobScript := preload("res://scripts/mobs/BakerMob.gd")
 const FLOOR_WOOD_OAK_A := preload("res://assets/sprites/tilemap/floor_wood_oak_a.png")
 const FLOOR_WOOD_OAK_B := preload("res://assets/sprites/tilemap/floor_wood_oak_b.png")
+const FLOOR_WOOD_ATLAS := preload("res://assets/sprites/pipeline/tilemap/floor_wood_atlas_64x32.png")
 const WALL_WOOD_QUARTO := preload("res://assets/sprites/tilemap/wall_wood_quarto.png")
-const RADIO_PROP := preload("res://assets/sprites/props/radio_vintage_48x48.png")
-const BED_PROP := preload("res://assets/sprites/furniture/bed_elderly_96x80.png")
+const RADIO_PROP := preload("res://assets/sprites/pipeline/furniture/radio_21x22.png")
+const BED_PROP := preload("res://assets/sprites/pipeline/furniture/bed_single_79x66.png")
 const NIGHTSTAND_PROP := preload("res://assets/sprites/furniture/nightstand_lamp_48x64.png")
 const SLIPPERS_PROP := preload("res://assets/sprites/obstacles/slippers_floor_36x32.png")
 const SINK_PROP := preload("res://assets/sprites/furniture/sink_bathroom_48x48.png")
@@ -34,8 +36,12 @@ const BATHTUB_PROP := preload("res://assets/sprites/furniture/bathtub_retro_80x6
 const BATH_MAT_PROP := preload("res://assets/sprites/obstacles/bath_mat_48x32.png")
 const CLOCK_PROP := preload("res://assets/sprites/furniture/clock_grandfather_32x80.png")
 const COFFEE_TABLE_PROP := preload("res://assets/sprites/furniture/coffee_table_64x48.png")
-const ARMCHAIR_PROP := preload("res://assets/sprites/furniture/armchair_cozy_64x64.png")
-const DRESSER_PROP := preload("res://assets/sprites/furniture/dresser_wood_96x80.png")
+const ARMCHAIR_PROP := preload("res://assets/sprites/pipeline/furniture/armchair_49x58.png")
+const DRESSER_PROP := preload("res://assets/sprites/pipeline/furniture/dresser_48x54.png")
+const WARDROBE_PROP := preload("res://assets/sprites/pipeline/furniture/wardrobe_48x68.png")
+const MIRROR_PROP := preload("res://assets/sprites/pipeline/furniture/mirror_37x60.png")
+const COAT_RACK_PROP := preload("res://assets/sprites/pipeline/furniture/coat_rack_30x60.png")
+const BLANKET_PROP := preload("res://assets/sprites/pipeline/furniture/blanket_folded_36x26.png")
 const RUG_FOLDED_PROP := preload("res://assets/sprites/obstacles/rug_folded_80x44.png")
 
 var _color_screen: Control = null
@@ -88,6 +94,14 @@ const COLLISION_SFX_DELAY := 0.5
 const CAMERA_VIEWPORT_OFFSET_Y := 42.0
 
 var _wall_tiles: Dictionary = {}
+var _pipeline_manifest: Dictionary = {}
+var _floor_wood_pools: Dictionary = {}
+
+
+func _ensure_pipeline_data() -> void:
+	if _pipeline_manifest.is_empty():
+		_pipeline_manifest = PipelineAssets.load_manifest()
+		_floor_wood_pools = PipelineAssets.floor_pools_from_manifest(_pipeline_manifest)
 var _shake_remaining := 0.0
 var _flash_tween: Tween
 
@@ -628,8 +642,12 @@ func _spawn_floor_tile(tile: Vector2i, theme, map_size: Vector2i = Vector2i.ZERO
 	var center: Vector2 = _character.grid_to_world(tile)
 	var checker := (tile.x + tile.y) % 2 == 0
 	if _current_map_id == "quarto" or _current_map_id == "quarto_lullaby":
+		_ensure_pipeline_data()
+		var cell := PipelineAssets.floor_variant_for(tile.x, tile.y, _floor_wood_pools)
 		var sprite := Sprite2D.new()
-		sprite.texture = FLOOR_WOOD_OAK_A if checker else FLOOR_WOOD_OAK_B
+		sprite.texture = FLOOR_WOOD_ATLAS
+		sprite.region_enabled = true
+		sprite.region_rect = Rect2(cell.x * TILE_WIDTH, cell.y * TILE_HEIGHT, TILE_WIDTH, TILE_HEIGHT)
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.position = center
 		sprite.z_index = -100
@@ -689,30 +707,26 @@ func _attach_procedural_furniture(host_sprite: Sprite2D, p_type: String, local_o
 	proc.visible = use_procedural_furniture
 	host_sprite.add_child(proc)
 
+func _spawn_pipeline_prop(parent: Node2D, prop_id: String, texture: Texture2D, origin: Vector2i, shadow_rx: float = 20.0, shadow_ry: float = 10.0) -> Sprite2D:
+	_ensure_pipeline_data()
+	var info := PipelineAssets.prop_info(prop_id, _pipeline_manifest)
+	var world_center := PipelineAssets.footprint_world_center(origin, info.footprint, _character.grid_to_world)
+	var z_idx := PipelineAssets.footprint_z_index(origin, info.footprint, _character.grid_to_world)
+	_spawn_contact_shadow(_floor_node, world_center + Vector2(0, 1), shadow_rx, shadow_ry, -95)
+	var sprite := PipelineAssets.make_prop_sprite(texture, info.pivot, world_center, z_idx)
+	sprite.name = "Prop_" + prop_id
+	parent.add_child(sprite)
+	return sprite
+
 func _spawn_quarto_furniture() -> void:
 	if _current_map_id == "quarto_lullaby":
-		# Cama no destino (2, 7) e (3, 7)
-		var bed_center: Vector2 = (_character.grid_to_world(Vector2i(2, 7)) + _character.grid_to_world(Vector2i(3, 7))) * 0.5
-		var bed_z := int(_character.grid_to_world(Vector2i(3, 7)).y)
-		_spawn_contact_shadow(_floor_node, bed_center + Vector2(0, 4), 40.0, 20.0, -95)
-		var bed := Sprite2D.new()
-		bed.texture = BED_PROP
-		bed.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		bed.position = bed_center + Vector2(0, -12)
-		bed.z_index = bed_z
-		_attach_procedural_furniture(bed, "bed", Vector2(0, 12))
-		_walls_node.add_child(bed)
+		# Cama 2x1 no destino (2, 7) e (3, 7)
+		var bed := _spawn_pipeline_prop(_walls_node, "bed_single", BED_PROP, Vector2i(2, 7), 34.0, 17.0)
+		_attach_procedural_furniture(bed, "bed", Vector2.ZERO)
 
-		# Criado-mudo com abajur em (2, 6)
-		var ns_pos: Vector2 = _character.grid_to_world(Vector2i(2, 6))
-		_spawn_contact_shadow(_floor_node, ns_pos + Vector2(0, 2), 20.0, 10.0, -95)
-		var ns := Sprite2D.new()
-		ns.texture = NIGHTSTAND_PROP
-		ns.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		ns.position = ns_pos + Vector2(0, -16)
-		ns.z_index = int(ns_pos.y)
-		_attach_procedural_furniture(ns, "nightstand", Vector2(0, 16))
-		_walls_node.add_child(ns)
+		# Cômoda ao lado da cama em (2, 6)
+		var dresser := _spawn_pipeline_prop(_walls_node, "dresser", DRESSER_PROP, Vector2i(2, 6), 20.0, 10.0)
+		_attach_procedural_furniture(dresser, "nightstand", Vector2.ZERO)
 
 		# Chinelos aos pés da cama em (3, 6)
 		var slippers := Sprite2D.new()
@@ -724,28 +738,15 @@ func _spawn_quarto_furniture() -> void:
 		_floor_node.add_child(slippers)
 		return
 
-	# Cama de solteiro do velhinho na área 2x3 (1,1)..(2,3)
-	var bed_center: Vector2 = (_character.grid_to_world(Vector2i(1, 1)) + _character.grid_to_world(Vector2i(2, 3))) * 0.5
-	_spawn_contact_shadow(_floor_node, bed_center + Vector2(0, 4), 40.0, 20.0, -95)
-	var bed := Sprite2D.new()
-	bed.texture = BED_PROP
-	bed.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	bed.position = bed_center + Vector2(0, -12)
-	# Profundidade isométrica: base inferior da cama está no tile (2, 3)
-	bed.z_index = int(_character.grid_to_world(Vector2i(2, 3)).y)
-	_attach_procedural_furniture(bed, "bed", Vector2(0, 12))
-	_walls_node.add_child(bed)
-
-	# Criado-mudo com abajur em (3,2)
-	var ns_pos: Vector2 = _character.grid_to_world(Vector2i(3, 2))
-	_spawn_contact_shadow(_floor_node, ns_pos + Vector2(0, 2), 20.0, 10.0, -95)
-	var ns := Sprite2D.new()
-	ns.texture = NIGHTSTAND_PROP
-	ns.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	ns.position = ns_pos + Vector2(0, -16)
-	ns.z_index = int(ns_pos.y)
-	_attach_procedural_furniture(ns, "nightstand", Vector2(0, 16))
-	_walls_node.add_child(ns)
+	# Móveis do quarto nos 8 tiles já bloqueados por _quarto_walls()
+	_spawn_pipeline_prop(_walls_node, "coat_rack", COAT_RACK_PROP, Vector2i(1, 1), 14.0, 7.0)
+	_spawn_pipeline_prop(_walls_node, "wardrobe", WARDROBE_PROP, Vector2i(2, 1), 22.0, 11.0)
+	_spawn_pipeline_prop(_walls_node, "dresser", DRESSER_PROP, Vector2i(3, 1), 20.0, 10.0)
+	_spawn_pipeline_prop(_walls_node, "armchair", ARMCHAIR_PROP, Vector2i(3, 2), 20.0, 10.0)
+	_spawn_pipeline_prop(_walls_node, "mirror", MIRROR_PROP, Vector2i(1, 2), 16.0, 8.0)
+	_spawn_pipeline_prop(_walls_node, "blanket_folded", BLANKET_PROP, Vector2i(2, 2), 16.0, 8.0)
+	var bed := _spawn_pipeline_prop(_walls_node, "bed_single", BED_PROP, Vector2i(1, 3), 34.0, 17.0)
+	_attach_procedural_furniture(bed, "bed", Vector2.ZERO)
 
 	# Chinelos aos pés da cama em (2, 4) com escala proporcional aos pés do velhinho
 	var slippers := Sprite2D.new()
@@ -953,12 +954,13 @@ func _load_prop_texture(path: String) -> Texture2D:
 func _spawn_goal_prop(center: Vector2) -> void:
 	_spawn_contact_shadow(_goal_node, center + Vector2(0, 2), 20.0, 10.0, int(center.y) - 1)
 	if _current_map_id == "quarto":
-		var radio := Sprite2D.new()
-		radio.texture = RADIO_PROP
-		radio.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		radio.position = center + Vector2(0, -12)
-		radio.z_index = int(center.y)
-		_attach_procedural_furniture(radio, "radio", Vector2(0, 12))
+		_ensure_pipeline_data()
+		var dresser_info := PipelineAssets.prop_info("dresser", _pipeline_manifest)
+		var dresser := PipelineAssets.make_prop_sprite(DRESSER_PROP, dresser_info.pivot, center, int(center.y))
+		_goal_node.add_child(dresser)
+		var radio_info := PipelineAssets.prop_info("radio", _pipeline_manifest)
+		var radio := PipelineAssets.make_prop_sprite(RADIO_PROP, radio_info.pivot, center + Vector2(0, -30), int(center.y) + 1)
+		_attach_procedural_furniture(radio, "radio", Vector2(0, 30))
 		_goal_node.add_child(radio)
 		return
 	elif _current_map_id == "banheiro":
@@ -1122,14 +1124,7 @@ func _spawn_thematic_scenery_furniture() -> void:
 			_spawn_armchair(Vector2i(5, 7))
 
 func _spawn_armchair(grid: Vector2i) -> void:
-	var pos: Vector2 = _character.grid_to_world(grid)
-	_spawn_contact_shadow(_floor_node, pos + Vector2(0, 2), 24.0, 12.0, -95)
-	var chair := Sprite2D.new()
-	chair.texture = ARMCHAIR_PROP
-	chair.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	chair.position = pos + Vector2(0, -12)
-	chair.z_index = int(pos.y)
-	_walls_node.add_child(chair)
+	_spawn_pipeline_prop(_walls_node, "armchair", ARMCHAIR_PROP, grid, 20.0, 10.0)
 
 func _spawn_coffee_table(grid: Vector2i) -> void:
 	var pos: Vector2 = _character.grid_to_world(grid)
@@ -1142,14 +1137,7 @@ func _spawn_coffee_table(grid: Vector2i) -> void:
 	_walls_node.add_child(table)
 
 func _spawn_dresser(grid: Vector2i) -> void:
-	var pos: Vector2 = _character.grid_to_world(grid)
-	_spawn_contact_shadow(_floor_node, pos + Vector2(0, 3), 32.0, 16.0, -95)
-	var dresser := Sprite2D.new()
-	dresser.texture = DRESSER_PROP
-	dresser.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	dresser.position = pos + Vector2(0, -16)
-	dresser.z_index = int(pos.y)
-	_walls_node.add_child(dresser)
+	_spawn_pipeline_prop(_walls_node, "dresser", DRESSER_PROP, grid, 20.0, 10.0)
 
 func _spawn_rug(grid: Vector2i) -> void:
 	var rug := Sprite2D.new()
