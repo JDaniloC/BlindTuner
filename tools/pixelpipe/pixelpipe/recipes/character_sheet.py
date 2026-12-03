@@ -7,7 +7,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 from pixelpipe.canvas import FRAME, FRAME_PIVOT, place_in_frame, shoe_pivot
-from pixelpipe.cane import CaneAxis, cane_axis, isolate_cane_mask, paint_cane, remove_cane
+from pixelpipe.cane import CaneAxis, find_cane, keep_hand, paint_cane, remove_cane
 from pixelpipe.color import hex_to_rgb
 from pixelpipe.errors import Warn
 from pixelpipe.io_utils import sha256_file
@@ -53,8 +53,7 @@ def _render_view(rgb: np.ndarray, alpha: np.ndarray, pal: Palette, scale: float)
     outline_i = pal.colors.index(outline_hex)
     rgb, alpha = np.pad(rgb, ((PAD, PAD), (PAD, PAD), (0, 0))), np.pad(alpha, PAD)
 
-    cane = isolate_cane_mask(rgb, alpha)
-    axis = cane_axis(cane) if cane.any() else None
+    cane, axis = find_cane(rgb, alpha)
     if axis is not None:
         body = alpha & ~cane
         # a máscara dilatada deixaria um fantasma de alfa: só fica o que o corpo envolve (bengala sobre as pernas)
@@ -67,7 +66,9 @@ def _render_view(rgb: np.ndarray, alpha: np.ndarray, pal: Palette, scale: float)
     idx, alpha = drop_orphans(idx, alpha)
     cane_mask = np.zeros_like(alpha)
     if axis is not None:
+        body_idx, body_alpha = idx, alpha
         idx, alpha, cane_mask = paint_cane(idx, alpha, _scaled_axis(axis, scale), pal)
+        idx, cane_mask = keep_hand(body_idx, body_alpha, idx, cane_mask, pal)
     return idx, alpha, cane_mask, shoe_pivot(idx, alpha, cane_mask)
 
 

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage as ndi
 
 from pixelpipe.background import estimate_bg, keyout
 from pixelpipe.color import hex_to_rgb
@@ -20,6 +21,7 @@ from pixelpipe.recipes.common import auto_scale, ingest_image
 from pixelpipe.segment import split_views
 from pixelpipe.snap import snap_to_grid
 from tests.support import COARSE, corpus_file, make_ai_render
+from tests.test_cane import banded_figure
 
 GRID = GridResult("grossa", "prior", COARSE, COARSE, 0.0, 0.0, 20.0, 20.0, 240, 134)
 OUTLINE = (26, 18, 12)
@@ -317,6 +319,44 @@ class CharacterSheetTests(unittest.TestCase):
     def test_wrong_number_of_views_raises(self):
         with self.assertRaises(ComponentesInesperados):
             run(_item(self.src, views=["s", "se", "e", "ne", "n"]), self.ctx)  # 5 vistas pedidas, 4 figuras
+
+
+class BandedCaneSheetTests(unittest.TestCase):
+    """Folha cuja bengala já vem branca/vermelha: sai uma só bengala contínua, sem restos da original."""
+
+    def test_every_view_has_one_continuous_cane_from_hand_to_ground(self):
+        sprite = np.zeros((93, 200, 4), dtype=np.uint8)
+        for i in range(4):
+            sprite[:, 4 + 50 * i : 46 + 50 * i] = banded_figure()
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        raw = root / "art_in" / "lote01" / "raw"
+        raw.mkdir(parents=True)
+        make_ai_render(sprite, period=(COARSE, COARSE), seed=1).save(raw / "arthur.png")
+        palette = _palette_from(raw / "arthur.png")
+        result = run(_item("art_in/lote01/raw/arthur.png"), _ctx(root, palette))
+        self.assertNotIn("BENGALA_AUSENTE", [w.code for w in result.warnings])
+        sheet = np.array(Image.open(result.files[0]))
+
+        white = hex_to_rgb(palette.system["hud_cardstock"])
+        red = hex_to_rgb(palette.system["cane_red"])
+        for i, name in enumerate(DIRS):
+            frame = sheet[64 * i : 64 * (i + 1)]
+            rgb, opaque = frame[..., :3].astype(float), frame[..., 3] > 0
+            peak = np.maximum(rgb.max(axis=-1), 1)
+            lum = rgb @ np.array([0.299, 0.587, 0.114])
+            light = (lum > 120) & ((peak - rgb.min(axis=-1)) / peak < 0.25)
+            reddish = (rgb[..., 0] > 60) & (rgb[..., 1] < 0.45 * rgb[..., 0]) & (rgb[..., 2] < 0.45 * rgb[..., 0])
+            marks = opaque & (light | reddish)
+            marks[:34] = False  # metade de baixo do quadro: ali só a bengala tem claro ou vermelho
+            labels, count = ndi.label(marks, structure=np.ones((3, 3)))
+            self.assertEqual(count, 1, f"{name}: bengala partida ou com restos")
+            ys = np.nonzero(marks)[0]
+            self.assertLessEqual(int(ys.min()), 43, f"{name}: não chega à mão")
+            self.assertGreaterEqual(int(ys.max()), 59, f"{name}: não chega ao chão")
+            painted = {tuple(int(v) for v in px) for px in frame[marks][:, :3]}
+            self.assertEqual(painted, {white, red}, name)
+            self.assertEqual(np.bincount(ys - ys.min()).max(), 1, f"{name}: miolo de bengala vertical tem 1 px")
 
 
 class RealArthurTests(unittest.TestCase):

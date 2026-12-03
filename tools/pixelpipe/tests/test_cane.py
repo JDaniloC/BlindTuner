@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from scipy import ndimage as ndi
 
-from pixelpipe.cane import CaneAxis, cane_axis, isolate_cane_mask, paint_cane, remove_cane
+from pixelpipe.cane import CaneAxis, cane_axis, find_cane, isolate_cane_mask, keep_hand, paint_cane, remove_cane
 from pixelpipe.color import hex_to_rgb, wcag_contrast
 from pixelpipe.palette import SYSTEM_TOKENS, Palette
 
@@ -37,6 +37,99 @@ def _light_neutral(rgb):
     lum = rgb.astype(float) @ np.array([0.299, 0.587, 0.114])
     sat = (rgb.max(-1).astype(float) - rgb.min(-1)) / np.maximum(rgb.max(-1), 1)
     return (lum > 120) & (sat < 0.25)
+
+
+SKIN = (230, 180, 150)
+TAUPE = (105, 93, 80)
+SHAFT = (228, 230, 235)
+BAND = (180, 36, 51)
+TAN = (198, 163, 138)
+CUFF = (229, 214, 187)
+
+
+def banded_figure(cuff: bool = False) -> np.ndarray:
+    """RGBA 93x42 segurando uma bengala JÁ branca/vermelha, como na folha de 5 vistas do Arthur.
+
+    Punho escuro sob a mão, haste branca, faixa vermelha/bege/vermelha, ponta branca abaixo dos
+    sapatos e a alça vermelha pendurada ao lado do punho. Com `cuff`, um punho de camisa claro
+    na outra mão, no terço inferior (não é bengala).
+    """
+    fig = np.zeros((93, 42, 4), dtype=np.uint8)
+
+    def box(r0, r1, c0, c1, color):
+        fig[r0:r1, c0:c1] = (*color, 255)
+
+    box(0, 8, 12, 29, (70, 110, 70))  # boina
+    box(8, 20, 14, 27, SKIN)
+    box(20, 56, 8, 33, BROWN)
+    box(52, 62, 33, 40, SKIN)  # braço e mão (linhas 52..61)
+    box(56, 86, 11, 19, (40, 50, 80))
+    box(56, 86, 22, 30, (40, 50, 80))
+    box(86, 91, 9, 19, (100, 60, 40))
+    box(86, 91, 21, 31, (100, 60, 40))
+    texture = np.random.default_rng(7).integers(-8, 9, size=(93, 42, 1))  # dá borda de bloco para a grade
+    fig[..., :3] = np.clip(fig[..., :3].astype(np.int16) + texture, 0, 255).astype(np.uint8)
+    box(62, 93, 36, 39, DARK)  # contorno da bengala
+    for r0, r1, color in ((62, 69, TAUPE), (69, 84, SHAFT), (84, 86, BAND), (86, 88, TAN), (88, 90, BAND), (90, 92, SHAFT)):
+        box(r0, r1, 37, 38, color)
+    box(62, 66, 32, 35, DARK)  # alça (laço) vermelha
+    box(62, 65, 33, 34, BAND)
+    if cuff:
+        box(40, 62, 2, 9, BROWN)
+        box(62, 65, 2, 9, CUFF)
+    return fig
+
+
+class FindCaneTests(unittest.TestCase):
+    def test_banded_cane_mask_covers_grip_shaft_bands_tip_and_strap(self):
+        fig = banded_figure(cuff=True)
+        rgb, alpha = fig[..., :3], fig[..., 3] > 0
+        mask, axis = find_cane(rgb, alpha)
+        self.assertTrue(mask[62:92, 37].all(), np.flatnonzero(~mask[62:92, 37]) + 62)  # punho, haste, faixas e ponta
+        self.assertTrue(mask[62:93, 36:39].all())  # com o contorno
+        self.assertTrue(mask[62:65, 33].all())  # alça
+        self.assertFalse(mask[52:62, 33:40].any())  # a mão fica
+        self.assertFalse(mask[:, :31].any())  # punho de camisa claro e corpo ficam
+        self.assertFalse((mask & ~alpha).any())
+        self.assertAlmostEqual(axis.hand[0], 62, delta=1)  # o eixo vai da mão...
+        self.assertAlmostEqual(axis.tip[0], 92, delta=1)  # ...ao chão
+        for point in (axis.hand, axis.tip):
+            self.assertAlmostEqual(point[1], 37, delta=0.5)  # a alça não entorta o eixo
+
+    def test_gray_cane_keeps_the_light_neutral_behaviour(self):
+        rgb, alpha = _figure()
+        mask, axis = find_cane(rgb, alpha)
+        np.testing.assert_array_equal(mask, isolate_cane_mask(rgb, alpha))
+        self.assertEqual(axis, cane_axis(mask))
+
+    def test_no_cane_has_no_axis(self):
+        rgb, alpha = _figure()
+        alpha[:, 31:] = False  # sem a bengala
+        mask, axis = find_cane(rgb, alpha)
+        self.assertFalse(mask.any())
+        self.assertIsNone(axis)
+
+
+class HandTests(unittest.TestCase):
+    def test_keep_hand_restores_skin_under_the_outline_only(self):
+        palette = Palette("t", 1, "draft", dict(SYSTEM_TOKENS), tuple(SYSTEM_TOKENS.values()) + ("#F0BE9D",), {})
+        skin = palette.colors.index("#F0BE9D")
+        before_idx = np.full((30, 20), skin, dtype=np.uint8)
+        before_alpha = np.zeros((30, 20), dtype=bool)
+        before_alpha[:10] = True  # a mão ocupa as linhas 0..9
+        idx, _, mask = paint_cane(before_idx, before_alpha, CaneAxis(hand=(5, 10), tip=(25, 10)), palette)
+        out, kept = keep_hand(before_idx, before_alpha, idx, mask, palette)
+        self.assertTrue((out[5:10, 9] == skin).all() and (out[5:10, 11] == skin).all())  # dedos dos dois lados
+        self.assertTrue((out[5:26, 10] != skin).all())  # o miolo segue contínuo
+        outline = palette.colors.index(palette.system["outline_espresso"])
+        self.assertTrue((out[10:26, 9] == outline).all())  # abaixo da mão, 3 px de bengala
+        self.assertFalse(kept[5:10, 9].any())
+        self.assertTrue(kept[5:26, 10].all())
+
+    def test_paint_cane_fractional_hand_does_not_start_with_a_red_pixel(self):
+        idx, alpha = np.full((50, 40), BG, dtype=np.uint8), np.zeros((50, 40), dtype=bool)
+        out, _, _ = paint_cane(idx, alpha, CaneAxis(hand=(10.4, 20), tip=(40, 20)), PALETTE)
+        self.assertEqual(out[10, 20], WHITE)  # a posição -0,4 não dá a volta para a faixa vermelha
 
 
 class IsolateAndAxisTests(unittest.TestCase):
