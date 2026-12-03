@@ -1,0 +1,13 @@
+{
+  "batch": "lote01",
+  "palette": "blindtuner_v1",
+  "items": [
+    {
+      "id": "arthur_walk",
+      "recipe": "walk_from_idle",
+      "src": "godot/assets/sprites/pipeline/character/arthur_idle_64x320.png",
+      "rig": "tools/pixelpipe/data/walk_rig_arthur.json",
+      "output": "character/arthur_walk_64x64.png"
+    }
+  ]
+}
