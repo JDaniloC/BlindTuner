@@ -41,7 +41,8 @@ enum TripReason { WALL, NOTE_MISS }
 var blocked_tiles: Dictionary = {}
 var _tween: Tween
 var _arc_tween: Tween
-var _sprite_base_y: float = 0.0  # capturado em _ready; offset do AnimatedSprite na cena
+var _sprite_base_y: float = 0.0  # position.y do AnimatedSprite na cena (o arco de pulo parte daqui)
+var _sprite_base_offset := Vector2.ZERO  # offset do AnimatedSprite na cena (pivô nos pés)
 
 var state: State = State.IDLE
 var _last_direction: Vector2i = Vector2i(0, 1)
@@ -50,15 +51,45 @@ var _last_note_time_ms: int = 0
 var _run_next: bool = false   # armado por handle_action(As4); consumido pelo próximo handle_note de movimento
 var _jump_next: bool = false  # armado por handle_action(B4); idem, mas pula 1 tile com anim jump
 
-const SHEET_BASE := "res://assets/sprites/character/16x32_elderly/"
+## Folha do pipeline de pixel art: idle estático, 1 quadro por linha de direção.
+const SHEET_PATH := "res://assets/sprites/pipeline/character/arthur_idle_64x320.png"
+const FRAME_SIZE := Vector2i(64, 64)
+## Cada estado repete o quadro da direção `cols` vezes (as durações do jogo dependem
+## disso); o movimento em si vem de motion_offset().
 const SHEETS := {
-	"idle":   { "file": "16x32 Idle-Sheet.png",   "cols": 4, "frame_w": 32, "frame_h": 32, "loop": true,  "fps": 6 },
-	"walk":   { "file": "16x32 Walk-Sheet.png",   "cols": 4, "frame_w": 32, "frame_h": 32, "loop": true,  "fps": 10 },
-	"run":    { "file": "16x32 Run-Sheet.png",    "cols": 6, "frame_w": 32, "frame_h": 32, "loop": true,  "fps": 14 },
-	"rotate":   { "file": "16x32 Rotate-Sheet.png",   "cols": 4, "frame_w": 32, "frame_h": 32, "loop": false, "fps": 10 },
-	"jump":     { "file": "16x32 Jump-Sheet.png",     "cols": 5, "frame_w": 32, "frame_h": 32, "loop": false, "fps": 10 },
-	"interact": { "file": "16x32 Interact-Sheet.png", "cols": 4, "frame_w": 32, "frame_h": 32, "loop": false, "fps": 10 },
-	"attack":   { "file": "16x32 Attack-Sheet.png",   "cols": 7, "frame_w": 32, "frame_h": 32, "loop": false, "fps": 12 },
+	"idle":     { "cols": 4, "loop": true,  "fps": 6 },
+	"walk":     { "cols": 4, "loop": true,  "fps": 10 },
+	"run":      { "cols": 6, "loop": true,  "fps": 14 },
+	"rotate":   { "cols": 4, "loop": false, "fps": 10 },
+	"jump":     { "cols": 5, "loop": false, "fps": 10 },
+	"interact": { "cols": 4, "loop": false, "fps": 10 },
+	"attack":   { "cols": 7, "loop": false, "fps": 12 },
+}
+## Tabelas de movimento em px, índice = quadro. y negativo sobe.
+const MOTION_Y := {
+	"idle": [0, 0, -1, -1],
+	"walk": [0, -1, -2, -1],
+	"run":  [0, -2, -3, -2, -1, 0],
+	"jump": [0, 1, 1, 0, 0],
+}
+const MOTION_SHAKE_X := {
+	"trip":   [2, -2, 2, -2, 0],  # toca a anim 'jump'
+	"rotate": [2, -2, 2, -2],
+}
+## Empurrão na direção que o personagem encara (multiplica `d`).
+const MOTION_PUSH := {
+	"run":      [1, 1, 1, 1, 1, 1],
+	"interact": [0, 1, 2, 1],
+	"attack":   [0, 1, 2, 2, 2, 1, 0],
+}
+## Ponta da bengala por linha da folha, relativa ao pivô dos pés (32,60): pixel mais baixo
+## nas cores da bengala (#F5EFE4/#B9414B), medido em SHEET_PATH. Oeste nega x (flip_h).
+const CANE_TIP_BY_KEY := {
+	"s":  Vector2(-10, 2),
+	"se": Vector2(20, -4),
+	"e":  Vector2(9, 2),
+	"ne": Vector2(13, -4),
+	"n":  Vector2(10, -3),
 }
 const DIRECTION_ROWS := ["s", "se", "e", "ne", "n"]
 ## O vetor de direção vem da grade isométrica (NoteMapping.direction_for),
@@ -88,26 +119,45 @@ func _animation_for(state_name: String, direction: Vector2i) -> Dictionary:
 func _build_sprite_frames() -> SpriteFrames:
 	var sprite_frames := SpriteFrames.new()
 	sprite_frames.remove_animation("default")
-	for state_name in SHEETS:
-		var info = SHEETS[state_name]
-		var texture: Texture2D = load(SHEET_BASE + info.file)
-		for row in range(DIRECTION_ROWS.size()):
-			var dir_key = DIRECTION_ROWS[row]
-			var anim_name = "%s_%s" % [state_name, dir_key]
+	var sheet: Texture2D = load(SHEET_PATH)
+	for row in range(DIRECTION_ROWS.size()):
+		var atlas := AtlasTexture.new()
+		atlas.atlas = sheet
+		atlas.region = Rect2(Vector2(0, row * FRAME_SIZE.y), FRAME_SIZE)
+		for state_name in SHEETS:
+			var info = SHEETS[state_name]
+			var anim_name = "%s_%s" % [state_name, DIRECTION_ROWS[row]]
 			sprite_frames.add_animation(anim_name)
 			sprite_frames.set_animation_loop(anim_name, info.loop)
 			sprite_frames.set_animation_speed(anim_name, info.fps)
-			for col in range(info.cols):
-				var atlas := AtlasTexture.new()
-				atlas.atlas = texture
-				atlas.region = Rect2(col * info.frame_w, row * info.frame_h, info.frame_w, info.frame_h)
+			for _i in range(info.cols):
 				sprite_frames.add_frame(anim_name, atlas)
 	return sprite_frames
+
+## Deslocamento (px) somado ao offset base do sprite no quadro `frame` de `anim_state`.
+## `direction` é o vetor de grade (como em _animation_for); `d` é ele projetado na tela.
+static func motion_offset(anim_state: String, frame: int, trip: bool, direction: Vector2i) -> Vector2:
+	var key := "trip" if trip and anim_state == "jump" else anim_state
+	var d := Vector2(signi(direction.x - direction.y), signi(direction.x + direction.y))
+	var base := Vector2(_motion_value(MOTION_SHAKE_X, key, frame), _motion_value(MOTION_Y, key, frame))
+	return base + d * _motion_value(MOTION_PUSH, key, frame)
+
+static func _motion_value(table: Dictionary, key: String, frame: int) -> float:
+	var values: Array = table.get(key, [])
+	return float(values[frame]) if frame >= 0 and frame < values.size() else 0.0
+
+## Aplica o movimento do quadro atual. Só mexe em `offset`: `position.y` do sprite é do
+## arco de pulo (e a sombra de contato é calculada a partir dele).
+func _apply_motion() -> void:
+	var anim_state := String(_animated_sprite.animation).get_slice("_", 0)
+	_animated_sprite.offset = _sprite_base_offset + motion_offset(
+		anim_state, _animated_sprite.frame, state == State.TRIP, _last_direction)
 
 func _play_animation(state_name: String, direction: Vector2i) -> void:
 	var info = _animation_for(state_name, direction)
 	_animated_sprite.flip_h = info.flip
 	_animated_sprite.play(info.anim)
+	_apply_motion()  # a anim pode não ter mudado (sem sinal), mas o estado sim
 	if _procedural_rig != null:
 		_procedural_rig.anim_state = "trip" if state_name == "rotate" else state_name
 		_procedural_rig.set_direction(direction)
@@ -119,6 +169,9 @@ func _ready() -> void:
 	_ensure_procedural_rig()
 	_animated_sprite.sprite_frames = _build_sprite_frames()
 	_sprite_base_y = _animated_sprite.position.y
+	_sprite_base_offset = _animated_sprite.offset
+	_animated_sprite.frame_changed.connect(_apply_motion)
+	_animated_sprite.animation_changed.connect(_apply_motion)
 	_animated_sprite.self_modulate.a = 0.0 if use_procedural_25d else 1.0
 	_play_animation("idle", _last_direction)
 	if _procedural_rig != null:
@@ -262,18 +315,11 @@ func _try_run(dir: Vector2i) -> void:
 
 ## Retorna a posição no mundo onde a ponta da bengala toca o solo.
 func get_cane_tip_world_position() -> Vector2:
-	var offset: Vector2
-	match _last_direction:
-		Vector2i( 1,  1): offset = Vector2(10.0, 4.0)   # s  (baixo ↓)
-		Vector2i( 1,  0): offset = Vector2(12.0, 2.0)   # se (baixo-direita ↘)
-		Vector2i( 1, -1): offset = Vector2(14.0, -1.0)  # e  (direita →)
-		Vector2i( 0, -1): offset = Vector2(10.0, -5.0)  # ne (cima-direita ↗)
-		Vector2i(-1, -1): offset = Vector2(8.0, -7.0)   # n  (cima ↑)
-		Vector2i(-1,  0): offset = Vector2(-10.0, -5.0) # nw (cima-esquerda ↖)
-		Vector2i(-1,  1): offset = Vector2(-14.0, -1.0) # w  (esquerda ←)
-		Vector2i( 0,  1): offset = Vector2(-12.0, 2.0)  # sw (baixo-esquerda ↙)
-		_:                offset = Vector2(10.0, 4.0)
-	return position + offset
+	var entry: Dictionary = DIRECTION_TO_KEY.get(_last_direction, { "key": "s", "flip": false })
+	var tip: Vector2 = CANE_TIP_BY_KEY[entry.key]
+	if entry.flip:
+		tip.x = -tip.x
+	return position + tip
 
 ## Emite um pulso acústico no solo na posição da ponta da bengala.
 func spawn_cane_acoustic_pulse(note_key: String = "") -> void:
@@ -374,6 +420,8 @@ func _enter_trip(dir: Vector2i, reason: int = TripReason.WALL) -> void:
 	state = State.TRIP
 	_last_direction = dir
 	_play_animation("jump", dir)
+	# Pulo armado já tocava esta anim: recomeça, senão o tremor aparece pela metade (ou nada).
+	_animated_sprite.set_frame_and_progress(0, 0.0)
 	blocked.emit(dir, reason)
 	trip_state_changed.emit(true)
 	get_tree().create_timer(TRIP_DURATION_SEC).timeout.connect(_exit_trip)
@@ -412,13 +460,13 @@ func handle_action(note_key: String) -> void:
 	action_performed.emit(aid, grid_position, _last_direction)
 
 func _do_pegar() -> void:
-	# Anim de "abaixar e pegar" via sprite Interact (5 dirs, 4 frames @ 10fps).
+	# Gesto de "pegar": anim interact (5 dirs, 4 frames @ 10fps), avanço curto por offset.
 	_play_animation("interact", _last_direction)
 	listening_focus_requested.emit(position)
 	get_tree().create_timer(INTERACT_DURATION_SEC).timeout.connect(_return_to_idle_if_static)
 
 func _do_interagir() -> void:
-	# Anim de "varredura com a bengala" via sprite Attack (5 dirs, 7 frames @ 12fps).
+	# "Varredura com a bengala": anim attack (5 dirs, 7 frames @ 12fps), avanço por offset.
 	_play_animation("attack", _last_direction)
 	tactile_pulse_requested.emit(get_cane_tip_world_position(), grid_position, _last_direction)
 	get_tree().create_timer(ATTACK_DURATION_SEC).timeout.connect(_return_to_idle_if_static)

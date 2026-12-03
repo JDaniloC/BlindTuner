@@ -37,7 +37,7 @@ const ARTHUR_FRAME := Vector2i(64, 64)
 const ARTHUR_PIVOT := Vector2(32, 60)
 const OLD_FRAME := Vector2i(32, 32)
 const OLD_SCALE := 2.0
-## Mesmo offset do AnimatedSprite em Character.tscn.
+## Offset do sprite antigo (o que Character.tscn usava antes do Arthur novo), só para comparar.
 const OLD_OFFSET := Vector2(0, -16)
 
 ## Ordem de giro (horário a partir do norte).
