@@ -142,7 +142,10 @@
             "aba da boina não visível de costas (style.md §3)"
           ],
           "status": "candidate",
-          "waiver": null
+          "waiver": {
+            "date": "2026-12-03",
+            "text": "Dono aceitou em 2026-12-03: a aba nao aparece de costas ('nem percebi isso, e tranquilo')."
+          }
         }
       ],
       "source": {
