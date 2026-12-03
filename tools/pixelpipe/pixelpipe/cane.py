@@ -28,6 +28,8 @@ SKIN_MIN_LUMA = 85.0  # pele/punho: não escuro (a mão de costas fica em ~94)..
 SKIN_MIN_WARMTH = 40.0  # ...e quente (R - B)
 GRIP_MAX_FRACTION = 0.15  # o punho escuro vai no máximo esta fração da altura acima da haste
 STRAP_RADIUS_FRACTION = 0.10  # a alça vermelha pende a no máximo esta fração da altura do topo do punho
+TRAPPED_BG_TOL = 24  # por canal: bloco preso com a cor do fundo (nas folhas reais difere em até ~10)
+TRAPPED_BG_REACH = 2  # blocos entre a bengala e o furo (o contorno da alça fica no meio)
 
 
 @dataclass(frozen=True)
@@ -144,12 +146,21 @@ def _grip_top(rgb: np.ndarray, alpha: np.ndarray, axis: CaneAxis, max_steps: int
     return axis.hand
 
 
-def find_cane(rgb: np.ndarray, alpha: np.ndarray) -> tuple[np.ndarray, CaneAxis | None]:
+def _trapped_bg(rgb: np.ndarray, alpha: np.ndarray, cane: np.ndarray, bg) -> np.ndarray:
+    """Furos com a cor do fundo `bg` que o recorte deixou na figura, junto da bengala (o miolo do laço da alça)."""
+    like_bg = alpha & (np.abs(rgb.astype(np.int16) - np.asarray(bg, dtype=np.int16)).max(axis=-1) <= TRAPPED_BG_TOL)
+    labels, _ = ndi.label(like_bg)
+    near = ndi.binary_dilation(cane, structure=_BOX, iterations=TRAPPED_BG_REACH)
+    return like_bg & np.isin(labels, np.unique(labels[near & like_bg]))
+
+
+def find_cane(rgb: np.ndarray, alpha: np.ndarray, *, bg=None) -> tuple[np.ndarray, CaneAxis | None]:
     """Máscara a apagar do corpo e eixo a repintar; `(máscara vazia, None)` sem bengala.
 
     Bengala cinza: `isolate_cane_mask` e o eixo dela. Bengala já branca/vermelha: a máscara cobre a
     haste com as faixas, o punho escuro até a mão (onde o eixo passa a começar) e a alça vermelha
-    perto da mão, para não sobrar pedaço da original ao lado da repintada.
+    perto da mão, para não sobrar pedaço da original ao lado da repintada. Com `bg` (cor do fundo),
+    entra também o fundo preso junto da bengala, que senão vira uma cor estranha no sprite.
     """
     rgb = np.asarray(rgb)
     alpha = np.asarray(alpha, dtype=bool)
@@ -170,6 +181,8 @@ def find_cane(rgb: np.ndarray, alpha: np.ndarray) -> tuple[np.ndarray, CaneAxis 
     near = np.hypot(grid_rows - hand[0], grid_cols - hand[1]) <= height * STRAP_RADIUS_FRACTION
     strap = ndi.binary_dilation(alpha & near & _red(rgb), structure=_BOX)
     mask |= (strap | _line(alpha.shape, hand, axis.hand)) & alpha & ~_skin(rgb)
+    if bg is not None:
+        mask |= _trapped_bg(rgb, alpha, mask, bg)
     return mask, CaneAxis(hand=hand, tip=axis.tip)
 
 

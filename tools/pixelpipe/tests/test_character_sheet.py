@@ -14,9 +14,9 @@ from pixelpipe.errors import CaminhoProibido, ComponentesInesperados, EscalaInde
 from pixelpipe.grid import GridResult, detect_grid
 from pixelpipe.io_utils import load_rgb
 from pixelpipe.manifest import merge_entry, new_manifest, release_blockers
-from pixelpipe.palette import build_palette
+from pixelpipe.palette import SYSTEM_TOKENS, Palette, build_palette
 from pixelpipe.recipes import RECIPES, RunContext
-from pixelpipe.recipes.character_sheet import run
+from pixelpipe.recipes.character_sheet import _render_view, run
 from pixelpipe.recipes.common import auto_scale, ingest_image
 from pixelpipe.segment import split_views
 from pixelpipe.snap import snap_to_grid
@@ -373,10 +373,11 @@ class FlipViewsTests(unittest.TestCase):
 class BandedCaneSheetTests(unittest.TestCase):
     """Folha cuja bengala já vem branca/vermelha: sai uma só bengala contínua, sem restos da original."""
 
-    def test_every_view_has_one_continuous_cane_from_hand_to_ground(self):
+    def _run(self, figure: np.ndarray):
+        """Receita sobre uma folha de 4 cópias de `figure`: (folha RGBA, avisos, paleta)."""
         sprite = np.zeros((93, 200, 4), dtype=np.uint8)
         for i in range(4):
-            sprite[:, 4 + 50 * i : 46 + 50 * i] = banded_figure()
+            sprite[:, 4 + 50 * i : 46 + 50 * i] = figure
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
         raw = root / "art_in" / "lote01" / "raw"
@@ -384,8 +385,21 @@ class BandedCaneSheetTests(unittest.TestCase):
         make_ai_render(sprite, period=(COARSE, COARSE), seed=1).save(raw / "arthur.png")
         palette = _palette_from(raw / "arthur.png")
         result = run(_item("art_in/lote01/raw/arthur.png"), _ctx(root, palette))
-        self.assertNotIn("BENGALA_AUSENTE", [w.code for w in result.warnings])
-        sheet = np.array(Image.open(result.files[0]))
+        return np.array(Image.open(result.files[0])), [w.code for w in result.warnings], palette
+
+    def test_background_hole_inside_the_strap_loop_does_not_become_a_sprite_colour(self):
+        fig = banded_figure(loop_hole=(244, 6, 244))  # quase o fundo: o recorte deixa o furo dentro da figura
+        rgb, alpha = fig[..., :3].copy(), fig[..., 3] > 0
+        bg = (255, 0, 255)
+        rgb[~alpha] = bg
+        brown = Palette("t", 1, "draft", dict(SYSTEM_TOKENS), tuple(SYSTEM_TOKENS.values()) + ("#785032", "#E6B496"), {})
+        idx, out_alpha, _, _ = _render_view(rgb, alpha, brown, 1.0, bg)
+        reserved = out_alpha & (idx == brown.colors.index(brown.system["danger_blocked"]))
+        self.assertEqual(int(reserved.sum()), 0, "o fundo preso no laço virou danger_blocked")
+
+    def test_every_view_has_one_continuous_cane_from_hand_to_ground(self):
+        sheet, codes, palette = self._run(banded_figure())
+        self.assertNotIn("BENGALA_AUSENTE", codes)
 
         white = hex_to_rgb(palette.system["hud_cardstock"])
         red = hex_to_rgb(palette.system["cane_red"])

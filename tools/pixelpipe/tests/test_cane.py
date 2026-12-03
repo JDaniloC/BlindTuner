@@ -47,7 +47,7 @@ TAN = (198, 163, 138)
 CUFF = (229, 214, 187)
 
 
-def banded_figure(cuff: bool = False) -> np.ndarray:
+def banded_figure(cuff: bool = False, loop_hole: tuple[int, int, int] | None = None) -> np.ndarray:
     """RGBA 93x42 segurando uma bengala JÁ branca/vermelha, como na folha de 5 vistas do Arthur.
 
     Punho escuro sob a mão, haste branca, faixa vermelha/bege/vermelha, ponta branca abaixo dos
@@ -74,6 +74,10 @@ def banded_figure(cuff: bool = False) -> np.ndarray:
         box(r0, r1, 37, 38, color)
     box(62, 66, 32, 35, DARK)  # alça (laço) vermelha
     box(62, 65, 33, 34, BAND)
+    if loop_hole is not None:  # laço fechado que prende um pedaço do fundo, a 2 blocos do vermelho
+        box(62, 68, 26, 33, DARK)
+        box(63, 66, 31, 32, BAND)
+        box(63, 66, 27, 30, loop_hole)
     if cuff:
         box(40, 62, 2, 9, BROWN)
         box(62, 65, 2, 9, CUFF)
@@ -95,6 +99,14 @@ class FindCaneTests(unittest.TestCase):
         self.assertAlmostEqual(axis.tip[0], 92, delta=1)  # ...ao chão
         for point in (axis.hand, axis.tip):
             self.assertAlmostEqual(point[1], 37, delta=0.5)  # a alça não entorta o eixo
+
+    def test_background_trapped_by_the_strap_loop_goes_with_the_cane(self):
+        fig = banded_figure(loop_hole=(244, 6, 244))
+        rgb, alpha = fig[..., :3].copy(), fig[..., 3] > 0
+        rgb[~alpha] = (255, 0, 255)
+        mask, _ = find_cane(rgb, alpha, bg=(255, 0, 255))
+        self.assertTrue(mask[63:66, 27:30].all())  # o furo inteiro, não só a borda dele
+        self.assertFalse(find_cane(rgb, alpha)[0][63:66, 27].any())  # sem a cor do fundo, nada muda
 
     def test_gray_cane_keeps_the_light_neutral_behaviour(self):
         rgb, alpha = _figure()

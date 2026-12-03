@@ -47,13 +47,13 @@ def _scaled_axis(axis: CaneAxis, scale: float) -> CaneAxis:
     return CaneAxis(hand=point(axis.hand), tip=point(axis.tip))
 
 
-def _render_view(rgb: np.ndarray, alpha: np.ndarray, pal: Palette, scale: float):
+def _render_view(rgb: np.ndarray, alpha: np.ndarray, pal: Palette, scale: float, bg: np.ndarray | None = None):
     """Uma vista do snap (rgb, alfa) -> `(idx, alfa, máscara da bengala, pivô)` na resolução de saída, sem quadro."""
     outline_hex = pal.system["outline_espresso"]
     outline_i = pal.colors.index(outline_hex)
     rgb, alpha = np.pad(rgb, ((PAD, PAD), (PAD, PAD), (0, 0))), np.pad(alpha, PAD)
 
-    cane, axis = find_cane(rgb, alpha)
+    cane, axis = find_cane(rgb, alpha, bg=bg)
     if axis is not None:
         body = alpha & ~cane
         # a máscara dilatada deixaria um fantasma de alfa: só fica o que o corpo envolve (bengala sobre as pernas)
@@ -102,7 +102,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     for name, view in zip(names, views):
         x0, y0, x1, y1 = view.bbox
         mirror = -1 if name in flip else 1
-        idx, alpha, cane_mask, pivot = _render_view(ing.rgb[y0:y1, x0:x1][:, ::mirror], view.mask[:, ::mirror], pal, scale)
+        idx, alpha, cane_mask, pivot = _render_view(ing.rgb[y0:y1, x0:x1][:, ::mirror], view.mask[:, ::mirror], pal, scale, ing.bg.color)
         if not cane_mask.any():
             warnings.append(Warn("BENGALA_AUSENTE", f"vista {name}: nenhuma bengala isolada; a linha sai sem bengala"))
         height = _body_height(alpha, cane_mask)
