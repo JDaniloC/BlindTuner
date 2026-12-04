@@ -34,7 +34,7 @@ func test_playground_quarto_uses_floor_atlas_and_all_bedroom_props() -> void:
 			assert_true(child.region_enabled, "tile do piso usa region_enabled")
 			assert_eq(child.region_rect.size, Vector2(64, 32), "tile 64x32 do atlas")
 			regions[child.region_rect.position] = true
-	assert_eq(floor_sprites, 64, "quarto 8x8 tem 64 tiles do atlas")
+	assert_eq(floor_sprites, 49, "quarto 8x8: 7x7 tiles do atlas (borda da frente em corte)")
 	assert_gt(regions.size(), 4, "piso mistura múltiplas variantes do atlas")
 
 	var found_textures := {}
@@ -68,7 +68,7 @@ func test_playground_quarto_lullaby_uses_floor_atlas_and_multitile_bed() -> void
 	for child in pg._floor_node.get_children():
 		if not child.is_queued_for_deletion() and child is Sprite2D and child.texture == pg.FLOOR_WOOD_ATLAS:
 			floor_sprites += 1
-	assert_eq(floor_sprites, 100, "quarto_lullaby 10x10 tem 100 tiles do atlas")
+	assert_eq(floor_sprites, 81, "quarto_lullaby 10x10: 9x9 tiles do atlas (borda da frente em corte)")
 
 	var bed: Sprite2D = null
 	var dresser: Sprite2D = null

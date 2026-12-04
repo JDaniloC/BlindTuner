@@ -542,8 +542,9 @@ func _build_room() -> void:
 	atmo.name = "AmbientAtmosphere2D"
 	_floor_node.add_child(atmo)
 	atmo.setup(_current_map_id, room_center, room_extent)
-	for x in range(map.size.x):
-		for y in range(map.size.y):
+	# Quarto em corte: a borda da frente não ganha piso nem parede (ver _is_front_border).
+	for x in range(map.size.x - 1):
+		for y in range(map.size.y - 1):
 			_spawn_floor_tile(Vector2i(x, y), theme, map.size)
 	var all_walls: Array[Vector2i] = _border_walls(map.size)
 	# Manual append em vez de `+` concat porque GDScript 4 perde Array[Vector2i] no concat.
@@ -551,7 +552,8 @@ func _build_room() -> void:
 		all_walls.append(w)
 	for tile in all_walls:
 		_wall_tiles[tile] = true
-		_spawn_wall_visual(tile, theme)
+		if not _is_front_border(tile, map.size):
+			_spawn_wall_visual(tile, theme)
 	_spawn_goal_marker(map.goal_grid, theme)
 	if _current_map_id == "quarto" or _current_map_id == "quarto_lullaby":
 		_spawn_quarto_furniture()
@@ -615,6 +617,11 @@ func _spawn_mobs() -> void:
 		add_child(mob_node)
 		_mobs.append(mob_node)
 
+## Bordas voltadas para a câmera (embaixo à esquerda e embaixo à direita na tela):
+## bloqueiam como parede, mas não são desenhadas para não cobrir o personagem.
+func _is_front_border(tile: Vector2i, map_size: Vector2i) -> bool:
+	return tile.x == map_size.x - 1 or tile.y == map_size.y - 1
+
 func _border_walls(s: Vector2i) -> Array[Vector2i]:
 	var arr: Array[Vector2i] = []
 	for x in range(s.x):
@@ -674,7 +681,7 @@ func _spawn_floor_tile(tile: Vector2i, theme, map_size: Vector2i = Vector2i.ZERO
 		var hw := TILE_WIDTH * 0.5
 		var hh := TILE_HEIGHT * 0.5
 		var slab_h := 10.0
-		if tile.y == map_size.y - 1:
+		if tile.y == map_size.y - 2:
 			var slab_sw := Polygon2D.new()
 			slab_sw.polygon = PackedVector2Array([
 				Vector2(-hw, 0.0),
@@ -686,7 +693,7 @@ func _spawn_floor_tile(tile: Vector2i, theme, map_size: Vector2i = Vector2i.ZERO
 			slab_sw.position = center
 			slab_sw.z_index = -101
 			_floor_node.add_child(slab_sw)
-		if tile.x == map_size.x - 1:
+		if tile.x == map_size.x - 2:
 			var slab_se := Polygon2D.new()
 			slab_se.polygon = PackedVector2Array([
 				Vector2(0.0, hh),
@@ -1279,23 +1286,25 @@ func _spawn_obstacle_highlight(tile: Vector2i) -> void:
 	base_ring.default_color = Color(0.35, 0.92, 1.0, 0.65)
 	echo_node.add_child(base_ring)
 
-	# Losango do topo elevado (silhueta 2D isométrica da parede/obstáculo)
-	var top_ring := Line2D.new()
-	top_ring.points = PackedVector2Array(pts_closed)
-	top_ring.width = 2.5
-	top_ring.default_color = Color(0.55, 0.96, 1.0, 0.92)
-	top_ring.position = Vector2(0, -WALL_HEIGHT)
-	echo_node.add_child(top_ring)
+	# Na borda da frente (sem parede desenhada) o eco fica só no chão, para não cobrir a visão.
+	if not _is_front_border(tile, MapPresets.by_id(_current_map_id).size):
+		# Losango do topo elevado (silhueta 2D isométrica da parede/obstáculo)
+		var top_ring := Line2D.new()
+		top_ring.points = PackedVector2Array(pts_closed)
+		top_ring.width = 2.5
+		top_ring.default_color = Color(0.55, 0.96, 1.0, 0.92)
+		top_ring.position = Vector2(0, -WALL_HEIGHT)
+		echo_node.add_child(top_ring)
 
-	# Arestas verticais frontais do prisma 2D (Oeste, Sul, Leste)
-	var hw := TILE_WIDTH * 0.5
-	var hh := TILE_HEIGHT * 0.5
-	for v_pt in [Vector2(-hw, 0.0), Vector2(0.0, hh), Vector2(hw, 0.0)]:
-		var pillar := Line2D.new()
-		pillar.points = PackedVector2Array([v_pt, v_pt + Vector2(0.0, -WALL_HEIGHT)])
-		pillar.width = 1.8
-		pillar.default_color = Color(0.45, 0.94, 1.0, 0.75)
-		echo_node.add_child(pillar)
+		# Arestas verticais frontais do prisma 2D (Oeste, Sul, Leste)
+		var hw := TILE_WIDTH * 0.5
+		var hh := TILE_HEIGHT * 0.5
+		for v_pt in [Vector2(-hw, 0.0), Vector2(0.0, hh), Vector2(hw, 0.0)]:
+			var pillar := Line2D.new()
+			pillar.points = PackedVector2Array([v_pt, v_pt + Vector2(0.0, -WALL_HEIGHT)])
+			pillar.width = 1.8
+			pillar.default_color = Color(0.45, 0.94, 1.0, 0.75)
+			echo_node.add_child(pillar)
 
 	add_child(echo_node)
 	var tw := echo_node.create_tween()
