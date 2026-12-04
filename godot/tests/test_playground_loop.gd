@@ -78,7 +78,6 @@ func test_miss_trips_character_in_place():
 	assert_eq(p._character.grid_position, before)
 	assert_eq(p._character.state, p._character.State.TRIP)
 	assert_eq(p._conductor._index, 0)
-	assert_eq(p._shake_remaining, 0.0)
 	CueSettings.set_level(0)
 
 func test_note_miss_sfx_is_delayed_to_not_mask_wrong_note():
@@ -99,8 +98,8 @@ func test_note_miss_sfx_is_delayed_to_not_mask_wrong_note():
 	await get_tree().create_timer(p.COLLISION_SFX_DELAY + 0.1).timeout
 	stream = AudioManager._current_player.stream
 	duration_sec = (stream.data.size() / 2.0) / AudioManager.MIX_RATE
-	assert_almost_eq(duration_sec, AudioManager.NOTE_MISS_DURATION_SEC, 0.01,
-		"o SFX de erro deveria tocar depois do delay, como a colisão de parede")
+	assert_almost_eq(duration_sec, AudioManager.COLLISION_DURATION_SEC, 0.01,
+		"o SFX do erro (aqui, esbarrão na borda) deveria tocar depois do delay")
 	CueSettings.set_level(0)
 
 func test_full_run_replays_path_and_shows_stats():

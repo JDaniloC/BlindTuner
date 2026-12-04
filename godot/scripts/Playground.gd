@@ -425,21 +425,23 @@ func _on_note_resolved(hit: bool, index: int) -> void:
 		_note_panel.clear_guide()
 	else:
 		_note_panel.display_miss(_last_triggered_note, note_key)
-	if NoteMapping.is_action_note(note_key):
-		# Acerto numa ação: dispara a ação; erro: tropeço com a última direção.
-		if hit:
-			_character.handle_action(note_key)
-		else:
-			_character._enter_trip(_character._last_direction, _character.TripReason.NOTE_MISS)
+	if not hit:
+		_punish_miss()
 		return
-	var dir: Vector2i = NoteMapping.direction_for(note_key)
-	if hit:
-		# Preset validado contra _wall_tiles; _try_walk não deveria tropeçar.
-		# Se tropeçar (preset com bug), Conductor já avançou _index — dessincronia visual.
-		_character._try_walk(dir)
-	else:
-		# Erro de conhecimento: tropeço no lugar (cosmético, sem dano).
-		_character._enter_trip(dir, _character.TripReason.NOTE_MISS)
+	if NoteMapping.is_action_note(note_key):
+		_character.handle_action(note_key)
+		return
+	# Preset validado contra _wall_tiles; _try_walk não deveria tropeçar.
+	# Se tropeçar (preset com bug), Conductor já avançou _index — dessincronia visual.
+	_character._try_walk(NoteMapping.direction_for(note_key))
+
+## Errar é físico: Arthur vai para onde o jogador mandou, nunca para onde era certo
+## (isso entregaria a resposta). Nota de ação não tem direção: vale a que ele encara.
+func _punish_miss() -> void:
+	var dir: Vector2i = _character._last_direction
+	if NoteMapping.is_movement_note(_last_triggered_note):
+		dir = NoteMapping.direction_for(_last_triggered_note)
+	_character._enter_trip(dir, _character.TripReason.NOTE_MISS)
 
 func _goal_reached() -> bool:
 	var map = MapPresets.by_id(_current_map_id)
@@ -1203,7 +1205,7 @@ func _process(delta: float) -> void:
 	elif _camera.offset != Vector2.ZERO:
 		_camera.offset = Vector2.ZERO
 
-func _on_character_blocked(_dir: Vector2i, reason: int) -> void:
+func _on_character_blocked(dir: Vector2i, reason: int) -> void:
 	if _character_portrait != null:
 		if reason == _character.TripReason.NOTE_MISS:
 			_character_portrait.on_note_miss()
@@ -1212,17 +1214,15 @@ func _on_character_blocked(_dir: Vector2i, reason: int) -> void:
 	if reason == _character.TripReason.WALL:
 		if _conductor != null:
 			_conductor.record_wall_bump()
-	if reason == _character.TripReason.NOTE_MISS:
-		# Erro de conhecimento no CALL: só o SFX suave, sem shake/flash de colisão.
-		# Mesmo delay do WALL abaixo: a nota errada que o jogador tocou (play_note,
-		# 0.6s) precisa ser ouvida antes do SFX de erro, senão ele a mascara quase
-		# instantaneamente (AudioManager serializa playback a um único player ativo).
-		get_tree().create_timer(COLLISION_SFX_DELAY).timeout.connect(AudioManager.play_note_miss_sfx)
-		return
 	_shake_remaining = SHAKE_DURATION
 	_flash_screen()
-	# Delay no SFX para a nota do jogador ser ouvida antes (pista auditiva de cima/baixo).
-	get_tree().create_timer(COLLISION_SFX_DELAY).timeout.connect(AudioManager.play_collision_sfx)
+	var sfx: Callable = AudioManager.play_collision_sfx
+	if reason == _character.TripReason.NOTE_MISS \
+			and not _wall_tiles.get(_character.grid_position + dir, false):
+		sfx = AudioManager.play_note_miss_sfx  # não há nada ali: só perdeu o pé
+	# Delay no SFX: a nota que o jogador tocou (0,6s) precisa ser ouvida antes, senão
+	# ele a mascara (AudioManager serializa playback a um único player ativo).
+	get_tree().create_timer(COLLISION_SFX_DELAY).timeout.connect(sfx)
 
 func _flash_screen() -> void:
 	if _flash_tween:
