@@ -1,0 +1,102 @@
+extends GutTest
+
+# Ato III: tempo limitado. O relógio corre só na vez do jogador; zerou, a cena
+# recomeça.
+
+const PlaygroundScene := preload("res://scenes/Playground.tscn")
+const ConductorScript := preload("res://scripts/Conductor.gd")
+const STATION := "ch3_estacao_neblina"
+
+func after_each():
+	CueSettings.set_level(0)
+	LevelManager.is_sandbox = true
+
+func _conductor(limit: float) -> Node:
+	var c = ConductorScript.new()
+	add_child_autofree(c)
+	var lvl := LevelData.new()
+	lvl.notes = ["C4", "C4"]
+	lvl.time_limit_sec = limit
+	c.load_preset(lvl)
+	c.start()
+	return c
+
+func _to_call(c: Node) -> void:
+	while c.phase == c.Phase.PREVIEW:
+		c._advance()
+
+func test_clock_only_runs_while_the_player_answers():
+	var c = _conductor(30.0)
+	c.tick_clock(5.0)  # demonstração
+	assert_eq(c.time_left_sec, 30.0)
+	_to_call(c)
+	c.tick_clock(5.0)
+	assert_eq(c.time_left_sec, 25.0)
+
+func test_clock_stops_while_paused():
+	var c = _conductor(30.0)
+	_to_call(c)
+	c._timer.paused = true
+	c.tick_clock(5.0)
+	assert_eq(c.time_left_sec, 30.0)
+
+func test_clock_runs_out_once_and_ends_the_run():
+	var c = _conductor(30.0)
+	_to_call(c)
+	watch_signals(c)
+	c.tick_clock(31.0)
+	c.tick_clock(1.0)
+	assert_signal_emit_count(c, "time_expired", 1)
+	assert_eq(c.phase, c.Phase.DONE)
+	assert_eq(c.time_left_sec, 0.0)
+	assert_signal_not_emitted(c, "sequence_complete")
+
+func test_level_without_a_limit_never_expires():
+	var c = _conductor(0.0)
+	_to_call(c)
+	watch_signals(c)
+	c.tick_clock(9999.0)
+	assert_signal_not_emitted(c, "time_expired")
+	assert_eq(c.phase, c.Phase.CALL)
+
+func test_station_has_a_limit_and_shows_the_clock():
+	var p = PlaygroundScene.instantiate()
+	add_child_autofree(p)
+	assert_gt(LevelCatalog.by_id(STATION).time_limit_sec, 0.0)
+	p._begin_preset(STATION, 3)
+	p._process(0.016)
+	assert_true(p._clock_label.visible)
+	assert_eq(p._clock_label.text, "0:30")
+
+func test_levels_without_a_limit_show_no_clock():
+	var p = PlaygroundScene.instantiate()
+	add_child_autofree(p)
+	p._begin_preset(STATION, 3)
+	p._begin_preset("curto", 0)
+	p._process(0.016)
+	assert_false(p._clock_label.visible)
+
+func test_running_out_of_time_restarts_the_scene():
+	var p = PlaygroundScene.instantiate()
+	add_child_autofree(p)
+	p._begin_preset(STATION, 3)
+	_to_call(p._conductor)
+	p._conductor.tick_clock(31.0)
+	assert_eq(p._clock_label.text, "O trem partiu")
+	await get_tree().create_timer(p.TIME_UP_RESTART_SEC + 0.1).timeout
+	assert_eq(p._conductor.phase, p._conductor.Phase.PREVIEW)
+	assert_eq(p._conductor.time_left_sec, 30.0)
+
+func test_restarting_by_hand_cancels_the_automatic_restart():
+	var p = PlaygroundScene.instantiate()
+	add_child_autofree(p)
+	p._begin_preset(STATION, 3)
+	_to_call(p._conductor)
+	p._conductor.tick_clock(31.0)
+	p._on_restart_requested()
+	_to_call(p._conductor)
+	p._conductor._timer.paused = true  # congela o relógio real durante a espera
+	p._conductor.time_left_sec = 12.0
+	await get_tree().create_timer(p.TIME_UP_RESTART_SEC + 0.1).timeout
+	assert_eq(p._conductor.phase, p._conductor.Phase.CALL)
+	assert_eq(p._conductor.time_left_sec, 12.0)

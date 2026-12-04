@@ -87,6 +87,11 @@ const WALL_HEIGHT := 32
 const OBSTACLE_HEIGHT := 10
 ## Pulso sem informação de nota, para os níveis "só som".
 const NEUTRAL_PULSE_COLOR := Color(0.75, 0.94, 1.0)
+## Pausa para o jogador entender que o tempo acabou antes de a cena recomeçar.
+const TIME_UP_RESTART_SEC := 2.0
+## Relógio provisório (o desenho em cartolina da HUD ainda é pendência).
+var _clock_label: Label = null
+var _time_up_generation: int = 0
 
 const SHAKE_INTENSITY := 8.0
 const SHAKE_DURATION := 0.25
@@ -152,6 +157,8 @@ func _ready() -> void:
 	_conductor.note_resolved.connect(_on_note_resolved)
 	_conductor.phase_changed.connect(_on_phase_changed)
 	_conductor.sequence_complete.connect(_on_sequence_complete)
+	_conductor.time_expired.connect(_on_time_expired)
+	_build_clock_label()
 	_hud.start_requested.connect(_on_start_requested)
 	_hud.restart_requested.connect(_on_restart_requested)
 	_hud.color_settings_requested.connect(_on_color_settings_requested)
@@ -235,6 +242,7 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 	if _vision_overlay != null:
 		_vision_overlay.setup_from_level_data(preset)
 	var map = MapPresets.by_id(preset.map_id)
+	_time_up_generation += 1  # começar de novo cancela um recomeço pendente
 	CueSettings.set_level(cue_level)
 	InputModeSettings.set_mode(input_mode)
 	_apply_input_mode()
@@ -291,6 +299,42 @@ func _apply_level_visual_cues(preset: Resource) -> void:
 		RenderingServer.set_default_clear_color(Color.BLACK)
 	else:
 		RenderingServer.set_default_clear_color(AmbientAtmosphere2DScript._backdrop_color_for(_current_map_id))
+
+func _build_clock_label() -> void:
+	_clock_label = Label.new()
+	_clock_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_clock_label.offset_top = 310
+	_clock_label.offset_bottom = 390
+	_clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_clock_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_clock_label.add_theme_font_size_override("font_size", 56)
+	_clock_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.85))
+	_clock_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_clock_label.add_theme_constant_override("outline_size", 10)
+	_clock_label.visible = false
+	$UI.add_child(_clock_label)
+	# Atrás dos modais, que entram depois como irmãos na mesma camada.
+	$UI.move_child(_clock_label, 0)
+
+func _update_clock_label() -> void:
+	if _clock_label == null:
+		return
+	_clock_label.visible = _conductor.time_limit_sec() > 0.0
+	if not _clock_label.visible:
+		return
+	var seconds := ceili(_conductor.time_left_sec)
+	_clock_label.text = "O trem partiu" if seconds <= 0 else "%d:%02d" % [seconds / 60, seconds % 60]
+
+func _on_time_expired() -> void:
+	_update_clock_label()
+	_flash_screen()
+	AccessibleAnnouncer.announce("focus", "O trem partiu. A cena vai recomeçar.")
+	_time_up_generation += 1
+	var generation := _time_up_generation
+	get_tree().create_timer(TIME_UP_RESTART_SEC).timeout.connect(func():
+		if generation == _time_up_generation:
+			_on_restart_requested()
+	)
 
 ## Arthur começa virado para dentro do cômodo: é o que o cone mostra primeiro.
 ## Virá-lo para o primeiro passo entregaria a resposta.
@@ -1276,6 +1320,7 @@ func _diamond_polygon(w: int, h: int) -> PackedVector2Array:
 	])
 
 func _process(delta: float) -> void:
+	_update_clock_label()
 	var alpha := 1.0 - pow(0.9, delta * 60.0)
 	var target_cam_pos := _character.position + Vector2(0.0, CAMERA_VIEWPORT_OFFSET_Y)
 	_camera.position = _camera.position.lerp(target_cam_pos, alpha)

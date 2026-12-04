@@ -25,6 +25,9 @@ class_name LevelData
 @export var allowed_input_modes: Array[int] = [0, 1, 2]
 
 @export var target_time_sec: float = 30.0
+## Relógio do Ato III: segundos para completar a vez do jogador. 0 = sem relógio.
+## (target_time_sec é outra coisa: a meta das estrelas, que não encerra nada.)
+@export var time_limit_sec: float = 0.0
 @export var max_trips_for_three_stars: int = 0
 
 @export var vision_blur: float = 0.0

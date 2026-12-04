@@ -77,7 +77,7 @@ const ACT_VISION := {
 	"ch2_pao_esquina":      { "vision_mode": "cone", "cone_angle_deg": 70.0 },  # médio
 	"ch2_praca_chafariz":   { "vision_mode": "cone", "cone_angle_deg": 60.0, "cone_motion_boost_deg": 30.0 },  # dinâmico
 	"ch2_igreja_carrilhao": { "vision_mode": "cone", "cone_angle_deg": 100.0, "cone_softness": 0.45 },  # suave
-	"ch3_estacao_neblina":  { "vision_mode": "blackout", "remove_control_colors": true },
+	"ch3_estacao_neblina":  { "vision_mode": "blackout", "remove_control_colors": true, "time_limit_sec": 30.0 },
 }
 
 func _ready() -> void:
