@@ -14,6 +14,7 @@ const CharacterPortraitScript := preload("res://scripts/CharacterPortrait.gd")
 const CaneAcousticPulseScript := preload("res://scripts/CaneAcousticPulse.gd")
 const ProceduralFurniture25DScript := preload("res://scripts/ProceduralFurniture25D.gd")
 const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
+const SinglePathScript := preload("res://scripts/SinglePath.gd")
 const BaseMobScript := preload("res://scripts/mobs/BaseMob.gd")
 const CatMobScript := preload("res://scripts/mobs/CatMob.gd")
 const DogMobScript := preload("res://scripts/mobs/DogMob.gd")
@@ -69,6 +70,10 @@ var _mobs: Array = []
 @onready var _pitch_scroll_input: Control = $UI/PitchScrollInput
 @onready var _goal_node: Node2D = $Goal
 var _current_map_id: String = ""
+## Melodia para a qual o corredor da sala atual foi montado (vazia: sala sem corredor).
+var _built_notes: Array = []
+## Casas ocupadas pelo corredor (não inclui as paredes do mapa nem a borda).
+var _corridor_cells: Array[Vector2i] = []
 var _last_triggered_note: String = ""
 var _joystick_default_filter: int
 var _special_actions_default_filter: int
@@ -78,6 +83,8 @@ var _pitch_scroll_input_default_filter: int
 const TILE_WIDTH := 64
 const TILE_HEIGHT := 32
 const WALL_HEIGHT := 32
+## Obstáculo do corredor é baixo: cercando Arthur, um bloco alto o esconderia.
+const OBSTACLE_HEIGHT := 10
 
 const SHAKE_INTENSITY := 8.0
 const SHAKE_DURATION := 0.25
@@ -237,6 +244,8 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 		_current_map_id = map.id
 		_build_room()
 	else:
+		if _built_notes != preset.notes:
+			_spawn_single_path_obstacles(map, SceneryThemes.by_id(map.theme_id))
 		_spawn_mobs()
 		if _goal_beacon != null and is_instance_valid(_goal_beacon):
 			var beacon_s = str(preset.get("beacon_sound_id"))
@@ -556,6 +565,7 @@ func _build_room() -> void:
 		_wall_tiles[tile] = true
 		if not _is_front_border(tile, map.size):
 			_spawn_wall_visual(tile, theme)
+	_spawn_single_path_obstacles(map, theme)
 	_spawn_goal_marker(map.goal_grid, theme)
 	if _current_map_id == "quarto" or _current_map_id == "quarto_lullaby":
 		_spawn_quarto_furniture()
@@ -568,6 +578,51 @@ func _build_room() -> void:
 	if _conductor._preset != null:
 		_apply_level_visual_cues(_conductor._preset)
 	_spawn_mobs()
+
+## Fecha tudo ao redor do caminho da melodia carregada. Bloco provisório, na cor do
+## tema, até os móveis desenhados. Onde há um bicho, ele já é o obstáculo.
+func _spawn_single_path_obstacles(map, theme) -> void:
+	_clear_corridor()
+	var preset = _conductor._preset
+	_built_notes = preset.notes.duplicate() if preset != null else []
+	if preset == null:
+		return
+	var occupied := {}
+	var mobs = preset.get("mobs_data")
+	if mobs is Array:
+		for entry in mobs:
+			occupied[entry.get("grid", Vector2i.ZERO)] = true
+	for tile: Vector2i in SinglePathScript.obstacles(map, preset.notes):
+		_wall_tiles[tile] = true
+		_corridor_cells.append(tile)
+		if occupied.has(tile):
+			continue
+		var center: Vector2 = _character.grid_to_world(tile)
+		var node := Node2D.new()
+		node.set_meta("obstacle_cell", tile)
+		node.position = center
+		node.z_index = int(center.y)
+		var w := TILE_WIDTH * 0.35
+		var h := TILE_HEIGHT * 0.35
+		var up := Vector2(0, -OBSTACLE_HEIGHT)
+		_add_face(node, [Vector2(-w, 0) + up, Vector2(0, h) + up, Vector2(0, h), Vector2(-w, 0)], theme.wall_front)
+		_add_face(node, [Vector2(0, h) + up, Vector2(w, 0) + up, Vector2(w, 0), Vector2(0, h)], theme.wall_front.darkened(0.18))
+		_add_face(node, [Vector2(0, -h) + up, Vector2(w, 0) + up, Vector2(0, h) + up, Vector2(-w, 0) + up], theme.wall_top)
+		_walls_node.add_child(node)
+
+func _clear_corridor() -> void:
+	for cell in _corridor_cells:
+		_wall_tiles.erase(cell)
+	_corridor_cells.clear()
+	for node in _walls_node.get_children():
+		if node.has_meta("obstacle_cell"):
+			node.queue_free()
+
+func _add_face(parent: Node2D, points: Array, color: Color) -> void:
+	var face := Polygon2D.new()
+	face.polygon = PackedVector2Array(points)
+	face.color = color
+	parent.add_child(face)
 
 func _clear_room() -> void:
 	_goal_diamond_marker = null
