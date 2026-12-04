@@ -174,6 +174,95 @@
       },
       "waiver": null
     },
+    "arthur_breath": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_breath",
+      "kind": "strip",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 3,
+        "h": 320,
+        "path": "character/arthur_breath_64x64.png",
+        "rows": 5,
+        "sha256": "f2436069a8d97b4a437d5c93110b44d3fd6ce109e94a01c5ceb4365c3ec7c05b",
+        "w": 192
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "animation": "breath",
+        "cut_rows": {
+          "e": 47,
+          "n": 47,
+          "ne": 47,
+          "s": 48,
+          "se": 48
+        }
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "breath_from_idle",
+      "rows": [
+        {
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "dir": "n",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "godot/assets/sprites/pipeline/character/arthur_idle_64x320.png",
+            "sha256": "002fd725842886af74fe5d883c13715fcbbbad517ee4a58946d67114bd2eb5d4"
+          }
+        ]
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "arthur_walk": {
       "flip_for": {
         "nw": "ne",
@@ -190,7 +279,7 @@
         "h": 320,
         "path": "character/arthur_walk_64x64.png",
         "rows": 5,
-        "sha256": "49ef3eb1f980c23cdf7b7ff0a8231167c52c1de5aa3ca47758845d9eca64aa38",
+        "sha256": "176743b690d50cd98cd72afeac27e9224d9f97b5121a1b26993e5cd2f50f9330",
         "w": 256
       },
       "palette": {
@@ -203,7 +292,10 @@
         "contact_frames": [
           0,
           2
-        ]
+        ],
+        "poses": {
+          "e": "godot/assets/sprites/pipeline/character/arthur_walk_poses_e_64x128.png"
+        }
       },
       "pivot": {
         "x": 32,
@@ -250,9 +342,95 @@
           },
           {
             "path": "tools/pixelpipe/data/walk_rig_arthur.json",
-            "sha256": "1202f55a0ee4cdbe29cff2ea3fd287d3c505af4c01e637f744e5f12ddfc3a4a2"
+            "sha256": "02d2ec6f8ecfbff13ee9e9c8fcdf79af6d1f4c5b299b98e20d8ae275e8f7f405"
+          },
+          {
+            "path": "godot/assets/sprites/pipeline/character/arthur_walk_poses_e_64x128.png",
+            "sha256": "f3b3a5a292758c163e4f56e0866ef823625cfe84e5ab8b576a0344cc72c20175"
           }
         ]
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_walk_poses_e": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_walk_poses_e",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_walk_poses_e_64x128.png",
+        "rows": 2,
+        "sha256": "f3b3a5a292758c163e4f56e0866ef823625cfe84e5ab8b576a0344cc72c20175",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 59,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 59,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_walk_e.jpg",
+            "sha256": "4277d69f201578dbe88734b3ccd85d265e5ba845fb3a8620bc98f93189eb0e42"
+          }
+        ],
+        "grid": {
+          "bx": 11.4688,
+          "by": 11.4688,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 25.8,
+          "z_y": 25.0
+        }
       },
       "status": "candidate",
       "tools": {

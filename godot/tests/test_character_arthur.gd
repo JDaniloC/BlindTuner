@@ -1,7 +1,8 @@
 extends GutTest
 ## Sr. Arthur novo (folhas do pipeline de pixel art): idle estático 64x64 e caminhada de 4 quadros,
 ## 5 linhas de direção. walk/run usam a folha de caminhada; o resto é o idle com movimento procedural
-## (offset por quadro). Nomes, contagens e fps das animações são os de antes.
+## (offset por quadro). Nomes e contagens das animações são os de antes; walk/run têm fps próprios
+## para o passo ser visível.
 
 const CharacterScene := preload("res://scenes/Character.tscn")
 const CaneAcousticPulseScript := preload("res://scripts/CaneAcousticPulse.gd")
@@ -9,14 +10,17 @@ const CaneAcousticPulseScript := preload("res://scripts/CaneAcousticPulse.gd")
 const SHEET := "res://assets/sprites/pipeline/character/arthur_idle_64x320.png"
 const WALK_SHEET := "res://assets/sprites/pipeline/character/arthur_walk_64x64.png"
 const WALK_STATES := ["walk", "run"]
+const BREATH_SHEET := "res://assets/sprites/pipeline/character/arthur_breath_64x64.png"
+## Direções cuja caminhada são 2 poses geradas (A, B, A, B); as outras têm 4 quadros.
+const TWO_POSE_ROWS := ["e"]
 const BASE_OFFSET := Vector2(0, -28)
 const PIVOT := Vector2(32, 60)
 const CANE_COLORS := ["f5efe4", "b9414b"]
 const ROWS := ["s", "se", "e", "ne", "n"]
 const STATES := {
-	"idle":     { "count": 4, "fps": 6.0,  "loop": true },
-	"walk":     { "count": 4, "fps": 10.0, "loop": true },
-	"run":      { "count": 6, "fps": 14.0, "loop": true },
+	"idle":     { "count": 4, "fps": 1.0,  "loop": true },  # um quadro por passo de BREATH_CYCLE
+	"walk":     { "count": 4, "fps": 4.8, "loop": true },
+	"run":      { "count": 6, "fps": 8.0, "loop": true },
 	"rotate":   { "count": 4, "fps": 10.0, "loop": false },
 	"jump":     { "count": 5, "fps": 10.0, "loop": false },
 	"interact": { "count": 4, "fps": 10.0, "loop": false },
@@ -58,13 +62,20 @@ func test_sprite_frames_use_pipeline_sheets_with_same_counts_and_fps():
 		for row in range(ROWS.size()):
 			var anim := "%s_%s" % [state_name, ROWS[row]]
 			assert_true(sf.has_animation(anim), "falta %s" % anim)
-			assert_eq(sf.get_frame_count(anim), info.count, "contagem de %s" % anim)
+			var count: int = c.BREATH_CYCLE.size() if state_name == "idle" else info.count
+			assert_eq(sf.get_frame_count(anim), count, "contagem de %s" % anim)
 			assert_eq(sf.get_animation_speed(anim), info.fps, "fps de %s" % anim)
 			assert_eq(sf.get_animation_loop(anim), info.loop, "loop de %s" % anim)
 			for i in range(sf.get_frame_count(anim)):
 				var atlas := sf.get_frame_texture(anim, i) as AtlasTexture
 				assert_not_null(atlas, "%s[%d] é AtlasTexture" % [anim, i])
 				var walking: bool = state_name in WALK_STATES
+				if state_name == "idle":
+					var step: Array = c.BREATH_CYCLE[i]
+					assert_eq(atlas.atlas.resource_path, BREATH_SHEET, "%s[%d] folha" % [anim, i])
+					assert_eq(atlas.region, Rect2(step[0] * 64, row * 64, 64, 64), "%s[%d] região" % [anim, i])
+					assert_almost_eq(sf.get_frame_duration(anim, i), float(step[1]), 0.001, "%s[%d] duração" % [anim, i])
+					continue
 				assert_eq(atlas.atlas.resource_path, WALK_SHEET if walking else SHEET, "%s[%d] folha" % [anim, i])
 				var column := i % 4 if walking else 0
 				assert_eq(atlas.region, Rect2(column * 64, row * 64, 64, 64), "%s[%d] região" % [anim, i])
@@ -82,8 +93,8 @@ func test_motion_offset_tables():
 	for dir_name in GRID:
 		var g: Vector2i = GRID[dir_name]
 		var d: Vector2 = SCREEN[dir_name]
-		# walk: o bob já está desenhado nos quadros, então o offset é zero.
-		var bob := { "idle": [0, 0, -1, -1], "walk": [0, 0, 0, 0], "jump": [0, 1, 1, 0, 0] }
+		# walk e idle: o movimento já está desenhado nos quadros, então o offset é zero.
+		var bob := { "idle": [0, 0, 0, 0], "walk": [0, 0, 0, 0], "jump": [0, 1, 1, 0, 0] }
 		for state_name in bob:
 			for i in range(bob[state_name].size()):
 				assert_eq(c.motion_offset(state_name, i, false, g), Vector2(0, bob[state_name][i]),
@@ -276,10 +287,42 @@ func test_walk_and_run_frames_come_from_walk_sheet_and_differ():
 				var pixels := _frame_pixels(c, anim, i)
 				assert_ne(pixels, idle, "%s[%d] não é o idle" % [anim, i])
 				seen[pixels] = true
-			assert_eq(seen.size(), 4, "%s: 4 quadros diferentes" % anim)
+			var expected := 2 if row in TWO_POSE_ROWS else 4
+			assert_eq(seen.size(), expected, "%s: %d quadros diferentes" % [anim, expected])
 		for i in range(6):
 			assert_eq(_frame_pixels(c, "run_" + row, i), _frame_pixels(c, "walk_" + row, i % 4),
 				"run_%s[%d] repete o ciclo da caminhada" % [row, i])
+
+## Cada tile andado mostra 2 poses, longas o bastante para ver, sem um 3º quadro piscando no fim.
+func test_each_step_shows_two_poses_long_enough_to_see():
+	var c = _make_character()
+	var sf: SpriteFrames = c._animated_sprite.sprite_frames
+	for step in [["walk_e", c.MOVE_DURATION, 0.18], ["run_e", c.RUN_MOVE_DURATION, 0.12]]:
+		var fps := sf.get_animation_speed(step[0])
+		assert_between(step[1] * fps, 1.7, 1.99, "%s: quadros mostrados por tile" % step[0])
+		assert_gte(1.0 / fps, step[2], "%s: tempo de cada pose" % step[0])
+
+## Respira parado: o corpo de cima desce e volta; o sprite não sai do lugar e os pés não mexem.
+func test_idle_breathes_with_the_feet_planted():
+	var c = _make_character()
+	var sf: SpriteFrames = c._animated_sprite.sprite_frames
+	var idle_sheet := Image.load_from_file(ProjectSettings.globalize_path(SHEET))
+	for row in range(ROWS.size()):
+		var anim: String = "idle_" + ROWS[row]
+		var rest := idle_sheet.get_region(Rect2i(0, row * 64, 64, 64))
+		assert_eq(_frame_pixels(c, anim, 0), rest.get_data(), "%s começa no idle" % anim)
+		var seen := {}
+		for i in range(sf.get_frame_count(anim)):
+			var atlas := sf.get_frame_texture(anim, i) as AtlasTexture
+			var img := Image.load_from_file(ProjectSettings.globalize_path(atlas.atlas.resource_path))
+			var frame := img.get_region(Rect2i(atlas.region))
+			seen[frame.get_data()] = true
+			assert_eq(frame.get_region(Rect2i(0, 50, 64, 14)).get_data(),
+				rest.get_region(Rect2i(0, 50, 64, 14)).get_data(), "%s[%d]: pés parados" % [anim, i])
+		assert_gt(seen.size(), 1, "%s se mexe" % anim)
+	for i in range(c.BREATH_CYCLE.size()):
+		c._animated_sprite.frame = i
+		assert_eq(c._animated_sprite.offset, BASE_OFFSET, "respiração sem balançar o sprite")
 
 func test_consecutive_steps_alternate_the_starting_foot():
 	var c = _make_character()

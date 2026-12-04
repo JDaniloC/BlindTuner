@@ -71,6 +71,14 @@ O Arthur do lote já vem de uma folha de **5 vistas** (`arthur_sheet5.jpg`: s, s
 
 `data/props_lote01.json` guarda a altura final de cada adereço (`height_px`), proporcional ao Arthur (61 px; na cena `01_01_a` ele mede 66 px nativos, fator 0,924). Os valores atuais são iniciais: conferir na maquete isométrica 7x7 da contact sheet e ajustar.
 
+### Animações do Arthur (`data/batch_walk.json`)
+
+`python -m pixelpipe run data/batch_walk.json` gera, nesta ordem:
+
+- `character/arthur_walk_poses_e_64x128.png` (`character_sheet`): as duas poses geradas da caminhada de lado (perna esticada, perna recuada), a partir de `art_in/lote01/raw/arthur_walk_e.jpg`. Sem a imagem bruta, só este item falha; os outros usam o PNG versionado.
+- `character/arthur_walk_64x64.png` (`walk_from_idle`): a caminhada. `poses` no item troca, por direção, o rig por um par de poses.
+- `character/arthur_breath_64x64.png` (`breath_from_idle`): a respiração parado, com colunas de 0, 1 e 2 px; o ritmo fica no jogo (`Character.BREATH_CYCLE`).
+
 ### Caminhada do Arthur (`walk_from_idle`)
 
 `python -m pixelpipe run data/batch_walk.json` gera `character/arthur_walk_64x64.png` (4 quadros x 5 linhas) a partir da folha idle versionada, sem nada em `art_in/`. Recortes e deslocamentos inteiros por quadro ficam em `data/walk_rig_arthur.json`; os quadros 0 e 2 são os contatos, 1 e 3 as passagens (corpo 1 px acima). Se a folha idle mudar, os recortes do rig precisam ser conferidos.

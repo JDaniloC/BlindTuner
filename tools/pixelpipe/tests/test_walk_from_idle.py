@@ -19,6 +19,7 @@ PIPELINE = REPO_ROOT / "godot" / "assets" / "sprites" / "pipeline"
 IDLE = PIPELINE / "character" / "arthur_idle_64x320.png"
 SHEET = PIPELINE / "character" / "arthur_walk_64x64.png"
 RIG = REPO_ROOT / "tools" / "pixelpipe" / "data" / "walk_rig_arthur.json"
+BATCH = REPO_ROOT / "tools" / "pixelpipe" / "data" / "batch_walk.json"
 DIRS = ["s", "se", "e", "ne", "n"]
 OUTLINE = (0x1A, 0x12, 0x0C)
 CANE = [(0xF5, 0xEF, 0xE4), (0xB9, 0x41, 0x4B)]
@@ -105,7 +106,33 @@ class WalkFromIdleTest(unittest.TestCase):
         self.assertEqual(again.files[0].read_bytes(), self.result.files[0].read_bytes())
 
     def test_committed_sheet_matches_the_recipe(self):
-        np.testing.assert_array_equal(_rgba(SHEET), self.sheet)
+        # a folha versionada sai do item do lote (que troca linhas por poses geradas)
+        item = next(i for i in json.loads(BATCH.read_text(encoding="utf-8"))["items"] if i["recipe"] == "walk_from_idle")
+        out_dir = Path(self.tmp.name) / "batch"
+        ctx = RunContext(root=REPO_ROOT, palette=self.palette, out_dir=out_dir, work_dir=out_dir / "work", corpus=None)
+        np.testing.assert_array_equal(_rgba(SHEET), _rgba(walk_from_idle.run(item, ctx).files[0]))
+
+    def test_pose_rows_alternate_two_poses_aligned_by_the_head(self):
+        # poses sintéticas: o próprio idle de lado deslocado 2 px, e outro 1 px para o lado oposto
+        idle = _cell(self.idle, 2, 0)
+        poses = np.concatenate([np.roll(idle, 2, axis=1), np.roll(idle, -1, axis=1)])
+        root = Path(self.tmp.name) / "poses_root"
+        root.mkdir()
+        Image.fromarray(poses, "RGBA").save(root / "poses.png")
+        Image.fromarray(self.idle, "RGBA").save(root / "idle.png")
+        (root / "rig.json").write_text(RIG.read_text(encoding="utf-8"), encoding="utf-8")
+        item = {"id": "arthur_walk", "recipe": "walk_from_idle", "src": "idle.png", "rig": "rig.json", "poses": {"e": "poses.png"}}
+        out_dir = root / "out"
+        ctx = RunContext(root=root, palette=self.palette, out_dir=out_dir, work_dir=out_dir / "work", corpus=None)
+        result = walk_from_idle.run(item, ctx)
+        sheet = _rgba(result.files[0])
+        for col in range(4):
+            np.testing.assert_array_equal(_cell(sheet, 2, col), idle, f"e[{col}]: cabeça não alinhada")
+        for row in (0, 1, 3, 4):
+            for col in range(4):
+                np.testing.assert_array_equal(_cell(sheet, row, col), _cell(self.sheet, row, col), f"linha {row} mudou")
+        self.assertEqual(result.entries["arthur_walk"]["params"]["poses"], {"e": "poses.png"})
+        self.assertIn("poses.png", [f["path"] for f in result.entries["arthur_walk"]["source"]["files"]])
 
     def test_frames_differ_from_each_other_and_from_idle(self):
         for row, d in enumerate(DIRS):

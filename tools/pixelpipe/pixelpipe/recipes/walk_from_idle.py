@@ -1,5 +1,7 @@
 """Receita `walk_from_idle`: caminhada de 4 quadros derivada por código da folha idle do Arthur.
 
+Uma direção pode trocar o rig por duas poses geradas (`poses` no item do lote), alinhadas pela cabeça.
+
 O rig (`data/walk_rig_arthur.json`) recorta cada direção em partes (corpo de cima, duas pernas, forro e
 bengala) e dá os deslocamentos inteiros por quadro. Só há translação inteira e cisalhamento por linha:
 sem escala, rotação ou cor nova. Parte da folha idle já versionada, sem imagem bruta em `art_in/`.
@@ -206,11 +208,34 @@ def walk_frame(idle: np.ndarray, rig: dict, direction: str, index: int, *, with_
     return img
 
 
-def walk_sheet(sheet: np.ndarray, rig: dict) -> np.ndarray:
-    """Folha idle (5 linhas de 64x64) -> folha de caminhada 4 colunas x 5 linhas."""
+def _head_center(frame: np.ndarray) -> float:
+    """Coluna central da cabeça (boina + rosto): as 18 primeiras linhas opacas."""
+    top = int(np.flatnonzero(frame[..., 3].any(axis=1))[0])
+    cols = np.flatnonzero(frame[top : top + 18, :, 3].any(axis=0))
+    return (int(cols[0]) + int(cols[-1])) / 2
+
+
+def _align_head(pose: np.ndarray, idle: np.ndarray) -> np.ndarray:
+    """Pose gerada deslocada na horizontal para a cabeça ficar onde está a do idle."""
+    out = _shift(pose, int(round(_head_center(idle) - _head_center(pose))), 0)
+    if (out[..., 3] > 0).sum() != (pose[..., 3] > 0).sum():
+        raise ValueError("alinhar a pose pela cabeça corta o desenho")
+    return out
+
+
+def walk_sheet(sheet: np.ndarray, rig: dict, poses: dict | None = None) -> np.ndarray:
+    """Folha idle (5 linhas de 64x64) -> folha de caminhada 4 colunas x 5 linhas.
+
+    `poses` troca o rig, nas direções dadas, por duas poses geradas (perna esticada, perna
+    recuada), uma sobre a outra em 64x128: cada tile andado mostra as duas.
+    """
     out = np.zeros((FRAME * len(ROWS), FRAME * FRAMES, 4), dtype=np.uint8)
     for row, direction in enumerate(ROWS):
         idle = sheet[row * FRAME : (row + 1) * FRAME, :FRAME]
+        if poses and direction in poses:
+            pair = [_align_head(poses[direction][n * FRAME : (n + 1) * FRAME], idle) for n in range(2)]
+            out[row * FRAME : (row + 1) * FRAME] = np.concatenate(pair * (FRAMES // 2), axis=1)
+            continue
         source = {tuple(c) for c in idle[idle[..., 3] > 0].tolist()}
         for col in range(FRAMES):
             frame = walk_frame(idle, rig, direction, col)
@@ -228,7 +253,16 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
         sheet = np.array(img.convert("RGBA"), dtype=np.uint8)
     if sheet.shape != (FRAME * len(ROWS), FRAME, 4):
         raise ValueError(f"folha idle deve ter {FRAME}x{FRAME * len(ROWS)}; recebido {sheet.shape[1]}x{sheet.shape[0]}")
-    rgba = walk_sheet(sheet, read_json(rig_path))
+    pose_paths = dict(item.get("poses", {}))
+    if unknown := sorted(set(pose_paths) - set(ROWS)):
+        raise ValueError(f"poses para direções desconhecidas: {unknown}; use {ROWS}")
+    poses = {}
+    for direction, rel_path in pose_paths.items():
+        with Image.open(ctx.root / rel_path) as img:
+            poses[direction] = np.array(img.convert("RGBA"), dtype=np.uint8)
+        if poses[direction].shape != (FRAME * 2, FRAME, 4):
+            raise ValueError(f"poses de {direction!r} devem ter {FRAME}x{FRAME * 2} (duas poses empilhadas)")
+    rgba = walk_sheet(sheet, read_json(rig_path), poses)
     height, width = rgba.shape[:2]
 
     rel = item.get("output", DEFAULT_OUTPUT)
@@ -240,9 +274,14 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
         "id": item["id"],
         "kind": "strip",
         "status": "candidate",
-        "source": {"files": [{"path": relative_to_root(p, ctx.root), "sha256": sha256_file(p)} for p in (src, rig_path)]},
+        "source": {
+            "files": [
+                {"path": relative_to_root(p, ctx.root), "sha256": sha256_file(p)}
+                for p in (src, rig_path, *(ctx.root / rel_path for rel_path in pose_paths.values()))
+            ]
+        },
         "recipe": "walk_from_idle",
-        "params": {"animation": "walk", "contact_frames": [0, 2]},
+        "params": {"animation": "walk", "contact_frames": [0, 2], **({"poses": pose_paths} if pose_paths else {})},
         "palette": palette_record(ctx.palette),
         "output": {
             "path": rel,

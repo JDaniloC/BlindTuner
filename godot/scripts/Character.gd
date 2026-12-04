@@ -17,8 +17,9 @@ signal cane_tapped(world_pos: Vector2, note_key: String)
 
 const TILE_WIDTH := 64
 const TILE_HEIGHT := 32
-const MOVE_DURATION := 0.18
-const RUN_MOVE_DURATION := 0.11  # ~MOVE_DURATION * 0.6
+## Ajuste de velocidade: cada tile mostra 2 poses, então duração * fps (SHEETS) fica pouco abaixo de 2.
+const MOVE_DURATION := 0.40
+const RUN_MOVE_DURATION := 0.24  # MOVE_DURATION * 0.6
 const DOUBLE_TAP_WINDOW_MS := 400
 const TRIP_DURATION_SEC := 0.6
 const INTERACT_DURATION_SEC := 0.4   # 4 frames / 10 fps
@@ -53,26 +54,30 @@ var _jump_next: bool = false  # armado por handle_action(B4); idem, mas pula 1 t
 ## Um tile andando mostra só 2 dos 4 quadros: o passo seguinte começa no pé oposto (0 ou 2).
 var _next_walk_frame: int = 0
 
-## Folhas do pipeline de pixel art, 1 linha por direção: idle estático e caminhada de 4 quadros.
+## Folhas do pipeline de pixel art, 1 linha por direção: idle estático, respiração e caminhada.
 const SHEET_PATH := "res://assets/sprites/pipeline/character/arthur_idle_64x320.png"
+const BREATH_SHEET_PATH := "res://assets/sprites/pipeline/character/arthur_breath_64x64.png"
+## Ritmo da respiração parado: [coluna da folha = px que o corpo desce, segundos].
+## Marcada (2 px). Discreta (1 px): [[0, 1.4], [1, 1.2]].
+const BREATH_CYCLE := [[0, 1.0], [1, 0.25], [2, 0.9], [1, 0.25]]
 const WALK_SHEET_PATH := "res://assets/sprites/pipeline/character/arthur_walk_64x64.png"
 const WALK_SHEET_FRAMES := 4
 const FRAME_SIZE := Vector2i(64, 64)
 ## `cols` é a contagem de quadros (as durações do jogo dependem dela). Estados com `walk_sheet`
-## ciclam a folha de caminhada; os demais repetem o idle e se movem por motion_offset().
+## ciclam a folha de caminhada; `idle` segue BREATH_CYCLE (fps 1: duração em segundos); os demais
+## repetem o idle parado e se movem por motion_offset().
 const SHEETS := {
-	"idle":     { "cols": 4, "loop": true,  "fps": 6 },
-	"walk":     { "cols": 4, "loop": true,  "fps": 10, "walk_sheet": true },
-	"run":      { "cols": 6, "loop": true,  "fps": 14, "walk_sheet": true },
+	"idle":     { "loop": true,  "fps": 1, "breath_sheet": true },
+	"walk":     { "cols": 4, "loop": true,  "fps": 4.8, "walk_sheet": true },
+	"run":      { "cols": 6, "loop": true,  "fps": 8, "walk_sheet": true },
 	"rotate":   { "cols": 4, "loop": false, "fps": 10 },
 	"jump":     { "cols": 5, "loop": false, "fps": 10 },
 	"interact": { "cols": 4, "loop": false, "fps": 10 },
 	"attack":   { "cols": 7, "loop": false, "fps": 12 },
 }
 ## Tabelas de movimento em px, índice = quadro. y negativo sobe.
-## walk não tem entrada: o bob já está desenhado nos quadros.
+## walk e idle não têm entrada: o movimento já está desenhado nos quadros.
 const MOTION_Y := {
-	"idle": [0, 0, -1, -1],
 	"run":  [0, -2, -3, -2, -1, 0],
 	"jump": [0, 1, 1, 0, 0],
 }
@@ -125,6 +130,7 @@ func _build_sprite_frames() -> SpriteFrames:
 	sprite_frames.remove_animation("default")
 	var idle_sheet: Texture2D = load(SHEET_PATH)
 	var walk_sheet: Texture2D = load(WALK_SHEET_PATH)
+	var breath_sheet: Texture2D = load(BREATH_SHEET_PATH)
 	for row in range(DIRECTION_ROWS.size()):
 		var idle := _atlas_frame(idle_sheet, 0, row)
 		var walk: Array[AtlasTexture] = []
@@ -136,6 +142,10 @@ func _build_sprite_frames() -> SpriteFrames:
 			sprite_frames.add_animation(anim_name)
 			sprite_frames.set_animation_loop(anim_name, info.loop)
 			sprite_frames.set_animation_speed(anim_name, info.fps)
+			if info.get("breath_sheet", false):
+				for step in BREATH_CYCLE:
+					sprite_frames.add_frame(anim_name, _atlas_frame(breath_sheet, step[0], row), step[1])
+				continue
 			for i in range(info.cols):
 				sprite_frames.add_frame(anim_name,
 					walk[i % WALK_SHEET_FRAMES] if info.get("walk_sheet", false) else idle)

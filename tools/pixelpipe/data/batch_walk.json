@@ -3,11 +3,28 @@
   "palette": "blindtuner_v1",
   "items": [
     {
+      "id": "arthur_walk_poses_e",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_walk_e.jpg",
+      "views": ["a", "b"],
+      "rows": ["a", "b"],
+      "fill_missing": {},
+      "scale": 0.63,
+      "output": "character/arthur_walk_poses_e_64x128.png"
+    },
+    {
       "id": "arthur_walk",
       "recipe": "walk_from_idle",
       "src": "godot/assets/sprites/pipeline/character/arthur_idle_64x320.png",
       "rig": "tools/pixelpipe/data/walk_rig_arthur.json",
+      "poses": {"e": "godot/assets/sprites/pipeline/character/arthur_walk_poses_e_64x128.png"},
       "output": "character/arthur_walk_64x64.png"
+    },
+    {
+      "id": "arthur_breath",
+      "recipe": "breath_from_idle",
+      "src": "godot/assets/sprites/pipeline/character/arthur_idle_64x320.png",
+      "output": "character/arthur_breath_64x64.png"
     }
   ]
 }
