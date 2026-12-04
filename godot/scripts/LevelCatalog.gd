@@ -70,9 +70,23 @@ const CHAPTER_INFO := {
 # Array[LevelData] omitido de propósito: GUT requer compatibilidade com preload sem class_name.
 var ALL: Array = []
 
+## Capítulo 2 é o bairro (Ato II, cone) e a estação é o protótipo do Ato III.
+## Os ângulos são um primeiro chute para ajustar em playtest.
+const ACT_VISION := {
+	"ch2_portao_ferro":     { "vision_mode": "cone", "cone_angle_deg": 50.0 },  # estreito
+	"ch2_pao_esquina":      { "vision_mode": "cone", "cone_angle_deg": 70.0 },  # médio
+	"ch2_praca_chafariz":   { "vision_mode": "cone", "cone_angle_deg": 60.0, "cone_motion_boost_deg": 30.0 },  # dinâmico
+	"ch2_igreja_carrilhao": { "vision_mode": "cone", "cone_angle_deg": 100.0, "cone_softness": 0.45 },  # suave
+	"ch3_estacao_neblina":  { "vision_mode": "blackout", "remove_control_colors": true },
+}
+
 func _ready() -> void:
 	if ALL.is_empty():
 		ALL = _build_all()
+		for lvl in ALL:
+			var vision: Dictionary = ACT_VISION.get(lvl.id, {})
+			for key in vision:
+				lvl.set(key, vision[key])
 
 func _build_all() -> Array:
 	return [

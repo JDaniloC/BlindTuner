@@ -85,6 +85,8 @@ const TILE_HEIGHT := 32
 const WALL_HEIGHT := 32
 ## Obstáculo do corredor é baixo: cercando Arthur, um bloco alto o esconderia.
 const OBSTACLE_HEIGHT := 10
+## Pulso sem informação de nota, para os níveis "só som".
+const NEUTRAL_PULSE_COLOR := Color(0.75, 0.94, 1.0)
 
 const SHAKE_INTENSITY := 8.0
 const SHAKE_DURATION := 0.25
@@ -135,6 +137,7 @@ func _ready() -> void:
 	_character.tactile_pulse_requested.connect(_on_tactile_pulse_requested)
 	_character.listening_focus_requested.connect(_on_listening_focus_requested)
 	_character.cane_tapped.connect(_on_cane_tapped)
+	CueSettings.vision_effects_changed.connect(_on_vision_effects_changed)
 	_joystick.note_triggered.connect(_on_note_triggered)
 	_special_actions.note_triggered.connect(_on_note_triggered)
 	_piano_input.note_triggered.connect(_on_note_triggered)
@@ -253,6 +256,7 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 				_goal_beacon.setup(beacon_s)
 				_goal_beacon.start()
 	_apply_level_visual_cues(preset)
+	_character._last_direction = _facing_into_room(map)
 	_character.reset()
 	_character.grid_position = map.start_grid
 	_character.blocked_tiles = _wall_tiles
@@ -276,6 +280,34 @@ func _apply_level_visual_cues(preset: Resource) -> void:
 
 	var remove_colors: bool = bool(preset.get("remove_control_colors")) if preset.get("remove_control_colors") != null else false
 	_set_control_cues_level_allowed(not remove_colors)
+	var dark := _is_blackout()
+	for node: CanvasItem in [_walls_node, _goal_node, _character]:
+		node.visible = not dark
+	for mob in _mobs:
+		if mob != null and is_instance_valid(mob):
+			mob.visible = not dark
+	if dark:
+		_floor_node.visible = false
+		RenderingServer.set_default_clear_color(Color.BLACK)
+	else:
+		RenderingServer.set_default_clear_color(AmbientAtmosphere2DScript._backdrop_color_for(_current_map_id))
+
+## Arthur começa virado para dentro do cômodo: é o que o cone mostra primeiro.
+## Virá-lo para o primeiro passo entregaria a resposta.
+func _facing_into_room(map) -> Vector2i:
+	var to_center: Vector2i = map.size / 2 - map.start_grid
+	var dir := Vector2i(signi(to_center.x), signi(to_center.y))
+	return dir if dir != Vector2i.ZERO else Vector2i(0, 1)
+
+## 0% de visão do cenário. A chave de acessibilidade dos efeitos visuais suspende.
+func _is_blackout() -> bool:
+	var preset = _conductor._preset if _conductor != null else null
+	return preset != null and preset.get("vision_mode") == "blackout" \
+			and CueSettings.vision_effects_enabled
+
+func _on_vision_effects_changed(_enabled: bool) -> void:
+	if _conductor != null and _conductor._preset != null:
+		_apply_level_visual_cues(_conductor._preset)
 
 func _set_control_cues_level_allowed(allowed: bool) -> void:
 	if _joystick != null and _joystick.has_method("set_level_cues_allowed"):
@@ -378,7 +410,8 @@ func _set_controls_alpha(alpha: float) -> void:
 func trigger_synesthesia_acoustic_wave(center_world: Vector2, note_key: String) -> void:
 	if not NoteMapping.NOTES.has(note_key):
 		return
-	var col: Color = NoteMapping.color_for(note_key)
+	# "Só som": pintar a cor da nota pedida entregaria a resposta a quem só casa cores.
+	var col: Color = NoteMapping.color_for(note_key) if CueSettings.shows_color() else NEUTRAL_PULSE_COLOR
 	var pulse := CaneAcousticPulseScript.new()
 	pulse.setup(center_world, col)
 	add_child(pulse)
@@ -1250,6 +1283,9 @@ func _process(delta: float) -> void:
 		var screen_pos: Vector2 = _character.get_global_transform_with_canvas().origin
 		var vp_size: Vector2 = get_viewport_rect().size
 		_vision_overlay.update_character_screen_position(screen_pos, vp_size)
+		var ahead: Vector2i = _character.grid_position + _character._last_direction
+		_vision_overlay.update_facing(
+			_character.grid_to_world(ahead) - _character.grid_to_world(_character.grid_position))
 		var is_moving: bool = (_character.state == _character.State.WALK or _character.state == _character.State.RUN or (_character._tween != null and _character._tween.is_valid() and _character._tween.is_running()))
 		_vision_overlay.update_motion(is_moving, delta)
 	if _shake_remaining > 0.0:
@@ -1314,7 +1350,7 @@ func _on_tactile_pulse_requested(world_pos: Vector2, grid_pos: Vector2i, _facing
 	var show_outlines: bool = true
 	if _conductor != null and _conductor._preset != null and _conductor._preset.get("show_obstacle_outlines") != null:
 		show_outlines = bool(_conductor._preset.get("show_obstacle_outlines"))
-	if show_outlines:
+	if show_outlines and not _is_blackout():
 		_highlight_nearby_obstacles(grid_pos, 3)
 
 func _highlight_nearby_obstacles(center_grid: Vector2i, radius: int) -> void:

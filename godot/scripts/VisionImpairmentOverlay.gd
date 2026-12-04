@@ -33,7 +33,14 @@ func _setup_nodes() -> void:
 ## Configura os parâmetros do shader baseados no nível atual.
 func setup_from_level_data(lvl_data: Resource) -> void:
 	_setup_nodes()
-	if lvl_data == null:
+	var mode = lvl_data.get("vision_mode") if lvl_data != null else null
+	_material.set_shader_parameter("cone_enabled", mode == "cone")
+	if mode == "cone":
+		_material.set_shader_parameter("cone_half_angle", deg_to_rad(lvl_data.cone_angle_deg * 0.5))
+		_material.set_shader_parameter("cone_motion_boost", deg_to_rad(lvl_data.cone_motion_boost_deg * 0.5))
+		_material.set_shader_parameter("cone_softness", lvl_data.cone_softness)
+	# No apagão quem some é o cenário (Playground); a névoa só clarearia o preto.
+	if lvl_data == null or mode == "blackout":
 		set_parameters(0.0, 1.2, 0.0, 0.0)
 		return
 	var raw_blur = lvl_data.get("vision_blur")
@@ -53,6 +60,11 @@ func set_parameters(blur: float, vignette: float, darkness: float, desat: float)
 	_material.set_shader_parameter("vignette_radius", vignette)
 	_material.set_shader_parameter("darkness", darkness)
 	_material.set_shader_parameter("desaturation", desat)
+
+## Para onde o cone aponta (direção de tela).
+func update_facing(screen_dir: Vector2) -> void:
+	if _material != null and screen_dir != Vector2.ZERO:
+		_material.set_shader_parameter("facing", screen_dir.normalized())
 
 ## Atualiza o centro de foco do túnel de visão baseado na posição do personagem na tela.
 func update_character_screen_position(screen_pos: Vector2, viewport_size: Vector2) -> void:

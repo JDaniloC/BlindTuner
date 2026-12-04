@@ -32,6 +32,13 @@ class_name LevelData
 @export var vision_darkness: float = 0.0
 @export var vision_desaturation: float = 0.0
 
+## Visão por ato (docs/story.md). "cone": só um recorte à frente de Arthur.
+## "blackout": 0% do cenário, e vence show_floor; sobram os pulsos sonoros e a HUD.
+@export_enum("full", "cone", "blackout") var vision_mode: String = "full"
+@export var cone_angle_deg: float = 60.0
+@export var cone_motion_boost_deg: float = 0.0 # abre o cone enquanto Arthur anda
+@export var cone_softness: float = 0.18        # largura da borda, em radianos
+
 @export var show_floor: bool = true
 @export var show_visual_cues: bool = true
 @export var show_obstacle_outlines: bool = true
