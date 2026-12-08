@@ -174,6 +174,334 @@
       },
       "waiver": null
     },
+    "arthur_bengala_poses_diag": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_bengala_poses_diag",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_bengala_poses_diag_64x128.png",
+        "rows": 2,
+        "sha256": "19c0dcbc2889d19296c283e6b5d293affe4b9bf32138b6f29648a1a5df01e58b",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 60,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_bengala5.jpg",
+            "sha256": "771d1e4f63fa9cca419d40f7d1cd4b2f5bd650b89fc66bdd2fe99f3b745cfd00"
+          }
+        ],
+        "grid": {
+          "bx": 11.4661,
+          "by": 11.4678,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 41.2,
+          "z_y": 32.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_bengala_poses_e": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_bengala_poses_e",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_bengala_poses_e_64x128.png",
+        "rows": 2,
+        "sha256": "a209069c7831d3afc0d96ac311c5b48e7bdbaad99d15cc9b2dbe50179a2b6fc8",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 59,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_bengala_e.jpg",
+            "sha256": "5497348d450797844a73aa3ac6ffa47a7fc6f1d31afaec228bc8d928c1eabf52"
+          }
+        ],
+        "grid": {
+          "bx": 11.4679,
+          "by": 11.4683,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 37.2,
+          "z_y": 25.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_bengala_poses_ne": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_bengala_poses_ne",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 64,
+        "path": "character/arthur_bengala_poses_ne_64x64.png",
+        "rows": 1,
+        "sha256": "a3bc5deb2178fe68be5917dc1738fd399f8f86c49935c46ecb6d1aa34f28c392",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "se",
+          "ne"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 60,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_bengala_diag.jpg",
+            "sha256": "3590cf84f76755bbbe441fd285398b5e8a92f10fd134f6e6e94c8c24bdd944c1"
+          }
+        ],
+        "grid": {
+          "bx": 11.4643,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 29.9,
+          "z_y": 27.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_bengala_poses_sn": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_bengala_poses_sn",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_bengala_poses_sn_64x128.png",
+        "rows": 2,
+        "sha256": "92107b9eaacde71dda2fb3e01c5e642206034fce1d3c9a7b67115ede9c58330e",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 58,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_bengala_sn.jpg",
+            "sha256": "f93febd7cabdca4b3ed4d4e596ae48f8f089abee7e551fcb92fd53f6308327b2"
+          }
+        ],
+        "grid": {
+          "bx": 11.4646,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 32.0,
+          "z_y": 39.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "arthur_breath": {
       "flip_for": {
         "nw": "ne",
@@ -263,6 +591,693 @@
       },
       "waiver": null
     },
+    "arthur_pegar_poses_diag": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_pegar_poses_diag",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_pegar_poses_diag_64x128.png",
+        "rows": 2,
+        "sha256": "41af4d6f29df9848ecc39141cc7a9db5220cf3c897710ab957f60c947de5ea54",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "se",
+          "ne"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 57,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 58,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_pegar_diag.jpg",
+            "sha256": "c00038e9e9ba155d08e72c3fcc41babe7ddaf2775bb07fce74368f6ab8a02e84"
+          }
+        ],
+        "grid": {
+          "bx": 11.4673,
+          "by": 11.4699,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 40.2,
+          "z_y": 32.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_pegar_poses_e": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_pegar_poses_e",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_pegar_poses_e_64x128.png",
+        "rows": 2,
+        "sha256": "27804aa47ceb47f03a571ad0a2ace7d9c19f6883be3406a6c384b5c8d9a1edee",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 59,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 56,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_pegar_e.jpg",
+            "sha256": "ccbe29b75aa15aa486c50acab01d431fc5bb9798531c1058047d565c23229e60"
+          }
+        ],
+        "grid": {
+          "bx": 11.4694,
+          "by": 11.4683,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 22.2,
+          "z_y": 24.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_pegar_poses_n": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_pegar_poses_n",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 64,
+        "path": "character/arthur_pegar_poses_n_64x64.png",
+        "rows": 1,
+        "sha256": "0965d98ed180fb18634ddd930905823f7e6366ffb6e53153bee615788ccf6287",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 50,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_pegar_n.jpg",
+            "sha256": "31e539994e1928345ff72a042a62dd2501a3b4e81b8df265eba71d4faebf5851"
+          }
+        ],
+        "grid": {
+          "bx": 11.4661,
+          "by": 11.4613,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 17.4,
+          "z_y": 29.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_pegar_poses_sn": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_pegar_poses_sn",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_pegar_poses_sn_64x128.png",
+        "rows": 2,
+        "sha256": "717e49994df9a9c7bfa1293ee82b5263db232307ad546fc773a83a5a17576ba6",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 53,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 58,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_pegar_sn.jpg",
+            "sha256": "19782104566d7afafd45cb5b7b49faf5e42f82d15149cbc12729ef9e9d926694"
+          }
+        ],
+        "grid": {
+          "bx": 11.464,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 21.9,
+          "z_y": 29.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_pulo_poses": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_pulo_poses",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 320,
+        "path": "character/arthur_pulo_poses_64x320.png",
+        "rows": 5,
+        "sha256": "24d9d30ea8eb60468c40b49a0c79670e8839bde1f744e1b3dc6232784e6ec5af",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 59,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 59,
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 61,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 61,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_pulo5.jpg",
+            "sha256": "ebffe2db9c7d14905c7336dc71f27456871547b6df008bf8803b5c8a1f227c09"
+          }
+        ],
+        "grid": {
+          "bx": 11.4664,
+          "by": 11.4672,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 34.1,
+          "z_y": 34.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_tropeco_poses_diag": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_tropeco_poses_diag",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_tropeco_poses_diag_64x128.png",
+        "rows": 2,
+        "sha256": "ef73a465bbd1e6c22490465711ea9b67458a67ed6ba697b116de3d071b17692b",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "se",
+          "ne"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 57,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_tropeco_diag.jpg",
+            "sha256": "f7e4a9be567e1b9e189005fc4a5ba6206c47bf5ccff8eebb025d4e3c4b5d75b8"
+          }
+        ],
+        "grid": {
+          "bx": 11.4658,
+          "by": 11.4678,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 31.4,
+          "z_y": 50.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_tropeco_poses_e": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_tropeco_poses_e",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_tropeco_poses_e_64x128.png",
+        "rows": 2,
+        "sha256": "2c2da834c9ab6c940ce3c53591e5db6d5fb4c876afc75154a90350175b0021cb",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 56,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 59,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_tropeco_e.jpg",
+            "sha256": "8a9cc11f2d8f5538c2bdce74ef6b01a759f1c22f470748bb74d34e8fa5fae455"
+          }
+        ],
+        "grid": {
+          "bx": 11.4652,
+          "by": 11.4672,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 23.3,
+          "z_y": 26.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_tropeco_poses_sn": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_tropeco_poses_sn",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_tropeco_poses_sn_64x128.png",
+        "rows": 2,
+        "sha256": "16d83ae608db65edefeb1d728013f8a18f9666f76361a6116ce2b71a03b8672e",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 60,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_tropeco_sn.jpg",
+            "sha256": "5d386b03728e6408845686a82fa9b018672c567e97ef0d277fe409aec22fccde"
+          }
+        ],
+        "grid": {
+          "bx": 11.4634,
+          "by": 11.4608,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 32.8,
+          "z_y": 33.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "arthur_walk": {
       "flip_for": {
         "nw": "ne",
@@ -279,7 +1294,7 @@
         "h": 320,
         "path": "character/arthur_walk_64x64.png",
         "rows": 5,
-        "sha256": "176743b690d50cd98cd72afeac27e9224d9f97b5121a1b26993e5cd2f50f9330",
+        "sha256": "dc1e22dcb3169e1b7b137e95ddcf397960182497ad05cea1351e6e81a9536b4a",
         "w": 256
       },
       "palette": {
@@ -294,7 +1309,9 @@
           2
         ],
         "poses": {
-          "e": "godot/assets/sprites/pipeline/character/arthur_walk_poses_e_64x128.png"
+          "e": "godot/assets/sprites/pipeline/character/arthur_walk_poses_e_64x128.png",
+          "ne": "godot/assets/sprites/pipeline/character/arthur_walk_poses_ne_64x128.png",
+          "s": "godot/assets/sprites/pipeline/character/arthur_walk_poses_s_64x128.png"
         }
       },
       "pivot": {
@@ -345,8 +1362,16 @@
             "sha256": "02d2ec6f8ecfbff13ee9e9c8fcdf79af6d1f4c5b299b98e20d8ae275e8f7f405"
           },
           {
+            "path": "godot/assets/sprites/pipeline/character/arthur_walk_poses_s_64x128.png",
+            "sha256": "4cf8b86f89659e93658540d976ddfffca46f2f0340539db53b538e12978852c0"
+          },
+          {
             "path": "godot/assets/sprites/pipeline/character/arthur_walk_poses_e_64x128.png",
             "sha256": "f3b3a5a292758c163e4f56e0866ef823625cfe84e5ab8b576a0344cc72c20175"
+          },
+          {
+            "path": "godot/assets/sprites/pipeline/character/arthur_walk_poses_ne_64x128.png",
+            "sha256": "18fc4a72634bc6ddce7ae675f1a8379c9bd1ce24f436cb9936dfd77f86581498"
           }
         ]
       },
@@ -430,6 +1455,170 @@
           "mode": "prior",
           "z_x": 25.8,
           "z_y": 25.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_walk_poses_ne": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_walk_poses_ne",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_walk_poses_ne_64x128.png",
+        "rows": 2,
+        "sha256": "18fc4a72634bc6ddce7ae675f1a8379c9bd1ce24f436cb9936dfd77f86581498",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 60,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_walk_ne.jpg",
+            "sha256": "84339723327687d030e901394dfe7f2765de8ebbfbb8943675a8a6a392a64c16"
+          }
+        ],
+        "grid": {
+          "bx": 11.4771,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 23.6,
+          "z_y": 18.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_walk_poses_s": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_walk_poses_s",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_walk_poses_s_64x128.png",
+        "rows": 2,
+        "sha256": "4cf8b86f89659e93658540d976ddfffca46f2f0340539db53b538e12978852c0",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 60,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_walk_s.jpg",
+            "sha256": "6f276d2481a872d946ec7737ec672efc3ac570222da99d6d834c636c3526ceca"
+          }
+        ],
+        "grid": {
+          "bx": 11.4685,
+          "by": 11.4678,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 22.4,
+          "z_y": 29.2
         }
       },
       "status": "candidate",

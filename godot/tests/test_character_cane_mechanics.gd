@@ -58,7 +58,7 @@ func test_tatear_emits_tactile_pulse_at_cane_tip():
 	c.tatear()
 	assert_signal_emitted(c, "tactile_pulse_requested")
 	
-	var expected_tip: Vector2 = c.get_cane_tip_world_position()
+	var expected_tip: Vector2 = c.get_cane_tip_world_position(true)  # na bengalada a ponta vai à frente
 	var signal_args = get_signal_parameters(c, "tactile_pulse_requested")
 	assert_not_null(signal_args)
 	assert_gt(signal_args.size(), 0)

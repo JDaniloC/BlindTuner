@@ -22,7 +22,7 @@ const MOVE_DURATION := 0.40
 const RUN_MOVE_DURATION := 0.24  # MOVE_DURATION * 0.6
 const DOUBLE_TAP_WINDOW_MS := 400
 const TRIP_DURATION_SEC := 0.6
-const INTERACT_DURATION_SEC := 0.4   # 4 frames / 10 fps
+const INTERACT_DURATION_SEC := 0.5   # 4 frames / 8 fps
 const ATTACK_DURATION_SEC := 0.667   # 8 frames / 12 fps
 const JUMP_ARC_HEIGHT_PX := 18.0     # elevação Y do sprite no pico do arco
 const DUST_PUFF_COUNT := 4
@@ -72,9 +72,45 @@ const SHEETS := {
 	"run":      { "cols": 6, "loop": true,  "fps": 8, "walk_sheet": true },
 	"rotate":   { "cols": 4, "loop": false, "fps": 10 },
 	"jump":     { "cols": 5, "loop": false, "fps": 10 },
-	"interact": { "cols": 4, "loop": false, "fps": 10 },
+	"interact": { "cols": 4, "loop": false, "fps": 8 },
 	"attack":   { "cols": 7, "loop": false, "fps": 12 },
+	"trip":     { "cols": 5, "loop": false, "fps": 10 },
 }
+## Poses geradas por ação: estado -> linha da folha de direções -> [folha de poses, linha].
+## Direções sem entrada continuam com o idle parado movido por motion_offset().
+const POSE_DIR := "res://assets/sprites/pipeline/character/"
+const ACTION_POSE_SHEETS := {
+	"attack": {
+		"se": [POSE_DIR + "arthur_bengala_poses_diag_64x128.png", 0],
+		"e":  [POSE_DIR + "arthur_bengala_poses_e_64x128.png", 1],
+		"ne": [POSE_DIR + "arthur_bengala_poses_ne_64x64.png", 0],
+		"s":  [POSE_DIR + "arthur_bengala_poses_sn_64x128.png", 0],
+		"n":  [POSE_DIR + "arthur_bengala_poses_sn_64x128.png", 1],
+	},
+	"interact": {
+		"se": [POSE_DIR + "arthur_pegar_poses_diag_64x128.png", 0],
+		"e":  [POSE_DIR + "arthur_pegar_poses_e_64x128.png", 1],
+		"ne": [POSE_DIR + "arthur_pegar_poses_diag_64x128.png", 1],
+		"s":  [POSE_DIR + "arthur_pegar_poses_sn_64x128.png", 0],
+		"n":  [POSE_DIR + "arthur_pegar_poses_n_64x64.png", 0],
+	},
+	"trip": {
+		"se": [POSE_DIR + "arthur_tropeco_poses_diag_64x128.png", 0],
+		"e":  [POSE_DIR + "arthur_tropeco_poses_e_64x128.png", 0],
+		"ne": [POSE_DIR + "arthur_tropeco_poses_diag_64x128.png", 1],
+		"s":  [POSE_DIR + "arthur_tropeco_poses_sn_64x128.png", 0],
+		"n":  [POSE_DIR + "arthur_tropeco_poses_sn_64x128.png", 1],
+	},
+	"jump": {
+		"s":  [POSE_DIR + "arthur_pulo_poses_64x320.png", 0],
+		"se": [POSE_DIR + "arthur_pulo_poses_64x320.png", 1],
+		"e":  [POSE_DIR + "arthur_pulo_poses_64x320.png", 2],
+		"ne": [POSE_DIR + "arthur_pulo_poses_64x320.png", 3],
+		"n":  [POSE_DIR + "arthur_pulo_poses_64x320.png", 4],
+	},
+}
+## Quadros que mostram a pose; os outros são o idle (a preparação e a recomposição).
+const ACTION_POSE_FRAMES := { "attack": [1, 2, 3, 4, 5], "interact": [1, 2, 3], "trip": [0, 1, 2, 3], "jump": [1, 2, 3] }
 ## Tabelas de movimento em px, índice = quadro. y negativo sobe.
 ## walk e idle não têm entrada: o movimento já está desenhado nos quadros.
 const MOTION_Y := {
@@ -82,7 +118,7 @@ const MOTION_Y := {
 	"jump": [0, 1, 1, 0, 0],
 }
 const MOTION_SHAKE_X := {
-	"trip":   [2, -2, 2, -2, 0],  # toca a anim 'jump'
+	"trip":   [2, -2, 2, -2, 0],
 	"rotate": [2, -2, 2, -2],
 }
 ## Empurrão na direção que o personagem encara (multiplica `d`).
@@ -99,6 +135,11 @@ const CANE_TIP_BY_KEY := {
 	"e":  Vector2(9, 2),
 	"ne": Vector2(13, -4),
 	"n":  Vector2(10, -3),
+}
+## Ponta da bengala estendida na bengalada, para as direções com pose (mesma convenção).
+const SWEEP_CANE_TIP_BY_KEY := {
+	"s": Vector2(-26.5, -1), "se": Vector2(22.5, -3), "e": Vector2(25, -1),
+	"ne": Vector2(25.5, -14), "n": Vector2(27, -3),
 }
 const DIRECTION_ROWS := ["s", "se", "e", "ne", "n"]
 ## O vetor de direção vem da grade isométrica (NoteMapping.direction_for),
@@ -146,9 +187,12 @@ func _build_sprite_frames() -> SpriteFrames:
 				for step in BREATH_CYCLE:
 					sprite_frames.add_frame(anim_name, _atlas_frame(breath_sheet, step[0], row), step[1])
 				continue
+			var pose: Array = ACTION_POSE_SHEETS.get(state_name, {}).get(DIRECTION_ROWS[row], [])
 			for i in range(info.cols):
-				sprite_frames.add_frame(anim_name,
-					walk[i % WALK_SHEET_FRAMES] if info.get("walk_sheet", false) else idle)
+				var frame: AtlasTexture = walk[i % WALK_SHEET_FRAMES] if info.get("walk_sheet", false) else idle
+				if not pose.is_empty() and i in ACTION_POSE_FRAMES[state_name]:
+					frame = _atlas_frame(load(pose[0]), 0, pose[1])
+				sprite_frames.add_frame(anim_name, frame)
 	return sprite_frames
 
 func _atlas_frame(sheet: Texture2D, col: int, row: int) -> AtlasTexture:
@@ -159,11 +203,15 @@ func _atlas_frame(sheet: Texture2D, col: int, row: int) -> AtlasTexture:
 
 ## Deslocamento (px) somado ao offset base do sprite no quadro `frame` de `anim_state`.
 ## `direction` é o vetor de grade (como em _animation_for); `d` é ele projetado na tela.
-static func motion_offset(anim_state: String, frame: int, trip: bool, direction: Vector2i) -> Vector2:
-	var key := "trip" if trip and anim_state == "jump" else anim_state
+static func motion_offset(anim_state: String, frame: int, direction: Vector2i) -> Vector2:
+	# com a pose desenhada, o avanço do gesto só faria os pés escorregarem.
+	# Ficam o tremor do tropeço e o balanço do pulo, que é o que mostra o pulo armado.
+	var key: String = DIRECTION_TO_KEY.get(direction, {}).get("key", "")
+	if not anim_state in ["trip", "jump"] and ACTION_POSE_SHEETS.get(anim_state, {}).has(key):
+		return Vector2.ZERO
 	var d := Vector2(signi(direction.x - direction.y), signi(direction.x + direction.y))
-	var base := Vector2(_motion_value(MOTION_SHAKE_X, key, frame), _motion_value(MOTION_Y, key, frame))
-	return base + d * _motion_value(MOTION_PUSH, key, frame)
+	var base := Vector2(_motion_value(MOTION_SHAKE_X, anim_state, frame), _motion_value(MOTION_Y, anim_state, frame))
+	return base + d * _motion_value(MOTION_PUSH, anim_state, frame)
 
 static func _motion_value(table: Dictionary, key: String, frame: int) -> float:
 	var values: Array = table.get(key, [])
@@ -174,7 +222,7 @@ static func _motion_value(table: Dictionary, key: String, frame: int) -> float:
 func _apply_motion() -> void:
 	var anim_state := String(_animated_sprite.animation).get_slice("_", 0)
 	_animated_sprite.offset = _sprite_base_offset + motion_offset(
-		anim_state, _animated_sprite.frame, state == State.TRIP, _last_direction)
+		anim_state, _animated_sprite.frame, _last_direction)
 
 func _play_animation(state_name: String, direction: Vector2i) -> void:
 	var info = _animation_for(state_name, direction)
@@ -339,10 +387,12 @@ func _try_run(dir: Vector2i) -> void:
 	AudioManager.play_cane_step_sfx()
 	_tween_to(grid_to_world(target), RUN_MOVE_DURATION)
 
-## Retorna a posição no mundo onde a ponta da bengala toca o solo.
-func get_cane_tip_world_position() -> Vector2:
+## Retorna a posição no mundo onde a ponta da bengala toca o solo (`sweep`: na bengalada).
+func get_cane_tip_world_position(sweep := false) -> Vector2:
 	var entry: Dictionary = DIRECTION_TO_KEY.get(_last_direction, { "key": "s", "flip": false })
 	var tip: Vector2 = CANE_TIP_BY_KEY[entry.key]
+	if sweep:
+		tip = SWEEP_CANE_TIP_BY_KEY.get(entry.key, tip)
 	if entry.flip:
 		tip.x = -tip.x
 	return position + tip
@@ -439,14 +489,14 @@ func _enter_trip(dir: Vector2i, reason: int = TripReason.WALL) -> void:
 	var was_armed := _run_next or _jump_next
 	_run_next = false   # tropeçar cancela qualquer corrida/salto armado
 	_jump_next = false
-	_set_jump_loop(false)  # garante que o trip não loope (jump anim é one-shot pra trip)
+	_set_jump_loop(false)  # o pulo armado volta a ser one-shot
 	_reset_sprite_arc()    # cancela qualquer arco em andamento e devolve sprite ao base
 	if was_armed:
 		armed_state_changed.emit(false, false)
 	state = State.TRIP
 	_last_direction = dir
-	_play_animation("jump", dir)
-	# Pulo armado já tocava esta anim: recomeça, senão o tremor aparece pela metade (ou nada).
+	_play_animation("trip", dir)
+	# Tropeço em cima de tropeço: recomeça, senão o tremor aparece pela metade (ou nada).
 	_animated_sprite.set_frame_and_progress(0, 0.0)
 	blocked.emit(dir, reason)
 	trip_state_changed.emit(true)
@@ -486,7 +536,7 @@ func handle_action(note_key: String) -> void:
 	action_performed.emit(aid, grid_position, _last_direction)
 
 func _do_pegar() -> void:
-	# Gesto de "pegar": anim interact (5 dirs, 4 frames @ 10fps), avanço curto por offset.
+	# Gesto de "pegar": anim interact (pose desenhada ou avanço curto por offset).
 	_play_animation("interact", _last_direction)
 	listening_focus_requested.emit(position)
 	get_tree().create_timer(INTERACT_DURATION_SEC).timeout.connect(_return_to_idle_if_static)
@@ -494,7 +544,7 @@ func _do_pegar() -> void:
 func _do_interagir() -> void:
 	# "Varredura com a bengala": anim attack (5 dirs, 7 frames @ 12fps), avanço por offset.
 	_play_animation("attack", _last_direction)
-	tactile_pulse_requested.emit(get_cane_tip_world_position(), grid_position, _last_direction)
+	tactile_pulse_requested.emit(get_cane_tip_world_position(true), grid_position, _last_direction)
 	get_tree().create_timer(ATTACK_DURATION_SEC).timeout.connect(_return_to_idle_if_static)
 
 func _do_tatear() -> void:

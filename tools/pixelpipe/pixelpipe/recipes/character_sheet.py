@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
+from pixelpipe.background import drop_edge_frame
 from pixelpipe.canvas import FRAME, FRAME_PIVOT, place_in_frame, shoe_pivot
 from pixelpipe.cane import CaneAxis, find_cane, keep_hand, paint_cane, remove_cane
 from pixelpipe.color import hex_to_rgb
@@ -96,10 +97,14 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     scale =auto_scale(ing.grid) if item.get("scale", "auto") == "auto" else float(item["scale"])
 
     min_area = math.ceil(MIN_AREA_PX / (ing.grid.bx * ing.grid.by))
-    views = split_views(ing.alpha, expected=len(names), min_area_blocks=min_area, grid=ing.grid)
+    alpha = drop_edge_frame(ing.alpha)  # a moldura fina do upscaler não é uma vista (como no check-raw)
+    views = split_views(alpha, expected=len(names), min_area_blocks=min_area, grid=ing.grid)
 
+    used = {d if d in names else fill[d] for d in order}  # o que nenhuma linha usa não precisa caber no quadro
     frames: dict[str, tuple[np.ndarray, np.ndarray, int]] = {}
     for name, view in zip(names, views):
+        if name not in used:
+            continue
         x0, y0, x1, y1 = view.bbox
         mirror = -1 if name in flip else 1
         idx, alpha, cane_mask, pivot = _render_view(ing.rgb[y0:y1, x0:x1][:, ::mirror], view.mask[:, ::mirror], pal, scale, ing.bg.color)

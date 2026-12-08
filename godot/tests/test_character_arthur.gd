@@ -12,7 +12,37 @@ const WALK_SHEET := "res://assets/sprites/pipeline/character/arthur_walk_64x64.p
 const WALK_STATES := ["walk", "run"]
 const BREATH_SHEET := "res://assets/sprites/pipeline/character/arthur_breath_64x64.png"
 ## Direções cuja caminhada são 2 poses geradas (A, B, A, B); as outras têm 4 quadros.
-const TWO_POSE_ROWS := ["e"]
+const TWO_POSE_ROWS := ["s", "e", "ne"]
+## Ações com pose gerada: direção da folha -> [folha, linha], nos quadros listados (nos outros, o idle).
+const POSE_DIR := "res://assets/sprites/pipeline/character/"
+const POSES := {
+	"attack": { "frames": [1, 2, 3, 4, 5], "rows": {
+		"se": ["arthur_bengala_poses_diag_64x128.png", 0],
+		"e": ["arthur_bengala_poses_e_64x128.png", 1],
+		"ne": ["arthur_bengala_poses_ne_64x64.png", 0],
+		"s": ["arthur_bengala_poses_sn_64x128.png", 0],
+		"n": ["arthur_bengala_poses_sn_64x128.png", 1] } },
+	"interact": { "frames": [1, 2, 3], "rows": {
+		"se": ["arthur_pegar_poses_diag_64x128.png", 0],
+		"e": ["arthur_pegar_poses_e_64x128.png", 1],
+		"ne": ["arthur_pegar_poses_diag_64x128.png", 1],
+		"s": ["arthur_pegar_poses_sn_64x128.png", 0],
+		"n": ["arthur_pegar_poses_n_64x64.png", 0] } },
+	"trip": { "frames": [0, 1, 2, 3], "rows": {
+		"se": ["arthur_tropeco_poses_diag_64x128.png", 0],
+		"e": ["arthur_tropeco_poses_e_64x128.png", 0],
+		"ne": ["arthur_tropeco_poses_diag_64x128.png", 1],
+		"s": ["arthur_tropeco_poses_sn_64x128.png", 0],
+		"n": ["arthur_tropeco_poses_sn_64x128.png", 1] } },
+	"jump": { "frames": [1, 2, 3], "rows": {
+		"s": ["arthur_pulo_poses_64x320.png", 0],
+		"se": ["arthur_pulo_poses_64x320.png", 1],
+		"e": ["arthur_pulo_poses_64x320.png", 2],
+		"ne": ["arthur_pulo_poses_64x320.png", 3],
+		"n": ["arthur_pulo_poses_64x320.png", 4] } },
+}
+## Direções espelhadas -> linha da folha usada.
+const MIRROR := { "w": "e", "sw": "se", "nw": "ne" }
 const BASE_OFFSET := Vector2(0, -28)
 const PIVOT := Vector2(32, 60)
 const CANE_COLORS := ["f5efe4", "b9414b"]
@@ -23,8 +53,9 @@ const STATES := {
 	"run":      { "count": 6, "fps": 8.0, "loop": true },
 	"rotate":   { "count": 4, "fps": 10.0, "loop": false },
 	"jump":     { "count": 5, "fps": 10.0, "loop": false },
-	"interact": { "count": 4, "fps": 10.0, "loop": false },
+	"interact": { "count": 4, "fps": 8.0, "loop": false },
 	"attack":   { "count": 7, "fps": 12.0, "loop": false },
+	"trip":     { "count": 5, "fps": 10.0, "loop": false },
 }
 ## Direção na tela -> vetor de grade (o que o Character usa).
 const GRID := {
@@ -56,7 +87,7 @@ func _assert_idle_at_base(c: Node, context: String) -> void:
 func test_sprite_frames_use_pipeline_sheets_with_same_counts_and_fps():
 	var c = _make_character()
 	var sf: SpriteFrames = c._animated_sprite.sprite_frames
-	assert_eq(sf.get_animation_names().size(), 35, "7 estados x 5 linhas")
+	assert_eq(sf.get_animation_names().size(), 40, "8 estados x 5 linhas")
 	for state_name in STATES:
 		var info: Dictionary = STATES[state_name]
 		for row in range(ROWS.size()):
@@ -75,6 +106,11 @@ func test_sprite_frames_use_pipeline_sheets_with_same_counts_and_fps():
 					assert_eq(atlas.atlas.resource_path, BREATH_SHEET, "%s[%d] folha" % [anim, i])
 					assert_eq(atlas.region, Rect2(step[0] * 64, row * 64, 64, 64), "%s[%d] região" % [anim, i])
 					assert_almost_eq(sf.get_frame_duration(anim, i), float(step[1]), 0.001, "%s[%d] duração" % [anim, i])
+					continue
+				if state_name in POSES and ROWS[row] in POSES[state_name].rows and i in POSES[state_name].frames:
+					var pose: Array = POSES[state_name].rows[ROWS[row]]
+					assert_eq(atlas.atlas.resource_path, POSE_DIR + pose[0], "%s[%d] folha" % [anim, i])
+					assert_eq(atlas.region, Rect2(0, pose[1] * 64, 64, 64), "%s[%d] região" % [anim, i])
 					continue
 				assert_eq(atlas.atlas.resource_path, WALK_SHEET if walking else SHEET, "%s[%d] folha" % [anim, i])
 				var column := i % 4 if walking else 0
@@ -97,31 +133,32 @@ func test_motion_offset_tables():
 		var bob := { "idle": [0, 0, 0, 0], "walk": [0, 0, 0, 0], "jump": [0, 1, 1, 0, 0] }
 		for state_name in bob:
 			for i in range(bob[state_name].size()):
-				assert_eq(c.motion_offset(state_name, i, false, g), Vector2(0, bob[state_name][i]),
+				assert_eq(c.motion_offset(state_name, i, g), Vector2(0, bob[state_name][i]),
 					"%s %s[%d]" % [state_name, dir_name, i])
 		var run_y := [0, -2, -3, -2, -1, 0]
 		for i in range(run_y.size()):
-			assert_eq(c.motion_offset("run", i, false, g), Vector2(0, run_y[i]) + d,
+			assert_eq(c.motion_offset("run", i, g), Vector2(0, run_y[i]) + d,
 				"run %s[%d]" % [dir_name, i])
 		var trip_x := [2, -2, 2, -2, 0]
 		for i in range(trip_x.size()):
-			assert_eq(c.motion_offset("jump", i, true, g), Vector2(trip_x[i], 0),
+			assert_eq(c.motion_offset("trip", i, g), Vector2(trip_x[i], 0),
 				"tropeço %s[%d]" % [dir_name, i])
 		var rotate_x := [2, -2, 2, -2]
 		for i in range(rotate_x.size()):
-			assert_eq(c.motion_offset("rotate", i, false, g), Vector2(rotate_x[i], 0),
+			assert_eq(c.motion_offset("rotate", i, g), Vector2(rotate_x[i], 0),
 				"rotate %s[%d]" % [dir_name, i])
 		var interact := [0, 1, 2, 1]
 		for i in range(interact.size()):
-			assert_eq(c.motion_offset("interact", i, false, g), d * interact[i],
+			var reach: Vector2 = Vector2.ZERO if MIRROR.get(dir_name, dir_name) in POSES.interact.rows else d * interact[i]
+			assert_eq(c.motion_offset("interact", i, g), reach,
 				"interact %s[%d]" % [dir_name, i])
 		var attack := [0, 1, 2, 2, 2, 1, 0]
 		for i in range(attack.size()):
-			assert_eq(c.motion_offset("attack", i, false, g), d * attack[i],
+			var push: Vector2 = Vector2.ZERO if MIRROR.get(dir_name, dir_name) in POSES.attack.rows else d * attack[i]
+			assert_eq(c.motion_offset("attack", i, g), push,
 				"attack %s[%d]" % [dir_name, i])
 	# Espelho (oeste): o empurrão também espelha.
-	assert_eq(c.motion_offset("run", 0, false, GRID["w"]).x, -1.0, "run em w desloca x -1")
-	assert_eq(c.motion_offset("interact", 2, false, GRID["sw"]), Vector2(-2, 2), "interact em sw, quadro 2")
+	assert_eq(c.motion_offset("run", 0, GRID["w"]).x, -1.0, "run em w desloca x -1")
 	# E chega ao sprite desenhado (offset não é espelhado pelo flip_h).
 	_play(c, "run", "w")
 	assert_true(c._animated_sprite.flip_h, "w é espelhado")
@@ -167,12 +204,12 @@ func test_reset_and_trip_exit_restore_base_offset():
 	c.reset()
 	_assert_idle_at_base(c, "reset no tropeço")
 
-	# reset() no meio do attack, numa direção espelhada
+	# reset() no meio do attack: com a pose desenhada o corpo não desliza
 	c = _make_character()
-	c._last_direction = GRID["sw"]
+	c._last_direction = GRID["s"]
 	c.tatear()
 	c._animated_sprite.frame = 3
-	assert_eq(c._animated_sprite.offset, BASE_OFFSET + Vector2(-2, 2), "avanço do attack")
+	assert_eq(c._animated_sprite.offset, BASE_OFFSET, "attack com pose, sem avanço")
 	c.reset()
 	_assert_idle_at_base(c, "reset no attack")
 
@@ -187,11 +224,11 @@ func test_reset_and_trip_exit_restore_base_offset():
 
 	# animação estática interrompida pelo timer de retorno
 	c = _make_character()
-	_play(c, "interact", "e")
+	_play(c, "jump", "s")
 	c._animated_sprite.frame = 2
 	assert_ne(c._animated_sprite.offset, BASE_OFFSET)
 	c._return_to_idle_if_static()
-	_assert_idle_at_base(c, "fim do interact")
+	_assert_idle_at_base(c, "fim do pulo")
 
 	# fim do tween de movimento no meio da corrida
 	c = _make_character()
@@ -207,7 +244,7 @@ func test_trip_after_armed_jump_restarts_the_shake():
 	c.blocked_tiles = { Vector2i(4, 4): true }
 	c.handle_action("B4")
 	c._animated_sprite.frame = 4   # pulo armado já no fim do ciclo
-	c.handle_note("C4")            # mesma direção: a anim 'jump_n' não troca
+	c.handle_note("C4")            # troca a anim do pulo armado pela do tropeço
 	assert_eq(c.state, c.State.TRIP)
 	assert_eq(c._animated_sprite.frame, 0, "o tropeço recomeça do quadro 0")
 	assert_eq(c._animated_sprite.offset, BASE_OFFSET + Vector2(2, 0))
@@ -226,8 +263,49 @@ func test_no_scale_or_rotation_during_states():
 				assert_eq(sprite.rotation, 0.0, "%s: sem rotação" % context)
 				assert_eq(sprite.skew, 0.0, "%s: sem skew" % context)
 				assert_eq(sprite.position, base_pos, "%s: position é só do arco de pulo" % context)
-				assert_eq(sprite.offset, BASE_OFFSET + c.motion_offset(state_name, i, false, GRID[dir_name]),
+				assert_eq(sprite.offset, BASE_OFFSET + c.motion_offset(state_name, i, GRID[dir_name]),
 					"%s: offset segue a tabela" % context)
+
+## Bater na parede toca o tropeço; de lado, com o corpo desequilibrado.
+func test_wall_bump_plays_the_stumble():
+	var c = _make_character()
+	c.blocked_tiles = { c.grid_position + GRID["e"]: true }
+	c.handle_note("D4")
+	assert_eq(c.state, c.State.TRIP)
+	assert_eq(c._animated_sprite.animation, &"trip_e")
+	var atlas := c._animated_sprite.sprite_frames.get_frame_texture("trip_e", 0) as AtlasTexture
+	assert_eq(atlas.atlas.resource_path, POSE_DIR + POSES.trip.rows.e[0])
+	c._exit_trip()
+	_assert_idle_at_base(c, "depois do tropeço")
+
+## Onde há pose, a bengala vai à frente: o pulso sonoro nasce na ponta desenhada.
+func test_sweep_pulse_starts_at_the_drawn_cane_tip():
+	for dir_name in GRID:
+		var key: String = MIRROR.get(dir_name, dir_name)
+		var c = _make_character()
+		c._last_direction = GRID[dir_name]
+		var resting: Vector2 = c.get_cane_tip_world_position() - c.position
+		watch_signals(c)
+		c.tatear()
+		assert_signal_emitted(c, "tactile_pulse_requested")
+		var tip: Vector2 = get_signal_parameters(c, "tactile_pulse_requested")[0] - c.position
+		if key not in POSES.attack.rows:
+			assert_eq(tip, resting, "%s: sem pose, ponta parada" % dir_name)
+			continue
+		var pose: Array = POSES.attack.rows[key]
+		var img := Image.load_from_file(ProjectSettings.globalize_path(POSE_DIR + pose[0]))
+		var drawn := _lowest_cane_pixel(img, Rect2(0, pose[1] * 64, 64, 64))
+		assert_ne(drawn, Vector2.INF, "%s: bengala visível na pose" % dir_name)
+		if MIRROR.has(dir_name):
+			drawn.x = -drawn.x
+		assert_lte(tip.distance_to(drawn), 2.0, "%s: pulso %s, bengala %s" % [dir_name, tip, drawn])
+		assert_ne(tip, resting, "%s: ponta da pose, não a do idle" % dir_name)
+
+## O gesto de pegar dura os seus 4 quadros.
+func test_interact_lasts_its_frames():
+	var c = _make_character()
+	var fps: float = c._animated_sprite.sprite_frames.get_animation_speed("interact_e")
+	assert_almost_eq(c.INTERACT_DURATION_SEC, 4.0 / fps, 0.01)
 
 ## Pixel mais baixo das cores da bengala no recorte, relativo ao pivô (x = média da linha).
 func _lowest_cane_pixel(img: Image, region: Rect2) -> Vector2:

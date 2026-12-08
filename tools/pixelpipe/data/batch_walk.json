@@ -6,18 +6,60 @@
       "id": "arthur_walk_poses_e",
       "recipe": "character_sheet",
       "src": "art_in/lote01/raw/arthur_walk_e.jpg",
-      "views": ["a", "b"],
-      "rows": ["a", "b"],
+      "views": [
+        "a",
+        "b"
+      ],
+      "rows": [
+        "a",
+        "b"
+      ],
       "fill_missing": {},
       "scale": 0.63,
       "output": "character/arthur_walk_poses_e_64x128.png"
+    },
+    {
+      "id": "arthur_walk_poses_s",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_walk_s.jpg",
+      "views": [
+        "a",
+        "b"
+      ],
+      "rows": [
+        "a",
+        "b"
+      ],
+      "fill_missing": {},
+      "scale": 0.63,
+      "output": "character/arthur_walk_poses_s_64x128.png"
+    },
+    {
+      "id": "arthur_walk_poses_ne",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_walk_ne.jpg",
+      "views": [
+        "a",
+        "b"
+      ],
+      "rows": [
+        "a",
+        "b"
+      ],
+      "fill_missing": {},
+      "scale": 0.63,
+      "output": "character/arthur_walk_poses_ne_64x128.png"
     },
     {
       "id": "arthur_walk",
       "recipe": "walk_from_idle",
       "src": "godot/assets/sprites/pipeline/character/arthur_idle_64x320.png",
       "rig": "tools/pixelpipe/data/walk_rig_arthur.json",
-      "poses": {"e": "godot/assets/sprites/pipeline/character/arthur_walk_poses_e_64x128.png"},
+      "poses": {
+        "s": "godot/assets/sprites/pipeline/character/arthur_walk_poses_s_64x128.png",
+        "e": "godot/assets/sprites/pipeline/character/arthur_walk_poses_e_64x128.png",
+        "ne": "godot/assets/sprites/pipeline/character/arthur_walk_poses_ne_64x128.png"
+      },
       "output": "character/arthur_walk_64x64.png"
     },
     {
@@ -25,6 +67,217 @@
       "recipe": "breath_from_idle",
       "src": "godot/assets/sprites/pipeline/character/arthur_idle_64x320.png",
       "output": "character/arthur_breath_64x64.png"
+    },
+    {
+      "id": "arthur_bengala_poses_e",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_bengala_e.jpg",
+      "views": [
+        "a",
+        "b"
+      ],
+      "rows": [
+        "a",
+        "b"
+      ],
+      "fill_missing": {},
+      "scale": 0.63,
+      "output": "character/arthur_bengala_poses_e_64x128.png"
+    },
+    {
+      "id": "arthur_tropeco_poses_e",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_tropeco_e.jpg",
+      "views": [
+        "a",
+        "b"
+      ],
+      "rows": [
+        "a",
+        "b"
+      ],
+      "fill_missing": {},
+      "scale": 0.63,
+      "output": "character/arthur_tropeco_poses_e_64x128.png"
+    },
+    {
+      "id": "arthur_bengala_poses_diag",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_bengala5.jpg",
+      "views": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "rows": [
+        "se",
+        "ne"
+      ],
+      "fill_missing": {},
+      "flip_views": [
+        "se"
+      ],
+      "scale": 0.63,
+      "output": "character/arthur_bengala_poses_diag_64x128.png"
+    },
+    {
+      "id": "arthur_bengala_poses_ne",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_bengala_diag.jpg",
+      "views": [
+        "se",
+        "ne"
+      ],
+      "rows": [
+        "ne"
+      ],
+      "fill_missing": {},
+      "scale": 0.63,
+      "output": "character/arthur_bengala_poses_ne_64x64.png"
+    },
+    {
+      "id": "arthur_pegar_poses_e",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_pegar_e.jpg",
+      "views": [
+        "a",
+        "b"
+      ],
+      "rows": [
+        "a",
+        "b"
+      ],
+      "fill_missing": {},
+      "scale": 0.63,
+      "output": "character/arthur_pegar_poses_e_64x128.png"
+    },
+    {
+      "id": "arthur_tropeco_poses_diag",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_tropeco_diag.jpg",
+      "views": [
+        "se",
+        "ne"
+      ],
+      "rows": [
+        "se",
+        "ne"
+      ],
+      "fill_missing": {},
+      "flip_views": [
+        "se"
+      ],
+      "scale": 0.63,
+      "output": "character/arthur_tropeco_poses_diag_64x128.png"
+    },
+    {
+      "id": "arthur_pegar_poses_diag",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_pegar_diag.jpg",
+      "views": [
+        "se",
+        "ne"
+      ],
+      "rows": [
+        "se",
+        "ne"
+      ],
+      "fill_missing": {},
+      "flip_views": [
+        "se"
+      ],
+      "scale": 0.63,
+      "output": "character/arthur_pegar_poses_diag_64x128.png"
+    },
+    {
+      "id": "arthur_bengala_poses_sn",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_bengala_sn.jpg",
+      "views": [
+        "s",
+        "n"
+      ],
+      "rows": [
+        "s",
+        "n"
+      ],
+      "fill_missing": {},
+      "scale": 0.63,
+      "output": "character/arthur_bengala_poses_sn_64x128.png"
+    },
+    {
+      "id": "arthur_pegar_poses_sn",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_pegar_sn.jpg",
+      "views": [
+        "s",
+        "n"
+      ],
+      "rows": [
+        "s",
+        "n"
+      ],
+      "fill_missing": {},
+      "scale": 0.63,
+      "output": "character/arthur_pegar_poses_sn_64x128.png"
+    },
+    {
+      "id": "arthur_tropeco_poses_sn",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_tropeco_sn.jpg",
+      "views": [
+        "s",
+        "n"
+      ],
+      "rows": [
+        "s",
+        "n"
+      ],
+      "fill_missing": {},
+      "scale": 0.63,
+      "output": "character/arthur_tropeco_poses_sn_64x128.png"
+    },
+    {
+      "id": "arthur_pegar_poses_n",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_pegar_n.jpg",
+      "views": [
+        "s",
+        "n"
+      ],
+      "rows": [
+        "n"
+      ],
+      "fill_missing": {},
+      "scale": 0.63,
+      "output": "character/arthur_pegar_poses_n_64x64.png"
+    },
+    {
+      "id": "arthur_pulo_poses",
+      "recipe": "character_sheet",
+      "src": "art_in/lote01/raw/arthur_pulo5.jpg",
+      "views": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "rows": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "fill_missing": {},
+      "flip_views": [
+        "se"
+      ],
+      "scale": 0.63,
+      "output": "character/arthur_pulo_poses_64x320.png"
     }
   ]
 }
