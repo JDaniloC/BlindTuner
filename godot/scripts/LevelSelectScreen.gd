@@ -49,12 +49,9 @@ func _ready() -> void:
 
 	# --- Seletor de Capítulos ---
 	_chapter_opt = OptionButton.new()
-	_chapter_opt.add_item("Capítulo 1: A Casa Conhecida")
-	_chapter_opt.set_item_metadata(0, 1)
-	_chapter_opt.add_item("Capítulo 2: O Bairro e o Cotidiano")
-	_chapter_opt.set_item_metadata(1, 2)
-	_chapter_opt.add_item("Capítulo 3: As Últimas Paisagens")
-	_chapter_opt.set_item_metadata(2, 3)
+	for ch in [1, 2, 3]:
+		_chapter_opt.add_item(LevelCatalog.get_chapter_info(ch)["title"])
+		_chapter_opt.set_item_metadata(ch - 1, ch)
 	_chapter_opt.add_item("Caderno Suzuki: Vol. 1 — Primeiros Passos")
 	_chapter_opt.set_item_metadata(3, 101)
 	_chapter_opt.add_item("Caderno Suzuki: Vol. 2 — A Casa em Movimento")
@@ -190,7 +187,7 @@ func _format_beacon_name(beacon_id: String) -> String:
 		"drip": return "💧 Farol: Fio d'Água na Pia"
 		"clock": return "🕰️ Farol: Carrilhão da Sala"
 		"gate_latch": return "🗝️ Farol: Trinco do Portão"
-		"shop_bell": return "🔔 Farol: Sino da Padaria"
+		"shop_bell": return "🔔 Farol: Sino da Mercearia"
 		"fountain_birds": return "🐦 Farol: Chafariz e Pássaros"
 		"church_bell": return "⛪ Farol: Sino da Matriz"
 		"window_wind": return "🪟 Farol: Veneziana ao Vento"
@@ -291,22 +288,27 @@ func _create_level_card(lvl) -> Button:
 	# Linha 2: Resumo / Detalhes da música e farol sonoro
 	var details_lbl := Label.new()
 	var inst_name: String = "Piano" if lvl.instrument == "piano" else "Cello"
-	var scenario_name: String = _format_scenario_name(lvl.map_id)
+	# Os mapas da campanha ainda são provisórios: o nome deles contradiria a cena.
+	var in_story: bool = lvl.chapter < 100
+	var scenario_info: String = "" if in_story else "%s • " % _format_scenario_name(lvl.map_id)
+	var scenario_speech: String = "" if in_story else "Cenário %s, " % _format_scenario_name(lvl.map_id)
 	var beacon_desc: String = _format_beacon_name(lvl.beacon_sound_id)
 	var song_info: String = ("🎵 %s • " % lvl.song_title) if not lvl.song_title.is_empty() else ""
-	details_lbl.text = "%s%s • %s • %s • %d notas" % [song_info, beacon_desc, scenario_name, inst_name, lvl.total_steps()]
+	details_lbl.text = "%s%s • %s%s • %d notas" % [song_info, beacon_desc, scenario_info, inst_name, lvl.total_steps()]
 	details_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details_lbl.add_theme_font_size_override("font_size", 15)
 	details_lbl.add_theme_color_override("font_color", Color(0.10, 0.25, 0.38))
 	card_vbox.add_child(details_lbl)
 
-	# Linha 3: Texto de história
-	var story_lbl := Label.new()
-	story_lbl.text = "\"%s\"" % lvl.story_intro
-	story_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	story_lbl.add_theme_font_size_override("font_size", 16)
-	story_lbl.add_theme_color_override("font_color", Color(0.24, 0.20, 0.16))
-	card_vbox.add_child(story_lbl)
+	# Linha 3: Texto de história. Na campanha o bilhete só aparece com a cena
+	# liberada; antes disso ele entrega o que vem adiante.
+	if is_unlocked or not in_story:
+		var story_lbl := Label.new()
+		story_lbl.text = "\"%s\"" % lvl.story_intro
+		story_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		story_lbl.add_theme_font_size_override("font_size", 16)
+		story_lbl.add_theme_color_override("font_color", Color(0.24, 0.20, 0.16))
+		card_vbox.add_child(story_lbl)
 
 	# Linha 4: Botão de Ação Acessível
 	var play_level_btn := Button.new()
@@ -319,8 +321,8 @@ func _create_level_card(lvl) -> Button:
 	
 	if is_unlocked:
 		play_level_btn.text = "Reviver Memória %s: %s" % [num_str, lvl.title]
-		speech_text = "Memória %s: %s.%s %s. %s, Cenário %s, Instrumento %s, %d notas. Pressione Enter ou A para reviver." % [
-			num_str, lvl.title, song_speech, stars_desc, beacon_desc, scenario_name, inst_name, lvl.total_steps()
+		speech_text = "Memória %s: %s.%s %s. %s, %sInstrumento %s, %d notas. Pressione Enter ou A para reviver." % [
+			num_str, lvl.title, song_speech, stars_desc, beacon_desc, scenario_speech, inst_name, lvl.total_steps()
 		]
 		play_level_btn.pressed.connect(func():
 			AccessibleAnnouncer.announce("confirm", "Iniciando memória %s" % lvl.title)

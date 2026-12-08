@@ -5,7 +5,7 @@ extends GutTest
 
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
 const ConductorScript := preload("res://scripts/Conductor.gd")
-const STATION := "ch3_estacao_neblina"
+const STATION := "ch3_saguao_embarque"
 
 func after_each():
 	CueSettings.set_level(0)
@@ -59,14 +59,17 @@ func test_level_without_a_limit_never_expires():
 	assert_signal_not_emitted(c, "time_expired")
 	assert_eq(c.phase, c.Phase.CALL)
 
+func _station_limit() -> float:
+	return LevelCatalog.by_id(STATION).time_limit_sec
+
 func test_station_has_a_limit_and_shows_the_clock():
 	var p = PlaygroundScene.instantiate()
 	add_child_autofree(p)
-	assert_gt(LevelCatalog.by_id(STATION).time_limit_sec, 0.0)
+	assert_gt(_station_limit(), 0.0)
 	p._begin_preset(STATION, 3)
 	p._process(0.016)
 	assert_true(p._clock_label.visible)
-	assert_eq(p._clock_label.text, "0:30")
+	assert_eq(p._clock_label.text, "0:45")
 
 func test_levels_without_a_limit_show_no_clock():
 	var p = PlaygroundScene.instantiate()
@@ -81,18 +84,18 @@ func test_running_out_of_time_restarts_the_scene():
 	add_child_autofree(p)
 	p._begin_preset(STATION, 3)
 	_to_call(p._conductor)
-	p._conductor.tick_clock(31.0)
+	p._conductor.tick_clock(_station_limit() + 1.0)
 	assert_eq(p._clock_label.text, "O trem partiu")
 	await get_tree().create_timer(p.TIME_UP_RESTART_SEC + 0.1).timeout
 	assert_eq(p._conductor.phase, p._conductor.Phase.PREVIEW)
-	assert_eq(p._conductor.time_left_sec, 30.0)
+	assert_eq(p._conductor.time_left_sec, _station_limit())
 
 func test_restarting_by_hand_cancels_the_automatic_restart():
 	var p = PlaygroundScene.instantiate()
 	add_child_autofree(p)
 	p._begin_preset(STATION, 3)
 	_to_call(p._conductor)
-	p._conductor.tick_clock(31.0)
+	p._conductor.tick_clock(_station_limit() + 1.0)
 	p._on_restart_requested()
 	_to_call(p._conductor)
 	p._conductor._timer.paused = true  # congela o relógio real durante a espera

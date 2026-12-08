@@ -25,7 +25,7 @@ func test_set_parameters_updates_shader_uniforms():
 
 func test_setup_from_level_data_applies_level_optical_degradation():
 	var lvl = LevelDataScript.new()
-	lvl.id = "ch1_lullaby_dormir"
+	lvl.id = "ch1_gaveta_trancada"
 	lvl.vision_blur = 0.8
 	lvl.vision_vignette = 0.75
 	lvl.vision_darkness = 0.35
@@ -101,18 +101,18 @@ func test_level_remove_control_colors_applies_neutral_mode_to_controls():
 	var p = PlaygroundScene.instantiate()
 	add_child_autofree(p)
 	
-	var lvl = LevelCatalog.by_id("ch3_teatro_recital")
-	assert_not_null(lvl, "Nível 3.4 deve existir no catálogo")
-	assert_true(lvl.remove_control_colors, "Nível 3.4 (Recital no Vazio) deve retirar cores dos controles")
+	var lvl = LevelCatalog.by_id("ch3_porta_vagao")
+	assert_not_null(lvl, "Nível 3.3 deve existir no catálogo")
+	assert_true(lvl.remove_control_colors, "Nível 3.3 (A Porta do Vagão) deve retirar cores dos controles")
 	
 	p._apply_level_visual_cues(lvl)
-	assert_false(p._joystick._level_cues_allowed, "Joystick deve ter pistas bloqueadas no nível 3.4")
-	assert_false(p._piano_input._level_cues_allowed, "Piano deve ter pistas bloqueadas no nível 3.4")
-	assert_false(p._pitch_scroll_input._level_cues_allowed, "Scroll deve ter pistas bloqueadas no nível 3.4")
-	assert_false(p._special_actions._level_cues_allowed, "Ações devem ter pistas bloqueadas no nível 3.4")
+	assert_false(p._joystick._level_cues_allowed, "Joystick deve ter pistas bloqueadas no nível 3.3")
+	assert_false(p._piano_input._level_cues_allowed, "Piano deve ter pistas bloqueadas no nível 3.3")
+	assert_false(p._pitch_scroll_input._level_cues_allowed, "Scroll deve ter pistas bloqueadas no nível 3.3")
+	assert_false(p._special_actions._level_cues_allowed, "Ações devem ter pistas bloqueadas no nível 3.3")
 	
 	# Ao carregar um nível comum (como 1.1), as cores voltam normalmente
-	var lvl_1_1 = LevelCatalog.by_id("ch1_quarto_radio")
+	var lvl_1_1 = LevelCatalog.by_id("ch1_tempo_partitura")
 	assert_not_null(lvl_1_1, "Nível 1.1 deve existir no catálogo")
 	assert_false(lvl_1_1.remove_control_colors)
 	p._apply_level_visual_cues(lvl_1_1)

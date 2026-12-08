@@ -6,14 +6,32 @@ const LevelSelectScene := preload("res://scenes/LevelSelectScreen.tscn")
 const PauseModalScene := preload("res://scenes/PauseModal.tscn")
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
 
+## Os interruptores do menu de pausa gravam em disco: nunca nos arquivos de quem joga.
+const TEST_SAVE_PATH := "user://test_accessibility_save.json"
+const TEST_COLORS_PATH := "user://test_accessibility_color_scheme.cfg"
+
 var _screen: SubViewport
+var _cues_before: bool
 
 func before_each() -> void:
+	SaveManager.save_file_path = TEST_SAVE_PATH
+	SaveManager.load_data()
+	ColorSchemeSettings.config_path = TEST_COLORS_PATH
+	_cues_before = ColorSchemeSettings.shows_control_cues()
 	var w: int = ProjectSettings.get_setting("display/window/size/viewport_width", 720)
 	var h: int = ProjectSettings.get_setting("display/window/size/viewport_height", 1280)
 	_screen = SubViewport.new()
 	_screen.size = Vector2i(w, h)
 	add_child_autofree(_screen)
+
+func after_each() -> void:
+	ColorSchemeSettings.set_control_cues(_cues_before)
+	ColorSchemeSettings.config_path = ColorSchemeSettings.CONFIG_PATH
+	for path in [TEST_SAVE_PATH, TEST_COLORS_PATH]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
+	SaveManager.load_data()
 
 func test_accessible_announcer_bus_and_earcons():
 	var bus_idx := AudioServer.get_bus_index("UI")

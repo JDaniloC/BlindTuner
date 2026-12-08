@@ -23,7 +23,7 @@ func test_pipeline_assets_reads_manifest_pools_and_eight_props() -> void:
 func test_playground_quarto_uses_floor_atlas_and_all_bedroom_props() -> void:
 	var pg = PlaygroundScene.instantiate()
 	add_child_autofree(pg)
-	pg._begin_preset("ch1_quarto_radio", 0, 0, false)
+	pg._begin_preset("ch1_tempo_partitura", 0, 0, false)
 	assert_eq(pg._current_map_id, "quarto")
 
 	var floor_sprites := 0
@@ -61,7 +61,7 @@ func test_playground_quarto_uses_floor_atlas_and_all_bedroom_props() -> void:
 func test_playground_quarto_lullaby_uses_floor_atlas_and_multitile_bed() -> void:
 	var pg = PlaygroundScene.instantiate()
 	add_child_autofree(pg)
-	pg._begin_preset("ch1_lullaby_dormir", 1, 0, false)
+	pg._begin_preset("ch1_gaveta_trancada", 1, 0, false)
 	assert_eq(pg._current_map_id, "quarto_lullaby")
 
 	var floor_sprites := 0

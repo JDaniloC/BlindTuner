@@ -6,6 +6,17 @@ const LevelSelectScene := preload("res://scenes/LevelSelectScreen.tscn")
 const PauseModalScene := preload("res://scenes/PauseModal.tscn")
 const VictoryModalScene := preload("res://scenes/VictoryModal.tscn")
 
+var _level_before = null
+
+## O nível escolhido aqui não pode sobrar para os testes seguintes: quem conclui
+## uma sequência grava o progresso nele.
+func before_each():
+	_level_before = LevelManager.current_level
+
+func after_each():
+	LevelManager.current_level = _level_before
+	LevelManager.is_sandbox = true
+
 func test_main_menu_instantiation():
 	var menu = MainMenuScene.instantiate()
 	add_child_autofree(menu)
@@ -100,7 +111,7 @@ func test_game_hud_campaign_and_sandbox_modes():
 func test_playground_auto_starts_in_campaign_mode():
 	var PgScene := preload("res://scenes/Playground.tscn")
 	LevelManager.is_sandbox = false
-	LevelManager.select_level("ch1_lullaby_dormir")
+	LevelManager.select_level("ch1_gaveta_trancada")
 	
 	var pg = PgScene.instantiate()
 	add_child_autofree(pg)
@@ -111,6 +122,3 @@ func test_playground_auto_starts_in_campaign_mode():
 	pg._story_intro_modal._on_start_pressed()
 	assert_eq(pg._conductor.phase, pg._conductor.Phase.PREVIEW)
 	assert_eq(pg._current_map_id, "quarto_lullaby")
-	
-	# Restaura sandbox para não vazar para outros testes
-	LevelManager.is_sandbox = true

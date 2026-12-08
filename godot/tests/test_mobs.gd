@@ -82,17 +82,17 @@ func test_stepping_on_mob_triggers_signals():
 	assert_signal_emitted(dog, "alerted")
 
 func test_catalog_levels_contain_mobs():
-	var lvl_1_2 = LevelCatalog.by_id("ch1_lullaby_dormir")
+	var lvl_1_2 = LevelCatalog.by_id("ch1_gaveta_trancada")
 	assert_not_null(lvl_1_2)
 	assert_gt(lvl_1_2.mobs_data.size(), 0, "1.2 deve ter o gato Mimi")
 	assert_eq(lvl_1_2.mobs_data[0].get("type"), "cat")
 	
-	var lvl_2_1 = LevelCatalog.by_id("ch2_portao_ferro")
+	var lvl_2_1 = LevelCatalog.by_id("ch2_sem_baba")
 	assert_not_null(lvl_2_1)
 	assert_gt(lvl_2_1.mobs_data.size(), 0, "2.1 deve ter o cão Thor")
 	assert_eq(lvl_2_1.mobs_data[0].get("type"), "dog")
 	
-	var lvl_2_3 = LevelCatalog.by_id("ch2_praca_chafariz")
+	var lvl_2_3 = LevelCatalog.by_id("ch2_treino_bairro")
 	assert_not_null(lvl_2_3)
 	assert_gt(lvl_2_3.mobs_data.size(), 0, "2.3 deve ter pombos")
 	assert_eq(lvl_2_3.mobs_data[0].get("type"), "pigeon")

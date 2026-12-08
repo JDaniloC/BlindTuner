@@ -2,7 +2,10 @@ extends GutTest
 
 const TEST_SAVE_PATH := "user://test_lm_save_data.json"
 
+var _level_before = null
+
 func before_each():
+	_level_before = LevelManager.current_level
 	SaveManager.save_file_path = TEST_SAVE_PATH
 	if FileAccess.file_exists(TEST_SAVE_PATH):
 		DirAccess.remove_absolute(TEST_SAVE_PATH)
@@ -13,14 +16,15 @@ func after_each():
 		DirAccess.remove_absolute(TEST_SAVE_PATH)
 	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
 	SaveManager.load_data()
+	LevelManager.current_level = _level_before
 
 func test_select_level():
-	assert_true(LevelManager.select_level("ch1_quarto_radio"))
-	assert_eq(LevelManager.get_current_level().id, "ch1_quarto_radio")
+	assert_true(LevelManager.select_level("ch1_tempo_partitura"))
+	assert_eq(LevelManager.get_current_level().id, "ch1_tempo_partitura")
 	assert_false(LevelManager.select_level("nivel_inexistente"))
 
 func test_calculate_stars():
-	var lvl = LevelCatalog.by_id("ch1_quarto_radio")
+	var lvl = LevelCatalog.by_id("ch1_tempo_partitura")
 	assert_not_null(lvl)
 	
 	# Caso 1: Concluiu com erros de pitch e tropeços -> 1 estrela
@@ -62,8 +66,8 @@ func test_calculate_stars():
 	assert_eq(LevelManager.calculate_stars(lvl, stats_4), 2)
 
 func test_complete_level_unlocks_next():
-	LevelManager.select_level("ch1_quarto_radio")
-	assert_false(SaveManager.is_level_unlocked("ch1_lullaby_dormir"))
+	LevelManager.select_level("ch1_tempo_partitura")
+	assert_false(SaveManager.is_level_unlocked("ch1_gaveta_trancada"))
 	
 	var stats := {
 		"first_try_hits": 6,
@@ -75,7 +79,7 @@ func test_complete_level_unlocks_next():
 	
 	assert_eq(summary.get("stars"), 3)
 	assert_true(summary.get("is_new_unlock"))
-	assert_eq(summary.get("next_level_id"), "ch1_lullaby_dormir")
+	assert_eq(summary.get("next_level_id"), "ch1_gaveta_trancada")
 	assert_eq(summary.get("wall_bumps"), 0)
 	assert_eq(summary.get("pitch_misses"), 0)
-	assert_true(SaveManager.is_level_unlocked("ch1_lullaby_dormir"))
+	assert_true(SaveManager.is_level_unlocked("ch1_gaveta_trancada"))

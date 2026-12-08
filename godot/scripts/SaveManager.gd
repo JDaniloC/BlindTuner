@@ -3,6 +3,8 @@ extends Node
 ## Salva níveis desbloqueados, estrelas, recordes e preferências.
 
 const DEFAULT_SAVE_PATH := "user://save_data.json"
+## Cena 1.1: a única da campanha que já nasce desbloqueada.
+const FIRST_LEVEL_ID := "ch1_tempo_partitura"
 var save_file_path: String = DEFAULT_SAVE_PATH
 
 var _data: Dictionary = {}
@@ -12,7 +14,7 @@ func _ready() -> void:
 
 func get_default_data() -> Dictionary:
 	return {
-		"unlocked_levels": ["ch1_quarto_radio"],
+		"unlocked_levels": [FIRST_LEVEL_ID],
 		"completed_levels": {},
 		"preferences": {
 			"master_volume": 1.0,
@@ -59,7 +61,7 @@ func load_data() -> void:
 	_data = json.data
 	# Garante chaves essenciais
 	if not _data.has("unlocked_levels") or not (_data["unlocked_levels"] is Array):
-		_data["unlocked_levels"] = ["ch1_quarto_radio"]
+		_data["unlocked_levels"] = [FIRST_LEVEL_ID]
 	if not _data.has("completed_levels") or not (_data["completed_levels"] is Dictionary):
 		_data["completed_levels"] = {}
 	if not _data.has("preferences") or not (_data["preferences"] is Dictionary):
@@ -78,7 +80,7 @@ func is_level_unlocked(level_id: String) -> bool:
 	if _data.is_empty():
 		load_data()
 	var default_unlocked := [
-		"ch1_quarto_radio",
+		FIRST_LEVEL_ID,
 		"arcade_suzuki_1_1",
 		"arcade_suzuki_2_1",
 		"arcade_suzuki_3_1",
@@ -152,13 +154,15 @@ func get_level_record(level_id: String) -> Dictionary:
 	var completed: Dictionary = _data.get("completed_levels", {})
 	return completed.get(level_id, {})
 
+## Só níveis que existem no catálogo: o save guarda também os que já saíram dele.
 func get_total_stars() -> int:
 	if _data.is_empty():
 		load_data()
 	var total := 0
 	var completed: Dictionary = _data.get("completed_levels", {})
 	for k in completed:
-		total += int(completed[k].get("stars", 0))
+		if LevelCatalog.by_id(k) != null:
+			total += int(completed[k].get("stars", 0))
 	return total
 
 func reset_progress() -> void:

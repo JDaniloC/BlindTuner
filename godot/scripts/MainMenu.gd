@@ -154,7 +154,7 @@ func _update_stars_display() -> void:
 func _on_play_pressed() -> void:
 	# Encontra o último nível desbloqueado
 	var current = LevelManager.get_current_level()
-	var target_id: String = current.id if current != null else "ch1_quarto_radio"
+	var target_id: String = current.id if current != null else SaveManager.FIRST_LEVEL_ID
 	SceneManager.start_level(target_id)
 
 func _on_select_pressed() -> void:

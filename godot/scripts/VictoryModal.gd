@@ -191,14 +191,11 @@ func display_result(level_data, summary: Dictionary) -> void:
 	var has_ear: bool = (total_notes > 0 and hits >= total_notes) if level_data != null else (stars >= 2)
 	var has_step: bool = (wall_bumps <= max_bumps) if level_data != null else (stars >= 3)
 
-	# Título e cabeçalho
+	# Título e cabeçalho. O nome da cena vai em linha própria: a frase não concorda
+	# com títulos como "O Cancelamento".
+	_title_lbl.text = "Memória Afinada com Afeto!" if stars == 3 else "Memória Guardada no Coração!"
 	if level_data != null:
-		if stars == 3:
-			_title_lbl.text = "%s Afinada com Afeto!" % level_data.title
-		else:
-			_title_lbl.text = "%s Guardada no Coração!" % level_data.title
-	else:
-		_title_lbl.text = "Memória Afinada com Afeto!" if stars == 3 else "Memória Guardada no Coração!"
+		_title_lbl.text += "\n%s" % level_data.title
 
 	# Metadados da obra musical
 	var song_title: String = str(level_data.get("song_title")) if level_data != null and ("song_title" in level_data) else ""

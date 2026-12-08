@@ -1,6 +1,10 @@
 extends GutTest
 
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
+## Concluir uma sequência grava progresso: nunca no save de quem joga.
+const TEST_SAVE_PATH := "user://test_playground_loop_save.json"
+
+var _level_before = null
 
 func _playground() -> Node:
 	var p = PlaygroundScene.instantiate()
@@ -8,10 +12,18 @@ func _playground() -> Node:
 	return p
 
 func before_each():
+	_level_before = LevelManager.current_level
+	SaveManager.save_file_path = TEST_SAVE_PATH
+	SaveManager.load_data()
 	LevelManager.is_sandbox = true
 	InputModeSettings.set_mode(InputModeSettings.Mode.JOYSTICK)
 
 func after_each():
+	if FileAccess.file_exists(TEST_SAVE_PATH):
+		DirAccess.remove_absolute(TEST_SAVE_PATH)
+	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
+	SaveManager.load_data()
+	LevelManager.current_level = _level_before
 	# Vários testes deste arquivo trocam InputModeSettings.mode e resetam pro
 	# JOYSTICK manualmente na última linha; se um assert anterior falhar, esse
 	# reset nunca roda e o modo vaza pro próximo teste (cascata de falhas
@@ -116,6 +128,19 @@ func test_full_run_replays_path_and_shows_stats():
 	assert_eq(p._conductor.phase, p._conductor.Phase.DONE)
 	assert_true(p._hud._stats_panel.visible)
 	assert_eq(p._character.grid_position, Vector2i(6, 1))
+	CueSettings.set_level(0)
+
+func test_arthur_waits_at_the_start_when_the_replay_begins():
+	var p = _playground()
+	p._begin_preset("curto", 0)
+	for i in range(7):
+		p._conductor._advance()
+	for n in ["Cs4", "D4", "D4", "D4", "Ds4", "D4"]:
+		p._on_note_triggered(n)
+	p._conductor._timer.stop()  # segura a repetição antes do 1º passo
+	await get_tree().create_timer(p._character.MOVE_DURATION + 0.2).timeout
+	assert_eq(p._character.position, p._character.grid_to_world(Vector2i(1, 6)),
+		"o passo da última nota não o arrasta até o objetivo")
 	CueSettings.set_level(0)
 
 func test_restart_resets_to_preset_start():

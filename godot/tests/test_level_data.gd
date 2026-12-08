@@ -55,22 +55,22 @@ func test_catalog_paths_reach_goal_without_collision():
 func test_catalog_query_helpers():
 	var first = LevelCatalog.get_first_level()
 	assert_not_null(first)
-	assert_eq(first.id, "ch1_quarto_radio")
-	
-	var by_id_lvl = LevelCatalog.by_id("ch1_quarto_radio")
+	assert_eq(first.id, "ch1_tempo_partitura")
+
+	var by_id_lvl = LevelCatalog.by_id("ch1_tempo_partitura")
 	assert_not_null(by_id_lvl)
-	assert_eq(by_id_lvl.title, "O Despertar do Rádio")
-	
+	assert_eq(by_id_lvl.title, "O Tempo da Partitura")
+
 	var ch1_levels = LevelCatalog.by_chapter(1)
-	assert_eq(ch1_levels.size(), 4)
-	
+	assert_eq(ch1_levels.size(), 3)
+
 	var ch2_levels = LevelCatalog.by_chapter(2)
 	assert_eq(ch2_levels.size(), 4)
-	
-	var next = LevelCatalog.get_next_level("ch1_quarto_radio")
+
+	var next = LevelCatalog.get_next_level("ch1_tempo_partitura")
 	assert_not_null(next)
-	assert_eq(next.id, "ch1_lullaby_dormir")
-	
-	var ch1_to_ch2 = LevelCatalog.get_next_level("ch1_sala_poltrona")
+	assert_eq(next.id, "ch1_gaveta_trancada")
+
+	var ch1_to_ch2 = LevelCatalog.get_next_level("ch1_cancelamento")
 	assert_not_null(ch1_to_ch2)
-	assert_eq(ch1_to_ch2.id, "ch2_portao_ferro")
+	assert_eq(ch1_to_ch2.id, "ch2_sem_baba")

@@ -426,6 +426,9 @@ func _on_phase_changed(phase: int) -> void:
 	if phase == _conductor.Phase.REPLAY:
 		var preset = _conductor._preset
 		var sg: Vector2i = MapPresets.by_id(preset.map_id).start_grid
+		# A última nota certa ainda está andando: sem parar o passo, o tween
+		# arrasta Arthur do início até o objetivo antes de a repetição começar.
+		_character.reset()
 		_character.grid_position = sg
 		_character.position = _character.grid_to_world(sg)
 	# Modulação visual dos controles por fase (dim em PREVIEW/REPLAY)

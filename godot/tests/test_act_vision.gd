@@ -1,13 +1,14 @@
 extends GutTest
 
 # Visão por ato, como em docs/story.md: Ato II com cone frontal no bairro,
-# Ato III com 0% de visão do cenário (protótipo na estação).
+# Ato III com 0% de visão do cenário nas três cenas da estação.
 
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
 const CaneAcousticPulseScript := preload("res://scripts/CaneAcousticPulse.gd")
 
-const NEIGHBORHOOD := ["ch2_portao_ferro", "ch2_pao_esquina", "ch2_praca_chafariz", "ch2_igreja_carrilhao"]
-const STATION := "ch3_estacao_neblina"
+const NEIGHBORHOOD := ["ch2_sem_baba", "ch2_gravacao_esquecida", "ch2_treino_bairro", "ch2_ligacao_maestro"]
+const ACT_THREE := ["ch3_rumo_estacao", "ch3_saguao_embarque", "ch3_porta_vagao"]
+const STATION := "ch3_saguao_embarque"
 
 func before_each():
 	LevelManager.is_sandbox = true
@@ -40,23 +41,23 @@ func test_neighborhood_levels_use_a_front_cone_narrow_to_soft():
 
 func test_levels_outside_the_neighborhood_and_station_see_normally():
 	for lvl in LevelCatalog.ALL:
-		if lvl.id in NEIGHBORHOOD or lvl.id == STATION:
+		if lvl.id in NEIGHBORHOOD or lvl.id in ACT_THREE:
 			continue
 		assert_eq(lvl.vision_mode, "full", lvl.id)
 
 func test_cone_level_turns_the_cone_on_with_its_angle():
-	var p = _playground_at("ch2_portao_ferro")
-	var lvl = LevelCatalog.by_id("ch2_portao_ferro")
+	var p = _playground_at("ch2_sem_baba")
+	var lvl = LevelCatalog.by_id("ch2_sem_baba")
 	assert_true(_param(p, "cone_enabled"))
 	assert_almost_eq(_param(p, "cone_half_angle"), deg_to_rad(lvl.cone_angle_deg * 0.5), 0.001)
 
 func test_leaving_a_cone_level_turns_the_cone_off():
-	var p = _playground_at("ch2_portao_ferro")
+	var p = _playground_at("ch2_sem_baba")
 	p._begin_preset("curto", 0)
 	assert_false(_param(p, "cone_enabled"))
 
 func test_cone_points_where_arthur_is_facing():
-	var p = _playground_at("ch2_portao_ferro")
+	var p = _playground_at("ch2_sem_baba")
 	var c = p._character
 	c._last_direction = Vector2i(1, 0)
 	p._process(0.016)
@@ -66,11 +67,12 @@ func test_cone_points_where_arthur_is_facing():
 	assert_almost_eq(facing.y, expected.y, 0.001)
 
 func test_arthur_starts_each_level_facing_into_the_room():
-	var p = _playground_at("ch2_portao_ferro")  # start (1,8) em 10x10: centro a nordeste
+	var p = _playground_at("ch2_sem_baba")  # start (1,8) em 10x10: centro a nordeste
 	assert_eq(p._character._last_direction, Vector2i(1, -1))
 
 func test_station_controls_carry_no_color_or_name():
-	assert_true(LevelCatalog.by_id(STATION).remove_control_colors, "HUD só som no Ato III")
+	for id in ACT_THREE:
+		assert_true(LevelCatalog.by_id(id).remove_control_colors, "%s: HUD só som no Ato III" % id)
 
 func test_station_hides_the_scenery_and_arthur():
 	var p = _playground_at(STATION, 3)

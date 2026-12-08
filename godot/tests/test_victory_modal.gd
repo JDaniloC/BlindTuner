@@ -27,11 +27,11 @@ func test_modal_hierarchy_and_initial_nodes():
 	assert_not_null(_modal._menu_btn, "Botão diário deve existir")
 
 func test_display_result_three_stars_all_conquered():
-	var lvl = LevelCatalog.by_id("ch1_quarto_radio")
+	var lvl = LevelCatalog.by_id("ch1_tempo_partitura")
 	assert_not_null(lvl)
 	
 	var summary := {
-		"level_id": "ch1_quarto_radio",
+		"level_id": "ch1_tempo_partitura",
 		"stars": 3,
 		"is_new_high_score": true,
 		"elapsed_sec": 14.5,
@@ -40,7 +40,7 @@ func test_display_result_three_stars_all_conquered():
 		"pitch_misses": 0,
 		"first_try_hits": lvl.total_steps(),
 		"has_next_level": true,
-		"next_level_id": "ch1_lullaby_dormir"
+		"next_level_id": "ch1_gaveta_trancada"
 	}
 	
 	_modal.display_result(lvl, summary)
@@ -61,13 +61,21 @@ func test_display_result_three_stars_all_conquered():
 	
 	assert_true(_modal._next_btn.visible, "Botão próximo deve estar visível quando há próximo nível")
 
+func test_headline_does_not_try_to_agree_with_the_scene_name():
+	for id in ["ch1_cancelamento", "ch2_sem_baba"]:
+		var lvl = LevelCatalog.by_id(id)
+		_modal.display_result(lvl, {"stars": 3})
+		assert_eq(_modal._title_lbl.text, "Memória Afinada com Afeto!\n%s" % lvl.title)
+		_modal.display_result(lvl, {"stars": 2})
+		assert_eq(_modal._title_lbl.text, "Memória Guardada no Coração!\n%s" % lvl.title)
+
 func test_display_result_two_stars_with_bumps():
-	var lvl = LevelCatalog.by_id("ch1_quarto_radio")
+	var lvl = LevelCatalog.by_id("ch1_tempo_partitura")
 	assert_not_null(lvl)
 	
 	# Jogador acertou todas as notas de primeira (Ouvido Fino), mas esbarrou 2 vezes (sem Passo Firme)
 	var summary := {
-		"level_id": "ch1_quarto_radio",
+		"level_id": "ch1_tempo_partitura",
 		"stars": 2,
 		"is_new_high_score": false,
 		"elapsed_sec": 22.0,
@@ -76,7 +84,7 @@ func test_display_result_two_stars_with_bumps():
 		"pitch_misses": 0,
 		"first_try_hits": lvl.total_steps(),
 		"has_next_level": true,
-		"next_level_id": "ch1_lullaby_dormir"
+		"next_level_id": "ch1_gaveta_trancada"
 	}
 	
 	_modal.display_result(lvl, summary)
@@ -94,12 +102,12 @@ func test_display_result_two_stars_with_bumps():
 	assert_true(step_text.contains("✗ 2 tropeço(s)"), "Passo Firme deve apontar 2 tropeços: %s" % step_text)
 
 func test_display_result_one_star_only_completion():
-	var lvl = LevelCatalog.by_id("ch1_quarto_radio")
+	var lvl = LevelCatalog.by_id("ch1_tempo_partitura")
 	assert_not_null(lvl)
 	
 	# Jogador completou, mas desafinou notas e esbarrou na parede
 	var summary := {
-		"level_id": "ch1_quarto_radio",
+		"level_id": "ch1_tempo_partitura",
 		"stars": 1,
 		"is_new_high_score": false,
 		"elapsed_sec": 30.0,
@@ -108,7 +116,7 @@ func test_display_result_one_star_only_completion():
 		"pitch_misses": 2,
 		"first_try_hits": 1,
 		"has_next_level": true,
-		"next_level_id": "ch1_lullaby_dormir"
+		"next_level_id": "ch1_gaveta_trancada"
 	}
 	
 	_modal.display_result(lvl, summary)
@@ -127,11 +135,11 @@ func test_display_result_one_star_only_completion():
 	assert_true(step_text.contains("✗ 3 tropeço(s)"), "Passo Firme deve acusar 3 tropeços: %s" % step_text)
 
 func test_finale_level_has_no_next_button():
-	var lvl = LevelCatalog.by_id("ch3_teatro_recital")
+	var lvl = LevelCatalog.by_id("ch3_porta_vagao")
 	assert_not_null(lvl)
 	
 	var summary := {
-		"level_id": "ch3_teatro_recital",
+		"level_id": "ch3_porta_vagao",
 		"stars": 3,
 		"elapsed_sec": 45.0,
 		"trips": 0,
