@@ -1,11 +1,23 @@
 extends PanelContainer
-## HUD da última nota. Visibilidade dos elementos segue CueSettings.
+## HUD da última nota. Visibilidade dos elementos segue CueSettings; o botão de
+## ouvir de novo fica em todos os níveis, e no "só som" é a única coisa que sobra.
 
 signal replay_cue_requested
 
 ## ColorDistance é RefCounted, não autoload -- precisa de preload pra ser usado.
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
 
+## Altura do botão de ouvir no "só som": 44pt num aparelho de 360 de largura. Com
+## ela o painel ainda termina acima do braço de afinação, mesmo sob a barra do modo
+## livre.
+const SOUND_ONLY_HEIGHT := 88.0
+const MARGIN_SIDES: Array[String] = ["margin_left", "margin_top", "margin_right", "margin_bottom"]
+
+## Medidas autoradas no .tscn, para devolver quando o "só som" acaba.
+var _authored_margins: Array[int] = []
+var _authored_replay_height := 0.0
+
+@onready var _margin: MarginContainer = $Margin
 @onready var _label: Label = $Margin/HBox/Label
 @onready var _freq: Label = $Margin/HBox/Freq
 @onready var _guide_lbl: Label = $Margin/HBox/Guide
@@ -67,8 +79,14 @@ func _ready() -> void:
 	if _replay_btn != null:
 		_replay_btn.pressed.connect(func(): replay_cue_requested.emit())
 		_replay_btn.focus_entered.connect(func():
-			AccessibleAnnouncer.announce("focus", "Ouvir a nota novamente sem penalidade de tropeço. Botão.")
+			# Toque e mouse dão foco escondido. Falar ali cobriria a nota que o
+			# próprio toque pediu: a descrição é para quem chega de teclado ou controle.
+			if _replay_btn.has_focus(true):
+				AccessibleAnnouncer.announce("focus", "Ouvir a nota novamente sem penalidade de tropeço. Botão.")
 		)
+	for side in MARGIN_SIDES:
+		_authored_margins.append(_margin.get_theme_constant(side))
+	_authored_replay_height = _replay_btn.custom_minimum_size.y
 	_paint_chip_frame()
 	_apply_cue()
 
@@ -128,7 +146,6 @@ func _on_scheme_changed(_id: String) -> void:
 		_color_chip.color = NoteMapping.color_for(_last_note)
 
 func _apply_cue() -> void:
-	visible = CueSettings.cue_level < 3
 	_label.visible = CueSettings.shows_name()
 	_freq.visible = CueSettings.shows_freq()
 	if _guide_lbl != null:
@@ -137,6 +154,21 @@ func _apply_cue() -> void:
 	# escuro vazio; esconder só a moldura deixaria o chip sem borda de novo.
 	_chip_frame.visible = CueSettings.shows_color()
 	_color_chip.visible = CueSettings.shows_color()
+	_size_replay_button(CueSettings.cue_level >= 3)
+
+## No "só som" o botão é o painel inteiro, sem moldura nem margens à volta: alvo
+## grande para achar no escuro. Com pistas na faixa ele volta para a ponta, como
+## autorado no .tscn.
+func _size_replay_button(sound_only: bool) -> void:
+	_replay_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL if sound_only \
+		else Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	_replay_btn.custom_minimum_size.y = SOUND_ONLY_HEIGHT if sound_only else _authored_replay_height
+	for i in range(MARGIN_SIDES.size()):
+		_margin.add_theme_constant_override(MARGIN_SIDES[i], 0 if sound_only else _authored_margins[i])
+	if sound_only:
+		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	else:
+		remove_theme_stylebox_override("panel")
 
 func display_note(note_key: String) -> void:
 	_last_note = note_key
@@ -155,15 +187,19 @@ func display_miss(played_note: String, target_note: String) -> void:
 	var played_freq := NoteMapping.frequency_for(played_note)
 	var target_freq := NoteMapping.frequency_for(target_note)
 	var is_lower := played_freq < target_freq
-	
+	var shows_direction := CueSettings.shows_name() or CueSettings.shows_freq()
+
 	if _guide_lbl != null:
 		_guide_lbl.text = "▲ Suba (Mais agudo)" if is_lower else "▼ Desça (Mais grave)"
-		_guide_lbl.visible = CueSettings.shows_name() or CueSettings.shows_freq()
-	
-	var dir_speech := "mais aguda" if is_lower else "mais grave"
-	AccessibleAnnouncer.announce("miss", "Nota %s tocada. A afinação correta é %s." % [
-		NoteMapping.label_for(played_note), dir_speech
-	])
+		_guide_lbl.visible = shows_direction
+
+	# O narrador conta o mesmo que a tela: o nome e o sentido somem com a pista.
+	var speech := "Nota errada."
+	if CueSettings.shows_name():
+		speech = "Nota %s tocada." % NoteMapping.label_for(played_note)
+	if shows_direction:
+		speech += " A afinação correta é %s." % ("mais aguda" if is_lower else "mais grave")
+	AccessibleAnnouncer.announce("miss", speech)
 
 func clear_guide() -> void:
 	if _guide_lbl != null:

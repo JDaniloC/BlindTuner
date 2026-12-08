@@ -169,6 +169,47 @@ func test_restart_preserves_active_input_mode():
 	assert_true(p._piano_input.visible)
 	InputModeSettings.set_mode(InputModeSettings.Mode.JOYSTICK)
 
+## O pause do Timer sobrevive a stop()/start(): recomeçar pela pausa tem de soltá-lo.
+func test_restart_from_the_pause_menu_lets_the_preview_play_again():
+	var p = _playground()
+	p._begin_preset("curto", 0)
+	p._on_pause_requested()
+	p._pause_modal.restart_requested.emit()
+	assert_eq(p._conductor.phase, p._conductor.Phase.PREVIEW)
+	assert_false(p._conductor._timer.paused)
+	await get_tree().create_timer(p._conductor.beat_sec() + 0.2).timeout
+	assert_gt(p._conductor._preview_index, 0, "a prévia anda sozinha")
+	CueSettings.set_level(0)
+
+## A pista mora num autoload: voltando do Ato III, o modo livre herdava o "só som".
+func test_free_play_opens_with_every_clue_after_a_sound_only_scene():
+	CueSettings.set_level(3)
+	var p = _playground()
+	assert_eq(CueSettings.cue_level, 0)
+	assert_eq(p._hud._cue_opt.selected, 0, "o mesmo que a lista do HUD mostra")
+	assert_true(p._note_panel._label.visible)
+	CueSettings.set_level(0)
+
+## O modo livre toca músicas soltas: terminar uma não conta como a cena da campanha
+## que estava selecionada.
+func test_finishing_a_song_in_free_play_leaves_the_campaign_alone():
+	LevelManager.current_level = LevelCatalog.get_first_level()
+	var next_id: String = LevelCatalog.get_next_level(SaveManager.FIRST_LEVEL_ID).id
+	var p = _playground()
+	p._begin_preset("curto", 0)
+	for i in range(7):
+		p._conductor._advance()
+	for n in ["Cs4", "D4", "D4", "D4", "Ds4", "D4"]:
+		p._on_note_triggered(n)
+	for i in range(7):
+		p._conductor._advance()
+	assert_eq(p._conductor.phase, p._conductor.Phase.DONE)
+	assert_eq(SaveManager.get_level_stars(SaveManager.FIRST_LEVEL_ID), 0)
+	assert_false(SaveManager.is_level_unlocked(next_id))
+	assert_null(p._victory_modal)
+	assert_true(p._hud._stats_panel.visible, "o resultado do modo livre fica no HUD")
+	CueSettings.set_level(0)
+
 func test_input_ignored_during_replay():
 	var p = _playground()
 	p._begin_preset("curto", 0)

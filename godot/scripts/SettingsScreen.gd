@@ -165,4 +165,6 @@ func _on_mode_selected(idx: int) -> void:
 
 func _on_reset_pressed() -> void:
 	SaveManager.reset_progress()
+	# A cena em que o jogador estava pode ter voltado a ficar trancada.
+	LevelManager.current_level = LevelCatalog.get_first_level()
 	_reset_btn.text = "Progresso Redefinido!"

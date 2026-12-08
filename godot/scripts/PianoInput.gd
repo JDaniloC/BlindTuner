@@ -42,6 +42,7 @@ var _key_tweens: Array = []
 # Paralelo às notas armáveis (correr/pular); atualizado por on_armed_state_changed.
 var _armed: Array[bool] = [false, false, false, false]
 var _level_cues_allowed: bool = true
+var _level_names_allowed: bool = true
 
 ## Índices 1,3,6,8,10 (C#,D#,F#,G#,A#) são as teclas pretas de uma oitava --
 ## os únicos 5 "buracos" no padrão cromático de 12 semitons (não há preta
@@ -134,8 +135,19 @@ func set_level_cues_allowed(allowed: bool) -> void:
 	_level_cues_allowed = allowed
 	_apply_cue()
 
+## A cena pode tirar só os nomes (Ato II); a cor continua.
+func set_level_names_allowed(allowed: bool) -> void:
+	if _level_names_allowed == allowed:
+		return
+	_level_names_allowed = allowed
+	_apply_cue()
+
 func _effective_show_cues() -> bool:
 	return ColorSchemeSettings.shows_control_cues() and _level_cues_allowed
+
+## Nunca há nome sem pista: o interruptor desligado continua tirando tudo.
+func _effective_show_names() -> bool:
+	return _effective_show_cues() and _level_names_allowed
 
 func _on_scheme_changed(_id: String) -> void:
 	_apply_cue()
@@ -146,14 +158,15 @@ func _on_control_cues_changed(_enabled: bool) -> void:
 func _apply_cue() -> void:
 	# Cor E nome das teclas são o mesmo interruptor, e ele NÃO é o nível de
 	# pista: aquele governa o que o HUD conta sobre a nota tocada (a
-	# dificuldade), este aqui é material didático permanente sobre o controle.
-	# No "só som" com o interruptor ligado o teclado continua colorido e
-	# nomeado, de propósito -- o desafio é reconhecer a nota de ouvido, não
-	# adivinhar onde ela mora no teclado.
+	# dificuldade), este aqui é material didático sobre o controle. No "só som"
+	# do modo livre com o interruptor ligado o teclado continua colorido e
+	# nomeado, de propósito. Quem tira é a cena da campanha: primeiro os nomes,
+	# depois também a cor.
 	var show_cues := _effective_show_cues()
+	var show_names := _effective_show_names()
 	for i in range(_buttons.size()):
 		var note_key := _button_notes[i]
-		_buttons[i].text = NoteMapping.label_for(note_key) if show_cues else ""
+		_buttons[i].text = NoteMapping.label_for(note_key) if show_names else ""
 		var armed_idx := _armed_index_for(note_key)
 		var is_armed := armed_idx >= 0 and _armed[armed_idx]
 		var sb := StyleBoxFlat.new()

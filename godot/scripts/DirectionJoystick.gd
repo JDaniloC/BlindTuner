@@ -110,6 +110,7 @@ var _backdrop_ring: Line2D
 var _backdrop_bezel: Line2D
 var _drag_line: Line2D
 var _level_cues_allowed: bool = true
+var _level_names_allowed: bool = true
 
 @onready var _slices_root: Node2D = $Slices
 @onready var _thumb: Polygon2D = $Thumb
@@ -252,8 +253,9 @@ func _build_slice_icons() -> void:
 		_slice_icons.append(icon)
 
 ## Um rótulo por fatia, no anel externo. O texto em si é preenchido por
-## _apply_cue(): é pista da nota, então segue o interruptor de pistas. A seta
-## não segue -- ela é afordância e só repete o que a posição da fatia já dizia.
+## _apply_cue(): é pista da nota, então segue o interruptor de pistas e a cena.
+## A seta não segue -- ela é afordância e só repete o que a posição da fatia já
+## dizia.
 func _build_slice_labels() -> void:
 	_slice_labels.clear()
 	var box := LABEL_SIZE_FRAC * RADIUS
@@ -297,8 +299,19 @@ func set_level_cues_allowed(allowed: bool) -> void:
 	_level_cues_allowed = allowed
 	_apply_cue()
 
+## A cena pode tirar só os nomes (Ato II); a cor continua.
+func set_level_names_allowed(allowed: bool) -> void:
+	if _level_names_allowed == allowed:
+		return
+	_level_names_allowed = allowed
+	_apply_cue()
+
 func _effective_show_cues() -> bool:
 	return ColorSchemeSettings.shows_control_cues() and _level_cues_allowed
+
+## Nunca há nome sem pista: o interruptor desligado continua tirando tudo.
+func _effective_show_names() -> bool:
+	return _effective_show_cues() and _level_names_allowed
 
 func slice_display_color(note_key: String) -> Color:
 	if _effective_show_cues():
@@ -312,16 +325,16 @@ func _on_control_cues_changed(_enabled: bool) -> void:
 	_apply_cue()
 
 ## Aplica o interruptor de pistas na fatia inteira: cor no polígono, nome no
-## rótulo. Cor e nome são a MESMA condição -- o interruptor é único de propósito
-## (seis chaves numa tela para quem tem baixa visão custam mais do que a
-## granularidade entrega).
+## rótulo. Para o jogador os dois são uma chave só, de propósito (seis chaves numa
+## tela para quem tem baixa visão custam mais do que a granularidade entrega); só
+## a cena da campanha separa os dois.
 func _apply_cue() -> void:
-	var show_cues := _effective_show_cues()
+	var show_names := _effective_show_names()
 	for i in range(_slice_polygons.size()):
 		var c := slice_display_color(_slice_note_keys[i])
 		c.a = _slice_polygons[i].color.a  # preserva alpha atual (gerido por _refresh_slice_alphas)
 		_slice_polygons[i].color = c
-		_slice_labels[i].text = NoteMapping.label_for(_slice_note_keys[i]) if show_cues else ""
+		_slice_labels[i].text = NoteMapping.label_for(_slice_note_keys[i]) if show_names else ""
 		# Depois do texto: ele entra no mínimo do Label e pode mudar o tamanho.
 		_place_label(i)
 	# A cor da fatia mudou, logo o fundo da seta mudou junto.

@@ -82,6 +82,9 @@ func _ready() -> void:
 	if ALL.is_empty():
 		ALL = _build_all()
 		for lvl in ALL:
+			# Atos II e III: os controles deixam de dizer o nome das notas.
+			# Só a campanha (capítulos 2 e 3); os cadernos Suzuki são 101 em diante.
+			lvl.remove_control_names = lvl.chapter == 2 or lvl.chapter == 3
 			var vision: Dictionary = ACT_VISION.get(lvl.id, {})
 			for key in vision:
 				lvl.set(key, vision[key])

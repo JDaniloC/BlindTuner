@@ -33,6 +33,20 @@ func test_settings_screen_instantiation():
 	assert_not_null(settings._cues_toggle)
 	assert_not_null(settings._mode_opt)
 
+func test_after_resetting_the_progress_the_menu_starts_at_the_first_scene():
+	# Redefinir grava em disco: nunca no save de quem joga.
+	var save_path := "user://test_menus_save.json"
+	SaveManager.save_file_path = save_path
+	SaveManager.load_data()
+	LevelManager.select_level("ch3_rumo_estacao")
+	var settings = SettingsScene.instantiate()
+	add_child_autofree(settings)
+	settings._reset_btn.pressed.emit()
+	assert_eq(LevelManager.get_current_level().id, SaveManager.FIRST_LEVEL_ID)
+	DirAccess.remove_absolute(save_path)
+	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
+	SaveManager.load_data()
+
 func test_level_select_screen_instantiation():
 	var select_screen = LevelSelectScene.instantiate()
 	add_child_autofree(select_screen)

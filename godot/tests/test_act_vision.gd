@@ -73,6 +73,7 @@ func test_arthur_starts_each_level_facing_into_the_room():
 func test_station_controls_carry_no_color_or_name():
 	for id in ACT_THREE:
 		assert_true(LevelCatalog.by_id(id).remove_control_colors, "%s: HUD só som no Ato III" % id)
+		assert_eq(LevelCatalog.by_id(id).get("remove_control_names"), true, "%s: nem o nome" % id)
 
 func test_station_hides_the_scenery_and_arthur():
 	var p = _playground_at(STATION, 3)

@@ -87,10 +87,10 @@ func test_flipping_the_switch_repaints_without_restarting():
 	assert_eq(p._labels[0].text, NoteMapping.label_for("Gs4"))
 
 func test_the_cue_level_no_longer_touches_the_plates():
-	# A consequência deliberada da inversão: em TODOS os níveis, inclusive o "só
-	# som", as placas continuam coloridas e nomeadas se o interruptor estiver
-	# ligado. Parece bug e alguém vai querer "consertar" um dia -- não é: o
-	# desafio é reconhecer a nota tocada de ouvido, não adivinhar onde ela mora.
+	# O nível de PISTA não mexe nas placas: elas continuam coloridas e nomeadas até
+	# no "só som" do modo livre se o interruptor estiver ligado. Quem tira nome e
+	# cor é a CENA da campanha (set_level_names_allowed / set_level_cues_allowed),
+	# como manda a coluna HUD de docs/story.md.
 	var p = _make()
 	for lvl in range(4):
 		CueSettings.set_level(lvl)
@@ -98,6 +98,17 @@ func test_the_cue_level_no_longer_touches_the_plates():
 			"nível %d: o nome da placa é material didático, não dificuldade" % lvl)
 		assert_eq(_bg(p._buttons[0]), NoteMapping.color_for("Gs4"),
 			"nível %d: a cor da placa é material didático, não dificuldade" % lvl)
+
+func test_a_scene_without_names_keeps_the_color_and_centers_the_glyph_alone():
+	var p = _make()
+	p.set_level_names_allowed(false)
+	await wait_frames(2)
+	for i in range(p._buttons.size()):
+		assert_false(p._labels[i].visible, "placa %d: sem a linha do nome" % i)
+		assert_eq(p._labels[i].text, "")
+		assert_eq(_bg(p._buttons[i]), NoteMapping.color_for(p._button_notes[i]))
+		assert_almost_eq(p._icons[i].position.y + p._icons[i].size.y * 0.5, p._buttons[i].size.y * 0.5, 2.0,
+			"placa %d: glifo sozinho fica no centro" % i)
 
 const ActionIconScript := preload("res://scripts/ActionIcon.gd")
 

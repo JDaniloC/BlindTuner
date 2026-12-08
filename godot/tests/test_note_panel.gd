@@ -54,11 +54,80 @@ func test_level_two_only_chip():
 	assert_false(p._freq.visible)
 	assert_true(p._color_chip.visible)
 
-func test_level_three_panel_hidden():
+## Tudo que o painel deixa à vista e que poderia dizer algo ao jogador: textos de
+## rótulos e botões, e superfícies de cor.
+func _a_vista(p) -> Array:
+	var vistos: Array = []
+	for node in p.find_children("*", "", true, false):
+		if not (node is CanvasItem and node.is_visible_in_tree()):
+			continue
+		if (node is Label or node is Button) and node.text != "":
+			vistos.append(node.text)
+		elif node is ColorRect:
+			vistos.append(node.color)
+	return vistos
+
+## "Só som" (Ato III): o painel fica só com o botão de ouvir de novo. Nada nele
+## pode entregar a nota pedida, nem o sentido do erro.
+func test_level_three_shows_only_the_replay_button():
 	CueSettings.set_level(3)
 	var p = _panel()
 	p.display_note("C4")
-	assert_false(p.visible)
+	p.display_miss("D4", "G4")
+	assert_true(p.visible)
+	assert_true(p._replay_btn.is_visible_in_tree())
+	assert_false(p._chip_frame.visible, "nem a moldura vazia do chip")
+	assert_eq(_a_vista(p), [p._replay_btn.text])
+
+## Sozinho no painel, o botão É o painel, e com altura de alvo de toque: no escuro
+## e com baixa visão, uma tira de 39px no meio de uma moldura é difícil de achar.
+func test_sound_only_gives_the_replay_button_the_whole_panel():
+	CueSettings.set_level(3)
+	var p = _panel()
+	p.size = Vector2(544, 76)  # a caixa do painel no Playground
+	await wait_frames(2)
+	assert_eq(p._replay_btn.get_global_rect(), p.get_global_rect(), "o painel inteiro responde ao toque")
+	assert_gte(p._replay_btn.size.y, 88.0)
+	CueSettings.set_level(0)
+	await wait_frames(2)
+	assert_lt(p._replay_btn.size.x, p.size.x * 0.3, "com as pistas de volta, o botão encolhe")
+	assert_lt(p._replay_btn.size.y, 50.0)
+	assert_true(p.get_theme_stylebox("panel") is StyleBoxTexture, "e a moldura do painel volta")
+
+## A voz do narrador conta o mesmo que a tela: o nome só na pista 0, o sentido do
+## erro só nas pistas 0 e 1.
+func test_the_narrator_says_no_more_about_a_miss_than_the_screen():
+	var p = _panel()
+	var falas: Array = []
+	for nivel in range(4):
+		CueSettings.set_level(nivel)
+		p.display_miss("D4", "G4")
+		falas.append(AccessibleAnnouncer._last_announced_text)
+	assert_eq(falas, [
+		"Nota %s tocada. A afinação correta é mais aguda." % NoteMapping.label_for("D4"),
+		"Nota errada. A afinação correta é mais aguda.",
+		"Nota errada.",
+		"Nota errada.",
+	])
+
+func test_reaching_listen_by_keyboard_still_says_what_it_does():
+	var p = _panel()
+	AccessibleAnnouncer._last_announced_text = ""
+	p._replay_btn.grab_focus()
+	assert_string_contains(AccessibleAnnouncer._last_announced_text, "Ouvir a nota novamente")
+
+func test_going_to_sound_only_and_back_hides_and_returns_the_clues():
+	CueSettings.set_level(0)
+	var p = _panel()
+	p.display_note("C4")
+	p.display_miss("D4", "G4")
+	CueSettings.set_level(3)  # sinal dispara com painel já vivo
+	assert_eq(_a_vista(p), [p._replay_btn.text], "o Suba/Desça já na tela também some")
+	CueSettings.set_level(0)
+	assert_true(p._label.visible)
+	assert_true(p._freq.visible)
+	assert_true(p._guide_lbl.visible)
+	assert_true(p._color_chip.is_visible_in_tree())
 
 func test_chip_repaints_when_scheme_changes():
 	# O defeito que motivou a correção e ficou sem teste: o chip guardava a cor do

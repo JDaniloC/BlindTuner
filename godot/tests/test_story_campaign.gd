@@ -75,6 +75,7 @@ func after_each():
 	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
 	SaveManager.load_data()
 	LevelManager.current_level = _level_before
+	LevelManager.is_sandbox = true
 	CueSettings.set_level(0)
 	InputModeSettings.set_mode(InputModeSettings.Mode.JOYSTICK)
 
@@ -115,13 +116,14 @@ func test_bilhetes_open_and_close_each_scene_without_their_own_quotes():
 		for quote in ["\"", "“", "”"]:
 			assert_false((lvl.story_intro + lvl.story_outro).contains(quote), "%s: a tela já põe as aspas" % s.id)
 
-func test_hud_clue_gets_poorer_and_only_act_three_loses_the_control_colors():
+func test_hud_clue_gets_poorer_and_the_controls_lose_names_and_then_colors():
 	for s in SCENES:
 		var lvl = LevelCatalog.by_id(s.id)
 		if lvl == null:
 			fail_test("falta a cena " + s.id)
 			continue
 		assert_eq(lvl.default_cue_level, s.cue, s.id)
+		assert_eq(lvl.get("remove_control_names"), lvl.chapter >= 2, s.id)
 		assert_eq(lvl.remove_control_colors, lvl.chapter == 3, s.id)
 
 func test_act_one_sees_the_house_and_loses_the_periphery_little_by_little():
@@ -260,6 +262,7 @@ func test_every_scene_can_be_finished_in_the_playground():
 ## Joga a cena inteira: ouve, responde nota a nota e assiste à repetição até o fim.
 ## Cada erro (nas primeiras `misses` notas) gasta o mesmo tempo de um acerto.
 func _play_through(lvl, misses: int = 0) -> void:
+	LevelManager.is_sandbox = false  # estrela e desbloqueio são coisa da campanha
 	LevelManager.select_level(lvl.id)
 	var p = PlaygroundScene.instantiate()
 	add_child_autofree(p)

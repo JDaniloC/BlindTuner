@@ -44,6 +44,7 @@ var _labels: Array[Label] = []
 var _armed: Array[bool] = [false, false, false, false]
 var _active_tweens: Array = [null, null, null, null]
 var _level_cues_allowed: bool = true
+var _level_names_allowed: bool = true
 
 func _ready() -> void:
 	var grid := GridContainer.new()
@@ -128,8 +129,19 @@ func set_level_cues_allowed(allowed: bool) -> void:
 	_level_cues_allowed = allowed
 	_apply_cue()
 
+## A cena pode tirar só os nomes (Ato II); a cor continua.
+func set_level_names_allowed(allowed: bool) -> void:
+	if _level_names_allowed == allowed:
+		return
+	_level_names_allowed = allowed
+	_apply_cue()
+
 func _effective_show_cues() -> bool:
 	return ColorSchemeSettings.shows_control_cues() and _level_cues_allowed
+
+## Nunca há nome sem pista: o interruptor desligado continua tirando tudo.
+func _effective_show_names() -> bool:
+	return _effective_show_cues() and _level_names_allowed
 
 func _on_scheme_changed(_id: String) -> void:
 	_apply_cue()
@@ -138,17 +150,20 @@ func _on_control_cues_changed(_enabled: bool) -> void:
 	_apply_cue()
 
 func _apply_cue() -> void:
-	# Cor e nome são a MESMA condição: um interruptor único, que NÃO é o nível
-	# de pista. Aquele governa o que o HUD conta sobre a nota tocada (é a
-	# dificuldade); as placas são material didático permanente e continuam
-	# coloridas e nomeadas no "só som" se o jogador quiser.
+	# O nível de PISTA não mexe nas placas: ele governa o que o HUD conta sobre a
+	# nota tocada, e no "só som" do modo livre elas continuam coloridas e
+	# nomeadas se o jogador quiser. Já a CENA da campanha manda aqui (decisão que
+	# mudou, ver docs/story.md): do Ato II em diante sem nome, no Ato III também
+	# sem cor. O interruptor de pistas desliga os dois e não religa o que a cena
+	# tirou.
 	var show_cues := _effective_show_cues()
+	var show_names := _effective_show_names()
 	for i in range(_buttons.size()):
 		var note_key := _button_notes[i]
-		_labels[i].text = NoteMapping.label_for(note_key) if show_cues else ""
+		_labels[i].text = NoteMapping.label_for(note_key) if show_names else ""
 		# Escondida (não só vazia) para a VBox não reservar a altura da linha:
 		# assim, sem o nome, o glifo fica centrado sozinho em vez de alto.
-		_labels[i].visible = show_cues
+		_labels[i].visible = show_names
 		var base_color: Color = NoteMapping.color_for(note_key) if show_cues else NEUTRAL_BUTTON
 		if _armed[i]:
 			base_color = armed_shade(base_color)

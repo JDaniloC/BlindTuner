@@ -190,6 +190,10 @@ func _ready() -> void:
 			_show_story_intro_modal(lvl)
 	else:
 		_hud.set_sandbox_mode()
+		# A pista mora num autoload: sem isto o modo livre herda a da última cena (no
+		# "só som", um botão de ouvir sem nada para repetir) e discorda da lista do
+		# HUD, que nasce em 0.
+		CueSettings.set_level(0)
 		_vision_overlay.set_parameters(0.0, 1.2, 0.0, 0.0)
 
 func _show_story_intro_modal(lvl_data) -> void:
@@ -288,6 +292,8 @@ func _apply_level_visual_cues(preset: Resource) -> void:
 
 	var remove_colors: bool = bool(preset.get("remove_control_colors")) if preset.get("remove_control_colors") != null else false
 	_set_control_cues_level_allowed(not remove_colors)
+	var remove_names: bool = bool(preset.get("remove_control_names")) if preset.get("remove_control_names") != null else false
+	_set_control_names_level_allowed(not remove_names)
 	var dark := _is_blackout()
 	for node: CanvasItem in [_walls_node, _goal_node, _character]:
 		node.visible = not dark
@@ -362,6 +368,12 @@ func _set_control_cues_level_allowed(allowed: bool) -> void:
 		_pitch_scroll_input.set_level_cues_allowed(allowed)
 	if _special_actions != null and _special_actions.has_method("set_level_cues_allowed"):
 		_special_actions.set_level_cues_allowed(allowed)
+
+## O braço de afinação fica de fora: ele só tem fitas de cor, não escreve nomes.
+func _set_control_names_level_allowed(allowed: bool) -> void:
+	for control in [_joystick, _piano_input, _special_actions]:
+		if control != null and control.has_method("set_level_names_allowed"):
+			control.set_level_names_allowed(allowed)
 
 func _apply_input_mode() -> void:
 	var joystick_active := InputModeSettings.mode == InputModeSettings.Mode.JOYSTICK
@@ -544,9 +556,11 @@ func _on_sequence_complete(stats: Dictionary) -> void:
 	if not _goal_reached():
 		push_warning("BlindTuner: sequence completed at %s but goal is %s (map=%s)" % [_character.grid_position, MapPresets.by_id(_current_map_id).goal_grid, _current_map_id])
 	_hud.show_stats(stats)
-	
+
+	# Prática Livre não é campanha: a música tocada ali não dá estrela, não libera
+	# cena e o resultado fica no painel do HUD.
 	var current_lvl = LevelManager.get_current_level()
-	if current_lvl != null:
+	if current_lvl != null and not LevelManager.is_sandbox:
 		var summary = LevelManager.complete_level(stats)
 		_show_victory_modal(current_lvl, summary)
 
@@ -614,6 +628,10 @@ func _on_restart_from_pause() -> void:
 	if _pause_modal != null:
 		_pause_modal.queue_free()
 		_pause_modal = null
+	# O pause do Timer sobrevive a stop()/start(): sem soltar aqui, a cena
+	# recomeçada fica parada em "Ouça".
+	if _conductor != null and _conductor._timer != null:
+		_conductor._timer.paused = false
 	_on_restart_requested()
 
 func _on_level_select_from_pause() -> void:
