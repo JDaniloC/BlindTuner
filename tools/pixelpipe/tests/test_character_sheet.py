@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 from PIL import Image
@@ -361,6 +362,21 @@ class FlipViewsTests(unittest.TestCase):
         self.assertEqual(entry["params"]["flip_views"], ["se"])
         self.assertEqual(plain_entry["params"]["flip_views"], [])
 
+    def test_dark_line_left_by_the_upscaler_at_the_edge_is_not_a_view(self):
+        """O check-raw já ignora a moldura fina; a receita precisa contar as figuras igual."""
+
+        def framed(src, item):
+            ing = ingest_image(src, item)
+            # pedaços da moldura que sobrevivem ao snap na última fileira (incompleta) de blocos
+            ing.alpha[-1, 10:44] = True
+            ing.alpha[-1, 130:164] = True
+            return ing
+
+        _, plain = self._run()
+        with mock.patch("pixelpipe.recipes.character_sheet.ingest_image", framed):
+            _, with_frame = self._run()
+        np.testing.assert_array_equal(with_frame, plain)
+
     def test_flip_views_unknown_name_or_wrong_type_raises_with_a_hint(self):
         for bad in (["sw"], ["se", "x"], "se"):
             with self.subTest(flip_views=bad):
@@ -368,6 +384,33 @@ class FlipViewsTests(unittest.TestCase):
                     self._run(flip_views=bad)
                 self.assertIn("flip_views", str(err.exception))
                 self.assertIn("s, se, e, n", str(err.exception))  # dica: os nomes válidos
+
+
+class UnusedViewTests(unittest.TestCase):
+    """Vista que nenhuma linha usa não derruba o item por não caber no quadro."""
+
+    def test_view_outside_rows_does_not_need_to_fit(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        raw = tmp / "art_in" / "lote01" / "raw"
+        raw.mkdir(parents=True)
+        sprite = np.zeros((91, 200, 4), dtype=np.uint8)
+        sprite[:, 4:46] = _figure(0)
+        sprite[:, 100:142] = _figure(1)
+        sprite[30:36, 62:108] = (120, 80, 50, 255)  # braços abertos: a 2ª figura passa dos 64 px
+        sprite[30:36, 133:190] = (120, 80, 50, 255)
+        make_ai_render(sprite, period=(COARSE, COARSE), seed=1).save(raw / "arthur.png")
+        ctx = _ctx(tmp, _palette_from(raw / "arthur.png"))
+        item = _item("art_in/lote01/raw/arthur.png", views=["a", "b"], fill_missing={})
+
+        with self.assertRaisesRegex(ValueError, "nao cabe no quadro"):
+            run({**item, "rows": ["a", "b"]}, ctx)
+        result = run({**item, "rows": ["a"]}, ctx)
+
+        sheet = np.array(Image.open(result.files[0]))
+        self.assertEqual(sheet.shape[:2], (64, 64))
+        self.assertTrue(sheet[..., 3].any())
+        self.assertEqual([r["dir"] for r in result.entries["arthur"]["rows"]], ["a"])
 
 
 class BandedCaneSheetTests(unittest.TestCase):
