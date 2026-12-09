@@ -13,6 +13,13 @@ func test_every_mapped_beacon_yields_a_texture():
 	for id in BeaconArt.PATHS:
 		assert_not_null(BeaconArt.texture_for(id), "Farol '%s' não gerou textura" % id)
 
+## No pacote exportado o .png de origem não existe, só o recurso importado: ler o arquivo
+## cru funciona no editor e deixa o card sem imagem no celular.
+func test_texture_comes_from_the_imported_resource():
+	for id in BeaconArt.PATHS:
+		var texture: Texture2D = BeaconArt.texture_for(id)
+		assert_eq(texture.resource_path, BeaconArt.PATHS[id], "Farol '%s' não veio do recurso importado" % id)
+
 func test_every_catalog_beacon_has_art_or_is_declared_missing():
 	for lvl in LevelCatalog.ALL:
 		var id: String = lvl.beacon_sound_id

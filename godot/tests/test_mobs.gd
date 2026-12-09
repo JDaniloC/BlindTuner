@@ -42,6 +42,12 @@ func test_pigeon_mob_properties():
 	assert_true(pigeon.is_passable)
 	assert_not_null(pigeon._sprite.texture)
 
+## No pacote exportado só o recurso importado existe: bicho lido do .png cru fica invisível.
+func test_mob_art_comes_from_the_imported_resource():
+	var cat = CatMobScript.new()
+	add_child_autofree(cat)
+	assert_eq(cat._sprite.texture.resource_path, CatMobScript.CAT_TEXTURE_PATH)
+
 func test_audio_manager_mob_streams():
 	var sounds := ["cat_purr", "cat_meow", "dog_pant", "dog_bark", "pigeon_coo", "pigeon_flutter"]
 	for s in sounds:

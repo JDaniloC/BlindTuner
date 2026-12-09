@@ -10,6 +10,7 @@ signal cane_heard(distance: float, is_rhythmic: bool, note_key: String)
 
 const TILE_WIDTH := 64
 const TILE_HEIGHT := 32
+const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
 
 @export var grid_position: Vector2i = Vector2i.ZERO
 @export var mob_name: String = "Mob"
@@ -40,12 +41,7 @@ var _anim_timer: float = 0.0
 var _anim_fps: float = 8.0
 
 static func load_texture_safe(res_path: String) -> Texture2D:
-	var global_path := ProjectSettings.globalize_path(res_path)
-	if FileAccess.file_exists(res_path):
-		var img := Image.load_from_file(global_path)
-		if img != null:
-			return ImageTexture.create_from_image(img)
-	return null
+	return PipelineAssets.load_texture(res_path)
 
 func _ready() -> void:
 	_setup_nodes()
