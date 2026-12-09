@@ -1,0 +1,136 @@
+{
+  "batch": "lote01",
+  "palette": "blindtuner_v1",
+  "items": [
+    {
+      "id": "obst_bueiro",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/obst_bueiro.jpg",
+      "height_px": 30,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none",
+      "output": "obstacles/obst_bueiro_58x32.png"
+    },
+    {
+      "id": "obst_partituras",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/obst_partituras.jpg",
+      "height_px": 26,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none",
+      "output": "obstacles/obst_partituras_37x28.png"
+    },
+    {
+      "id": "obst_banqueta",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/obst_banqueta.jpg",
+      "height_px": 32,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none",
+      "output": "obstacles/obst_banqueta_23x34.png"
+    },
+    {
+      "id": "obst_caixa",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/obst_caixa.jpg",
+      "height_px": 26,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none",
+      "output": "obstacles/obst_caixa_33x28.png"
+    },
+    {
+      "id": "obst_cadeira",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/obst_cadeira.jpg",
+      "height_px": 38,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none",
+      "output": "obstacles/obst_cadeira_26x40.png"
+    },
+    {
+      "id": "obst_vaso",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/obst_vaso.jpg",
+      "height_px": 36,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none",
+      "output": "obstacles/obst_vaso_31x38.png"
+    },
+    {
+      "id": "obst_fitas",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/obst_fitas.jpg",
+      "height_px": 34,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none",
+      "output": "obstacles/obst_fitas_32x36.png"
+    },
+    {
+      "id": "obst_canteiro",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/obst_canteiro.jpg",
+      "height_px": 30,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none",
+      "output": "obstacles/obst_canteiro_38x32.png"
+    },
+    {
+      "id": "obst_lixeira",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/obst_lixeira.jpg",
+      "height_px": 34,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none",
+      "output": "obstacles/obst_lixeira_31x36.png"
+    },
+    {
+      "id": "obst_frade",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/obst_frade.jpg",
+      "height_px": 28,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none",
+      "output": "obstacles/obst_frade_19x30.png"
+    },
+    {
+      "id": "obst_caixote",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/obst_caixote.jpg",
+      "height_px": 26,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none",
+      "output": "obstacles/obst_caixote_34x28.png"
+    },
+    {
+      "id": "obst_sacos",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/obst_sacos.jpg",
+      "height_px": 30,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none",
+      "output": "obstacles/obst_sacos_34x32.png"
+    },
+    {
+      "id": "obst_barril",
+      "recipe": "prop",
+      "src": "art_in/lote01/raw/obst_barril.jpg",
+      "height_px": 34,
+      "footprint": [1, 1],
+      "pivot": "footprint_center",
+      "grid_fallback": "none",
+      "output": "obstacles/obst_barril_27x36.png"
+    }
+  ]
+}

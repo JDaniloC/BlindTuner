@@ -2236,6 +2236,799 @@
       },
       "waiver": null
     },
+    "obst_banqueta": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_banqueta",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 34,
+        "path": "obstacles/obst_banqueta_23x34.png",
+        "sha256": "d7a4a6c8e42989a1b5f63caede21ce51357ea7d1a15d9a060a0cd3eeaf053714",
+        "w": 23
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 32,
+        "scale": 0.290909,
+        "subject_blocks": 110
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 11,
+        "y": 28
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_banqueta.jpg",
+            "sha256": "affd640e1036e2eb247616af8aa166ff509e5ce59b1d0d48970d88838593bfec"
+          }
+        ],
+        "grid": {
+          "bx": 11.4732,
+          "by": 11.4662,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 13.4,
+          "z_y": 26.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_barril": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_barril",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 36,
+        "path": "obstacles/obst_barril_27x36.png",
+        "sha256": "2677e5acd44c45ee43bdf47853ef4503fde9b81175857d0d1ab802c87767fac3",
+        "w": 27
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 34,
+        "scale": 0.369565,
+        "subject_blocks": 92
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 13,
+        "y": 31
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_barril.jpg",
+            "sha256": "96ff33fbc8c2cccea7389d85c8e5abb1ff2b10f717e0a046d9a96260a8c52ccd"
+          }
+        ],
+        "grid": {
+          "bx": 11.4771,
+          "by": 11.4662,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 18.3,
+          "z_y": 35.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_bueiro": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_bueiro",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 32,
+        "path": "obstacles/obst_bueiro_58x32.png",
+        "sha256": "3023ada76b70618c3e4d6dcbc915e44ad7312ba82b4cc738b0bf5eb60b8afdad",
+        "w": 58
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 30,
+        "scale": 0.348837,
+        "subject_blocks": 86
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 34,
+        "y": 23
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_bueiro.jpg",
+            "sha256": "a1cf780582d014a7c30f0fefc541d530e8afe341000c72925944cfef407c7c7c"
+          }
+        ],
+        "grid": {
+          "bx": 11.4667,
+          "by": 11.4667,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 32.0,
+          "z_y": 30.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_cadeira": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_cadeira",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 40,
+        "path": "obstacles/obst_cadeira_26x40.png",
+        "sha256": "b689d9ed438c793a592489e89d9c11e3eff17d7b977beb6cbe2053c634b9d232",
+        "w": 26
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 38,
+        "scale": 0.316667,
+        "subject_blocks": 120
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 13,
+        "y": 33
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_cadeira.jpg",
+            "sha256": "be1eff9e9eb0f8e8f2f3974c9787bcb8fa8660aa85dbc26badcee2c2b286bf27"
+          }
+        ],
+        "grid": {
+          "bx": 11.4676,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 10.5,
+          "z_y": 29.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_caixa": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_caixa",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 28,
+        "path": "obstacles/obst_caixa_33x28.png",
+        "sha256": "c60f57b8533fb64beafba1a242a0b28f6d73b811895586d51a220ec247f748c7",
+        "w": 33
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 26,
+        "scale": 0.218487,
+        "subject_blocks": 119
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 16,
+        "y": 21
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_caixa.jpg",
+            "sha256": "fe5228a22ee6ad776f0b087f9d4de184e8f3c592ed5286411293948df74cd46a"
+          }
+        ],
+        "grid": {
+          "bx": 11.4691,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 54.7,
+          "z_y": 72.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_caixote": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_caixote",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 28,
+        "path": "obstacles/obst_caixote_34x28.png",
+        "sha256": "680d1dc840b248a58b21a46be4f1e988afa1a8c446ff1b024a0fcfff3b0137ac",
+        "w": 34
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 26,
+        "scale": 0.226087,
+        "subject_blocks": 115
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 16,
+        "y": 19
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_caixote.jpg",
+            "sha256": "fa5d10f52e92ba03d322facabd604beb61eba64ed22a004df9a8b9c4dd9eb899"
+          }
+        ],
+        "grid": {
+          "bx": 11.4673,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 31.9,
+          "z_y": 60.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_canteiro": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_canteiro",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 32,
+        "path": "obstacles/obst_canteiro_38x32.png",
+        "sha256": "c29d133fdde0cd5093311e565d2d6dc2f7e84aae96a80d8bf2f780f1282af085",
+        "w": 38
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 30,
+        "scale": 0.258621,
+        "subject_blocks": 116
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 18,
+        "y": 22
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_canteiro.jpg",
+            "sha256": "16a121eb6653ff37c1db95d8fcb0db51940419720c73ad58103aa08a52bb910f"
+          }
+        ],
+        "grid": {
+          "bx": 11.4679,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 31.5,
+          "z_y": 66.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_fitas": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_fitas",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 36,
+        "path": "obstacles/obst_fitas_32x36.png",
+        "sha256": "2ed1419914abff0ab38db400c8b22491b150e4c4bcd264b32003e70bea9dcb38",
+        "w": 32
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 34,
+        "scale": 0.278689,
+        "subject_blocks": 122
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 16,
+        "y": 28
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_fitas.jpg",
+            "sha256": "497d6e08459ea89815b70fed0a5e623a8af0500ebc32575f78efe549f2fecba2"
+          }
+        ],
+        "grid": {
+          "bx": 11.4703,
+          "by": 11.4646,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 27.3,
+          "z_y": 64.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_frade": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_frade",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 30,
+        "path": "obstacles/obst_frade_19x30.png",
+        "sha256": "28ca1900f7c0cc328c3aecc6ea62066184735eac79ec7d8a3f518fb60f9953e8",
+        "w": 19
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 28,
+        "scale": 0.269231,
+        "subject_blocks": 104
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 9,
+        "y": 27
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_frade.jpg",
+            "sha256": "1b717268ba192f71a175844a913b7725a6d84b4e205e3bd53c82d70646249f5b"
+          }
+        ],
+        "grid": {
+          "bx": 11.4753,
+          "by": 11.4683,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 14.8,
+          "z_y": 26.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_lixeira": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_lixeira",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 36,
+        "path": "obstacles/obst_lixeira_31x36.png",
+        "sha256": "a7395e0375c8de29493747707cfd607952f8d749f6f175e441a8243e2fc0f16f",
+        "w": 31
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 34,
+        "scale": 0.298246,
+        "subject_blocks": 114
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 15,
+        "y": 32
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_lixeira.jpg",
+            "sha256": "7f21288325eae608c5bbdc4e59977685a3f43f4e38df9e6068945b2a73249a7a"
+          }
+        ],
+        "grid": {
+          "bx": 11.4676,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 14.0,
+          "z_y": 29.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_partituras": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_partituras",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 28,
+        "path": "obstacles/obst_partituras_37x28.png",
+        "sha256": "c2d30266839dfd2f6472719b75ce3ed62520efb4cdd7086daf64727cbac9fd18",
+        "w": 37
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 26,
+        "scale": 0.230088,
+        "subject_blocks": 113
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 18,
+        "y": 21
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_partituras.jpg",
+            "sha256": "9f05764e12794127e34498f448e18260e7ebd188e65c1c8e46239e411fc9be63"
+          }
+        ],
+        "grid": {
+          "bx": 11.4673,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 89.7,
+          "z_y": 68.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_sacos": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_sacos",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 32,
+        "path": "obstacles/obst_sacos_34x32.png",
+        "sha256": "f0b7084a1686c5ab7bad36aaa0fd857db719d6923c8e8c153ddd14b06b2bd901",
+        "w": 34
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 30,
+        "scale": 0.306122,
+        "subject_blocks": 98
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 16,
+        "y": 26
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_sacos.jpg",
+            "sha256": "f7718c2f5b9a4c904559fc241c9ae20108fb691546260068f0b147873572b8ff"
+          }
+        ],
+        "grid": {
+          "bx": 11.4706,
+          "by": 11.4635,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 52.4,
+          "z_y": 28.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_vaso": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_vaso",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 38,
+        "path": "obstacles/obst_vaso_31x38.png",
+        "sha256": "d734ba8746858e60a28f624279240eecbb0d7c61310841d3531fdbf6399c33d9",
+        "w": 31
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 36,
+        "scale": 0.3,
+        "subject_blocks": 120
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 15,
+        "y": 35
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_vaso.jpg",
+            "sha256": "4efe843722b55f8b9e992c989eb7dcac8b93188701398e18be6ae669f74e058d"
+          }
+        ],
+        "grid": {
+          "bx": 11.47,
+          "by": 11.4646,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 36.9,
+          "z_y": 36.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "radio": {
       "footprint": [
         1,
