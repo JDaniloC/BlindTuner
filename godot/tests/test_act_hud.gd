@@ -134,6 +134,8 @@ func _station_on_the_player_turn() -> Node:
 	screen.add_child(p)
 	var bilhete = p._story_intro_modal
 	bilhete._on_start_pressed()
+	if bilhete.dialogue != null:  # falas antes, se o roteiro tiver
+		bilhete.dialogue.skip()
 	bilhete.free()
 	var c = p._conductor
 	while c.phase == c.Phase.PREVIEW:

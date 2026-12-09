@@ -80,6 +80,9 @@ var _noise_lp := 0.0
 var _vibrato_sample_counter := 0
 var _beacon_stream_cache: Dictionary = {}
 var _mob_stream_cache: Dictionary = {}
+## Notas já sintetizadas. Teto folgado (12 notas e algumas durações); cheio, recomeça.
+const NOTE_CACHE_MAX := 64
+var _note_stream_cache: Dictionary = {}
 
 func _ready() -> void:
     _ensure_strings_bus()
@@ -388,12 +391,22 @@ func _string_harmonics(phase: float) -> float:
 func _play_synth(freq: float, harsh: bool, duration: float) -> AudioStreamPlayer:
     _stop_current()
     var player := AudioStreamPlayer.new()
-    player.stream = _make_stream(freq, harsh, duration)
+    player.stream = _make_stream(freq, harsh, duration) if harsh else _note_stream(freq, duration)
     add_child(player)
     _current_player = player
     player.finished.connect(_on_player_finished.bind(player))
     player.play()
     return player
+
+## A síntese roda na thread principal (65 a 76 ms num PC) e engole o começo da animação que
+## o toque dispara: cada nota é feita uma vez por instrumento e duração, e guardada.
+func _note_stream(freq: float, duration: float) -> AudioStreamWAV:
+    var key := "%s|%f|%f" % [_instrument, freq, duration]
+    if not _note_stream_cache.has(key):
+        if _note_stream_cache.size() >= NOTE_CACHE_MAX:
+            _note_stream_cache.clear()
+        _note_stream_cache[key] = _make_stream(freq, false, duration)
+    return _note_stream_cache[key]
 
 func _stop_current() -> void:
     if _current_player and is_instance_valid(_current_player):

@@ -16,7 +16,8 @@ func _all_melodies() -> Array:
 	out.append_array(LevelCatalog.ALL)
 	return out
 
-func _reachable(map, blocked: Dictionary) -> Dictionary:
+## Onde se chega andando (8 vizinhos) ou pulando (2 casas, por cima de chão ou bueiro).
+func _reachable(map, blocked: Dictionary, holes: Dictionary) -> Dictionary:
 	var seen := {map.start_grid: true}
 	var queue: Array = [map.start_grid]
 	while not queue.is_empty():
@@ -24,13 +25,19 @@ func _reachable(map, blocked: Dictionary) -> Dictionary:
 		for dx in range(-1, 2):
 			for dy in range(-1, 2):
 				var n: Vector2i = cell + Vector2i(dx, dy)
-				if n.x <= 0 or n.y <= 0 or n.x >= map.size.x - 1 or n.y >= map.size.y - 1:
+				if (dx == 0 and dy == 0) or blocked.has(n) or not _inside(map, n):
 					continue
-				if blocked.has(n) or seen.has(n):
-					continue
-				seen[n] = true
-				queue.append(n)
+				if not holes.has(n) and not seen.has(n):
+					seen[n] = true
+					queue.append(n)
+				var far: Vector2i = n + Vector2i(dx, dy)
+				if _inside(map, far) and not blocked.has(far) and not holes.has(far) and not seen.has(far):
+					seen[far] = true
+					queue.append(far)
 	return seen
+
+func _inside(map, cell: Vector2i) -> bool:
+	return cell.x > 0 and cell.y > 0 and cell.x < map.size.x - 1 and cell.y < map.size.y - 1
 
 func test_path_cells_follow_movement_notes_and_ignore_actions():
 	var cells: Array = SinglePath.path_cells(Vector2i(1, 6), ["Cs4", "A4", "Ds4"])
@@ -41,15 +48,19 @@ func test_path_cells_follow_movement_notes_and_ignore_actions():
 func test_only_the_path_is_reachable_in_every_level():
 	for preset in _all_melodies():
 		var map = MapPresets.by_id(preset.map_id)
+		var jumps: bool = SinglePath.jumps_in(preset)
 		var blocked := {}
 		for w in map.walls:
 			blocked[w] = true
-		for o in SinglePath.obstacles(map, preset.notes):
+		for o in SinglePath.obstacles(map, preset.notes, jumps):
 			blocked[o] = true
 		var path := {}
-		for c in SinglePath.path_cells(map.start_grid, preset.notes):
+		for c in SinglePath.path_cells(map.start_grid, preset.notes, jumps):
 			path[c] = true
-		var reached := _reachable(map, blocked)
+		var holes := {}
+		for h in SinglePath.holes(map.start_grid, preset.notes, jumps):
+			holes[h] = true
+		var reached := _reachable(map, blocked, holes)
 		var leaks: Array = reached.keys().filter(func(c): return not path.has(c))
 		var lost: Array = path.keys().filter(func(c): return not reached.has(c))
 		assert_eq(leaks, [], "%s: casas fora do caminho alcançáveis" % preset.id)

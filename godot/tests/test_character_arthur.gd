@@ -34,12 +34,19 @@ const POSES := {
 		"ne": ["arthur_tropeco_poses_diag_64x128.png", 1],
 		"s": ["arthur_tropeco_poses_sn_64x128.png", 0],
 		"n": ["arthur_tropeco_poses_sn_64x128.png", 1] } },
-	"jump": { "frames": [1, 2, 3], "rows": {
+	"jump": { "frames": [0, 1, 2, 3, 4], "rows": {
 		"s": ["arthur_pulo_poses_64x320.png", 0],
 		"se": ["arthur_pulo_poses_64x320.png", 1],
 		"e": ["arthur_pulo_poses_64x320.png", 2],
 		"ne": ["arthur_pulo_poses_64x320.png", 3],
 		"n": ["arthur_pulo_poses_64x320.png", 4] } },
+	# Folha opcional: enquanto não existir, o agachamento é o idle de pernas encurtadas.
+	"crouch": { "frames": [0], "rows": {
+		"s": ["arthur_agacha_poses_64x320.png", 0],
+		"se": ["arthur_agacha_poses_64x320.png", 1],
+		"e": ["arthur_agacha_poses_64x320.png", 2],
+		"ne": ["arthur_agacha_poses_64x320.png", 3],
+		"n": ["arthur_agacha_poses_64x320.png", 4] } },
 }
 ## Direções espelhadas -> linha da folha usada.
 const MIRROR := { "w": "e", "sw": "se", "nw": "ne" }
@@ -56,6 +63,7 @@ const STATES := {
 	"interact": { "count": 4, "fps": 8.0, "loop": false },
 	"attack":   { "count": 7, "fps": 12.0, "loop": false },
 	"trip":     { "count": 5, "fps": 10.0, "loop": false },
+	"crouch":   { "count": 1, "fps": 1.0,  "loop": true },
 }
 ## Direção na tela -> vetor de grade (o que o Character usa).
 const GRID := {
@@ -87,7 +95,7 @@ func _assert_idle_at_base(c: Node, context: String) -> void:
 func test_sprite_frames_use_pipeline_sheets_with_same_counts_and_fps():
 	var c = _make_character()
 	var sf: SpriteFrames = c._animated_sprite.sprite_frames
-	assert_eq(sf.get_animation_names().size(), 40, "8 estados x 5 linhas")
+	assert_eq(sf.get_animation_names().size(), 45, "9 estados x 5 linhas")
 	for state_name in STATES:
 		var info: Dictionary = STATES[state_name]
 		for row in range(ROWS.size()):
@@ -107,10 +115,15 @@ func test_sprite_frames_use_pipeline_sheets_with_same_counts_and_fps():
 					assert_eq(atlas.region, Rect2(step[0] * 64, row * 64, 64, 64), "%s[%d] região" % [anim, i])
 					assert_almost_eq(sf.get_frame_duration(anim, i), float(step[1]), 0.001, "%s[%d] duração" % [anim, i])
 					continue
-				if state_name in POSES and ROWS[row] in POSES[state_name].rows and i in POSES[state_name].frames:
+				if state_name in POSES and ROWS[row] in POSES[state_name].rows and i in POSES[state_name].frames \
+						and FileAccess.file_exists(POSE_DIR + POSES[state_name].rows[ROWS[row]][0]):
 					var pose: Array = POSES[state_name].rows[ROWS[row]]
 					assert_eq(atlas.atlas.resource_path, POSE_DIR + pose[0], "%s[%d] folha" % [anim, i])
 					assert_eq(atlas.region, Rect2(0, pose[1] * 64, 64, 64), "%s[%d] região" % [anim, i])
+					continue
+				if state_name == "crouch":  # dublê montado na memória, na mesma grade
+					assert_eq(atlas.atlas.resource_path, "", "%s[%d] folha" % [anim, i])
+					assert_eq(atlas.region, Rect2(0, row * 64, 64, 64), "%s[%d] região" % [anim, i])
 					continue
 				assert_eq(atlas.atlas.resource_path, WALK_SHEET if walking else SHEET, "%s[%d] folha" % [anim, i])
 				var column := i % 4 if walking else 0
@@ -130,7 +143,7 @@ func test_motion_offset_tables():
 		var g: Vector2i = GRID[dir_name]
 		var d: Vector2 = SCREEN[dir_name]
 		# walk e idle: o movimento já está desenhado nos quadros, então o offset é zero.
-		var bob := { "idle": [0, 0, 0, 0], "walk": [0, 0, 0, 0], "jump": [0, 1, 1, 0, 0] }
+		var bob := { "idle": [0, 0, 0, 0], "walk": [0, 0, 0, 0], "jump": [0, 0, 0, 0, 0], "crouch": [0] }
 		for state_name in bob:
 			for i in range(bob[state_name].size()):
 				assert_eq(c.motion_offset(state_name, i, g), Vector2(0, bob[state_name][i]),
@@ -164,34 +177,16 @@ func test_motion_offset_tables():
 	assert_true(c._animated_sprite.flip_h, "w é espelhado")
 	assert_eq(c._animated_sprite.offset, BASE_OFFSET + Vector2(-1, 0), "run em w no sprite")
 
-func test_armed_jump_and_run_still_move_in_place():
-	for armed in [["B4", "jump"], ["As4", "run"]]:
+func test_armed_jump_crouches_and_armed_run_stands_in_every_direction():
+	for armed in [["B4", "crouch"], ["As4", "idle"]]:
 		for dir_name in GRID:
 			var c = _make_character()
 			c._last_direction = GRID[dir_name]
 			c.handle_action(armed[0])
 			var sprite: AnimatedSprite2D = c._animated_sprite
-			assert_true(String(sprite.animation).begins_with(armed[1]), "anim armada %s" % armed[1])
-			assert_true(sprite.sprite_frames.get_animation_loop(sprite.animation), "%s armado em loop" % armed[1])
-			var seen := {}
-			for i in range(sprite.sprite_frames.get_frame_count(sprite.animation)):
-				sprite.frame = i
-				seen[sprite.offset] = true
-			assert_gt(seen.size(), 1, "%s armado visível em %s" % [armed[1], dir_name])
-
-func test_armed_animations_move_during_real_playback():
-	for note in ["B4", "As4"]:
-		var c = _make_character()
-		var start: Vector2 = c.position
-		c.handle_action(note)
-		var seen := {}
-		var deadline := Time.get_ticks_msec() + 800
-		while Time.get_ticks_msec() < deadline:
-			await get_tree().process_frame
-			seen[c._animated_sprite.offset] = true
-		assert_true(c._animated_sprite.is_playing(), "%s: segue tocando" % note)
-		assert_gt(seen.size(), 1, "%s: o offset muda sozinho enquanto armado" % note)
-		assert_eq(c.position, start, "%s: sem sair do lugar" % note)
+			assert_true(String(sprite.animation).begins_with(armed[1]), "%s em %s" % [armed[1], dir_name])
+			assert_eq(sprite.offset, BASE_OFFSET, "%s parado em %s" % [armed[1], dir_name])
+			assert_eq(sprite.flip_h, dir_name in ["nw", "w", "sw"], "flip em %s" % dir_name)
 
 func test_reset_and_trip_exit_restore_base_offset():
 	# reset() no meio do tropeço
@@ -224,11 +219,11 @@ func test_reset_and_trip_exit_restore_base_offset():
 
 	# animação estática interrompida pelo timer de retorno
 	c = _make_character()
-	_play(c, "jump", "s")
-	c._animated_sprite.frame = 2
+	_play(c, "rotate", "s")
+	c._animated_sprite.frame = 1
 	assert_ne(c._animated_sprite.offset, BASE_OFFSET)
 	c._return_to_idle_if_static()
-	_assert_idle_at_base(c, "fim do pulo")
+	_assert_idle_at_base(c, "fim do giro")
 
 	# fim do tween de movimento no meio da corrida
 	c = _make_character()
@@ -243,8 +238,7 @@ func test_trip_after_armed_jump_restarts_the_shake():
 	c._last_direction = GRID["n"]
 	c.blocked_tiles = { Vector2i(4, 4): true }
 	c.handle_action("B4")
-	c._animated_sprite.frame = 4   # pulo armado já no fim do ciclo
-	c.handle_note("C4")            # troca a anim do pulo armado pela do tropeço
+	c.handle_note("C4")            # troca o agachamento armado pelo tropeço
 	assert_eq(c.state, c.State.TRIP)
 	assert_eq(c._animated_sprite.frame, 0, "o tropeço recomeça do quadro 0")
 	assert_eq(c._animated_sprite.offset, BASE_OFFSET + Vector2(2, 0))

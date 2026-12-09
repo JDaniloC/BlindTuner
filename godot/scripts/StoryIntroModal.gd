@@ -2,8 +2,13 @@ extends Control
 ## Modal narrativo exibido antes do início de uma fase na campanha.
 ## Apresenta o contexto poético da tarefa cotidiana, o farol sonoro a ser seguido
 ## e permite ao jogador respirar e se orientar antes da primeira nota.
+## Se a cena tem falas "antes" (Roteiro.gd), elas vêm depois do bilhete e só então
+## `started` é emitido.
 
 signal started
+signal pause_requested ## pausa pedida durante as falas
+
+const DIALOGUE_SCENE := preload("res://scenes/DialogueModal.tscn")
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const PORTRAIT_SCENE := preload("res://scenes/CharacterPortrait.tscn")
@@ -19,6 +24,9 @@ var _config_lbl: Label
 var _start_btn: Button
 var _is_closing: bool = false
 var _level_data: Resource = null
+var _card: Array[Control] = []
+## Falas abertas depois do bilhete; null enquanto o bilhete está na tela.
+var dialogue: Control = null
 
 func _ready() -> void:
 	theme = UI_THEME
@@ -34,6 +42,7 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
+	_card = [dim, center]
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(420, 520)
@@ -209,7 +218,8 @@ func _beacon_texture_for(beacon_id: String) -> Texture2D:
 	return preload("res://scripts/BeaconArt.gd").texture_for(beacon_id)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _is_closing:
+	# Com as falas abertas o teclado é delas, e Esc passa adiante para a pausa.
+	if _is_closing or dialogue != null:
 		return
 	if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_select") or event.is_action_pressed("ui_cancel"):
 		_on_start_pressed()
@@ -223,10 +233,32 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 func _on_start_pressed() -> void:
+	if _is_closing or dialogue != null:
+		return
+	var lines: Array = []
+	if _level_data != null and _level_data.get("dialogue_before") != null:
+		lines = _level_data.get("dialogue_before")
+	if lines.is_empty():
+		_begin()
+		return
+	# O bilhete sai da frente: atrás das falas fica a cena.
+	for node in _card:
+		node.visible = false
+	dialogue = DIALOGUE_SCENE.instantiate()
+	dialogue.setup(lines)
+	dialogue.finished.connect(_begin)
+	dialogue.pause_requested.connect(func(): pause_requested.emit())
+	add_child(dialogue)
+
+## Fecha a abertura: é aqui que a cena começa.
+func _begin() -> void:
 	if _is_closing:
 		return
 	_is_closing = true
 	started.emit()
 	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 0.0, 0.22)
+	# As falas são filhas do bilhete e ainda seguram o toque repetido: só sai depois delas.
+	if dialogue != null:
+		tw.tween_interval(dialogue.TAP_GUARD_MS / 1000.0 - 0.22)
 	tw.finished.connect(queue_free)

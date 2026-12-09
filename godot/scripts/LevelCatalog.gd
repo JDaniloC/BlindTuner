@@ -3,6 +3,7 @@ extends Node
 ## Agrupa todos os níveis da campanha narrativa e didática.
 
 const LevelDataScript := preload("res://scripts/LevelData.gd")
+const Roteiro := preload("res://scripts/Roteiro.gd")
 
 const CHAPTER_INFO := {
 	1: {
@@ -85,14 +86,29 @@ func _ready() -> void:
 			# Atos II e III: os controles deixam de dizer o nome das notas.
 			# Só a campanha (capítulos 2 e 3); os cadernos Suzuki são 101 em diante.
 			lvl.remove_control_names = lvl.chapter == 2 or lvl.chapter == 3
+			# Só na campanha o Si salta bueiros: nos cadernos ele é nota da melodia.
+			lvl.jumps_over_holes = lvl.chapter <= 3
 			var vision: Dictionary = ACT_VISION.get(lvl.id, {})
 			for key in vision:
 				lvl.set(key, vision[key])
+			_apply_script(lvl)
+
+## Título, bilhetes e falas das cenas da campanha (os cadernos não estão no roteiro).
+func _apply_script(lvl: Resource) -> void:
+	var cena: Dictionary = Roteiro.CENAS.get(lvl.id, {})
+	if cena.is_empty():
+		return
+	lvl.title = cena.get("titulo", lvl.title)
+	lvl.story_intro = cena.get("abertura", lvl.story_intro)
+	lvl.story_outro = cena.get("fechamento", lvl.story_outro)
+	lvl.dialogue_before = cena.get("antes", []).duplicate(true)
+	lvl.dialogue_after = cena.get("depois", []).duplicate(true)
 
 func _build_all() -> Array:
 	return [
 		# --- CAMPANHA DA HISTÓRIA (docs/story.md) ---
-		# Título, bilhetes e andamento vêm do roteiro; o bilhete abre e fecha a cena.
+		# Título, bilhetes e falas moram em Roteiro.gd (ver _apply_script); o andamento
+		# vem de docs/story.md.
 		# Melodias, peças, cenários e elenco (mobs) são PROVISÓRIOS, reaproveitados
 		# dos níveis anteriores. Melodia e mapa andam juntos: o caminho sai das notas.
 
@@ -102,9 +118,7 @@ func _build_all() -> Array:
 		_make(
 			"ch1_tempo_partitura",
 			1, 1,
-			"O Tempo da Partitura",
-			"Seis horas de ensaio e o lá ainda está baixo.",
-			"Na terça a orquestra embarca. Desta vez eu vou.",
+			"", "", "", # título e bilhetes: Roteiro.gd
 			"quarto",
 			["Cs4", "D4", "D4", "D4", "Ds4", "D4"],
 			"cello",
@@ -126,9 +140,7 @@ func _build_all() -> Array:
 		_make(
 			"ch1_gaveta_trancada",
 			1, 2,
-			"A Gaveta Trancada",
-			"Não preciso de ninguém me dizendo onde pisar.",
-			"A receita fica na gaveta. O assunto acaba aqui.",
+			"", "", "", # título e bilhetes: Roteiro.gd
 			"quarto_lullaby",
 			["E4", "E4", "G4", "E4", "E4", "G4", "E4", "G4", "C4"],
 			"cello",
@@ -150,9 +162,7 @@ func _build_all() -> Array:
 		_make(
 			"ch1_cancelamento",
 			1, 3,
-			"O Cancelamento",
-			"Você achou mesmo que eu não ia ver o papel?",
-			"Liguei para a produção. Eu não vou mais.",
+			"", "", "", # título e bilhetes: Roteiro.gd
 			"sala",
 			["C4", "Cs4", "C4", "G4", "Cs4", "C4", "Cs4", "C4", "G4", "Cs4", "Cs4", "G4", "G4", "G4"],
 			"cello",
@@ -178,11 +188,9 @@ func _build_all() -> Array:
 		_make(
 			"ch2_sem_baba",
 			2, 1,
-			"Sem Babá",
-			"Fique na sua sala. Eu sei o caminho do portão.",
-			"Não vou virar peso morto na minha própria rua.",
+			"", "", "", # título e bilhetes: Roteiro.gd
 			"jardim_portao",
-			["D4", "D4", "D4", "Ds4", "D4", "D4", "D4"],
+			["D4", "D4", "D4", "Ds4", "B4", "D4", "D4"], # Si + Ré: salta o bueiro em (6,4)
 			"cello",
 			1, # Pista 1: freq + cor
 			0, # Joystick
@@ -205,9 +213,7 @@ func _build_all() -> Array:
 		_make(
 			"ch2_gravacao_esquecida",
 			2, 2,
-			"A Gravação Esquecida",
-			"A mesma música, só que sem medo de errar.",
-			"Quando foi que eu parei de ouvir você?",
+			"", "", "", # título e bilhetes: Roteiro.gd
 			"estudio_conservatorio",
 			["D4", "D4", "Cs4", "D4", "D4", "D4", "D4", "D4"],
 			"cello",
@@ -229,9 +235,7 @@ func _build_all() -> Array:
 		_make(
 			"ch2_treino_bairro",
 			2, 3,
-			"O Treino no Bairro",
-			"Seu Arthur, o ouvido enxerga antes do pé.",
-			"Se eu não aprender a andar só, ela nunca parte.",
+			"", "", "", # título e bilhetes: Roteiro.gd
 			"praca_chafariz",
 			["D4", "D4", "D4", "Ds4", "D4", "D4", "D4"],
 			"cello",
@@ -257,9 +261,7 @@ func _build_all() -> Array:
 		_make(
 			"ch2_ligacao_maestro",
 			2, 4,
-			"A Ligação do Maestro",
-			"É o velho Arthur. Não peço por mim, peço por ela.",
-			"O lugar dela na orquestra continua sendo dela.",
+			"", "", "", # título e bilhetes: Roteiro.gd
 			"padaria_calcada",
 			["D4", "D4", "G4", "D4", "D4", "Cs4", "D4", "Ds4"],
 			"cello",
@@ -285,9 +287,7 @@ func _build_all() -> Array:
 		_make(
 			"ch3_rumo_estacao",
 			3, 1,
-			"Rumo à Estação",
-			"O trem da orquestra sai às sete em ponto.",
-			"Sem olho, sem desculpa. Só o som até ela.",
+			"", "", "", # título e bilhetes: Roteiro.gd
 			"largo_matriz",
 			["C4", "C4", "Cs4", "G4", "C4", "C4", "Cs4", "G4", "C4", "C4"],
 			"cello",
@@ -309,9 +309,7 @@ func _build_all() -> Array:
 		_make(
 			"ch3_saguao_embarque",
 			3, 2,
-			"O Saguão do Embarque",
-			"Última chamada para o expresso internacional.",
-			"No meio de tanta gente, só uma nota me guia.",
+			"", "", "", # título e bilhetes: Roteiro.gd
 			"estacao_plataforma",
 			["C4", "C4", "C4", "C4", "C4", "C4", "C4"],
 			"cello",
@@ -333,9 +331,7 @@ func _build_all() -> Array:
 		_make(
 			"ch3_porta_vagao",
 			3, 3,
-			"A Porta do Vagão",
-			"Eu vim só dar tchau para a orquestra, pai…",
-			"Então suba, filha. O seu lugar já está esperando.",
+			"", "", "", # título e bilhetes: Roteiro.gd
 			"teatro_palco",
 			["Fs4", "Fs4", "G4", "Fs4", "Fs4", "Fs4", "Fs4", "Fs4"],
 			"cello",

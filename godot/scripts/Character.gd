@@ -24,12 +24,29 @@ const DOUBLE_TAP_WINDOW_MS := 400
 const TRIP_DURATION_SEC := 0.6
 const INTERACT_DURATION_SEC := 0.5   # 4 frames / 8 fps
 const ATTACK_DURATION_SEC := 0.667   # 8 frames / 12 fps
-const JUMP_ARC_HEIGHT_PX := 18.0     # elevação Y do sprite no pico do arco
+## O salto de um senhor sobre um buraco: dobra os joelhos, um arco só, aterrissa agachado.
+## O preparo é folgado de propósito: o quadro do toque ainda sintetiza a nota e come o começo.
+const JUMP_CROUCH_SEC := 0.28
+const JUMP_AIR_SEC := 0.48
+const JUMP_LAND_SEC := 0.12
+const JUMP_ARC_HEIGHT_PX := 20.0     # elevação Y do sprite no pico do arco
+## Sombra no chão e no alto do salto: um cinza que ainda escurece o piso e aparece sobre a
+## boca preta do bueiro.
+const SHADOW_GROUND := Color(0.05, 0.03, 0.02, 0.36)
+const SHADOW_AIRBORNE := Color(0.30, 0.28, 0.27, 0.6)
+## Dublê do agachamento (ver _bent_sheet): linha do quadro onde começam as canelas e
+## quanto o resto do corpo desce.
+const CROUCH_KNEE_Y := 49
+const CROUCH_DROP_PX := 6
+## Com a corrida armada junto: corre até perto da beira da própria casa e salta de lá.
+const JUMP_RUN_UP_SEC := 0.2
+const JUMP_RUN_UP_TILES := 0.35
 const DUST_PUFF_COUNT := 4
 const DUST_PUFF_LIFETIME := 0.5
 const DUST_PUFF_COLOR := Color(0.85, 0.78, 0.6, 0.7)
 const CaneAcousticPulseScript := preload("res://scripts/CaneAcousticPulse.gd")
 const ProceduralArthur25DScript := preload("res://scripts/ProceduralArthur25D.gd")
+const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
 
 enum State { IDLE, WALK, RUN, TRIP }
 ## Distingue por que o personagem tropeçou: colisão física de verdade (WALL)
@@ -40,6 +57,16 @@ enum TripReason { WALL, NOTE_MISS }
 @export var grid_position: Vector2i = Vector2i(5, 5)
 ## Dicionário { Vector2i -> bool } populado pela cena pai (Playground) com tiles bloqueados.
 var blocked_tiles: Dictionary = {}
+## Casas com perigo no chão (bueiro): não se pisa nem se aterrissa, mas se salta por cima.
+var hazard_tiles: Dictionary = {}
+## Do agachamento até se levantar na casa de chegada.
+var _jumping := false
+## Errou no ar: o tropeço espera o chão, mas ele já não aceita nota.
+var _trip_pending := false
+## Para onde olhava antes de tropeçar (ver rearm_jump).
+var _facing_before_trip := Vector2i(0, 1)
+## O que chegou durante o salto e espera o chão (grid_position já vale na hora).
+var _after_jump: Array[Callable] = []
 var _tween: Tween
 var _arc_tween: Tween
 var _sprite_base_y: float = 0.0  # position.y do AnimatedSprite na cena (o arco de pulo parte daqui)
@@ -50,7 +77,7 @@ var _last_direction: Vector2i = Vector2i(0, 1)
 var _last_note_key: String = ""
 var _last_note_time_ms: int = 0
 var _run_next: bool = false   # armado por handle_action(As4); consumido pelo próximo handle_note de movimento
-var _jump_next: bool = false  # armado por handle_action(B4); idem, mas pula 1 tile com anim jump
+var _jump_next: bool = false  # armado por handle_action(B4); idem, mas salta por cima de 1 casa
 ## Um tile andando mostra só 2 dos 4 quadros: o passo seguinte começa no pé oposto (0 ou 2).
 var _next_walk_frame: int = 0
 
@@ -75,6 +102,7 @@ const SHEETS := {
 	"interact": { "cols": 4, "loop": false, "fps": 8 },
 	"attack":   { "cols": 7, "loop": false, "fps": 12 },
 	"trip":     { "cols": 5, "loop": false, "fps": 10 },
+	"crouch":   { "cols": 1, "loop": true,  "fps": 1 },  # pulo armado, impulso e chegada
 }
 ## Poses geradas por ação: estado -> linha da folha de direções -> [folha de poses, linha].
 ## Direções sem entrada continuam com o idle parado movido por motion_offset().
@@ -108,14 +136,23 @@ const ACTION_POSE_SHEETS := {
 		"ne": [POSE_DIR + "arthur_pulo_poses_64x320.png", 3],
 		"n":  [POSE_DIR + "arthur_pulo_poses_64x320.png", 4],
 	},
+	"crouch": {
+		"s":  [POSE_DIR + "arthur_agacha_poses_64x320.png", 0],
+		"se": [POSE_DIR + "arthur_agacha_poses_64x320.png", 1],
+		"e":  [POSE_DIR + "arthur_agacha_poses_64x320.png", 2],
+		"ne": [POSE_DIR + "arthur_agacha_poses_64x320.png", 3],
+		"n":  [POSE_DIR + "arthur_agacha_poses_64x320.png", 4],
+	},
 }
 ## Quadros que mostram a pose; os outros são o idle (a preparação e a recomposição).
-const ACTION_POSE_FRAMES := { "attack": [1, 2, 3, 4, 5], "interact": [1, 2, 3], "trip": [0, 1, 2, 3], "jump": [1, 2, 3] }
+## O pulo é pose do começo ao fim: quem prepara e recompõe é o agachamento.
+## Folha que ainda não existe fica com o idle; o agachamento, com o dublê de _bent_sheet.
+const ACTION_POSE_FRAMES := { "attack": [1, 2, 3, 4, 5], "interact": [1, 2, 3], "trip": [0, 1, 2, 3],
+	"jump": [0, 1, 2, 3, 4], "crouch": [0] }
 ## Tabelas de movimento em px, índice = quadro. y negativo sobe.
 ## walk e idle não têm entrada: o movimento já está desenhado nos quadros.
 const MOTION_Y := {
 	"run":  [0, -2, -3, -2, -1, 0],
-	"jump": [0, 1, 1, 0, 0],
 }
 const MOTION_SHAKE_X := {
 	"trip":   [2, -2, 2, -2, 0],
@@ -172,6 +209,7 @@ func _build_sprite_frames() -> SpriteFrames:
 	var idle_sheet: Texture2D = load(SHEET_PATH)
 	var walk_sheet: Texture2D = load(WALK_SHEET_PATH)
 	var breath_sheet: Texture2D = load(BREATH_SHEET_PATH)
+	var crouch_stand_in: Texture2D = null  # montado só se faltar a folha desenhada
 	for row in range(DIRECTION_ROWS.size()):
 		var idle := _atlas_frame(idle_sheet, 0, row)
 		var walk: Array[AtlasTexture] = []
@@ -188,10 +226,15 @@ func _build_sprite_frames() -> SpriteFrames:
 					sprite_frames.add_frame(anim_name, _atlas_frame(breath_sheet, step[0], row), step[1])
 				continue
 			var pose: Array = ACTION_POSE_SHEETS.get(state_name, {}).get(DIRECTION_ROWS[row], [])
+			var pose_sheet: Texture2D = null if pose.is_empty() else PipelineAssets.load_texture(pose[0])
+			if pose_sheet == null and state_name == "crouch":
+				if crouch_stand_in == null:
+					crouch_stand_in = _bent_sheet(idle_sheet)
+				pose_sheet = crouch_stand_in
 			for i in range(info.cols):
 				var frame: AtlasTexture = walk[i % WALK_SHEET_FRAMES] if info.get("walk_sheet", false) else idle
-				if not pose.is_empty() and i in ACTION_POSE_FRAMES[state_name]:
-					frame = _atlas_frame(load(pose[0]), 0, pose[1])
+				if pose_sheet != null and i in ACTION_POSE_FRAMES[state_name]:
+					frame = _atlas_frame(pose_sheet, 0, pose[1])
 				sprite_frames.add_frame(anim_name, frame)
 	return sprite_frames
 
@@ -201,13 +244,26 @@ func _atlas_frame(sheet: Texture2D, col: int, row: int) -> AtlasTexture:
 	atlas.region = Rect2(Vector2(col, row) * Vector2(FRAME_SIZE), FRAME_SIZE)
 	return atlas
 
+## Dublê do agachamento enquanto a folha desenhada não chega: o idle com as canelas e os
+## pés no lugar e o resto do corpo CROUCH_DROP_PX mais baixo. Uma linha por direção.
+func _bent_sheet(idle_sheet: Texture2D) -> Texture2D:
+	var standing := idle_sheet.get_image()
+	var bent := Image.create(FRAME_SIZE.x, standing.get_height(), false, standing.get_format())
+	for row in range(DIRECTION_ROWS.size()):
+		var top := row * FRAME_SIZE.y
+		bent.blit_rect(standing, Rect2i(0, top, FRAME_SIZE.x, CROUCH_KNEE_Y - CROUCH_DROP_PX),
+			Vector2i(0, top + CROUCH_DROP_PX))
+		bent.blit_rect(standing, Rect2i(0, top + CROUCH_KNEE_Y, FRAME_SIZE.x, FRAME_SIZE.y - CROUCH_KNEE_Y),
+			Vector2i(0, top + CROUCH_KNEE_Y))
+	return ImageTexture.create_from_image(bent)
+
 ## Deslocamento (px) somado ao offset base do sprite no quadro `frame` de `anim_state`.
 ## `direction` é o vetor de grade (como em _animation_for); `d` é ele projetado na tela.
 static func motion_offset(anim_state: String, frame: int, direction: Vector2i) -> Vector2:
 	# com a pose desenhada, o avanço do gesto só faria os pés escorregarem.
-	# Ficam o tremor do tropeço e o balanço do pulo, que é o que mostra o pulo armado.
+	# Fica o tremor do tropeço; o pulo se mostra pelo arco, em position.y.
 	var key: String = DIRECTION_TO_KEY.get(direction, {}).get("key", "")
-	if not anim_state in ["trip", "jump"] and ACTION_POSE_SHEETS.get(anim_state, {}).has(key):
+	if anim_state != "trip" and ACTION_POSE_SHEETS.get(anim_state, {}).has(key):
 		return Vector2.ZERO
 	var d := Vector2(signi(direction.x - direction.y), signi(direction.x + direction.y))
 	var base := Vector2(_motion_value(MOTION_SHAKE_X, anim_state, frame), _motion_value(MOTION_Y, anim_state, frame))
@@ -267,7 +323,7 @@ func _ensure_contact_shadow() -> void:
 		var a := TAU * float(i) / 24.0
 		pts.append(Vector2(cos(a) * 15.0, sin(a) * 7.5))
 	_shadow.polygon = PackedVector2Array(pts)
-	_shadow.color = Color(0.05, 0.03, 0.02, 0.36)
+	_shadow.color = SHADOW_GROUND
 	_shadow.position = Vector2(0.0, -1.0)
 	add_child(_shadow)
 	move_child(_shadow, 0)
@@ -283,7 +339,7 @@ func _process(_delta: float) -> void:
 		var lift := clampf((_sprite_base_y - _animated_sprite.position.y) / JUMP_ARC_HEIGHT_PX, 0.0, 1.0)
 		var sc := lerpf(1.0, 0.62, lift)
 		_shadow.scale = Vector2(sc, sc)
-		_shadow.color.a = lerpf(0.36, 0.18, lift)
+		_shadow.color = SHADOW_GROUND.lerp(SHADOW_AIRBORNE, lift)
 		if _procedural_rig != null:
 			_procedural_rig.jump_elevation = maxf(0.0, _sprite_base_y - _animated_sprite.position.y)
 
@@ -304,13 +360,11 @@ func clear_tuning_sweep() -> void:
 
 ## Reseta o estado do personagem para início ou repetição de fase.
 func reset() -> void:
+	_land_now()
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
-	if _arc_tween != null and _arc_tween.is_valid():
-		_arc_tween.kill()
 	if _animated_sprite != null:
-		_animated_sprite.position.y = _sprite_base_y
-	_set_jump_loop(false)
+		_reset_sprite_arc()
 	_run_next = false
 	_jump_next = false
 	_next_walk_frame = 0
@@ -322,7 +376,7 @@ func reset() -> void:
 
 ## Recebe a nota disparada pelo joystick. Trata movimento, ação ou ignora se for reservada.
 func handle_note(note_key: String) -> void:
-	if state == State.TRIP:
+	if is_tripping():
 		AudioManager.play_trip_blocked_sfx()
 		return
 	if NoteMapping.is_action_note(note_key):
@@ -334,37 +388,66 @@ func handle_note(note_key: String) -> void:
 	var now := Time.get_ticks_msec()
 	var is_double_tap := (note_key == _last_note_key
 						  and now - _last_note_time_ms < DOUBLE_TAP_WINDOW_MS)
-	var was_armed := _run_next or _jump_next
-	if _run_next and _jump_next:
-		_run_next = false
-		_jump_next = false
-		_set_jump_loop(false)
-		_try_run_then_jump(dir)
+	if _jump_next:
+		leap(dir)
 	elif _run_next:
 		_run_next = false
 		_try_run(dir)
-	elif _jump_next:
-		_jump_next = false
-		_set_jump_loop(false)
-		_try_jump(dir)
+		armed_state_changed.emit(false, false)
 	elif is_double_tap:
 		_try_run(dir)
 	else:
 		_try_walk(dir)
-	if was_armed:
-		armed_state_changed.emit(_run_next, _jump_next)
 	_last_note_key = note_key
 	_last_note_time_ms = now
 
+## Consome o que estiver armado e salta (com embalo se a corrida também estava armada).
+## O Playground chama direto quando a melodia pede o salto: vale mesmo que um tropeço
+## tenha desarmado o Si.
+func leap(dir: Vector2i) -> void:
+	var was_armed := _run_next or _jump_next
+	var run_up := _run_next
+	_run_next = false
+	_jump_next = false
+	_try_jump(dir, run_up)
+	if was_armed:
+		armed_state_changed.emit(false, false)
+
+## O tropeço desarmou um salto que a melodia ainda espera: volta a agachar, virado como
+## estava. Não anuncia nada, a pista da nota vem em seguida.
+func rearm_jump() -> void:
+	if state != State.IDLE:
+		return
+	_jump_next = true
+	_last_direction = _facing_before_trip
+	_play_rest()
+	armed_state_changed.emit(_run_next, _jump_next)
+
+## Solta o que estiver armado sem agir (o Si que a melodia não usou para saltar).
+func disarm() -> void:
+	if not (_run_next or _jump_next):
+		return
+	_run_next = false
+	_jump_next = false
+	_return_to_idle_if_static()
+	armed_state_changed.emit(false, false)
+
+## Dá para pisar ou aterrissar: sem parede, obstáculo ou bueiro.
+func _can_stand(cell: Vector2i) -> bool:
+	return not blocked_tiles.get(cell, false) and not hazard_tiles.get(cell, false)
+
 func _try_walk(dir: Vector2i) -> void:
 	var target := grid_position + dir
-	if blocked_tiles.get(target, false):
+	if not _can_stand(target):
 		_enter_trip(dir)
 		return
-	_last_direction = dir
-	state = State.WALK
 	grid_position = target
 	moved.emit(grid_position)
+	_when_grounded(_show_walk.bind(dir, target))
+
+func _show_walk(dir: Vector2i, target: Vector2i) -> void:
+	_last_direction = dir
+	state = State.WALK
 	_play_animation("walk", dir)
 	_animated_sprite.set_frame_and_progress(_next_walk_frame, 0.0)
 	_next_walk_frame = 2 - _next_walk_frame
@@ -374,13 +457,16 @@ func _try_walk(dir: Vector2i) -> void:
 
 func _try_run(dir: Vector2i) -> void:
 	var target := grid_position + dir
-	if blocked_tiles.get(target, false):
+	if not _can_stand(target):
 		_enter_trip(dir)
 		return
-	_last_direction = dir
-	state = State.RUN
 	grid_position = target
 	moved.emit(grid_position)
+	_when_grounded(_show_run.bind(dir, target))
+
+func _show_run(dir: Vector2i, target: Vector2i) -> void:
+	_last_direction = dir
+	state = State.RUN
 	_play_animation("run", dir)
 	_spawn_dust_puffs()
 	spawn_cane_acoustic_pulse(_last_note_key)
@@ -412,57 +498,78 @@ func spawn_cane_acoustic_pulse(note_key: String = "") -> void:
 		_procedural_rig.trigger_cane_tap_spark()
 	cane_tapped.emit(tip_pos, note_key)
 
-## Salto: 2 tiles com anim jump (mesma distância do combo run+jump, só que com
-## anim 'jump' nos dois segmentos). 1º tile bloqueado = trip;
-## 2º tile bloqueado = anda só 1 com anim jump. Arco visual em cada segmento.
-func _try_jump(dir: Vector2i) -> void:
-	var target1 := grid_position + dir
-	if blocked_tiles.get(target1, false):
+## Salto: passa por cima da casa do meio (chão livre ou bueiro) e cai na segunda.
+## Parede no meio, ou chegada ocupada: tropeça sem sair do lugar, e o caminho
+## continua sendo um só.
+func _try_jump(dir: Vector2i, run_up := false) -> void:
+	var over := grid_position + dir
+	var landing := over + dir
+	if blocked_tiles.get(over, false) or not _can_stand(landing):
 		_enter_trip(dir)
 		return
-	var target2 := target1 + dir
-	_last_direction = dir
-	state = State.RUN  # reusa RUN state para que _on_tween_finished volte a idle
-	_play_animation("jump", dir)
-	if blocked_tiles.get(target2, false):
-		grid_position = target1
-		moved.emit(grid_position)
-		_tween_to(grid_to_world(target1), RUN_MOVE_DURATION)
-		_start_jump_arc(1, RUN_MOVE_DURATION)
-	else:
-		grid_position = target2
-		moved.emit(grid_position)
-		_tween_chain([grid_to_world(target1), grid_to_world(target2)], RUN_MOVE_DURATION)
-		_start_jump_arc(2, RUN_MOVE_DURATION)
+	var takeoff := grid_position
+	grid_position = landing
+	moved.emit(grid_position)
+	_when_grounded(_show_jump.bind(dir, takeoff, landing, run_up))
 
-## Combo correr+pular: 2 tiles totais. 1º tile com anim 'run', troca pra 'jump' antes
-## do 2º tile. tween_callback faz a transição entre os dois segmentos.
-func _try_run_then_jump(dir: Vector2i) -> void:
-	var target1 := grid_position + dir
-	if blocked_tiles.get(target1, false):
-		_enter_trip(dir)
-		return
-	var target2 := target1 + dir
+## Impulso (joelhos dobrados, ou a corrida de embalo), um arco só até a chegada e a
+## aterrissagem agachada.
+func _show_jump(dir: Vector2i, takeoff: Vector2i, landing: Vector2i, run_up: bool) -> void:
+	if _tween:
+		_tween.kill()
+	_jumping = true
+	state = State.RUN  # reusa RUN: para quem pergunta se ele está andando, está
 	_last_direction = dir
-	state = State.RUN
-	_play_animation("run", dir)
-	_spawn_dust_puffs()
-	if blocked_tiles.get(target2, false):
-		# 2º bloqueado: anda só 1 tile com anim run, sem trocar pra jump
-		grid_position = target1
-		moved.emit(grid_position)
-		_tween_to(grid_to_world(target1), RUN_MOVE_DURATION)
+	var from := grid_to_world(takeoff)
+	var wait_sec := JUMP_CROUCH_SEC
+	if run_up:
+		wait_sec = JUMP_RUN_UP_SEC
+		from = from.lerp(grid_to_world(takeoff + dir), JUMP_RUN_UP_TILES)
+		_play_animation("run", dir)
+		_spawn_dust_puffs()
 	else:
-		grid_position = target2
-		moved.emit(grid_position)
-		if _tween:
-			_tween.kill()
-		_tween = create_tween()
-		_tween.tween_property(self, "position", grid_to_world(target1), RUN_MOVE_DURATION)
-		_tween.tween_callback(_play_animation.bind("jump", dir))
-		_tween.tween_callback(_start_jump_arc.bind(1, RUN_MOVE_DURATION))
-		_tween.tween_property(self, "position", grid_to_world(target2), RUN_MOVE_DURATION)
-		_tween.finished.connect(_on_tween_finished)
+		_play_animation("crouch", dir)
+	_tween = create_tween()
+	# Parado se já está na casa; se o salto interrompeu um passo, termina de chegar nela.
+	_tween.tween_property(self, "position", from, wait_sec)
+	_tween.tween_callback(_play_animation.bind("jump", dir))
+	_tween.tween_property(self, "position", grid_to_world(landing), JUMP_AIR_SEC)
+	_tween.tween_callback(_touch_down.bind(dir))
+	_tween.tween_interval(JUMP_LAND_SEC)
+	_tween.tween_callback(_end_jump)
+	_start_jump_arc(wait_sec, JUMP_AIR_SEC)
+
+func _touch_down(dir: Vector2i) -> void:
+	_reset_sprite_arc()
+	_play_animation("crouch", dir)
+
+func _end_jump() -> void:
+	_jumping = false
+	_on_tween_finished()
+
+## Durante o salto o que chegar espera o chão.
+func _when_grounded(act: Callable) -> void:
+	if _jumping or not _after_jump.is_empty():
+		_after_jump.append(act)
+	else:
+		act.call()
+
+## Roda o que esperou o salto, um deslocamento de cada vez.
+func _run_after_jump() -> void:
+	while not _jumping and state == State.IDLE and not _after_jump.is_empty():
+		_after_jump.pop_front().call()
+
+## Interrompe o salto (recomeço): Arthur já está na casa de grid_position.
+func _land_now() -> void:
+	if not _jumping and _after_jump.is_empty():
+		return
+	_jumping = false
+	_trip_pending = false
+	_after_jump.clear()
+	if _tween:
+		_tween.kill()
+	position = grid_to_world(grid_position)
+	_reset_sprite_arc()
 
 func _tween_to(target_world: Vector2, duration: float) -> void:
 	if _tween:
@@ -471,35 +578,43 @@ func _tween_to(target_world: Vector2, duration: float) -> void:
 	_tween.tween_property(self, "position", target_world, duration)
 	_tween.finished.connect(_on_tween_finished)
 
-func _tween_chain(waypoints: Array, segment_duration: float) -> void:
-	if _tween:
-		_tween.kill()
-	_tween = create_tween()
-	for wp in waypoints:
-		_tween.tween_property(self, "position", wp, segment_duration)
-	_tween.finished.connect(_on_tween_finished)
-
 func _on_tween_finished() -> void:
 	if state == State.TRIP:
 		return
 	state = State.IDLE
-	_play_animation("idle", _last_direction)
+	_play_rest()
+	_run_after_jump()
+
+## Parado: agachado se o pulo está armado; senão, respirando.
+func _play_rest() -> void:
+	_play_animation("crouch" if _jump_next else "idle", _last_direction)
 
 func _enter_trip(dir: Vector2i, reason: int = TripReason.WALL) -> void:
 	var was_armed := _run_next or _jump_next
+	if not is_tripping():
+		_facing_before_trip = _last_direction
 	_run_next = false   # tropeçar cancela qualquer corrida/salto armado
 	_jump_next = false
-	_set_jump_loop(false)  # o pulo armado volta a ser one-shot
-	_reset_sprite_arc()    # cancela qualquer arco em andamento e devolve sprite ao base
 	if was_armed:
 		armed_state_changed.emit(false, false)
+	# Errou no meio do salto: o arco termina e o tropeço é na chegada. O som e o tremor
+	# da tela vêm na hora do toque.
+	if _jumping or not _after_jump.is_empty():
+		_trip_pending = true
+		_after_jump.append(_show_trip.bind(dir))
+	else:
+		_show_trip(dir)
+	blocked.emit(dir, reason)
+	trip_state_changed.emit(true)
+
+func _show_trip(dir: Vector2i) -> void:
+	_trip_pending = false
+	_reset_sprite_arc()  # cancela qualquer arco em andamento e devolve sprite ao base
 	state = State.TRIP
 	_last_direction = dir
 	_play_animation("trip", dir)
 	# Tropeço em cima de tropeço: recomeça, senão o tremor aparece pela metade (ou nada).
 	_animated_sprite.set_frame_and_progress(0, 0.0)
-	blocked.emit(dir, reason)
-	trip_state_changed.emit(true)
 	get_tree().create_timer(TRIP_DURATION_SEC).timeout.connect(_exit_trip)
 
 func _exit_trip() -> void:
@@ -511,8 +626,9 @@ func _exit_trip() -> void:
 	_play_animation("idle", _last_direction)
 	trip_state_changed.emit(false)
 
+## Tropeçando, ou com o tropeço esperando o chão.
 func is_tripping() -> bool:
-	return state == State.TRIP
+	return state == State.TRIP or _trip_pending
 
 ## Conversão grade → coordenadas de mundo (projeção isométrica padrão 2:1).
 func grid_to_world(g: Vector2i) -> Vector2:
@@ -520,9 +636,9 @@ func grid_to_world(g: Vector2i) -> Vector2:
 	var wy := float(g.x + g.y) * TILE_HEIGHT * 0.5
 	return Vector2(wx, wy)
 
-## Executa uma ação especial (não-movimento). No-op se state==TRIP ou se a nota não é ação.
+## Executa uma ação especial (não-movimento). No-op se tropeçando ou se a nota não é ação.
 func handle_action(note_key: String) -> void:
-	if state == State.TRIP:
+	if is_tripping():
 		return
 	if not NoteMapping.is_action_note(note_key):
 		return
@@ -536,12 +652,18 @@ func handle_action(note_key: String) -> void:
 	action_performed.emit(aid, grid_position, _last_direction)
 
 func _do_pegar() -> void:
+	_when_grounded(_show_pegar)
+
+func _show_pegar() -> void:
 	# Gesto de "pegar": anim interact (pose desenhada ou avanço curto por offset).
 	_play_animation("interact", _last_direction)
 	listening_focus_requested.emit(position)
 	get_tree().create_timer(INTERACT_DURATION_SEC).timeout.connect(_return_to_idle_if_static)
 
 func _do_interagir() -> void:
+	_when_grounded(_show_interagir)
+
+func _show_interagir() -> void:
 	# "Varredura com a bengala": anim attack (5 dirs, 7 frames @ 12fps), avanço por offset.
 	_play_animation("attack", _last_direction)
 	tactile_pulse_requested.emit(get_cane_tip_world_position(true), grid_position, _last_direction)
@@ -564,64 +686,46 @@ func escutar() -> void:
 func _do_correr() -> void:
 	if _run_next:
 		_run_next = false
-		_play_animation("idle", _last_direction)
+		_return_to_idle_if_static()
 		armed_state_changed.emit(_run_next, _jump_next)
 		AccessibleAnnouncer.announce("cancel", "Corrida desarmada.")
 		return
-	# Arma correr: anim 'run' loopa no lugar até consumo. Próximo handle_note vira _try_run.
+	# Arma correr: ele espera parado (o botão aceso avisa). Próximo handle_note vira _try_run.
 	_run_next = true
-	_play_animation("run", _last_direction)
+	_return_to_idle_if_static()
 	armed_state_changed.emit(_run_next, _jump_next)
 	AccessibleAnnouncer.announce("confirm", "Corrida armada.")
 
 func _do_pular() -> void:
 	if _jump_next:
 		_jump_next = false
-		_set_jump_loop(false)
-		_play_animation("idle", _last_direction)
+		_return_to_idle_if_static()
 		armed_state_changed.emit(_run_next, _jump_next)
 		AccessibleAnnouncer.announce("cancel", "Salto desarmado.")
 		return
-	# Arma pular: jump anim LOOPA enquanto armado (vira "saltando no lugar").
-	# Loop é desligado em handle_note ao consumir, ou em _enter_trip.
+	# Arma pular: espera agachado e parado até a direção (ou o tropeço).
 	_jump_next = true
-	_set_jump_loop(true)
-	_play_animation("jump", _last_direction)
+	_return_to_idle_if_static()
 	armed_state_changed.emit(_run_next, _jump_next)
 	AccessibleAnnouncer.announce("confirm", "Salto armado.")
 
+## Volta ao repouso (idle, ou agachado) se o personagem não começou a se mexer.
 func _return_to_idle_if_static() -> void:
 	if not is_instance_valid(self):
 		return
-	# Só volta a idle se o personagem não iniciou movimento durante a anim.
 	if state == State.IDLE:
-		_play_animation("idle", _last_direction)
+		_play_rest()
 
-## Habilita ou desabilita o loop nas 5 variantes de 'jump_*' do SpriteFrames.
-## Usado para fazer a anim de jump loopar enquanto _jump_next está armado
-## (sem isso, a anim congela no último frame e o personagem fica "no ar").
-func _set_jump_loop(loop: bool) -> void:
-	var sf := _animated_sprite.sprite_frames
-	if sf == null:
-		return
-	for row in DIRECTION_ROWS:
-		var anim_name = "jump_" + row
-		if sf.has_animation(anim_name):
-			sf.set_animation_loop(anim_name, loop)
-
-## Anima o sprite numa parábola (sobe e desce) durante N segmentos de duração igual.
-## Cada segmento sobe metade do tempo e desce a outra metade; runs em paralelo
-## com o tween de posição. Sprite y retorna ao _sprite_base_y no fim de cada segmento.
-func _start_jump_arc(segments: int, segment_duration: float) -> void:
-	if _arc_tween:
-		_arc_tween.kill()
-	_animated_sprite.position.y = _sprite_base_y
-	_arc_tween = create_tween()
-	for i in range(segments):
-		_arc_tween.tween_property(_animated_sprite, "position:y",
-			_sprite_base_y - JUMP_ARC_HEIGHT_PX, segment_duration * 0.5)
-		_arc_tween.tween_property(_animated_sprite, "position:y",
-			_sprite_base_y, segment_duration * 0.5)
+## Um arco só (parábola) no sprite, junto com o deslocamento pelo chão: espera o
+## impulso, sobe e desce enquanto a posição vai até a casa de chegada.
+func _start_jump_arc(wait_sec: float, air_sec: float) -> void:
+	_reset_sprite_arc()
+	_arc_tween = create_tween().set_trans(Tween.TRANS_QUAD)
+	_arc_tween.tween_interval(wait_sec)
+	_arc_tween.tween_property(_animated_sprite, "position:y",
+		_sprite_base_y - JUMP_ARC_HEIGHT_PX, air_sec * 0.5).set_ease(Tween.EASE_OUT)
+	_arc_tween.tween_property(_animated_sprite, "position:y",
+		_sprite_base_y, air_sec * 0.5).set_ease(Tween.EASE_IN)
 
 ## Cancela qualquer arco em andamento e devolve o sprite ao Y base.
 func _reset_sprite_arc() -> void:

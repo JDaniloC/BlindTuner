@@ -19,6 +19,8 @@ var _talkback_toggle: Button
 var _sub_modal: Control = null
 var _previous_focus: Control = null
 var _confirm_dialog: PanelContainer = null
+## Pausa depois da cena concluída (falas de fechamento): sair não desfaz nada.
+var progress_saved: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -119,7 +121,8 @@ func _ready() -> void:
 	_menu_btn.text = "Guardar Diário e Sair"
 	_menu_btn.pressed.connect(_on_menu_pressed)
 	_menu_btn.focus_entered.connect(func():
-		AccessibleAnnouncer.announce("focus", "Guardar Diário e Sair. O progresso desta tentativa será desfeito. Botão 6 de 6.")
+		var efeito := "Esta memória já está guardada." if progress_saved else "O progresso desta tentativa será desfeito."
+		AccessibleAnnouncer.announce("focus", "Guardar Diário e Sair. %s Botão 6 de 6." % efeito)
 	)
 	col.add_child(_menu_btn)
 
@@ -207,8 +210,11 @@ func _on_restart_pressed() -> void:
 	)
 
 func _on_menu_pressed() -> void:
+	var aviso := "Deseja fechar esta página por enquanto? Os passos desta tentativa serão desfeitos."
+	if progress_saved:
+		aviso = "Esta memória já está guardada. Deseja fechar a página?"
 	_show_confirmation(
-		"Deseja fechar esta página por enquanto? Os passos desta tentativa serão desfeitos.",
+		aviso,
 		func():
 			_restore_previous_focus()
 			level_select_requested.emit(),

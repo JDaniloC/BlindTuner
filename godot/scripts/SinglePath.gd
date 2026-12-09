@@ -2,21 +2,51 @@ extends RefCounted
 ## Um cenário tem um único caminho: o que a melodia desenha. Toda casa vizinha a
 ## ele que não faz parte dele vira obstáculo, e por isso errar é sempre dar em algo.
 ## Os obstáculos saem da própria melodia: nível novo não precisa desenhar corredor.
+##
+## Nas cenas da campanha (`jumps`), o Si (pular) seguido de uma nota de movimento é um
+## salto: o caminho avança duas casas e a saltada vira bueiro. Nos cadernos o Si é só
+## uma nota da melodia e nada muda.
 
-## Casas por onde Arthur passa, na ordem; repete a casa se a melodia voltar nela.
-static func path_cells(start: Vector2i, notes: Array) -> Array[Vector2i]:
+## A melodia deste preset salta? Os presets da Prática Livre nem têm a propriedade.
+static func jumps_in(preset) -> bool:
+	return preset != null and preset.get("jumps_over_holes") == true
+
+## A nota de índice `index` é um salto?
+static func is_jump(notes: Array, index: int, jumps: bool) -> bool:
+	return jumps and index > 0 and NoteMapping.is_movement_note(notes[index]) \
+			and NoteMapping.action_id_for(notes[index - 1]) == "pular"
+
+## Casas onde Arthur pisa, na ordem; repete a casa se a melodia voltar nela.
+static func path_cells(start: Vector2i, notes: Array, jumps := false) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = [start]
 	var pos := start
-	for note in notes:
-		if not NoteMapping.is_movement_note(note):
+	for i in range(notes.size()):
+		if not NoteMapping.is_movement_note(notes[i]):
 			continue
-		pos += NoteMapping.direction_for(note)
+		pos += NoteMapping.direction_for(notes[i]) * (2 if is_jump(notes, i, jumps) else 1)
 		cells.append(pos)
 	return cells
 
+## Casas saltadas: os bueiros da cena.
+static func holes(start: Vector2i, notes: Array, jumps := false) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var pos := start
+	for i in range(notes.size()):
+		if not NoteMapping.is_movement_note(notes[i]):
+			continue
+		var step: Vector2i = NoteMapping.direction_for(notes[i])
+		if is_jump(notes, i, jumps):
+			pos += step
+			if not out.has(pos):
+				out.append(pos)
+		pos += step
+	return out
+
 ## Casas a ocupar ALÉM de `map.walls` e da borda.
-static func obstacles(map, notes: Array) -> Array[Vector2i]:
-	var path := path_cells(map.start_grid, notes)
+static func obstacles(map, notes: Array, jumps := false) -> Array[Vector2i]:
+	# O corredor também se fecha em volta do bueiro: não há como contorná-lo.
+	var path := path_cells(map.start_grid, notes, jumps)
+	path.append_array(holes(map.start_grid, notes, jumps))
 	var taken := {}
 	for cell: Vector2i in map.walls:
 		taken[cell] = true

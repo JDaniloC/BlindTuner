@@ -134,5 +134,8 @@ func test_playground_auto_starts_in_campaign_mode():
 	assert_true(pg._hud._title_label.visible)
 	assert_not_null(pg._story_intro_modal, "Modal narrativo deve ser exibido antes de iniciar a fase")
 	pg._story_intro_modal._on_start_pressed()
+	# Havendo falas antes (Roteiro.gd), a cena começa depois delas.
+	if pg._story_intro_modal != null:
+		pg._story_intro_modal.dialogue.skip()
 	assert_eq(pg._conductor.phase, pg._conductor.Phase.PREVIEW)
 	assert_eq(pg._current_map_id, "quarto_lullaby")

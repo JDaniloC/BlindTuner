@@ -9,6 +9,9 @@ class_name LevelData
 @export var title: String = ""
 @export_multiline var story_intro: String = ""
 @export_multiline var story_outro: String = ""
+## Falas antes e depois da cena: [{ "quem": String, "texto": String }]. Ver Roteiro.gd.
+@export var dialogue_before: Array = []
+@export var dialogue_after: Array = []
 @export var beacon_sound_id: String = "" # "radio" | "music_box" | "drip" | "clock"
 @export var beacon_hint: String = ""     # Ex: "Siga o som do rádio sobre a cômoda."
 @export var song_title: String = ""      # Peça em domínio público (ex: "Ode à Alegria")
@@ -16,6 +19,8 @@ class_name LevelData
 
 @export var map_id: String = ""
 @export var notes: Array = []
+## Cenas da campanha: o Si seguido de uma nota de movimento salta um bueiro (SinglePath).
+@export var jumps_over_holes: bool = false
 @export var bpm: float = 90.0
 @export var note_durations: Array[float] = [] # Duração de cada nota em batidas (ex: 0.5=colcheia, 1.0=semínima, 2.0=mínima)
 @export var note_rests: Array[float] = []     # Pausa/silêncio em batidas após cada nota antes do próximo passo

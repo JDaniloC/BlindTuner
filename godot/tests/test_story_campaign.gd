@@ -2,10 +2,13 @@ extends GutTest
 
 # A campanha da história: as cenas 1.1 a 3.3 de docs/story.md, em ordem.
 # Melodias, peças e cenários são provisórios, reaproveitados dos níveis anteriores.
+# Os textos (título, bilhetes e falas) moram em scripts/Roteiro.gd e podem mudar à
+# vontade: aqui só se confere a estrutura deles.
 
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
 const LevelSelectScene := preload("res://scenes/LevelSelectScreen.tscn")
 const SinglePath := preload("res://scripts/SinglePath.gd")
+const Roteiro := preload("res://scripts/Roteiro.gd")
 
 const TEST_SAVE_PATH := "user://test_story_campaign_save.json"
 ## Ritmo de um jogador que pensa antes de cada nota; o Ato III precisa permitir.
@@ -17,46 +20,26 @@ const MISSES_TOLERATED := 3
 const PLAY_AREA_CORNER := 0.374
 
 const SCENES := [
-	{ "id": "ch1_tempo_partitura", "num": "1.1", "title": "O Tempo da Partitura", "map": "quarto", "bpm": 60.0, "cue": 0, "limit": 0.0,
-		"notes": "Cs4 D4 D4 D4 Ds4 D4", "mobs": [],
-		"intro": "Seis horas de ensaio e o lá ainda está baixo.",
-		"outro": "Na terça a orquestra embarca. Desta vez eu vou." },
-	{ "id": "ch1_gaveta_trancada", "num": "1.2", "title": "A Gaveta Trancada", "map": "quarto_lullaby", "bpm": 66.0, "cue": 0, "limit": 0.0,
-		"notes": "E4 E4 G4 E4 E4 G4 E4 G4 C4", "mobs": [["cat", Vector2i(4, 8)]],
-		"intro": "Não preciso de ninguém me dizendo onde pisar.",
-		"outro": "A receita fica na gaveta. O assunto acaba aqui." },
-	{ "id": "ch1_cancelamento", "num": "1.3", "title": "O Cancelamento", "map": "sala", "bpm": 72.0, "cue": 0, "limit": 0.0,
-		"notes": "C4 Cs4 C4 G4 Cs4 C4 Cs4 C4 G4 Cs4 Cs4 G4 G4 G4", "mobs": [["cat", Vector2i(4, 5)], ["canary", Vector2i(3, 3)]],
-		"intro": "Você achou mesmo que eu não ia ver o papel?",
-		"outro": "Liguei para a produção. Eu não vou mais." },
-	{ "id": "ch2_sem_baba", "num": "2.1", "title": "Sem Babá", "map": "jardim_portao", "bpm": 82.0, "cue": 1, "limit": 0.0,
-		"notes": "D4 D4 D4 Ds4 D4 D4 D4", "mobs": [["dog", Vector2i(7, 2)], ["postman", Vector2i(3, 4)]],
-		"intro": "Fique na sua sala. Eu sei o caminho do portão.",
-		"outro": "Não vou virar peso morto na minha própria rua." },
-	{ "id": "ch2_gravacao_esquecida", "num": "2.2", "title": "A Gravação Esquecida", "map": "estudio_conservatorio", "bpm": 92.0, "cue": 1, "limit": 0.0,
-		"notes": "D4 D4 Cs4 D4 D4 D4 D4 D4", "mobs": [["cat", Vector2i(7, 3)]],
-		"intro": "A mesma música, só que sem medo de errar.",
-		"outro": "Quando foi que eu parei de ouvir você?" },
-	{ "id": "ch2_treino_bairro", "num": "2.3", "title": "O Treino no Bairro", "map": "praca_chafariz", "bpm": 104.0, "cue": 2, "limit": 0.0,
-		"notes": "D4 D4 D4 Ds4 D4 D4 D4", "mobs": [["pigeon", Vector2i(7, 4)], ["pigeon", Vector2i(8, 3)], ["baker", Vector2i(9, 4)]],
-		"intro": "Seu Arthur, o ouvido enxerga antes do pé.",
-		"outro": "Se eu não aprender a andar só, ela nunca parte." },
-	{ "id": "ch2_ligacao_maestro", "num": "2.4", "title": "A Ligação do Maestro", "map": "padaria_calcada", "bpm": 114.0, "cue": 2, "limit": 0.0,
-		"notes": "D4 D4 G4 D4 D4 Cs4 D4 Ds4", "mobs": [["pedestrian", Vector2i(4, 3)], ["baker", Vector2i(7, 3)]],
-		"intro": "É o velho Arthur. Não peço por mim, peço por ela.",
-		"outro": "O lugar dela na orquestra continua sendo dela." },
-	{ "id": "ch3_rumo_estacao", "num": "3.1", "title": "Rumo à Estação", "map": "largo_matriz", "bpm": 122.0, "cue": 3, "limit": 60.0,
-		"notes": "C4 C4 Cs4 G4 C4 C4 Cs4 G4 C4 C4", "mobs": [],
-		"intro": "O trem da orquestra sai às sete em ponto.",
-		"outro": "Sem olho, sem desculpa. Só o som até ela." },
-	{ "id": "ch3_saguao_embarque", "num": "3.2", "title": "O Saguão do Embarque", "map": "estacao_plataforma", "bpm": 130.0, "cue": 3, "limit": 45.0,
-		"notes": "C4 C4 C4 C4 C4 C4 C4", "mobs": [],
-		"intro": "Última chamada para o expresso internacional.",
-		"outro": "No meio de tanta gente, só uma nota me guia." },
-	{ "id": "ch3_porta_vagao", "num": "3.3", "title": "A Porta do Vagão", "map": "teatro_palco", "bpm": 136.0, "cue": 3, "limit": 50.0,
-		"notes": "Fs4 Fs4 G4 Fs4 Fs4 Fs4 Fs4 Fs4", "mobs": [],
-		"intro": "Eu vim só dar tchau para a orquestra, pai…",
-		"outro": "Então suba, filha. O seu lugar já está esperando." },
+	{ "id": "ch1_tempo_partitura", "num": "1.1", "map": "quarto", "bpm": 60.0, "cue": 0, "limit": 0.0,
+		"notes": "Cs4 D4 D4 D4 Ds4 D4", "mobs": [] },
+	{ "id": "ch1_gaveta_trancada", "num": "1.2", "map": "quarto_lullaby", "bpm": 66.0, "cue": 0, "limit": 0.0,
+		"notes": "E4 E4 G4 E4 E4 G4 E4 G4 C4", "mobs": [["cat", Vector2i(4, 8)]] },
+	{ "id": "ch1_cancelamento", "num": "1.3", "map": "sala", "bpm": 72.0, "cue": 0, "limit": 0.0,
+		"notes": "C4 Cs4 C4 G4 Cs4 C4 Cs4 C4 G4 Cs4 Cs4 G4 G4 G4", "mobs": [["cat", Vector2i(4, 5)], ["canary", Vector2i(3, 3)]] },
+	{ "id": "ch2_sem_baba", "num": "2.1", "map": "jardim_portao", "bpm": 82.0, "cue": 1, "limit": 0.0,
+		"notes": "D4 D4 D4 Ds4 B4 D4 D4", "mobs": [["dog", Vector2i(7, 2)], ["postman", Vector2i(3, 4)]] },
+	{ "id": "ch2_gravacao_esquecida", "num": "2.2", "map": "estudio_conservatorio", "bpm": 92.0, "cue": 1, "limit": 0.0,
+		"notes": "D4 D4 Cs4 D4 D4 D4 D4 D4", "mobs": [["cat", Vector2i(7, 3)]] },
+	{ "id": "ch2_treino_bairro", "num": "2.3", "map": "praca_chafariz", "bpm": 104.0, "cue": 2, "limit": 0.0,
+		"notes": "D4 D4 D4 Ds4 D4 D4 D4", "mobs": [["pigeon", Vector2i(7, 4)], ["pigeon", Vector2i(8, 3)], ["baker", Vector2i(9, 4)]] },
+	{ "id": "ch2_ligacao_maestro", "num": "2.4", "map": "padaria_calcada", "bpm": 114.0, "cue": 2, "limit": 0.0,
+		"notes": "D4 D4 G4 D4 D4 Cs4 D4 Ds4", "mobs": [["pedestrian", Vector2i(4, 3)], ["baker", Vector2i(7, 3)]] },
+	{ "id": "ch3_rumo_estacao", "num": "3.1", "map": "largo_matriz", "bpm": 122.0, "cue": 3, "limit": 60.0,
+		"notes": "C4 C4 Cs4 G4 C4 C4 Cs4 G4 C4 C4", "mobs": [] },
+	{ "id": "ch3_saguao_embarque", "num": "3.2", "map": "estacao_plataforma", "bpm": 130.0, "cue": 3, "limit": 45.0,
+		"notes": "C4 C4 C4 C4 C4 C4 C4", "mobs": [] },
+	{ "id": "ch3_porta_vagao", "num": "3.3", "map": "teatro_palco", "bpm": 136.0, "cue": 3, "limit": 50.0,
+		"notes": "Fs4 Fs4 G4 Fs4 Fs4 Fs4 Fs4 Fs4", "mobs": [] },
 ]
 
 var _level_before = null
@@ -89,14 +72,13 @@ func test_campaign_is_the_ten_scenes_of_the_script_before_the_notebooks():
 	var head: Array = LevelCatalog.ALL.slice(0, SCENES.size()).map(func(l): return l.id)
 	assert_eq(head, expected, "a campanha vem antes dos cadernos: a ordem do catálogo é a da história")
 
-func test_each_scene_has_the_number_title_map_tempo_and_melody():
+func test_each_scene_has_the_number_map_tempo_and_melody():
 	for s in SCENES:
 		var lvl = LevelCatalog.by_id(s.id)
 		assert_not_null(lvl, s.id)
 		if lvl == null:
 			continue
 		assert_eq("%d.%d" % [lvl.chapter, lvl.level_number], s.num, s.id)
-		assert_eq(lvl.title, s.title, s.id)
 		assert_eq(lvl.map_id, s.map, s.id)
 		assert_eq(lvl.bpm, s.bpm, s.id)
 		assert_eq(" ".join(PackedStringArray(lvl.notes)), s.notes, s.id)
@@ -105,16 +87,40 @@ func test_each_scene_has_the_number_title_map_tempo_and_melody():
 		assert_false(lvl.beacon_sound_id.is_empty(), s.id)
 		assert_false(lvl.beacon_hint.is_empty(), s.id)
 
-func test_bilhetes_open_and_close_each_scene_without_their_own_quotes():
-	for s in SCENES:
-		var lvl = LevelCatalog.by_id(s.id)
-		if lvl == null:
-			fail_test("falta a cena " + s.id)
-			continue
-		assert_eq(lvl.story_intro, s.intro, s.id)
-		assert_eq(lvl.story_outro, s.outro, s.id)
+func test_every_scene_of_the_campaign_takes_its_texts_from_the_script():
+	for lvl in LevelCatalog.ALL.filter(func(l): return l.chapter <= 3):
+		assert_true(Roteiro.CENAS.has(lvl.id), "%s: falta a cena no Roteiro.gd" % lvl.id)
+		var cena: Dictionary = Roteiro.CENAS.get(lvl.id, {})
+		assert_eq(lvl.title, cena.get("titulo"), lvl.id)
+		assert_eq(lvl.story_intro, cena.get("abertura"), lvl.id)
+		assert_eq(lvl.story_outro, cena.get("fechamento"), lvl.id)
+		assert_eq(lvl.dialogue_before, cena.get("antes", []), lvl.id)
+		assert_eq(lvl.dialogue_after, cena.get("depois", []), lvl.id)
+		for text in [lvl.title, lvl.story_intro, lvl.story_outro]:
+			assert_false(text.strip_edges().is_empty(), "%s: título e bilhetes não ficam vazios" % lvl.id)
 		for quote in ["\"", "“", "”"]:
-			assert_false((lvl.story_intro + lvl.story_outro).contains(quote), "%s: a tela já põe as aspas" % s.id)
+			assert_false((lvl.story_intro + lvl.story_outro).contains(quote), "%s: a tela já põe as aspas" % lvl.id)
+
+## Pega erro de digitação: id que não é cena, chave trocada, falante que não existe.
+func test_the_script_has_no_stray_scene_key_speaker_or_empty_line():
+	var campaign: Array = LevelCatalog.ALL.filter(func(l): return l.chapter <= 3).map(func(l): return l.id)
+	for id in Roteiro.CENAS:
+		assert_has(campaign, id, "%s: não é uma cena da campanha" % id)
+		var cena: Dictionary = Roteiro.CENAS[id]
+		for key in cena:
+			assert_has(["titulo", "abertura", "fechamento", "antes", "depois"], key, id)
+		for moment in ["antes", "depois"]:
+			for line in cena.get(moment, []):
+				var keys: Array = line.keys()
+				keys.sort()
+				assert_eq(keys, ["quem", "texto"], "%s %s" % [id, moment])
+				assert_has(Roteiro.QUEM_FALA, line.get("quem"), "%s %s" % [id, moment])
+				assert_false(str(line.get("texto", "")).strip_edges().is_empty(), "%s %s" % [id, moment])
+
+func test_the_notebooks_have_no_lines():
+	for lvl in LevelCatalog.ALL.filter(func(l): return l.chapter > 3):
+		assert_eq(lvl.dialogue_before, [], lvl.id)
+		assert_eq(lvl.dialogue_after, [], lvl.id)
 
 func test_hud_clue_gets_poorer_and_the_controls_lose_names_and_then_colors():
 	for s in SCENES:
@@ -186,7 +192,7 @@ func test_each_scene_has_its_mobs_and_none_stands_on_the_path():
 			continue
 		var found: Array = lvl.mobs_data.map(func(m): return [m.type, m.grid])
 		assert_eq(found, s.mobs, s.id)
-		var path: Array = SinglePath.path_cells(MapPresets.by_id(lvl.map_id).start_grid, lvl.notes)
+		var path: Array = SinglePath.path_cells(MapPresets.by_id(lvl.map_id).start_grid, lvl.notes, SinglePath.jumps_in(lvl))
 		var on_path: Array = lvl.mobs_data.filter(func(m): return path.has(m.grid)).map(func(m): return m.name)
 		assert_eq(on_path, [], "%s: quem para no caminho fica em cima de Arthur" % s.id)
 
@@ -219,10 +225,10 @@ func test_diary_keeps_the_bilhetes_of_locked_scenes_to_itself():
 		screen._populate_levels_for_chapter(chapter)
 		var text := _diary_text(screen)
 		for s in SCENES.filter(func(s): return s.num.begins_with(str(chapter))):
-			assert_eq(text.contains(s.intro), s.num == "1.1", s.id)
+			assert_eq(text.contains(LevelCatalog.by_id(s.id).story_intro), s.num == "1.1", s.id)
 	SaveManager.unlock_level(SCENES[-1].id)
 	screen._populate_levels_for_chapter(3)
-	assert_string_contains(_diary_text(screen), SCENES[-1].intro)
+	assert_string_contains(_diary_text(screen), LevelCatalog.by_id(SCENES[-1].id).story_intro)
 
 func test_diary_does_not_name_the_provisional_maps_of_the_story():
 	var screen: Control = LevelSelectScene.instantiate()
@@ -271,7 +277,8 @@ func _play_through(lvl, misses: int = 0) -> void:
 	while c.phase == c.Phase.PREVIEW:
 		c._advance()
 	var map = MapPresets.by_id(lvl.map_id)
-	var path: Array = SinglePath.path_cells(map.start_grid, lvl.notes)
+	var path: Array = SinglePath.path_cells(map.start_grid, lvl.notes, SinglePath.jumps_in(lvl))
+	var steps := 0  # notas de movimento já tocadas: o Si não anda
 	for i in range(lvl.notes.size()):
 		if i < misses:
 			c.tick_clock(SECONDS_PER_NOTE)
@@ -280,12 +287,17 @@ func _play_through(lvl, misses: int = 0) -> void:
 		c.tick_clock(SECONDS_PER_NOTE)
 		assert_eq(c.phase, c.Phase.CALL, "%s: o tempo acabou antes da nota %d" % [lvl.id, i])
 		p._on_note_triggered(lvl.notes[i])
+		if NoteMapping.is_movement_note(lvl.notes[i]):
+			steps += 1
 		if i < lvl.notes.size() - 1:
-			assert_eq(p._character.grid_position, path[i + 1], "%s: passo %d" % [lvl.id, i])
+			assert_eq(p._character.grid_position, path[steps], "%s: passo %d" % [lvl.id, i])
 	assert_eq(c.phase, c.Phase.REPLAY, lvl.id)
 	while c.phase == c.Phase.REPLAY:
 		c._advance()
 	assert_eq(p._character.grid_position, map.goal_grid, "%s: chega ao objetivo" % lvl.id)
+	if not lvl.dialogue_after.is_empty():
+		assert_null(p._victory_modal, "%s: as falas vêm antes da vitória" % lvl.id)
+		p._dialogue_modal.skip()
 	assert_not_null(p._victory_modal, lvl.id)
 	if misses == 0:
 		assert_eq(SaveManager.get_level_stars(lvl.id), 3, "%s: sem erro nem esbarrão" % lvl.id)

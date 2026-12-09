@@ -50,6 +50,7 @@ const PlaygroundScene := preload("res://scenes/Playground.tscn")
 const ColorSchemeScreenScene := preload("res://scenes/ColorSchemeScreen.tscn")
 const LevelSelectScreenScene := preload("res://scenes/LevelSelectScreen.tscn")
 const PauseModalScene := preload("res://scenes/PauseModal.tscn")
+const DialogueModalScene := preload("res://scenes/DialogueModal.tscn")
 
 var _screen: SubViewport
 var _saved_scheme: String
@@ -524,6 +525,13 @@ func test_level_select_screen_popup_contrast():
 	var s := _mount(LevelSelectScreenScene)
 	await wait_frames(2)
 	var falhas := _sweep_popups(s)
+	assert_eq(falhas.size(), 0, _relato(falhas))
+
+func test_dialogue_modal_contrast():
+	var s := _mount(DialogueModalScene)
+	s.setup([{ "quem": "Helena", "texto": "Pai? Como você chegou até aqui sozinho?" }])
+	await wait_frames(2)
+	var falhas := _sweep(s)
 	assert_eq(falhas.size(), 0, _relato(falhas))
 
 func test_pause_modal_contrast():

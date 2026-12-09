@@ -120,17 +120,15 @@ _make("arcade_s1_twinkle", "A Janela e as Estrelas da Noite", Vector2i(10, 10),
     ]
 
 # Quarto de dormir no escuro (Lullaby): obstáculos em volta do caminho seguro.
+# Nas cenas da campanha só há parede onde ela não fica na frente de onde Arthur anda: as
+# outras casas quem fecha é o corredor, com objeto baixo. Nos mapas do bairro não há
+# parede interna nenhuma, que apareceria como um bloco liso no meio dos objetos.
 func _quarto_lullaby_walls() -> Array[Vector2i]:
     return [
         Vector2i(1, 2), Vector2i(1, 3), Vector2i(1, 4),
-        Vector2i(2, 3), Vector2i(2, 4),
-        Vector2i(5, 4), Vector2i(5, 5),
+        Vector2i(2, 4),
         Vector2i(2, 5), Vector2i(2, 6),
-        Vector2i(3, 5),
-        Vector2i(4, 3),
         Vector2i(2, 7), Vector2i(3, 7),
-        Vector2i(6, 6), Vector2i(6, 7),
-        Vector2i(5, 8),
         Vector2i(3, 8),
     ]
 
@@ -160,39 +158,17 @@ func _sala_walls() -> Array[Vector2i]:
         Vector2i(1,4),
     ]
 
-# Jardim do Portão: canteiros de flores e arbustos nas laterais
+# Jardim do Portão: canteiros e frades, postos pelo corredor.
 func _jardim_portao_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 6), Vector2i(2, 6),
-        Vector2i(4, 7),
-        Vector2i(5, 3), Vector2i(6, 3),
-        Vector2i(7, 5),
-        Vector2i(8, 4), Vector2i(8, 5),
-    ]
+    return []
 
-# Calçada da Padaria: meio-fio, poste e mesinhas externas
+# Calçada da Padaria: caixotes, sacos e barris, postos pelo corredor.
 func _padaria_calcada_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 5), Vector2i(1, 6),
-        Vector2i(2, 5),
-        Vector2i(4, 7),
-        Vector2i(5, 6),
-        Vector2i(6, 4),
-        Vector2i(7, 4),
-        Vector2i(8, 3),
-    ]
+    return []
 
-# Praça do Chafariz: canteiros de flores e bancos ao redor
+# Praça do Chafariz: canteiros, frades e lixeiras, postos pelo corredor.
 func _praca_chafariz_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(2, 7),
-        Vector2i(3, 6),
-        Vector2i(4, 5),
-        Vector2i(5, 8), Vector2i(6, 8),
-        Vector2i(8, 6),
-        Vector2i(9, 5),
-        Vector2i(10, 4),
-    ]
+    return []
 
 # Largo da Matriz: pilastras e balustradas da escadaria
 func _largo_matriz_walls() -> Array[Vector2i]:
@@ -517,13 +493,10 @@ func _estacao_plataforma_walls() -> Array[Vector2i]:
         Vector2i(4, 3), Vector2i(3, 4),
     ]
 
-# 3.3 Estúdio do Conservatório: piano de cauda, estantes e armários
+# 2.2 Estúdio do Conservatório: a poltrona; o resto quem põe é o corredor.
 func _estudio_conservatorio_walls() -> Array[Vector2i]:
     return [
-        Vector2i(2, 8), Vector2i(3, 8), Vector2i(3, 10),
-        Vector2i(5, 7), Vector2i(5, 8),
-        Vector2i(6, 4), Vector2i(7, 5),
-        Vector2i(8, 2), Vector2i(9, 3),
+        Vector2i(5, 7),  # poltrona
     ]
 
 # 3.4 Palco do Grande Teatro: ribalta do proscênio e pedestais dos sinos
