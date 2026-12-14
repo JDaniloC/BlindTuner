@@ -151,6 +151,14 @@ func test_focus_ring_has_two_contrasting_layers():
 		assert_gte(ColorDistance.contrast_ratio(camadas[0].color, camadas[1].color), 7.0,
 			"%s: as duas cores do anel precisam contrastar entre si" % tipo)
 
+## A Pausa é redonda: o anel de foco dela acompanha o círculo, de dia e de noite.
+func test_the_focus_ring_of_the_round_pause_button_is_round():
+	for tipo in ["BotaoPausa", "BotaoPausaNoturno"]:
+		var anel := t.get_stylebox("focus", tipo)
+		assert_eq(anel.get("radius"), _flat("normal", tipo).corner_radius_top_left, tipo)
+		assert_eq(anel.get("radius"), 48, tipo)
+		assert_eq(anel.get("corner_detail"), 16, tipo)
+
 func test_panels_are_paper_boxes():
 	for tipo in PAINEIS:
 		var sb := _flat("panel", tipo)

@@ -209,6 +209,10 @@ func _pause_button(type: String, p: Dictionary, glyph: Color) -> void:
 		sb.content_margin_top += 10
 		sb.content_margin_bottom -= 10
 		sb.corner_detail = 16
+	var ring := FocusRing.new()
+	ring.radius = 48
+	ring.corner_detail = 16
+	_theme.set_stylebox("focus", type, ring)
 	_theme.set_color("glyph_color", type, glyph)
 
 # --- Texto -------------------------------------------------------------------
