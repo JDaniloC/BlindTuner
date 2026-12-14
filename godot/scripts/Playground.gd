@@ -19,6 +19,7 @@ const SinglePathScript := preload("res://scripts/SinglePath.gd")
 const CorridorSceneryScript := preload("res://scripts/CorridorScenery.gd")
 const CorridorLightScript := preload("res://scripts/CorridorLight.gd")
 const CameraFramingScript := preload("res://scripts/CameraFraming.gd")
+const HudLayoutScript := preload("res://scripts/HudLayout.gd")
 const SceneryLookScript := preload("res://scripts/SceneryLook.gd")
 const BackWallScript := preload("res://scripts/BackWall.gd")
 const BaseMobScript := preload("res://scripts/mobs/BaseMob.gd")
@@ -126,14 +127,8 @@ const FLASH_DURATION := 0.18
 # A nota dura NOTE_DURATION_SEC=0.6s; 0.5s deixa o pitch ser percebido antes do "erro".
 const COLLISION_SFX_DELAY := 0.5
 
-## Deslocamento vertical da câmera para centralizar a visão do personagem na janela
-## útil da sala isométrica (entre a barra superior Y=252 e os controles da base Y=889).
-## Em zoom 1.6x, 42px no mundo correspondem a ~67px na tela (640 - 67 = 573px,
-## o centro exato da janela desobstruída).
-## Faixas da tela tomadas pela interface (px no tamanho de projeto): o HUD com a pista
-## em cima, os controles embaixo. A sala é enquadrada no que sobra.
-const WINDOW_TOP := 230.0
-const WINDOW_BOTTOM := 370.0
+## Os retângulos das peças do HUD e do tabuleiro (ver HudLayout), na tela de agora.
+var _layout: Dictionary = {}
 
 var _wall_tiles: Dictionary = {}
 var _hazard_tiles: Dictionary = {}  # bueiros: não se pisa, salta-se por cima
@@ -164,7 +159,10 @@ func _ready() -> void:
 	_character.blocked_tiles = _wall_tiles
 	_character.hazard_tiles = _hazard_tiles
 	_character.position = _character.grid_to_world(first_map.start_grid)
+	_build_clock_label()
+	_apply_layout()
 	_camera.position = _camera_target()
+	get_viewport().size_changed.connect(_on_screen_resized)
 	_character.blocked.connect(_on_character_blocked)
 	_character.moved.connect(_on_character_moved)
 	_character.trip_state_changed.connect(_on_character_trip_state_changed)
@@ -189,7 +187,6 @@ func _ready() -> void:
 	_conductor.phase_changed.connect(_on_phase_changed)
 	_conductor.sequence_complete.connect(_on_sequence_complete)
 	_conductor.time_expired.connect(_on_time_expired)
-	_build_clock_label()
 	_hud.start_requested.connect(_on_start_requested)
 	_hud.restart_requested.connect(_on_restart_requested)
 	_hud.color_settings_requested.connect(_on_color_settings_requested)
@@ -329,6 +326,7 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 		_character_portrait.reset()
 	_note_panel.clear_guide()
 	_conductor.load_preset(preset)
+	_apply_layout()  # com ou sem relógio o tabuleiro começa em alturas diferentes
 	# A fase diz o instrumento; as sequências da Prática Livre não dizem: piano.
 	var instrument = preset.get("instrument")
 	AudioManager.set_instrument(instrument if instrument != null else "piano")
@@ -393,9 +391,6 @@ func _apply_level_visual_cues(preset: Resource) -> void:
 
 func _build_clock_label() -> void:
 	_clock_label = Label.new()
-	_clock_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_clock_label.offset_top = 310
-	_clock_label.offset_bottom = 390
 	_clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_clock_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_clock_label.add_theme_font_size_override("font_size", 56)
@@ -413,6 +408,10 @@ func _update_clock_label() -> void:
 	_clock_label.visible = _conductor.time_limit_sec() > 0.0
 	if not _clock_label.visible:
 		return
+	# Enquanto a barra antiga existe, a faixa da nota e o retrato descem mais que o alto do
+	# tabuleiro: o relógio não fica atrás deles. Sai junto com a barra.
+	_clock_label.position.y = maxf(_layout.clock.position.y, maxf(
+		_note_panel.get_global_rect().end.y, _character_portrait.get_global_rect().end.y))
 	var seconds := ceili(_conductor.time_left_sec)
 	_clock_label.text = "O trem partiu" if seconds <= 0 else "%d:%02d" % [seconds / 60, seconds % 60]
 
@@ -479,6 +478,43 @@ func _apply_input_mode() -> void:
 		# o tom contínuo tocando pra sempre. stop_continuous_pitch() já é no-op
 		# seguro se nada estiver tocando.
 		AudioManager.stop_continuous_pitch()
+	_apply_layout()
+
+## A faixa livre da tela, em que a sala é enquadrada. Os cenários se guiam por ela.
+func board_rect() -> Rect2:
+	return _layout.board
+
+## Escreve em cada controle o retângulo exato do HudLayout.
+func _apply_layout() -> void:
+	var insets := _safe_insets()
+	_layout = HudLayoutScript.compute(get_viewport_rect().size, insets.x, insets.y,
+		InputModeSettings.mode, _conductor.time_limit_sec() > 0.0, LevelManager.is_sandbox)
+	_place(_joystick, _layout.wheel)
+	_place(_special_actions, _layout.actions)
+	_place(_piano_input, _layout.piano)
+	_place(_pitch_scroll_input, _layout.pitch)
+	_place(_clock_label, _layout.clock)
+	_update_clock_label()
+
+## O que o aparelho reserva em cima (x) e embaixo (y). Só no celular: no computador a área
+## segura é a do monitor, e não a da janela do jogo.
+func _safe_insets() -> Vector2:
+	if not OS.has_feature("mobile"):
+		return Vector2.ZERO
+	return HudLayoutScript.insets_from(DisplayServer.get_display_safe_area(),
+		DisplayServer.window_get_size(), get_viewport_rect().size)
+
+## Posição e tamanho escritos por inteiro: em filho direto do CanvasLayer o
+## custom_minimum_size não garante que a área de toque cubra o desenho.
+func _place(control: Control, rect: Rect2) -> void:
+	control.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	control.position = rect.position
+	control.size = rect.size
+
+## A tela mudou de tamanho: refaz o layout e leva a câmera direto, sem deslizar.
+func _on_screen_resized() -> void:
+	_apply_layout()
+	_camera.position = _camera_target()
 
 func _on_preview_note(note_key: String, _index: int) -> void:
 	# PREVIEW: só ouvir, personagem não se move.
@@ -1046,13 +1082,13 @@ func _room_rect() -> Rect2:
 	var right: float = _character.grid_to_world(Vector2i(last.x, 0)).x + half.x
 	return Rect2(left, top, right - left, bottom - top)
 
+## A sala é enquadrada no tabuleiro, que não fica no meio da tela: a câmera se desloca o
+## mesmo tanto para o lado contrário.
 func _camera_target() -> Vector2:
 	var zoom := _camera.zoom
-	var screen := get_viewport_rect().size
-	var window := Vector2(screen.x, screen.y - WINDOW_TOP - WINDOW_BOTTOM)
-	var focus := CameraFramingScript.target(_character.position, _room_rect(), window / zoom)
-	# A janela livre fica acima do meio da tela: a câmera olha um pouco abaixo do foco.
-	return focus + Vector2(0.0, (WINDOW_BOTTOM - WINDOW_TOP) * 0.5 / zoom.y)
+	var board := board_rect()
+	var focus := CameraFramingScript.target(_character.position, _room_rect(), board.size / zoom)
+	return focus + (get_viewport_rect().size * 0.5 - board.get_center()) / zoom
 
 ## Acende o caminho e escurece o resto do piso.
 func _light_the_path(path: Array, chapter) -> void:

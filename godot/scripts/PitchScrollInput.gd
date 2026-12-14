@@ -24,12 +24,12 @@ const ColorDistance := preload("res://scripts/ColorDistance.gd")
 # percorre. Ampliar a altura sem ampliar a seção deixaria um espeto fino de
 # 780px, difícil de acertar justamente pro público de baixa visão.
 #
-# AO MUDAR ESTE VALOR, mude junto os offsets do nó PitchScrollInput em
-# Playground.tscn. O custom_minimum_size abaixo PERDE para eles quando o
-# Control é filho do CanvasLayer (medido: minsize (150,780) e size (110,400) ao
-# mesmo tempo). Como _gui_input só recebe evento dentro do rect do nó, o excesso
-# de braço vira zona morta e as notas graves ficam inalcançáveis -- sem erro e
-# sem warning. test_playground_input_layout.gd vigia isso na cena de verdade.
+# Na cena de jogo o tamanho do nó vem deste valor pelo HudLayout, que o Playground
+# escreve em offsets. O custom_minimum_size abaixo não bastaria: ele PERDE para os
+# offsets quando o Control é filho do CanvasLayer (medido: minsize (150,780) e size
+# (110,400) ao mesmo tempo). Como _gui_input só recebe evento dentro do rect do nó,
+# o excesso de braço viraria zona morta e as notas graves ficariam inalcançáveis --
+# sem erro e sem warning. test_playground_input_layout.gd vigia isso na cena.
 const BOARD_SIZE := Vector2(150, 780)
 const BOARD_MARGIN := Vector2(10, 10)
 const HEAD_SIZE := Vector2(79, 106)         # cravelhal no topo

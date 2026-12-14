@@ -51,45 +51,29 @@ offset_right = -16.0
 offset_bottom = 216.0
 
 [node name="DirectionJoystick" parent="UI" instance=ExtResource("3")]
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 0.0
-anchor_bottom = 1.0
-offset_left = 32.0
-offset_top = -390.5
-offset_right = 385.0
-offset_bottom = -37.5
+offset_left = 16.0
+offset_top = 919.0
+offset_right = 369.0
+offset_bottom = 1272.0
 
 [node name="PianoInput" parent="UI" instance=ExtResource("93")]
 visible = false
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 32.0
-offset_top = -300.0
-offset_right = -32.0
-offset_bottom = -20.0
+offset_left = 24.0
+offset_top = 952.0
+offset_right = 696.0
+offset_bottom = 1232.0
 
 [node name="PitchScrollInput" parent="UI" instance=ExtResource("95")]
 visible = false
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -166.0
-offset_top = -390.0
-offset_right = -16.0
-offset_bottom = 390.0
+offset_left = 554.0
+offset_top = 332.0
+offset_right = 704.0
+offset_bottom = 1112.0
 
 [node name="GameHUD" parent="UI" instance=ExtResource("91")]
 
 [node name="SpecialActionPanel" parent="UI" instance=ExtResource("92")]
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -272.0
-offset_top = -334.0
-offset_right = -32.0
-offset_bottom = -94.0
+offset_left = 448.0
+offset_top = 852.0
+offset_right = 704.0
+offset_bottom = 1120.0

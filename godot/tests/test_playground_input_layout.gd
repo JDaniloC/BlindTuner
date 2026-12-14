@@ -14,8 +14,23 @@ extends GutTest
 ## deixaria passar exatamente o transbordo do braço do Scroll, que era 30px.
 
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
+const HudLayout := preload("res://scripts/HudLayout.gd")
+## O tamanho de projeto e uma tela alta.
+const SIZES := [Vector2i(720, 1280), Vector2i(720, 1600)]
 
 var _screen: SubViewport
+var _level_before = null
+var _sandbox_before := true
+
+func before_each():
+	_level_before = LevelManager.current_level
+	_sandbox_before = LevelManager.is_sandbox
+
+func after_each():
+	LevelManager.current_level = _level_before
+	LevelManager.is_sandbox = _sandbox_before
+	CueSettings.set_level(0)
+	InputModeSettings.set_mode(InputModeSettings.Mode.JOYSTICK)
 
 func _design_size() -> Vector2i:
 	# Tipagem explícita: get_setting devolve Variant e ":=" não infere daí.
@@ -23,13 +38,26 @@ func _design_size() -> Vector2i:
 	var h: int = ProjectSettings.get_setting("display/window/size/viewport_height")
 	return Vector2i(w, h)
 
-func _playground_at_design_size() -> Node:
+func _playground_at(size: Vector2i) -> Node:
 	_screen = SubViewport.new()
-	_screen.size = _design_size()
+	_screen.size = size
 	add_child_autofree(_screen)
 	var p = PlaygroundScene.instantiate()
 	_screen.add_child(p)
 	return p
+
+func _playground_at_design_size() -> Node:
+	return _playground_at(_design_size())
+
+## A cena da campanha como o jogador a recebe, sem a faixa de escolhas da Prática.
+func _campaign_at(size: Vector2i, level_id: String) -> Node:
+	LevelManager.is_sandbox = false
+	LevelManager.select_level(level_id)
+	return _playground_at(size)
+
+func _expected(size: Vector2i, timed := false) -> Dictionary:
+	return HudLayout.compute(Vector2(size), 0.0, 0.0, InputModeSettings.mode,
+		timed, LevelManager.is_sandbox)
 
 func _assert_on_screen(rect: Rect2, what: String) -> void:
 	var screen := _screen.get_visible_rect()
@@ -106,23 +134,15 @@ func test_joystick_drawn_reach_is_fully_on_screen():
 	assert_true(j.get_global_rect().encloses(Rect2(centro - Vector2.ONE * alcance, Vector2.ONE * alcance * 2.0)),
 		"a área de toque do joystick precisa cobrir o desenho inteiro")
 
-func test_joystick_and_actions_sit_on_the_same_line():
-	# Relato do usuário: "a posição do joystick e dessas ações devem ficar uma ao
-	# lado da outra, um está acima do outro". Os dois já dividiam a faixa de baixo
-	# e nenhum teste reprovou -- "na tela" e "sem sobrepor" não dizem nada sobre
-	# altura relativa, então o desalinhamento crescia calado.
-	#
-	# Compara o centro do DESENHO do joystick, não o da caixa: a caixa tem 35px de
-	# folga de toque em volta do disco, e foi justamente essa folga que fez o
-	# joystick parecer mais alto que as placas mesmo com as duas caixas
-	# encostadas na mesma margem de baixo.
+## Regra do layout "ler em cima, tocar embaixo": a coluna da direita empilha as ações sobre
+## o Ouvir. Substitui a antiga, de centrar ações e roda na mesma linha.
+func test_actions_sit_in_the_right_column_above_the_listen_button():
 	var p = _playground_at_design_size()
 	await wait_frames(2)
-	var j: Control = p.get_node("UI/DirectionJoystick")
-	var disco := j.get_global_rect().get_center().y
-	var placas := (p.get_node("UI/SpecialActionPanel") as Control).get_global_rect().get_center().y
-	assert_almost_eq(disco, placas, 2.0,
-		"o joystick está centrado em y=%.1f e as placas em y=%.1f" % [disco, placas])
+	var actions := (p.get_node("UI/SpecialActionPanel") as Control).get_global_rect()
+	var listen: Rect2 = _expected(_design_size()).replay
+	assert_eq(actions.end.x, listen.end.x, "as ações encostam na mesma margem do Ouvir")
+	assert_lte(actions.end.y, listen.position.y, "as ações ficam acima do Ouvir")
 
 func test_joystick_does_not_overlap_the_note_panel_or_the_actions():
 	# O joystick cresceu na direção do painel de ações (mesma faixa de baixo) e
@@ -158,3 +178,62 @@ func test_joystick_is_on_the_left_and_actions_are_on_the_right():
 	assert_lt(j_rect.get_center().x, 360.0, "o joystick deve ficar no quadrante esquerdo")
 	assert_gt(a_rect.get_center().x, 360.0, "o painel de ações deve ficar no quadrante direito")
 
+
+# --- O Playground escreve os retângulos do HudLayout ---------------------------
+
+func _assert_controls_match(p: Node, layout: Dictionary, what: String) -> void:
+	for pair in [["UI/DirectionJoystick", "wheel"], ["UI/SpecialActionPanel", "actions"],
+			["UI/PianoInput", "piano"], ["UI/PitchScrollInput", "pitch"]]:
+		var control: Control = p.get_node(pair[0])
+		assert_eq(control.get_global_rect(), layout[pair[1]], "%s: %s" % [what, pair[0]])
+
+func test_every_control_gets_the_exact_rect_of_the_layout():
+	for size in SIZES:
+		var p = _playground_at(size)
+		await wait_frames(2)
+		_assert_controls_match(p, _expected(size), str(size))
+
+func test_resizing_the_screen_lays_it_out_again_without_gliding():
+	var p = _playground_at(SIZES[0])
+	await wait_frames(2)
+	_screen.size = SIZES[1]
+	# Sem esperar quadro: a câmera vai direto ao lugar novo.
+	assert_eq(p._camera.position, p._camera_target())
+	_assert_controls_match(p, _expected(SIZES[1]), "depois de crescer")
+	assert_eq(p.board_rect(), _expected(SIZES[1]).board)
+
+func test_arthur_is_on_the_board_in_every_input_mode():
+	for size in SIZES:
+		var p = _playground_at(size)
+		for mode in InputModeSettings.Mode.values():
+			p._begin_preset("ch1_tempo_partitura", 0, mode, false)
+			await wait_frames(2)
+			var board: Rect2 = p.board_rect()
+			assert_eq(board, _expected(size).board, "%s modo %d" % [size, mode])
+			var at: Vector2 = p._character.get_global_transform_with_canvas().origin
+			assert_true(board.has_point(at), "%s modo %d: Arthur em %s fora de %s" % [size, mode, at, board])
+			if mode == InputModeSettings.Mode.PITCH_SCROLL:
+				assert_lt(at.x, 538.0, "%s: Arthur atrás do braço" % size)
+
+func test_the_board_makes_room_for_the_clock_only_in_timed_scenes():
+	var p = _campaign_at(SIZES[0], "ch1_tempo_partitura")
+	assert_eq(p.board_rect(), _expected(SIZES[0]).board, "sem relógio")
+	p._begin_preset("ch3_saguao_embarque", 3)
+	assert_eq(p.board_rect(), _expected(SIZES[0], true).board, "com relógio")
+	p._begin_preset("ch1_tempo_partitura", 0)
+	assert_eq(p.board_rect(), _expected(SIZES[0]).board, "de volta")
+
+func test_the_act_three_clock_stays_clear_of_the_top():
+	for size in SIZES:
+		var p = _campaign_at(size, "ch3_saguao_embarque")
+		# wait_frames conta quadros de física; o relógio só se atualiza no de processo.
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_true(p._clock_label.visible, "pré-condição: relógio na tela")
+		var clock: Rect2 = p._clock_label.get_global_rect()
+		var board: Rect2 = p.board_rect()
+		assert_gte(clock.position.y, board.position.y, "%s: acima do tabuleiro" % size)
+		assert_lt(clock.end.y, board.get_center().y, "%s: no alto dele" % size)
+		assert_eq(clock.size.x, float(size.x), "%s: na largura toda" % size)
+		for other: Control in [p._hud._top_panel, p.get_node("UI/NotePanel"), p.get_node("UI/CharacterPortrait")]:
+			assert_false(clock.intersects(other.get_global_rect()), "%s: cruza %s" % [size, other.name])
