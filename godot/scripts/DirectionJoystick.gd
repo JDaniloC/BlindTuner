@@ -253,13 +253,17 @@ func _build_slice_dividers() -> void:
 	_drag_line.visible = false
 	_slices_root.add_child(_drag_line)
 
-## Traço circular fechado, centrado na origem.
-func _circle(radius: float, width: float) -> Line2D:
+## Pontos de um círculo centrado na origem.
+func _circle_points(radius: float) -> PackedVector2Array:
 	var points := PackedVector2Array()
 	for v in range(TURN_SEGMENTS):
 		points.append(Vector2.from_angle(TAU * v / TURN_SEGMENTS) * radius)
+	return points
+
+## Traço circular fechado.
+func _circle(radius: float, width: float) -> Line2D:
 	var line := Line2D.new()
-	line.points = points
+	line.points = _circle_points(radius)
 	line.closed = true
 	line.width = width
 	line.antialiased = true
@@ -442,9 +446,8 @@ func _build_slice_polygon(slice_index: int) -> PackedVector2Array:
 
 ## O pegador é o miolo da roda: disco com borda de 3 e o ícone do momento.
 func _build_thumb() -> void:
-	var border := _circle(THUMB_RADIUS - 1.5, 3.0)
-	_thumb.polygon = _circle(THUMB_RADIUS - 1.0, 1.0).points
-	_hub_border = border
+	_thumb.polygon = _circle_points(THUMB_RADIUS - 1.0)
+	_hub_border = _circle(THUMB_RADIUS - 1.5, 3.0)
 	_thumb.add_child(_hub_border)
 
 	_hub_icon = load("res://scripts/ActionIcon.gd").new()

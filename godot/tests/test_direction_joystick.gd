@@ -503,6 +503,14 @@ func test_nothing_drawn_leaves_the_box():
 						"%s sai da caixa (fase %d, %d graus)" % [node.name, phase, degrees])
 	assert_gt(medidos, 1000, "a varredura precisa ter olhado os traços")
 
+## Nó criado só para calcular pontos e nunca pendurado na árvore fica vivo para sempre.
+func test_building_the_wheel_leaves_no_loose_node_behind():
+	var before := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	var j = JoystickScene.instantiate()
+	add_child(j)
+	j.free()
+	assert_eq(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), before)
+
 func test_the_hub_shows_the_moment_with_an_icon():
 	var j = _make_joystick()
 	if not j.has_method("set_turn"):
