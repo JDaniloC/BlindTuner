@@ -6,7 +6,7 @@ extends Node
 const UI_BUS_NAME := "UI"
 const MIX_RATE := 44100.0
 
-var tts_enabled := true
+var tts_enabled := false
 var _voice := ""
 var _ui_player: AudioStreamPlayer
 var _earcon_cache: Dictionary = {}
@@ -19,12 +19,12 @@ func _ready() -> void:
 	_ui_player.bus = UI_BUS_NAME
 	add_child(_ui_player)
 	_init_tts()
-	# Ligada de fábrica; quem a desligou tem isso no save.
-	tts_enabled = SaveManager.get_preference("talkback_enabled", true)
+	# Desligada de fábrica: só fala para quem a ligou.
+	tts_enabled = SaveManager.get_preference("narrator_enabled", false)
 
 func set_tts_enabled(enabled: bool) -> void:
 	tts_enabled = enabled
-	SaveManager.set_preference("talkback_enabled", enabled)
+	SaveManager.set_preference("narrator_enabled", enabled)
 	if not enabled:
 		stop_speech()
 	else:
