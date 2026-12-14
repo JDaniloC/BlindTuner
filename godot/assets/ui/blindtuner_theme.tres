@@ -205,7 +205,7 @@ shadow_size = 1
 shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_as3fp"]
-content_margin_left = 124.0
+content_margin_left = 74.0
 content_margin_top = 28.0
 content_margin_right = 24.0
 content_margin_bottom = 20.0
@@ -289,7 +289,7 @@ shadow_size = 1
 shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xc7q5"]
-content_margin_left = 124.0
+content_margin_left = 74.0
 content_margin_top = 28.0
 content_margin_right = 24.0
 content_margin_bottom = 20.0
@@ -445,9 +445,9 @@ shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v26og"]
 content_margin_left = 3.0
-content_margin_top = 54.0
+content_margin_top = 44.0
 content_margin_right = 3.0
-content_margin_bottom = 6.0
+content_margin_bottom = 16.0
 bg_color = Color(0.9019608, 0.85882354, 0.78431374, 1)
 border_width_left = 3
 border_width_top = 3
@@ -530,9 +530,9 @@ shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dv3t7"]
 content_margin_left = 3.0
-content_margin_top = 54.0
+content_margin_top = 44.0
 content_margin_right = 3.0
-content_margin_bottom = 6.0
+content_margin_bottom = 16.0
 bg_color = Color(0.22745098, 0.1764706, 0.13725491, 1)
 border_width_left = 3
 border_width_top = 3

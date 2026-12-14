@@ -151,6 +151,18 @@ func test_focus_ring_has_two_contrasting_layers():
 		assert_gte(ColorDistance.contrast_ratio(camadas[0].color, camadas[1].color), 7.0,
 			"%s: as duas cores do anel precisam contrastar entre si" % tipo)
 
+## As margens próprias do Ouvir e da Pausa valem uma vez só: apertar desce as palavras
+## 4 px, sem empurrá-las para o lado.
+func test_pressing_the_listen_and_pause_buttons_only_sinks_the_words():
+	for tipo in ["BotaoOuvir", "BotaoOuvirNoturno", "BotaoPausa", "BotaoPausaNoturno"]:
+		var solto := _flat("normal", tipo)
+		for estado in ["pressed", "hover_pressed"]:
+			var apertado := _flat(estado, tipo)
+			var onde := "%s/%s" % [tipo, estado]
+			assert_eq(apertado.content_margin_left, solto.content_margin_left, onde)
+			assert_eq(apertado.content_margin_top - solto.content_margin_top, 4.0, onde)
+			assert_eq(apertado.get_minimum_size(), solto.get_minimum_size(), onde)
+
 ## A Pausa é redonda: o anel de foco dela acompanha o círculo, de dia e de noite.
 func test_the_focus_ring_of_the_round_pause_button_is_round():
 	for tipo in ["BotaoPausa", "BotaoPausaNoturno"]:

@@ -102,6 +102,10 @@ func _paper(extra: Dictionary = {}) -> Dictionary:
 	p.merge(extra, true)
 	return p
 
+## Os estados com caixa própria: "hover_pressed" é a mesma caixa de "pressed", e quem
+## ajusta margens nos dois somaria duas vezes.
+const OWN_BOXES := ["normal", "hover", "pressed", "disabled"]
+
 func _button(type: String, p: Dictionary) -> void:
 	if type != p.base and type != "OptionButton":
 		_theme.set_type_variation(type, p.base)
@@ -190,7 +194,7 @@ func _build_buttons() -> void:
 func _listen_button(type: String, p: Dictionary) -> void:
 	p.merge({"radius": LISTEN_RADIUS, "pad": PAD_OUVIR}, true)
 	_button(type, p)
-	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+	for state in OWN_BOXES:
 		var sb: StyleBoxFlat = _theme.get_stylebox(state, type)
 		sb.content_margin_left += LISTEN_GLYPH_ROOM
 		sb.corner_detail = 12
@@ -204,7 +208,7 @@ func _listen_button(type: String, p: Dictionary) -> void:
 func _pause_button(type: String, p: Dictionary, glyph: Color) -> void:
 	p.merge({"radius": 48, "size": 26, "pad": Vector2(OUTLINE, 30)}, true)
 	_button(type, p)
-	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+	for state in OWN_BOXES:
 		var sb: StyleBoxFlat = _theme.get_stylebox(state, type)
 		sb.content_margin_top += 10
 		sb.content_margin_bottom -= 10
