@@ -1,9 +1,8 @@
 extends Node2D
 class_name GoalAudioBeacon
 ## Farol sonoro espacial 2D do objetivo da fase.
-## Emite pulsos sonoros posicionados no goal_grid e renderiza um halo luminoso 2D
-## isométrico com anéis harmônicos e partículas 2D em cada pulso,
-## permitindo ao jogador orientar-se auditiva e visualmente.
+## Um halo luminoso 2D isométrico pulsa em silêncio sobre o goal_grid. O som segue a
+## regra dos bichos: uma vez quando Arthur chega perto, ou quando o jogador pede para ouvir.
 
 signal pulsed
 
@@ -13,6 +12,10 @@ signal pulsed
 @export var max_distance: float = 800.0
 @export var attenuation: float = 1.6
 @export var visual_enabled: bool = true
+
+var goal_grid := Vector2i.ZERO
+var muted := false     # a melodia está tocando: ninguém fala por cima
+var _greeted := false  # já se fez ouvir nesta visita
 
 var _player: AudioStreamPlayer2D
 var _timer: Timer
@@ -39,7 +42,7 @@ func _setup_nodes() -> void:
 		_timer = Timer.new()
 		_timer.wait_time = pulse_interval
 		_timer.one_shot = false
-		_timer.timeout.connect(pulse_now)
+		_timer.timeout.connect(_spawn_visual_pulse)
 		add_child(_timer)
 
 ## Configura o tipo de som e o intervalo de pulso do farol.
@@ -52,15 +55,25 @@ func setup(sound_type: String, interval: float = 2.5) -> void:
 		_player.stream = AudioManager.get_beacon_stream(beacon_type)
 	queue_redraw()
 
-## Inicia a emissão periódica de pulsos sonoros.
+## Liga o halo, sem som, e deixa a chegada de Arthur armada de novo.
 func start() -> void:
 	is_active = true
+	_greeted = false
 	_setup_nodes()
 	_player.stream = AudioManager.get_beacon_stream(beacon_type)
 	if _timer.is_stopped():
 		_timer.start()
-	# Dispara o primeiro pulso imediatamente para orientar o jogador desde o início
-	pulse_now()
+	_spawn_visual_pulse()
+
+## A mesma regra dos bichos (BaseMob): soa uma vez quando Arthur chega perto e só volta
+## a soar depois de ele se afastar de verdade (mais de uma casa além).
+func on_player_moved(player_grid: Vector2i) -> void:
+	var dist := maxi(absi(player_grid.x - goal_grid.x), absi(player_grid.y - goal_grid.y))
+	if dist > BaseMob.NEAR_TILES + 1:
+		_greeted = false
+	elif dist <= BaseMob.NEAR_TILES and is_active and not _greeted and not muted:
+		_greeted = true
+		pulse_now()
 
 ## Interrompe a emissão do farol sonoro.
 func stop() -> void:
