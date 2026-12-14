@@ -19,7 +19,7 @@ const ACTION_WORDS := {"interagir": "Usar", "pegar": "Pegar", "correr": "Correr"
 const BUTTON_SIZE := Vector2(HudLayout.ACTION_SIDE, HudLayout.ACTION_SIDE)
 ## Aro com o interruptor de pistas desligado (#8C8C94). Espelha DirectionJoystick.NEUTRAL_SLICE.
 const NEUTRAL_BUTTON := Color(0.55, 0.55, 0.58)
-## Quanto o aro clareia com a ação armada, e o halo âmbar em volta dele.
+## Quanto o aro clareia com a ação armada, e a largura do anel âmbar em volta dele.
 const ARMED_WHITEN := 0.55
 const HALO_PX := 8
 ## Retângulos dentro do botão. A palavra fica na corda larga o bastante para "Correr".
@@ -44,6 +44,7 @@ var _buttons: Array[Button] = []
 var _button_notes: Array[String] = []
 # Paralelos a _buttons. A face (miolo e adesivo) é o que desce no toque.
 var _faces: Array[Control] = []
+var _halos: Array[Panel] = []
 var _cores: Array[Panel] = []
 var _icons: Array[Control] = []
 var _labels: Array[Label] = []
@@ -84,6 +85,14 @@ func _build_button(note_key: String, corner: Vector2) -> void:
 	btn.draw.connect(_sync_press.bind(index))
 	add_child(btn)
 
+	var halo := _passive(Panel.new(), btn, Rect2(Vector2.ZERO, BUTTON_SIZE).grow(HALO_PX)) as Panel
+	# Atrás do botão: o aro e o anel de foco continuam por cima.
+	halo.show_behind_parent = true
+	var ring := _flat(HudPalette.AMBER, HudPalette.AMBER, HALO_PX, int(BUTTON_SIZE.x * 0.5) + HALO_PX)
+	ring.draw_center = false
+	halo.add_theme_stylebox_override("panel", ring)
+	halo.visible = false
+
 	var face := _passive(Control.new(), btn, Rect2(Vector2.ZERO, BUTTON_SIZE)) as Control
 	var core := _passive(Panel.new(), face, CORE_RECT) as Panel
 	var icon := ActionIconScript.new()
@@ -105,6 +114,7 @@ func _build_button(note_key: String, corner: Vector2) -> void:
 	_buttons.append(btn)
 	_button_notes.append(note_key)
 	_faces.append(face)
+	_halos.append(halo)
 	_cores.append(core)
 	_icons.append(icon)
 	_labels.append(word)
@@ -135,13 +145,11 @@ func _flat(bg: Color, border: Color, width: int, radius: int) -> StyleBoxFlat:
 	box.corner_detail = 16
 	return box
 
-## O aro. De dia tem sombra; armado, o halo; apertado, desce sem mudar a área de toque.
+## O aro. De dia tem sombra, menos armado (ela morderia o anel âmbar); apertado, desce sem
+## mudar a área de toque.
 func _ring_box(color: Color, armed: bool, pressed: bool) -> StyleBoxFlat:
 	var box := _flat(color, HudPalette.PAPER if _night else HudPalette.INK, 3, int(BUTTON_SIZE.x * 0.5))
-	if armed:
-		box.shadow_color = HudPalette.AMBER
-		box.shadow_size = HALO_PX
-	elif not _night and not pressed:
+	if not armed and not _night and not pressed:
 		box.shadow_color = Color(HudPalette.INK, 0.4)
 		box.shadow_size = 1
 		box.shadow_offset = Vector2(0, PRESS_SINK)
@@ -239,14 +247,16 @@ func _apply_cue() -> void:
 		_labels[i].text = ACTION_WORDS[NoteMapping.action_id_for(note_key)] if show_words else ""
 		_labels[i].visible = show_words
 		_labels[i].add_theme_color_override("font_color", ink)
+		_halos[i].visible = _armed[i]
 		_stickers[i].visible = show_names
 		_sticker_labels[i].text = NoteMapping.label_for(note_key) if show_names else ""
 		_sync_press(i)
 
-## A face acompanha o aro: desce e escurece o miolo enquanto o dedo está em cima.
+## A face e o anel acompanham o aro: descem (e o miolo escurece) enquanto o dedo está em cima.
 func _sync_press(i: int) -> void:
 	var down := _buttons[i].get_draw_mode() in [BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED]
 	_faces[i].position.y = PRESS_SINK if down else 0.0
+	_halos[i].position.y = _faces[i].position.y - HALO_PX
 	var box := _core_down if down else _core_rest
 	if box != null and (not _cores[i].has_theme_stylebox_override("panel")
 			or _cores[i].get_theme_stylebox("panel") != box):

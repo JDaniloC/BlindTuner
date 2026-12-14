@@ -383,17 +383,41 @@ func test_on_armed_state_changed_brightens_pular_button():
 	assert_gt(_bg(p._buttons[3]).get_luminance(), base.get_luminance(), "armed brighten")
 	assert_eq(p._armed, [false, false, false, true])
 
-## Armada: o aro clareia (55% de branco) e ganha um halo âmbar de 8.
-func test_an_armed_ring_whitens_and_gets_an_amber_halo():
+## Armada: o aro clareia (55% de branco) e ganha um anel âmbar chapado de 8 por fora. Uma
+## sombra esmaeceria para fora e quase sumiria no escuro.
+func test_an_armed_ring_whitens_and_gets_a_solid_amber_ring():
 	var p = _make()
+	await wait_frames(1)
 	p.on_armed_state_changed(false, true)
 	assert_eq(_bg(p._buttons[3]), NoteMapping.color_for("B4").lerp(Color.WHITE, 0.55))
+	var halo: Panel = p._halos[3]
+	assert_true(halo.visible)
+	assert_eq(_within(p._buttons[3], halo), Rect2(-8, -8, 136, 136), "8 para fora de cada lado")
+	var ring := halo.get_theme_stylebox("panel") as StyleBoxFlat
+	assert_false(ring.draw_center, "só o anel")
+	assert_eq(ring.border_width_left, 8)
+	assert_eq(ring.border_color, AMBER)
+	assert_eq(ring.corner_radius_top_left, 68, "redondo")
+	assert_eq(ring.shadow_size, 0, "chapado")
+	assert_true(halo.show_behind_parent, "o anel de foco continua por cima")
 	for state in ["normal", "pressed"]:
-		assert_eq(_ring(p._buttons[3], state).shadow_size, 8, state)
-		assert_eq(_ring(p._buttons[3], state).shadow_color, AMBER, state)
-	assert_ne(_ring(p._buttons[2]).shadow_color, AMBER, "só a armada tem halo")
+		assert_ne(_ring(p._buttons[3], state).shadow_color, AMBER, "sem halo de sombra: " + state)
+	assert_false(p._halos[2].visible, "só a armada")
 	p.on_armed_state_changed(false, false)
-	assert_ne(_ring(p._buttons[3]).shadow_color, AMBER, "o halo sai")
+	assert_false(halo.visible, "o anel sai")
+
+func test_the_amber_ring_sinks_with_the_button():
+	var p = _on_screen()
+	await wait_frames(2)
+	p.on_armed_state_changed(true, false)
+	var btn: Button = p._buttons[2]
+	var at: Vector2 = btn.get_global_rect().get_center()
+	_push(p.get_viewport(), at, true)
+	await wait_frames(2)
+	assert_eq(_within(btn, p._halos[2]).position, Vector2(-8, -4), "apertado")
+	_push(p.get_viewport(), at, false)
+	await wait_frames(2)
+	assert_eq(_within(btn, p._halos[2]).position, Vector2(-8, -8), "solto")
 
 func test_disarm_restores_plate_color_to_cue_base():
 	var p = _make()
