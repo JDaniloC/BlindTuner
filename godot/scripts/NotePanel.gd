@@ -342,7 +342,9 @@ func _refresh() -> void:
 	# A linha 2 é de um só: tempo esgotado, erro, ação armada ou as cabeças, nesta ordem.
 	var free := not _title_on and not _time_up
 	var miss := free and _guide_lbl.text != "" and (shows_name or CueSettings.shows_freq())
-	var armed := free and not miss and _armed_action != ""
+	# Fora da vez quem anda é a melodia (os passos armam o personagem): nada a escolher.
+	var can_act := _phase == Conductor.Phase.CALL or _phase == Conductor.Phase.IDLE
+	var armed := free and not miss and can_act and _armed_action != ""
 	var counting := free and not miss and not armed and _total > 0
 	_timeup_lbl.visible = _time_up and not _title_on
 	_error_row.visible = miss

@@ -483,6 +483,22 @@ func test_an_armed_action_takes_line_two():
 	assert_false(p._armed_lbl.is_visible_in_tree())
 	assert_true(p._heads.is_visible_in_tree())
 
+## Fora da vez quem anda é a melodia: não se manda o jogador escolher nada.
+func test_an_armed_action_is_only_written_when_the_player_can_act():
+	var p = _panel()
+	p.set_progress(3, 8)
+	for phase in [Conductor.Phase.PREVIEW, Conductor.Phase.REPLAY, Conductor.Phase.DONE]:
+		p.set_phase(phase)
+		p.on_armed_state_changed(true, false)
+		assert_false(p._armed_row.visible, "fase %d" % phase)
+		assert_true(p._heads.visible, "fase %d: a contagem continua" % phase)
+		p.on_armed_state_changed(false, false)
+	for phase in [Conductor.Phase.CALL, Conductor.Phase.IDLE]:
+		p.set_phase(phase)
+		p.on_armed_state_changed(false, true)
+		assert_true(p._armed_row.visible, "fase %d" % phase)
+		p.on_armed_state_changed(false, false)
+
 func test_display_miss_shows_relative_pitch_guidance():
 	var p = _panel()
 	p.set_progress(3, 8)
