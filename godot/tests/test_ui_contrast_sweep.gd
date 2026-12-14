@@ -298,7 +298,8 @@ func _medir_superficie(node: CanvasItem, st: Dictionary, falhas: Array) -> void:
 ## enxergado é o modo de falha que este arquivo inteiro existe para acabar.
 ##
 ## No anel duplo basta uma camada se destacar do botão: a outra existe para o
-## fundo de fora, e o contraste entre as duas é cobrado no teste do tema, abaixo.
+## fundo de fora. Para o anel do tema a comparação com o corpo não tem como reprovar
+## (ver o teste do tema, abaixo); ela pega o anel de uma cor só, feito à mão numa cena.
 func _medir_anel(btn: BaseButton, st: Dictionary, bg: Color, tint: Color, falhas: Array) -> void:
 	if btn.focus_mode == Control.FOCUS_NONE:
 		return
@@ -631,11 +632,13 @@ func test_the_sweep_measures_the_colour_samples_of_the_palette_screen():
 ## anel de foco for invisível, o jogador não tem como saber onde está -- e o
 ## `focus` padrão do Godot é uma borda quase branca, feita pra skin escura.
 ##
-## É contraste de elemento gráfico (WCAG 1.4.11), medido entre o anel e o
-## preenchimento do próprio botão, no repouso e apertado. O âmbar sozinho some no
-## papel (1,24:1); por isso o anel tem o filete de tinta, e as duas cores têm de
-## contrastar entre si para ele aparecer também sobre o fundo escuro. A varredura
-## de texto não alcança isto: ela mede o miolo, e o anel é só borda.
+## É contraste de elemento gráfico (WCAG 1.4.11): 3:1. O âmbar sozinho some no
+## papel (1,24:1) e a tinta sozinha some no escuro; a garantia vem das duas cores
+## juntas. Se elas contrastam C:1 entre si, contra QUALQUER terceira cor uma das
+## duas alcança pelo menos a raiz de C. Com C de 9:1 para cima, isso é 3:1 sobre o
+## corpo de todo botão, no repouso ou apertado, e sobre qualquer fundo em volta.
+## Por isso não há comparação botão a botão aqui: ela passaria sempre. A varredura
+## de texto não alcança o anel: ela mede o miolo, e o anel é só borda.
 ##
 ## Este teste olha o RECURSO de tema, e sozinho ele nunca foi suficiente: os dois
 ## tipos daqui não cobrem as 12 teclas do piano nem as 4 placas de ação, que são
@@ -644,7 +647,8 @@ func test_the_sweep_measures_the_colour_samples_of_the_palette_screen():
 ## este continua porque pega um tipo do tema que nenhuma cena montada instancie.
 func test_the_theme_focus_ring_is_visible_against_the_button_it_marks():
 	var tema: Theme = load("res://assets/ui/blindtuner_theme.tres")
-	for tipo in ["Button", "OptionButton", "BotaoPrincipal", "BotaoPerigo", "Chave", "BotaoNoturno"]:
+	for tipo in ["Button", "OptionButton", "BotaoPrincipal", "BotaoPerigo", "Chave", "BotaoNoturno",
+			"BotaoNoturnoPartida", "ChaveNoturnaPartida"]:
 		assert_true(tema.has_stylebox("focus", tipo), "%s/focus definido" % tipo)
 		var anel := tema.get_stylebox("focus", tipo)
 		assert_true(anel.has_method("ring_layers"), "%s/focus precisa ser o anel duplo (só borda)" % tipo)
@@ -655,15 +659,10 @@ func test_the_theme_focus_ring_is_visible_against_the_button_it_marks():
 		for camada in camadas:
 			px += int(camada.px)
 		assert_gte(px, Ruler.MIN_RING_PX, "%s/focus com borda fina demais pra enxergar" % tipo)
-		for estado in ["normal", "pressed"]:
-			var fundo := Ruler.stylebox_fill(tema.get_stylebox(estado, tipo))
-			var razao := 0.0
-			for camada in camadas:
-				razao = maxf(razao, ColorDistance.contrast_ratio(camada.color, fundo))
-			assert_gte(razao, Ruler.GLYPH_MIN,
-				"%s/%s: anel de foco a %.2f:1 do próprio botão" % [tipo, estado, razao])
+		assert_eq(camadas.size(), 2, "%s/focus: as duas cores" % tipo)
 		var entre := ColorDistance.contrast_ratio(camadas[0].color, camadas[1].color)
-		assert_gte(entre, Ruler.GLYPH_MIN, "%s: as camadas do anel a %.2f:1 uma da outra" % [tipo, entre])
+		assert_gte(entre, Ruler.GLYPH_MIN * Ruler.GLYPH_MIN,
+			"%s: as camadas do anel a %.2f:1 uma da outra" % [tipo, entre])
 
 ## PRÉ-CONDIÇÃO da régua, e o motivo dela reprovar alto: ela lê o corpo de cada
 ## stylebox do tema, e um que não fosse lido daria transparente -- o texto passaria
