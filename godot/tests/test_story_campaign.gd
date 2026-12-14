@@ -1,7 +1,7 @@
 extends GutTest
 
 # A campanha da história: as cenas 1.1 a 3.3 de docs/story.md, em ordem.
-# Melodias, peças e cenários são provisórios, reaproveitados dos níveis anteriores.
+# Melodias, peças e cenários são provisórios.
 # Os textos (título, bilhetes e falas) moram em scripts/Roteiro.gd e podem mudar à
 # vontade: aqui só se confere a estrutura deles.
 
@@ -9,6 +9,7 @@ const PlaygroundScene := preload("res://scenes/Playground.tscn")
 const LevelSelectScene := preload("res://scenes/LevelSelectScreen.tscn")
 const SinglePath := preload("res://scripts/SinglePath.gd")
 const Roteiro := preload("res://scripts/Roteiro.gd")
+const SceneryLook := preload("res://scripts/SceneryLook.gd")
 
 const TEST_SAVE_PATH := "user://test_story_campaign_save.json"
 ## Ritmo de um jogador que pensa antes de cada nota; o Ato III precisa permitir.
@@ -20,26 +21,26 @@ const MISSES_TOLERATED := 3
 const PLAY_AREA_CORNER := 0.374
 
 const SCENES := [
-	{ "id": "ch1_tempo_partitura", "num": "1.1", "map": "quarto", "bpm": 60.0, "cue": 0, "limit": 0.0,
-		"notes": "Cs4 D4 D4 D4 Ds4 D4", "mobs": [] },
+	{ "id": "ch1_tempo_partitura", "num": "1.1", "map": "casa_estudio", "bpm": 60.0, "cue": 0, "limit": 0.0,
+		"notes": "F4 F4 G4 A4 A4 G4 F4 E4 D4 D4 E4 F4 F4 E4 E4", "mobs": [] },
 	{ "id": "ch1_gaveta_trancada", "num": "1.2", "map": "quarto_lullaby", "bpm": 66.0, "cue": 0, "limit": 0.0,
-		"notes": "E4 E4 G4 E4 E4 G4 E4 G4 C4", "mobs": [["cat", Vector2i(4, 8)]] },
-	{ "id": "ch1_cancelamento", "num": "1.3", "map": "sala", "bpm": 72.0, "cue": 0, "limit": 0.0,
-		"notes": "C4 Cs4 C4 G4 Cs4 C4 Cs4 C4 G4 Cs4 Cs4 G4 G4 G4", "mobs": [["cat", Vector2i(4, 5)], ["canary", Vector2i(3, 3)]] },
+		"notes": "E4 E4 F4 E4 D4 C4 D4 E4 E4 F4 E4 D4 E4 A4", "mobs": [["cat", Vector2i(4, 6)]] },
+	{ "id": "ch1_cancelamento", "num": "1.3", "map": "casa_cozinha", "bpm": 72.0, "cue": 0, "limit": 0.0,
+		"notes": "E4 G4 Fs4 E4 Ds4 E4 Fs4 G4 E4 Fs4 Ds4 E4 G4 Fs4", "mobs": [["cat", Vector2i(5, 4)], ["canary", Vector2i(2, 6)]] },
 	{ "id": "ch2_sem_baba", "num": "2.1", "map": "jardim_portao", "bpm": 82.0, "cue": 1, "limit": 0.0,
-		"notes": "D4 D4 D4 Ds4 B4 D4 D4", "mobs": [["dog", Vector2i(7, 2)], ["postman", Vector2i(3, 4)]] },
+		"notes": "D4 D4 Ds4 D4 C4 D4 As4 G4 D4 D4 Ds4 D4 B4 C4 D4 D4", "mobs": [["dog", Vector2i(8, 6)], ["postman", Vector2i(3, 10)]] },
 	{ "id": "ch2_gravacao_esquecida", "num": "2.2", "map": "estudio_conservatorio", "bpm": 92.0, "cue": 1, "limit": 0.0,
-		"notes": "D4 D4 Cs4 D4 D4 D4 D4 D4", "mobs": [["cat", Vector2i(7, 3)]] },
+		"notes": "Ds4 G4 F4 Ds4 D4 D4 C4 E4 G4 F4 E4 D4 D4 C4", "mobs": [["cat", Vector2i(7, 5)]] },
 	{ "id": "ch2_treino_bairro", "num": "2.3", "map": "praca_chafariz", "bpm": 104.0, "cue": 2, "limit": 0.0,
-		"notes": "D4 D4 D4 Ds4 D4 D4 D4", "mobs": [["pigeon", Vector2i(7, 4)], ["pigeon", Vector2i(8, 3)], ["baker", Vector2i(9, 4)]] },
+		"notes": "C4 E4 E4 E4 D4 C4 G4 G4 F4 E4 E4 E4 D4 C4 G4 G4 F4 E4", "mobs": [["pigeon", Vector2i(6, 2)], ["pigeon", Vector2i(7, 3)], ["baker", Vector2i(2, 6)]] },
 	{ "id": "ch2_ligacao_maestro", "num": "2.4", "map": "padaria_calcada", "bpm": 114.0, "cue": 2, "limit": 0.0,
-		"notes": "D4 D4 G4 D4 D4 Cs4 D4 Ds4", "mobs": [["pedestrian", Vector2i(4, 3)], ["baker", Vector2i(7, 3)]] },
-	{ "id": "ch3_rumo_estacao", "num": "3.1", "map": "largo_matriz", "bpm": 122.0, "cue": 3, "limit": 60.0,
-		"notes": "C4 C4 Cs4 G4 C4 C4 Cs4 G4 C4 C4", "mobs": [] },
-	{ "id": "ch3_saguao_embarque", "num": "3.2", "map": "estacao_plataforma", "bpm": 130.0, "cue": 3, "limit": 45.0,
-		"notes": "C4 C4 C4 C4 C4 C4 C4", "mobs": [] },
-	{ "id": "ch3_porta_vagao", "num": "3.3", "map": "teatro_palco", "bpm": 136.0, "cue": 3, "limit": 50.0,
-		"notes": "Fs4 Fs4 G4 Fs4 Fs4 Fs4 Fs4 Fs4", "mobs": [] },
+		"notes": "D4 F4 Ds4 D4 C4 D4 As4 F4 G4 F4 Ds4 D4 C4 D4 Ds4 F4 D4", "mobs": [["pedestrian", Vector2i(3, 3)], ["baker", Vector2i(7, 5)]] },
+	{ "id": "ch3_rumo_estacao", "num": "3.1", "map": "largo_matriz", "bpm": 122.0, "cue": 3, "limit": 80.0,
+		"notes": "C4 E4 F4 G4 C4 E4 F4 G4 C4 E4 F4 G4 E4 C4 E4 D4", "mobs": [] },
+	{ "id": "ch3_saguao_embarque", "num": "3.2", "map": "estacao_plataforma", "bpm": 130.0, "cue": 3, "limit": 70.0,
+		"notes": "D4 F4 E4 D4 E4 G4 F4 E4 D4 C4 E4 G4 F4 E4", "mobs": [] },
+	{ "id": "ch3_porta_vagao", "num": "3.3", "map": "teatro_palco", "bpm": 136.0, "cue": 3, "limit": 85.0,
+		"notes": "Fs4 A4 G4 Fs4 E4 E4 D4 E4 G4 Fs4 E4 Fs4 A4 G4 Fs4 E4 D4", "mobs": [] },
 ]
 
 var _level_before = null
@@ -265,8 +266,132 @@ func test_every_scene_can_be_finished_in_the_playground():
 			continue
 		_play_through(lvl)
 
+func _campaign() -> Array:
+	return LevelCatalog.ALL.filter(func(l): return l.chapter <= 3)
+
+## Música de verdade: uma frase com ritmo e um caminho que vira várias vezes.
+func test_every_scene_plays_a_phrase_with_its_rhythm():
+	for lvl in _campaign():
+		assert_gte(lvl.notes.size(), 14, lvl.id)
+		assert_eq(lvl.note_durations.size(), lvl.notes.size(), "%s: uma duração por nota" % lvl.id)
+		var movement := {}
+		for note in lvl.notes:
+			if NoteMapping.is_movement_note(note):
+				movement[note] = true
+		assert_gte(movement.size(), 4, "%s: direções diferentes" % lvl.id)
+		assert_true(lvl.note_durations.any(func(d): return d != lvl.note_durations[0]),
+			"%s: nem todas as notas duram o mesmo" % lvl.id)
+
+## Arthur não atravessa o objeto do objetivo antes de a melodia acabar.
+func test_no_scene_crosses_its_goal_before_the_last_step():
+	for lvl in _campaign():
+		var map = MapPresets.by_id(lvl.map_id)
+		var path: Array = SinglePath.path_cells(map.start_grid, lvl.notes, SinglePath.jumps_in(lvl))
+		assert_eq(path.find(map.goal_grid), path.size() - 1, lvl.id)
+
+## A fita da 2.2 é o que ele segue no saguão e na porta do vagão.
+func test_the_childhood_song_returns_at_the_station():
+	for id in ["ch2_gravacao_esquecida", "ch3_saguao_embarque", "ch3_porta_vagao"]:
+		assert_eq(LevelCatalog.by_id(id).song_title, "Canção da Infância", id)
+
 ## Joga a cena inteira: ouve, responde nota a nota e assiste à repetição até o fim.
 ## Cada erro (nas primeiras `misses` notas) gasta o mesmo tempo de um acerto.
+## Lá# arma a corrida e a direção seguinte corre, na vez do jogador e na repetição.
+func test_the_step_after_la_sharp_is_a_run():
+	for id in ["ch2_sem_baba", "ch2_ligacao_maestro"]:
+		var lvl = LevelCatalog.by_id(id)
+		var armed_at: int = lvl.notes.find("As4")
+		assert_gt(armed_at, 0, "%s: a melodia tem a corrida" % id)
+		var p = _in_call(lvl)
+		var c = p._conductor
+		for i in range(armed_at + 1):
+			p._on_note_triggered(lvl.notes[i])
+		var edge: Vector2i = p._character.grid_position
+		p._on_note_triggered(lvl.notes[armed_at + 1])
+		assert_eq(p._character.state, p._character.State.RUN, "%s: na vez do jogador" % id)
+		assert_false(p._character._run_next, "%s: o botão apaga" % id)
+		p._character.reset()
+		p._character.grid_position = edge
+		p._character.position = p._character.grid_to_world(edge)
+		p._on_replay_note(lvl.notes[armed_at], armed_at)
+		p._on_replay_note(lvl.notes[armed_at + 1], armed_at + 1)
+		assert_eq(p._character.state, p._character.State.RUN, "%s: na repetição" % id)
+
+## Um erro entre o Lá# e a direção não apaga a corrida que a melodia pede.
+func test_a_miss_between_la_sharp_and_the_direction_still_runs():
+	var lvl = LevelCatalog.by_id("ch2_sem_baba")
+	var armed_at: int = lvl.notes.find("As4")
+	var p = _in_call(lvl)
+	for i in range(armed_at + 1):
+		p._on_note_triggered(lvl.notes[i])
+	p._on_note_triggered("Gs4")
+	p._character._exit_trip()
+	p._on_note_triggered(lvl.notes[armed_at + 1])
+	assert_eq(p._character.state, p._character.State.RUN)
+
+## Na repetição cada passo termina antes da nota seguinte: Arthur não corta as quinas.
+func test_the_replay_finishes_each_step_before_the_next_note():
+	var lvl = LevelCatalog.by_id("ch2_ligacao_maestro")
+	var p = _in_call(lvl)
+	# Montar a cena pesa num quadro só, que adiantaria o cronômetro em relação ao passo.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var c = p._conductor
+	var short := -1
+	for i in range(1, lvl.notes.size()):
+		if NoteMapping.is_movement_note(lvl.notes[i]) and c.get_replay_step_sec(i) < p._character.MOVE_DURATION \
+				and not SinglePath.is_jump(lvl.notes, i, true):
+			short = i
+			break
+	assert_gt(short, 0, "a cena tem um passo mais curto que o andar normal")
+	var map = MapPresets.by_id(lvl.map_id)
+	var path: Array = SinglePath.path_cells(map.start_grid, lvl.notes, true)
+	var walked: int = lvl.notes.slice(0, short).filter(NoteMapping.is_movement_note).size()
+	p._character.grid_position = path[walked]
+	p._character.position = p._character.grid_to_world(path[walked])
+	p._on_replay_note(lvl.notes[short], short)
+	assert_eq(p._character.grid_position, path[walked + 1], "deu o passo")
+	await get_tree().create_timer(c.get_replay_step_sec(short)).timeout
+	assert_eq(p._character.position, p._character.grid_to_world(p._character.grid_position))
+
+## Móvel não entra no caminho, em bicho nem na borda, e não fica na frente de porta.
+func test_scene_furniture_stays_out_of_the_path_and_of_the_doors():
+	for lvl in _campaign():
+		var p = _in_call(lvl)
+		var map = MapPresets.by_id(lvl.map_id)
+		var taken: Array = SinglePath.path_cells(map.start_grid, lvl.notes, SinglePath.jumps_in(lvl))
+		taken.append_array(SinglePath.holes(map.start_grid, lvl.notes, SinglePath.jumps_in(lvl)))
+		for mob in lvl.mobs_data:
+			taken.append(mob.grid)
+		if lvl.map_id in ["casa_estudio", "quarto_lullaby", "casa_cozinha", "estudio_conservatorio"]:
+			assert_gt(p._furniture_cells.size(), 0, "%s: a casa tem móveis" % lvl.id)
+		for cell: Vector2i in p._furniture_cells:
+			assert_does_not_have(taken, cell, "%s: móvel no caminho em %s" % [lvl.id, cell])
+			assert_true(cell.x > 0 and cell.y > 0 and cell.x < map.size.x and cell.y < map.size.y,
+				"%s: móvel fora da sala em %s" % [lvl.id, cell])
+		for opening: Vector2i in SceneryLook.OPENINGS.get(lvl.map_id, {}):
+			if SceneryLook.opening(lvl.map_id, opening) == "porta":
+				assert_false(p._furniture_cells.has(opening + Vector2i(1, 1)),
+					"%s: móvel na frente da porta %s" % [lvl.id, opening])
+
+## Os dois primeiros compassos da Primavera repetem o ritmo.
+func test_primavera_repeats_its_rhythm():
+	var lvl = LevelCatalog.by_id("ch2_treino_bairro")
+	assert_eq(lvl.notes.slice(1, 9), lvl.notes.slice(9, 17), "as mesmas notas")
+	assert_eq(lvl.note_durations.slice(1, 9), lvl.note_durations.slice(9, 17), "e o mesmo ritmo")
+
+## A cena aberta, já na vez do jogador.
+func _in_call(lvl) -> Node:
+	LevelManager.is_sandbox = false
+	LevelManager.select_level(lvl.id)
+	var p = PlaygroundScene.instantiate()
+	add_child_autofree(p)
+	p._begin_preset(lvl.id, lvl.default_cue_level, lvl.default_input_mode)
+	var c = p._conductor
+	while c.phase == c.Phase.PREVIEW:
+		c._advance()
+	return p
+
 func _play_through(lvl, misses: int = 0) -> void:
 	LevelManager.is_sandbox = false  # estrela e desbloqueio são coisa da campanha
 	LevelManager.select_level(lvl.id)
@@ -282,7 +407,7 @@ func _play_through(lvl, misses: int = 0) -> void:
 	for i in range(lvl.notes.size()):
 		if i < misses:
 			c.tick_clock(SECONDS_PER_NOTE)
-			p._on_note_triggered("A4")  # nota de ação: errada em qualquer melodia
+			p._on_note_triggered("Gs4")  # interagir não está em melodia nenhuma da campanha
 			p._character._exit_trip()
 		c.tick_clock(SECONDS_PER_NOTE)
 		assert_eq(c.phase, c.Phase.CALL, "%s: o tempo acabou antes da nota %d" % [lvl.id, i])

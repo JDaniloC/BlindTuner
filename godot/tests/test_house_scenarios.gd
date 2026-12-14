@@ -1,8 +1,8 @@
 extends GutTest
 
-## Cenários da casa. A sala é a cena 1.3 da história. O banheiro saiu da campanha,
-## mas o mapa e os móveis continuam no jogo: sem nível que o carregue, a sala é
-## montada aqui direto.
+## Cenários da casa. A cozinha é a cena 1.3 da história. O banheiro saiu da campanha,
+## mas o mapa e os móveis continuam no jogo: sem nível que o carregue, ele é
+## montado aqui direto.
 
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
 
@@ -11,7 +11,7 @@ func test_level_1_3_exists_in_catalog():
 	assert_not_null(lvl, "Nível 1.3 deve existir no catálogo")
 	assert_eq(lvl.chapter, 1)
 	assert_eq(lvl.level_number, 3)
-	assert_eq(lvl.map_id, "sala")
+	assert_eq(lvl.map_id, "casa_cozinha")
 	assert_eq(lvl.beacon_sound_id, "clock")
 	assert_gt(lvl.vision_blur, 0.0, "Nível 1.3 deve usar desfoque periférico")
 	assert_gt(lvl.vision_desaturation, 0.0)
@@ -24,7 +24,7 @@ func test_level_1_3_path_reaches_goal_without_collision():
 	var map = MapPresets.by_id(lvl.map_id)
 	assert_not_null(map)
 	var pos: Vector2i = map.start_grid
-	assert_eq(pos, Vector2i(10, 10))
+	assert_eq(pos, Vector2i(3, 2))
 
 	var wall_dict := {}
 	for w in map.walls:
@@ -80,18 +80,18 @@ func test_playground_loads_banheiro_with_furniture_and_sink():
 	assert_true(pg._floor_node.visible, "Chão deve estar visível no banheiro")
 	assert_false(pg._goal_diamond_marker.visible, "Nível sem pistas visuais esconde o marcador do objetivo")
 
-func test_playground_loads_sala_with_furniture_and_clock():
+func test_playground_loads_the_kitchen_with_furniture_and_clock():
 	var pg = PlaygroundScene.instantiate()
 	add_child_autofree(pg)
 	pg._begin_preset("ch1_cancelamento", 0, 0, false)
-	assert_eq(pg._current_map_id, "sala")
+	assert_eq(pg._current_map_id, "casa_cozinha")
 	assert_not_null(pg._goal_beacon)
 	assert_eq(pg._goal_beacon.beacon_type, "clock")
 
 	# Verifica que o nó Goal possui o sprite do relógio de pêndulo
 	var has_clock := false
 	for child in pg._goal_node.get_children():
-		if child is Sprite2D and child.texture == pg.CLOCK_PROP:
+		if not child.is_queued_for_deletion() and child is Sprite2D and child.texture == pg.CLOCK_PROP:
 			has_clock = true
 			break
 	assert_true(has_clock, "Relógio de pêndulo deve estar no objetivo da sala")
@@ -101,6 +101,8 @@ func test_playground_loads_sala_with_furniture_and_clock():
 	var has_table := false
 	var has_dresser := false
 	for child in pg._walls_node.get_children():
+		if child.is_queued_for_deletion():
+			continue  # o cômodo montado antes, ao abrir a tela
 		if child is Sprite2D and child.texture == pg.ARMCHAIR_PROP:
 			has_chair = true
 		if child is Sprite2D and child.texture == pg.COFFEE_TABLE_PROP:
@@ -113,7 +115,7 @@ func test_playground_loads_sala_with_furniture_and_clock():
 
 	var has_rug := false
 	for child in pg._floor_node.get_children():
-		if child is Sprite2D and child.texture == pg.RUG_FOLDED_PROP:
+		if not child.is_queued_for_deletion() and child is Sprite2D and child.texture == pg.RUG_FOLDED_PROP:
 			has_rug = true
 			break
 	assert_true(has_rug, "Tapete dobrado deve ser spawnado no piso da sala")

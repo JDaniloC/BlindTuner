@@ -85,7 +85,9 @@ func test_the_floor_is_not_a_checkerboard():
 		assert_lt(colors.max() / maxf(colors.min(), 0.001), 1.15, "%s: um só material" % id)
 
 func test_back_walls_are_tall_and_the_inner_ones_are_not():
-	for id in CENAS:
+	var inner := 0
+	# Nenhuma cena da campanha tem parede interna: um caderno cobre essa metade.
+	for id in CENAS + ["arcade_suzuki_1_1"]:
 		var p = await _scene(id)
 		var back := 0
 		for node in p._walls_node.get_children():
@@ -99,8 +101,10 @@ func test_back_walls_are_tall_and_the_inner_ones_are_not():
 				back += 1
 				assert_gt(height, 70, "%s: fundo em %s" % [id, cell])
 			else:
+				inner += 1
 				assert_lt(height, 40, "%s: parede interna em %s" % [id, cell])
 		assert_gt(back, 10, "%s: há parede de fundo" % id)
+	assert_gt(inner, 0, "alguma parede interna foi conferida")
 
 func test_restarting_keeps_the_same_light():
 	var p = await _scene("ch1_cancelamento")

@@ -11,6 +11,13 @@ const EAST := Vector2i(1, -1)  # D4: direita na tela
 const START := Vector2i(5, 5)
 const OVER := Vector2i(6, 4)
 const LANDING := Vector2i(7, 3)
+## A cena 2.1: o que se toca até a beira do bueiro, onde ela salta e para que lado.
+const BEFORE_THE_SI := ["D4", "D4", "Ds4", "D4", "C4", "D4", "As4", "G4", "D4", "D4", "Ds4", "D4"]
+const EDGE := Vector2i(9, 6)
+const PIT := Vector2i(8, 5)
+const BEYOND := Vector2i(7, 4)
+const JUMP_NOTE := "C4"
+const JUMP_DIR := Vector2i(-1, -1)
 const CROUCH_SHEET := "res://assets/sprites/pipeline/character/arthur_agacha_poses_64x320.png"
 
 var _level_before = null
@@ -393,15 +400,16 @@ func test_leap_consumes_what_was_armed():
 
 func test_scene_2_1_jumps_a_hole_and_still_reaches_the_gate():
 	var lvl = LevelCatalog.by_id("ch2_sem_baba")
-	assert_eq(lvl.notes, ["D4", "D4", "D4", "Ds4", "B4", "D4", "D4"])
+	assert_eq(lvl.notes, BEFORE_THE_SI + ["B4", JUMP_NOTE, "D4", "D4"])
 	assert_true(SinglePath.jumps_in(lvl))
 	var map = MapPresets.by_id(lvl.map_id)
 	var path: Array = SinglePath.path_cells(map.start_grid, lvl.notes, true)
-	assert_eq(path, [Vector2i(1, 8), Vector2i(2, 7), Vector2i(3, 6), Vector2i(4, 5),
-		Vector2i(5, 5), Vector2i(7, 3), Vector2i(8, 2)])
+	assert_eq(path, [Vector2i(2, 14), Vector2i(3, 13), Vector2i(4, 12), Vector2i(5, 12),
+		Vector2i(6, 11), Vector2i(5, 10), Vector2i(6, 9), Vector2i(5, 9), Vector2i(6, 8),
+		Vector2i(7, 7), Vector2i(8, 7), EDGE, BEYOND, Vector2i(8, 3), Vector2i(9, 2)])
 	assert_eq(path.back(), map.goal_grid)
-	assert_eq(SinglePath.holes(map.start_grid, lvl.notes, true), [Vector2i(6, 4)])
-	assert_does_not_have(SinglePath.obstacles(map, lvl.notes, true), Vector2i(6, 4), "bueiro não é bloco")
+	assert_eq(SinglePath.holes(map.start_grid, lvl.notes, true), [PIT])
+	assert_does_not_have(SinglePath.obstacles(map, lvl.notes, true), PIT, "bueiro não é bloco")
 
 func test_si_only_jumps_when_a_movement_note_follows_it():
 	assert_eq(SinglePath.path_cells(START, ["B4", "D4"], true), [START, LANDING])
@@ -466,9 +474,9 @@ func _at_the_hole() -> Node:
 	var c = p._conductor
 	while c.phase == c.Phase.PREVIEW:
 		c._advance()
-	for note in ["D4", "D4", "D4", "Ds4"]:
+	for note in BEFORE_THE_SI:
 		p._on_note_triggered(note)
-	assert_eq(p._character.grid_position, START)
+	assert_eq(p._character.grid_position, EDGE)
 	return p
 
 func _hole_nodes(p: Node) -> Array:
@@ -477,15 +485,15 @@ func _hole_nodes(p: Node) -> Array:
 
 func test_the_hole_is_drawn_on_the_floor_under_arthur():
 	var p = _scene("ch2_sem_baba")
-	assert_true(p._hazard_tiles.has(OVER))
-	assert_false(p._wall_tiles.has(OVER), "bueiro não é parede")
+	assert_true(p._hazard_tiles.has(PIT))
+	assert_false(p._wall_tiles.has(PIT), "bueiro não é parede")
 	assert_eq(p._character.hazard_tiles, p._hazard_tiles)
 	var holes := _hole_nodes(p)
 	assert_eq(holes.size(), 1)
 	if holes.size() != 1:
 		return
-	assert_eq(holes[0].get_meta("hole_cell"), OVER)
-	assert_eq(holes[0].position, p._character.grid_to_world(OVER))
+	assert_eq(holes[0].get_meta("hole_cell"), PIT)
+	assert_eq(holes[0].position, p._character.grid_to_world(PIT))
 	assert_lt(holes[0].z_index, 0, "abaixo de Arthur, que tem z a partir de 1")
 	assert_gt(holes[0].z_index, -99, "acima do piso e das costuras")
 	assert_gt(holes[0].get_child_count(), 0, "tem desenho")
@@ -507,9 +515,9 @@ func test_si_then_the_direction_jumps_the_hole():
 	p._on_note_triggered("B4")
 	await _wait(p._character.MOVE_DURATION + 0.15)  # o último passo termina e ele agacha
 	assert_eq(_anim(p._character), "crouch")
-	assert_eq(p._character.grid_position, START)
-	p._on_note_triggered("D4")
-	assert_eq(p._character.grid_position, LANDING)
+	assert_eq(p._character.grid_position, EDGE)
+	p._on_note_triggered(JUMP_NOTE)
+	assert_eq(p._character.grid_position, BEYOND)
 	assert_false(p._character._jump_next)
 
 func test_a_miss_between_si_and_the_direction_still_jumps():
@@ -517,11 +525,12 @@ func test_a_miss_between_si_and_the_direction_still_jumps():
 	p._on_note_triggered("B4")
 	p._on_note_triggered("A4")  # erro: tropeça e desarma
 	assert_true(p._character.is_tripping())
-	assert_eq(p._character.grid_position, START)
+	assert_eq(p._character.grid_position, EDGE)
 	p._character._exit_trip()
-	p._on_note_triggered("D4")
-	assert_eq(p._character.grid_position, LANDING, "a melodia pede o salto: não anda para o bueiro")
+	p._on_note_triggered(JUMP_NOTE)
+	assert_eq(p._character.grid_position, BEYOND, "a melodia pede o salto: não anda para o bueiro")
 	assert_false(p._character.is_tripping())
+	p._on_note_triggered("D4")
 	p._on_note_triggered("D4")
 	assert_eq(p._conductor.phase, p._conductor.Phase.REPLAY, "a cena não trava")
 
@@ -553,28 +562,29 @@ func test_a_miss_before_the_si_arms_nothing():
 
 func test_the_direction_without_si_is_just_a_wrong_note():
 	var p = _at_the_hole()
-	p._on_note_triggered("D4")  # a vez era do Si
+	p._on_note_triggered(JUMP_NOTE)  # a vez era do Si
 	assert_eq(p._conductor._stats.pitch_misses, 1)
 	assert_eq(p._conductor._stats.wall_bumps, 0)
 	assert_true(p._character.is_tripping())
-	assert_eq(p._character.grid_position, START)
+	assert_eq(p._character.grid_position, EDGE)
 
 func _to_replay_si(p: Node) -> void:
 	p._conductor._timer.paused = true  # os testes dão as batidas na mão
-	for note in ["B4", "D4", "D4"]:
+	for note in ["B4", JUMP_NOTE, "D4", "D4"]:
 		p._on_note_triggered(note)
 	assert_eq(p._conductor.phase, p._conductor.Phase.REPLAY)
-	for i in range(5):  # D4 D4 D4 Ds4 B4
+	for i in range(BEFORE_THE_SI.size() + 1):  # até o Si
 		p._conductor._advance()
 
 func test_the_replay_jumps_the_hole():
 	var p = _at_the_hole()
 	_to_replay_si(p)
-	assert_eq(p._character.grid_position, START)
+	assert_eq(p._character.grid_position, EDGE)
 	await _wait(p._character.MOVE_DURATION + 0.15)  # o tempo entre duas notas da demonstração
 	assert_eq(_anim(p._character), "crouch", "o Si da demonstração agacha")
 	p._conductor._advance()
-	assert_eq(p._character.grid_position, LANDING)
+	assert_eq(p._character.grid_position, BEYOND)
+	p._conductor._advance()
 	p._conductor._advance()
 	p._conductor._advance()
 	assert_eq(p._conductor.phase, p._conductor.Phase.DONE)
@@ -583,16 +593,16 @@ func test_the_replay_jumps_the_hole():
 func test_the_replay_jumps_even_if_the_armed_flag_was_lost():
 	var p = _at_the_hole()
 	_to_replay_si(p)
-	p._character._enter_trip(EAST)
+	p._character._enter_trip(JUMP_DIR)
 	p._character._exit_trip()
 	p._conductor._advance()
-	assert_eq(p._character.grid_position, LANDING)
+	assert_eq(p._character.grid_position, BEYOND)
 	assert_false(p._character.is_tripping())
 
 func test_restart_from_pause_mid_jump_starts_clean():
 	var p = _at_the_hole()
 	p._on_note_triggered("B4")
-	p._on_note_triggered("D4")
+	p._on_note_triggered(JUMP_NOTE)
 	var c = p._character
 	await _wait(c.JUMP_CROUCH_SEC + c.JUMP_AIR_SEC * 0.5)
 	p._on_pause_requested()
@@ -605,9 +615,9 @@ func test_restart_from_pause_mid_jump_starts_clean():
 
 func test_the_cane_sweep_lights_the_hole_on_the_floor_only():
 	var p = _scene("ch2_sem_baba")
-	p._on_tactile_pulse_requested(p._character.grid_to_world(START), START, EAST)
+	p._on_tactile_pulse_requested(p._character.grid_to_world(EDGE), EDGE, JUMP_DIR)
 	var echoes: Array = p.get_children().filter(
-		func(n): return n.has_meta("echo_cell") and n.get_meta("echo_cell") == OVER)
+		func(n): return n.has_meta("echo_cell") and n.get_meta("echo_cell") == PIT)
 	assert_eq(echoes.size(), 1)
 	if echoes.size() != 1:
 		return
@@ -619,7 +629,7 @@ func test_the_cane_sweep_keeps_quiet_when_outlines_are_off():
 	var outlines: bool = lvl.show_obstacle_outlines
 	lvl.show_obstacle_outlines = false
 	var p = _scene("ch2_sem_baba")
-	p._on_tactile_pulse_requested(p._character.grid_to_world(START), START, EAST)
+	p._on_tactile_pulse_requested(p._character.grid_to_world(EDGE), EDGE, JUMP_DIR)
 	lvl.show_obstacle_outlines = outlines
 	assert_eq(p.get_children().filter(func(n): return n.has_meta("echo_cell")).size(), 0)
 

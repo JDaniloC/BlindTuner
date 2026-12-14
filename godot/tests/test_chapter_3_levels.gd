@@ -32,21 +32,21 @@ func test_chapter_3_blindness_and_cello_invariants():
 		assert_gt(lvl.time_limit_sec, 0.0, "Fase %s tem relógio" % lvl.id)
 		assert_false(lvl.show_visual_cues, "Fase %s não tem pistas visuais do mundo" % lvl.id)
 
-# Peças provisórias, herdadas dos níveis de onde vieram as melodias.
+# Peças provisórias: domínio público ou temas originais.
 func test_chapter_3_songs_and_composers():
 	var l3_1 = LevelCatalog.by_id("ch3_rumo_estacao")
-	assert_eq(l3_1.song_title, "See, the Conquering Hero Comes (Judas Macabeu)")
-	assert_true(l3_1.composer.contains("Händel"))
+	assert_eq(l3_1.song_title, "When the Saints Go Marching In")
+	assert_eq(l3_1.composer, "Spiritual tradicional")
 	assert_eq(l3_1.beacon_sound_id, "train_whistle")
 
 	var l3_2 = LevelCatalog.by_id("ch3_saguao_embarque")
-	assert_eq(l3_2.song_title, "O Cisne (Le Cygne)")
-	assert_true(l3_2.composer.contains("Saint-Saëns"))
+	assert_eq(l3_2.song_title, "Canção da Infância")
+	assert_eq(l3_2.composer, "Tema original")
 	assert_eq(l3_2.beacon_sound_id, "cello_drone")
 
 	var l3_3 = LevelCatalog.by_id("ch3_porta_vagao")
-	assert_eq(l3_3.song_title, "Largo da Sinfonia do Novo Mundo (Going Home)")
-	assert_true(l3_3.composer.contains("Dvořák"))
+	assert_eq(l3_3.song_title, "Canção da Infância")
+	assert_eq(l3_3.composer, "Tema original")
 	assert_eq(l3_3.beacon_sound_id, "cello_drone")
 
 func test_chapter_3_beacon_audio_streams():

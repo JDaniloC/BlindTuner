@@ -504,7 +504,8 @@ func _on_replay_note(note_key: String, index: int) -> void:
 	elif NoteMapping.is_action_note(note_key):
 		_character.handle_action(note_key)
 	else:
-		_step_character(note_key, index)
+		# O passo termina antes da nota seguinte; senão Arthur corta as quinas.
+		_step_character(note_key, index, _conductor.get_replay_step_sec(index) * 0.9)
 	# Esta nota já foi tocada: depois da última, o contador fica cheio.
 	_hud.set_progress(index + 1, _conductor._preset.notes.size())
 
@@ -623,18 +624,21 @@ func _on_note_resolved(hit: bool, index: int) -> void:
 		return
 	_step_character(note_key, index)
 
-## Anda a nota certa, na vez do jogador e na demonstração. O salto vem da melodia da
-## cena e não da flag de armado, que um erro entre o Si e a direção apaga.
+## Anda a nota certa, na vez do jogador e na demonstração. O salto e a corrida vêm da
+## melodia da cena e não da flag de armado, que um erro entre a ação e a direção apaga.
 ## Preset validado contra paredes e bueiros: não deveria tropeçar. Se tropeçar (preset
 ## com bug), o Conductor já avançou _index — dessincronia visual.
-func _step_character(note_key: String, index: int) -> void:
+func _step_character(note_key: String, index: int, max_sec := INF) -> void:
 	var preset = _conductor._preset
 	var dir := NoteMapping.direction_for(note_key)
 	if SinglePathScript.is_jump(preset.notes, index, SinglePathScript.jumps_in(preset)):
 		_character.leap(dir)
 		return
 	_character.disarm()  # um Si que a melodia não usou para saltar não fica armado
-	_character._try_walk(dir)
+	if index > 0 and NoteMapping.action_id_for(preset.notes[index - 1]) == "correr":
+		_character._try_run(dir, max_sec)
+	else:
+		_character._try_walk(dir, max_sec)
 
 ## Errar é físico: Arthur vai para onde o jogador mandou, nunca para onde era certo
 ## (isso entregaria a resposta). Nota de ação não tem direção: vale a que ele encara.
@@ -1048,7 +1052,7 @@ func _light_the_path(path: Array, chapter) -> void:
 
 func _spawn_floor_tile(tile: Vector2i, theme, map_size: Vector2i = Vector2i.ZERO) -> void:
 	var center: Vector2 = _character.grid_to_world(tile)
-	if _current_map_id == "quarto" or _current_map_id == "quarto_lullaby":
+	if _current_map_id in ["quarto", "quarto_lullaby", "casa_estudio"]:
 		_ensure_pipeline_data()
 		var cell := PipelineAssets.floor_variant_for(tile.x, tile.y, _floor_wood_pools)
 		var sprite := Sprite2D.new()
@@ -1136,23 +1140,23 @@ func _spawn_pipeline_prop(parent: Node2D, prop_id: String, texture: Texture2D, o
 
 func _spawn_quarto_furniture() -> void:
 	if _current_map_id == "quarto_lullaby":
-		# Cama 2x1 no destino (2, 7) e (3, 7)
-		var bed := _spawn_pipeline_prop(_walls_node, "bed_single", BED_PROP, Vector2i(2, 7), 34.0, 17.0)
+		# Cama 2x1 no canto, em (1, 7) e (2, 7), longe do caminho da 1.2
+		var bed := _spawn_pipeline_prop(_walls_node, "bed_single", BED_PROP, Vector2i(1, 7), 34.0, 17.0)
 		_attach_procedural_furniture(bed, "bed", Vector2.ZERO)
 
-		# Cômoda ao lado da cama em (2, 6)
-		var dresser := _spawn_pipeline_prop(_walls_node, "dresser", DRESSER_PROP, Vector2i(2, 6), 20.0, 10.0)
+		# Cômoda ao lado da cama em (1, 6)
+		var dresser := _spawn_pipeline_prop(_walls_node, "dresser", DRESSER_PROP, Vector2i(1, 6), 20.0, 10.0)
 		_attach_procedural_furniture(dresser, "nightstand", Vector2.ZERO)
 
-		# Chinelos aos pés da cama em (3, 6)
+		# Chinelos aos pés da cama em (3, 7)
 		var slippers := Sprite2D.new()
 		slippers.texture = SLIPPERS_PROP
 		slippers.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		slippers.scale = Vector2(0.55, 0.55)
-		slippers.position = _character.grid_to_world(Vector2i(3, 6)) + Vector2(6, -6)
-		slippers.z_index = int(_character.grid_to_world(Vector2i(3, 6)).y) - 2
+		slippers.position = _character.grid_to_world(Vector2i(3, 7)) + Vector2(6, -6)
+		slippers.z_index = int(_character.grid_to_world(Vector2i(3, 7)).y) - 2
 		_floor_node.add_child(slippers)
-		_furniture_cells[Vector2i(3, 6)] = true
+		_furniture_cells[Vector2i(3, 7)] = true
 		return
 
 	# Móveis do quarto nos 8 tiles já bloqueados por _quarto_walls()
@@ -1234,17 +1238,6 @@ func _spawn_wall_visual(tile: Vector2i, theme) -> void:
 	if tile.x == 0 or tile.y == 0:
 		_spawn_back_wall(tile, theme)
 		return
-	if _current_map_id == "quarto_lullaby":
-		if tile in [Vector2i(2, 7), Vector2i(3, 7), Vector2i(2, 6)]:
-			return
-		var center: Vector2 = _character.grid_to_world(tile)
-		var wall_sprite := Sprite2D.new()
-		wall_sprite.texture = WALL_WOOD_QUARTO
-		wall_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		wall_sprite.position = center + Vector2(0, -20)
-		wall_sprite.z_index = int(center.y)
-		_walls_node.add_child(wall_sprite)
-		return
 	if _current_map_id == "quarto":
 		# Cama e criado-mudo são desenhados com seus sprites em _spawn_quarto_furniture
 		if tile in [Vector2i(1,1), Vector2i(2,1), Vector2i(1,2), Vector2i(2,2), Vector2i(1,3), Vector2i(2,3), Vector2i(3,1), Vector2i(3,2)]:
@@ -1274,8 +1267,6 @@ func _spawn_wall_visual(tile: Vector2i, theme) -> void:
 	if _current_map_id == "arcade_s2_valsa" and tile in [Vector2i(3, 4)]:
 		return
 	if _current_map_id == "arcade_s2_chaves" and tile in [Vector2i(3, 5)]:
-		return
-	if _current_map_id == "estudio_conservatorio" and tile in [Vector2i(5, 7)]:
 		return
 	var center: Vector2 = _character.grid_to_world(tile)
 	var node := Node2D.new()
@@ -1392,7 +1383,7 @@ func _load_prop_texture(path: String) -> Texture2D:
 
 func _spawn_goal_prop(center: Vector2) -> void:
 	_spawn_contact_shadow(_goal_node, center + Vector2(0, 2), 20.0, 10.0, int(center.y) - 1)
-	if _current_map_id == "quarto":
+	if _current_map_id in ["quarto", "casa_estudio"]:
 		_ensure_pipeline_data()
 		var dresser_info := PipelineAssets.prop_info("dresser", _pipeline_manifest)
 		var dresser := PipelineAssets.make_prop_sprite(DRESSER_PROP, dresser_info.pivot, center, int(center.y))
@@ -1401,6 +1392,11 @@ func _spawn_goal_prop(center: Vector2) -> void:
 		var radio := PipelineAssets.make_prop_sprite(RADIO_PROP, radio_info.pivot, center + Vector2(0, -30), int(center.y) + 1)
 		_attach_procedural_furniture(radio, "radio", Vector2(0, 30))
 		_goal_node.add_child(radio)
+		return
+	elif _current_map_id == "quarto_lullaby":  # 1.2: a gaveta da receita
+		_ensure_pipeline_data()
+		var drawer_info := PipelineAssets.prop_info("dresser", _pipeline_manifest)
+		_goal_node.add_child(PipelineAssets.make_prop_sprite(DRESSER_PROP, drawer_info.pivot, center, int(center.y)))
 		return
 	elif _current_map_id == "banheiro":
 		var sink := Sprite2D.new()
@@ -1411,7 +1407,7 @@ func _spawn_goal_prop(center: Vector2) -> void:
 		_attach_procedural_furniture(sink, "sink", Vector2(0, 14))
 		_goal_node.add_child(sink)
 		return
-	elif _current_map_id == "sala":
+	elif _current_map_id in ["sala", "casa_cozinha"]:
 		var clock := Sprite2D.new()
 		clock.texture = CLOCK_PROP
 		clock.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1560,7 +1556,21 @@ func _spawn_thematic_scenery_furniture() -> void:
 		"arcade_s6_igreja":
 			_spawn_armchair(Vector2i(3, 5))
 		"estudio_conservatorio":
-			_spawn_armchair(Vector2i(5, 7))
+			_spawn_armchair(Vector2i(1, 2))
+		# 1.1 e 1.3: nos cantos, onde nada tapa quem anda
+		"casa_estudio":
+			_spawn_pipeline_prop(_walls_node, "coat_rack", COAT_RACK_PROP, Vector2i(1, 1), 14.0, 7.0)
+			_spawn_pipeline_prop(_walls_node, "wardrobe", WARDROBE_PROP, Vector2i(2, 1), 22.0, 11.0)
+			_spawn_pipeline_prop(_walls_node, "bed_single", BED_PROP, Vector2i(7, 2), 34.0, 17.0)
+			_spawn_armchair(Vector2i(8, 4))
+			_spawn_dresser(Vector2i(9, 4))
+			_spawn_pipeline_prop(_walls_node, "mirror", MIRROR_PROP, Vector2i(1, 10), 16.0, 8.0)
+			_spawn_pipeline_prop(_walls_node, "blanket_folded", BLANKET_PROP, Vector2i(1, 9), 16.0, 8.0)
+		"casa_cozinha":
+			_spawn_dresser(Vector2i(1, 2))
+			_spawn_coffee_table(Vector2i(6, 3))
+			_spawn_armchair(Vector2i(1, 8))
+			_spawn_rug(Vector2i(1, 11))
 
 func _spawn_armchair(grid: Vector2i) -> void:
 	_spawn_pipeline_prop(_walls_node, "armchair", ARMCHAIR_PROP, grid, 20.0, 10.0)

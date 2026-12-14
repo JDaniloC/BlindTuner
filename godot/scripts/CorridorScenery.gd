@@ -24,9 +24,12 @@ const PRACA := ["obst_canteiro", "obst_frade", "obst_lixeira"]
 const MERCEARIA := ["obst_caixote", "obst_sacos", "obst_barril"]
 
 const BY_MAP := {
-	"quarto": ESTUDO,                  # 1.1
+	"casa_estudio": ESTUDO,            # 1.1
 	"quarto_lullaby": ESTUDO,          # 1.2
-	"sala": COZINHA,                   # 1.3
+	"casa_cozinha": COZINHA,           # 1.3
+	# Prática Livre
+	"quarto": ESTUDO,
+	"sala": COZINHA,
 	"jardim_portao": CALCADA,          # 2.1
 	"estudio_conservatorio": PORAO,    # 2.2
 	"praca_chafariz": PRACA,           # 2.3

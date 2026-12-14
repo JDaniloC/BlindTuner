@@ -24,15 +24,15 @@ func test_chapter_2_beacons_in_audio_manager():
 		var stream = AudioManager.get_beacon_stream(b)
 		assert_not_null(stream, "Farol %s deve ser sintetizado pelo AudioManager" % b)
 
-# Peças provisórias, herdadas dos níveis de onde vieram as melodias.
-func test_chapter_2_classical_songs_in_public_domain():
+# Peças provisórias: domínio público ou temas originais.
+func test_chapter_2_songs_and_composers():
 	var lvl_2_1 = LevelCatalog.by_id("ch2_sem_baba")
-	assert_eq(lvl_2_1.song_title, "Musette em Ré Maior (BWV Anh. 126)")
-	assert_eq(lvl_2_1.composer, "J.S. Bach (1725)")
+	assert_eq(lvl_2_1.song_title, "Marcha do Portão")
+	assert_eq(lvl_2_1.composer, "Tema original")
 
 	var lvl_2_2 = LevelCatalog.by_id("ch2_gravacao_esquecida")
-	assert_eq(lvl_2_2.song_title, "Élégie, Op. 24")
-	assert_eq(lvl_2_2.composer, "Gabriel Fauré (1880)")
+	assert_eq(lvl_2_2.song_title, "Canção da Infância")
+	assert_eq(lvl_2_2.composer, "Tema original")
 	assert_eq(lvl_2_2.instrument, "cello")
 
 	var lvl_2_3 = LevelCatalog.by_id("ch2_treino_bairro")
@@ -40,8 +40,8 @@ func test_chapter_2_classical_songs_in_public_domain():
 	assert_eq(lvl_2_3.composer, "Antonio Vivaldi (1725)")
 
 	var lvl_2_4 = LevelCatalog.by_id("ch2_ligacao_maestro")
-	assert_eq(lvl_2_4.song_title, "Ah! vous dirai-je, maman (K. 265)")
-	assert_eq(lvl_2_4.composer, "W.A. Mozart (1781)")
+	assert_eq(lvl_2_4.song_title, "A Ligação")
+	assert_eq(lvl_2_4.composer, "Tema original")
 	assert_eq(lvl_2_4.instrument, "cello")
 
 func test_chapter_2_visual_scaffolding_progression():
@@ -70,4 +70,4 @@ func test_chapter_2_mimi_in_the_back_room():
 	var l2_2 = LevelCatalog.by_id("ch2_gravacao_esquecida")
 	assert_eq(l2_2.mobs_data.size(), 1, "Fase 2.2 deve conter o gato Mimi")
 	assert_eq(l2_2.mobs_data[0].get("type"), "cat")
-	assert_eq(l2_2.mobs_data[0].get("grid"), Vector2i(7, 3))
+	assert_eq(l2_2.mobs_data[0].get("grid"), Vector2i(7, 5))

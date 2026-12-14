@@ -436,16 +436,17 @@ func disarm() -> void:
 func _can_stand(cell: Vector2i) -> bool:
 	return not blocked_tiles.get(cell, false) and not hazard_tiles.get(cell, false)
 
-func _try_walk(dir: Vector2i) -> void:
+## `max_sec`: teto do passo, para quem tem a próxima nota com hora marcada.
+func _try_walk(dir: Vector2i, max_sec := INF) -> void:
 	var target := grid_position + dir
 	if not _can_stand(target):
 		_enter_trip(dir)
 		return
 	grid_position = target
 	moved.emit(grid_position)
-	_when_grounded(_show_walk.bind(dir, target))
+	_when_grounded(_show_walk.bind(dir, target, max_sec))
 
-func _show_walk(dir: Vector2i, target: Vector2i) -> void:
+func _show_walk(dir: Vector2i, target: Vector2i, max_sec: float) -> void:
 	_last_direction = dir
 	state = State.WALK
 	_play_animation("walk", dir)
@@ -453,25 +454,25 @@ func _show_walk(dir: Vector2i, target: Vector2i) -> void:
 	_next_walk_frame = 2 - _next_walk_frame
 	spawn_cane_acoustic_pulse(_last_note_key)
 	AudioManager.play_cane_step_sfx()
-	_tween_to(grid_to_world(target), MOVE_DURATION)
+	_tween_to(grid_to_world(target), minf(MOVE_DURATION, max_sec))
 
-func _try_run(dir: Vector2i) -> void:
+func _try_run(dir: Vector2i, max_sec := INF) -> void:
 	var target := grid_position + dir
 	if not _can_stand(target):
 		_enter_trip(dir)
 		return
 	grid_position = target
 	moved.emit(grid_position)
-	_when_grounded(_show_run.bind(dir, target))
+	_when_grounded(_show_run.bind(dir, target, max_sec))
 
-func _show_run(dir: Vector2i, target: Vector2i) -> void:
+func _show_run(dir: Vector2i, target: Vector2i, max_sec: float) -> void:
 	_last_direction = dir
 	state = State.RUN
 	_play_animation("run", dir)
 	_spawn_dust_puffs()
 	spawn_cane_acoustic_pulse(_last_note_key)
 	AudioManager.play_cane_step_sfx()
-	_tween_to(grid_to_world(target), RUN_MOVE_DURATION)
+	_tween_to(grid_to_world(target), minf(RUN_MOVE_DURATION, max_sec))
 
 ## Retorna a posição no mundo onde a ponta da bengala toca o solo (`sweep`: na bengalada).
 func get_cane_tip_world_position(sweep := false) -> Vector2:

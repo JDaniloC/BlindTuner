@@ -198,6 +198,8 @@ func _format_scenario_name(map_id: String) -> String:
 	match map_id:
 		"quarto": return "Quarto"
 		"quarto_lullaby": return "Quarto à Noite"
+		"casa_estudio": return "Sala de Ensaio"
+		"casa_cozinha": return "Cozinha"
 		"sala": return "Sala de Estar"
 		"banheiro": return "Banheiro"
 		"jardim_portao": return "Jardim da Frente"

@@ -69,7 +69,7 @@ func test_station_has_a_limit_and_shows_the_clock():
 	p._begin_preset(STATION, 3)
 	p._process(0.016)
 	assert_true(p._clock_label.visible)
-	assert_eq(p._clock_label.text, "0:45")
+	assert_eq(p._clock_label.text, "1:10")
 
 func test_levels_without_a_limit_show_no_clock():
 	var p = PlaygroundScene.instantiate()

@@ -4,7 +4,7 @@ extends RefCounted
 ## Sem `class_name`, como PipelineAssets.
 
 ## Fator sobre a cor das casas fechadas, por capítulo (os cadernos são 101 em diante).
-const BY_CHAPTER := { 1: 0.5, 2: 0.4, 3: 0.4 }
+const BY_CHAPTER := { 1: 0.45, 2: 0.4, 3: 0.4 }
 const DEFAULT_FACTOR := 0.55
 
 static func factor_for(chapter: int) -> float:
