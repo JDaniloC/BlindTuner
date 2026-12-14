@@ -102,6 +102,19 @@ func test_the_medallion_keeps_the_art_at_1_to_1() -> void:
 	if mask != null:
 		assert_eq(mask.get_shader_parameter("radius"), 45.0)
 
+## O rosto está de três quartos, fora do meio da arte: centrado, o corte comia um olho.
+func test_the_medallion_frames_the_whole_face() -> void:
+	var m := _medallion()
+	await wait_frames(1)
+	var mask := m._texture_rect.material as ShaderMaterial
+	var shift: Variant = mask.get_shader_parameter("shift")
+	assert_eq(shift, Vector2(12, -4), "a arte anda, o círculo não")
+	if shift == null:
+		return
+	# A arte de 128, centrada no miolo de 90 e deslocada, ainda cobre o círculo inteiro.
+	var art := Rect2(Vector2(-19, -19) + shift, Vector2(128, 128))
+	assert_true(art.encloses(Rect2(0, 0, 90, 90)), str(art))
+
 ## O tremor e o salto mexem na arte; o recorte redondo não sai do lugar da moldura.
 func test_the_round_cut_stays_put_while_the_art_moves() -> void:
 	var m := _medallion()

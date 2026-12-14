@@ -29,6 +29,8 @@ const PAPER := Color("#f5efe4")
 const CIRCLE_MASK := preload("res://shaders/circle_mask.gdshader")
 # Medalhão: o miolo de 90 mostra a arte de 128 sem reduzi-la, só com as bordas cortadas.
 const MEDALLION_SIDE := 96
+# O rosto está de três quartos, fora do meio da arte.
+const MEDALLION_ART_SHIFT := Vector2(12, -4)
 const FRAME_BORDER := 3
 # No medalhão a arte cobre quase todo o cartão: à noite é ela que escurece.
 const NIGHT_ART_DIM := 0.4
@@ -73,6 +75,7 @@ func _make_medallion() -> void:
 	_mask.shader = CIRCLE_MASK
 	_mask.set_shader_parameter("center", Vector2(radius, radius))
 	_mask.set_shader_parameter("radius", radius)
+	_mask.set_shader_parameter("shift", MEDALLION_ART_SHIFT)
 	_texture_rect.material = _mask
 
 ## Atos II e III: o retrato escurece junto com o resto do HUD.
