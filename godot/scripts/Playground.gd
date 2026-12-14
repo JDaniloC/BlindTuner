@@ -514,6 +514,10 @@ func _on_phase_changed(phase: int) -> void:
 	if _goal_beacon != null and is_instance_valid(_goal_beacon):
 		var is_ducked: bool = (phase == _conductor.Phase.PREVIEW or phase == _conductor.Phase.CALL)
 		_goal_beacon.set_ducking(is_ducked)
+	# Na repetição a melodia toca sozinha: bicho e gente não falam por cima.
+	for mob in _mobs:
+		if mob != null and is_instance_valid(mob):
+			mob.muted = phase == _conductor.Phase.REPLAY
 	# Ao entrar no REPLAY, reposiciona o personagem no início do preset.
 	if phase == _conductor.Phase.REPLAY:
 		var preset = _conductor._preset

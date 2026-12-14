@@ -12,7 +12,6 @@ func test_base_mob_instantiation():
 	assert_eq(mob.grid_position, Vector2i(3, 4))
 	assert_eq(mob.mob_name, "Teste")
 	assert_not_null(mob._audio_player)
-	assert_not_null(mob._idle_timer)
 	assert_not_null(mob._sprite)
 
 func test_cat_mob_properties():

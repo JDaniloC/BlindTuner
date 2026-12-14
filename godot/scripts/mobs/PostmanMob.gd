@@ -2,9 +2,9 @@ extends "res://scripts/mobs/BaseMob.gd"
 class_name PostmanMob
 ## Tiago o Carteiro — Entregador postal da vizinhança com bicicleta vintage.
 ## Anda suavemente pelas calçadas e esquinas. Sua campainha niquelada ("plim-plim")
-## funciona como marco acústico dinâmico para orientação de jogadores cegos.
-## Ao ouvir a cadência da bengala longa, reduz a velocidade, toca a campainha cordialmente
-## e, se necessário, encosta a bicicleta na margem da calçada liberando a passagem.
+## toca quando Arthur chega perto, como marco acústico para jogadores cegos.
+## Ao ouvir a bengala longa, reduz a velocidade e, se necessário, encosta a bicicleta
+## na margem da calçada liberando a passagem.
 
 const POSTMAN_TEXTURE_PATH := "res://assets/sprites/mobs/postman_bike_48x40.png"
 
@@ -15,7 +15,6 @@ func _ready() -> void:
 	mob_name = "Tiago o Carteiro"
 	idle_sound_id = "postman_bell"
 	alert_sound_id = "postman_bell"
-	idle_interval = 5.5
 	is_passable = true
 	base_scale = Vector2(2.0, 2.0)
 	super._ready()
@@ -45,9 +44,8 @@ func _on_cane_heard(dist: float, is_rhythmic: bool, _note_key: String) -> void:
 
 func _greet_with_bike(dist: float, _is_rhythmic: bool) -> void:
 	var now := Time.get_ticks_msec()
-	if now - _last_alert_time_ms > ALERT_COOLDOWN_MS:
-		_last_alert_time_ms = now
-		play_mob_sound("postman_bell")
+	if now - _last_gesture_ms > ALERT_COOLDOWN_MS:
+		_last_gesture_ms = now
 		_animate_bike_pause()
 
 	if dist < 55.0 and not _is_stepping_aside:

@@ -2,8 +2,8 @@ extends "res://scripts/mobs/BaseMob.gd"
 class_name BakerMob
 ## Seu Alberto o Padeiro — O caloroso mestre da padaria da esquina.
 ## Fica na entrada com sua tábua de pães dourados recém-saídos do forno.
-## Ao ouvir a cadência da bengala de orientação, saúda o idoso com voz acolhedora
-## e recua um passo cortês para não obstruir o balcão nem a porta da padaria.
+## Saúda o idoso com voz acolhedora quando ele chega perto e, ao ouvir a bengala,
+## recua um passo cortês para não obstruir o balcão nem a porta da padaria.
 
 const BAKER_TEXTURE_PATH := "res://assets/sprites/mobs/baker_alberto_32x32.png"
 
@@ -14,7 +14,6 @@ func _ready() -> void:
 	mob_name = "Seu Alberto o Padeiro"
 	idle_sound_id = ""
 	alert_sound_id = "baker_greeting"
-	idle_interval = 0.0
 	is_passable = true
 	base_scale = Vector2(2.0, 2.0)
 	super._ready()
@@ -35,9 +34,8 @@ func _on_cane_heard(dist: float, is_rhythmic: bool, _note_key: String) -> void:
 
 func _greet_customer(dist: float, _is_rhythmic: bool) -> void:
 	var now := Time.get_ticks_msec()
-	if now - _last_alert_time_ms > ALERT_COOLDOWN_MS:
-		_last_alert_time_ms = now
-		play_mob_sound("baker_greeting")
+	if now - _last_gesture_ms > ALERT_COOLDOWN_MS:
+		_last_gesture_ms = now
 		_animate_offer_bread()
 
 	if dist < 50.0 and not _is_stepping_aside:
