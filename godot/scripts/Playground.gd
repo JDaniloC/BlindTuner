@@ -351,6 +351,7 @@ func _apply_level_visual_cues(preset: Resource) -> void:
 	_note_panel.set_night(night)
 	_replay_button.set_night(night)
 	_special_actions.set_night(night)
+	_joystick.set_night(night)
 	if _character_portrait != null:
 		_character_portrait.set_night(night)
 	var dark := _is_blackout()
@@ -552,6 +553,7 @@ func _on_phase_changed(phase: int) -> void:
 	elif phase == _conductor.Phase.CALL or phase == _conductor.Phase.IDLE:
 		_set_controls_alpha(1.0)
 	_note_panel.set_phase(phase)
+	_joystick.set_turn(phase)
 
 func _on_character_trip_state_changed(is_tripping: bool) -> void:
 	var alpha: float = 0.55 if is_tripping else 1.0

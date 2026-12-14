@@ -595,8 +595,8 @@ func test_the_sweep_actually_measures_every_control():
 	assert_gte(int(_censo.get("PianoInput", 0)), 156, "PianoInput mal varrido: %s" % _censo)
 	# 4 ações x (palavra + ícone + nome no adesivo) x 6 estados, mais 1 anel cada.
 	assert_gte(int(_censo.get("SpecialActionPanel", 0)), 76, "SpecialActionPanel mal varrido: %s" % _censo)
-	# 8 fatias x (nome + seta).
-	assert_gte(int(_censo.get("DirectionJoystick", 0)), 16, "DirectionJoystick mal varrido: %s" % _censo)
+	# 8 fatias x (nome + seta), mais o ícone do miolo.
+	assert_gte(int(_censo.get("DirectionJoystick", 0)), 17, "DirectionJoystick mal varrido: %s" % _censo)
 	# 6 botões/dropdowns (texto x 6 estados + anel), 4 ícones x 6 estados e os stats.
 	assert_gte(int(_censo.get("GameHUD", 0)), 67, "GameHUD mal varrido: %s" % _censo)
 	# O "Ouvir de novo": o texto nos 6 estados e o anel.

@@ -426,6 +426,171 @@ func test_arrow_tint_clears_the_graphic_minimum_idle_and_under_the_finger():
 	j._active_slice_index = -1
 	j._refresh_slice_alphas()
 
+# --- O aro da vez e o miolo -------------------------------------------------------
+
+const HudPalette := preload("res://scripts/HudPalette.gd")
+const ColorDistance := preload("res://scripts/ColorDistance.gd")
+const PlaygroundScene := preload("res://scenes/Playground.tscn")
+
+## [raio de dentro, raio de fora] do que um traço circular pinta.
+func _band(line: Line2D) -> Vector2:
+	var r: float = line.points[0].length()
+	return Vector2(r - line.width * 0.5, r + line.width * 0.5)
+
+func _assert_band(line: Line2D, color: Color, inner: float, outer: float, what: String) -> void:
+	assert_true(line.visible, what + ": visível")
+	assert_eq(line.default_color, color, what + ": cor")
+	assert_almost_eq(_band(line).x, inner, 0.01, what + ": por dentro")
+	assert_almost_eq(_band(line).y, outer, 0.01, what + ": por fora")
+
+func test_the_turn_ring_says_whose_turn_it_is():
+	var j = _make_joystick()
+	assert_true(j.has_method("set_turn"), "a roda mostra a vez")
+	if not j.has_method("set_turn"):
+		return
+	# Na vez do jogador: âmbar entre dois filetes de tinta.
+	j.set_turn(Conductor.Phase.CALL)
+	# O corpo fica sob os filetes: com as bordas rentes, a suavização do âmbar vazava
+	# para fora do aro em pontos soltos.
+	_assert_band(j._turn_band, HudPalette.AMBER, 141.0, 157.0, "CALL, corpo")
+	_assert_band(j._turn_inner, HudPalette.INK, 140.0, 143.0, "CALL, filete de dentro")
+	_assert_band(j._turn_outer, HudPalette.INK, 155.0, 158.0, "CALL, filete de fora")
+	assert_gt(j._turn_inner.get_index(), j._turn_band.get_index())
+	assert_gt(j._turn_outer.get_index(), j._turn_band.get_index())
+	# Na escuta e nos passos: tinta com um fio de papel.
+	for phase in [Conductor.Phase.PREVIEW, Conductor.Phase.REPLAY]:
+		j.set_turn(phase)
+		_assert_band(j._turn_band, HudPalette.INK, 140.0, 158.0, "fase %d, corpo" % phase)
+		assert_false(j._turn_inner.visible, "fase %d" % phase)
+		assert_true(j._turn_outer.visible, "fase %d" % phase)
+		assert_eq(j._turn_outer.default_color, HudPalette.PAPER, "fase %d" % phase)
+		assert_eq(j._turn_outer.width, 2.0, "fase %d" % phase)
+		assert_lte(_band(j._turn_outer).y, 158.0)
+	# Sem partida em curso, só a borda de sempre.
+	for phase in [Conductor.Phase.IDLE, Conductor.Phase.DONE]:
+		j.set_turn(phase)
+		for line: Line2D in [j._turn_band, j._turn_inner, j._turn_outer]:
+			assert_false(line.visible, "fase %d sem aro de vez" % phase)
+		assert_true(j._backdrop_ring.visible)
+
+## O aro fica por cima do disco sem cobrir nomes nem setas, e nada passa da caixa de toque,
+## nem com o miolo levado até a borda.
+func test_nothing_drawn_leaves_the_box():
+	var j = _make_joystick()
+	if not j.has_method("set_turn"):
+		fail_test("a roda mostra a vez")
+		return
+	var half: float = j.size.x * 0.5
+	var medidos := 0
+	for phase in [Conductor.Phase.CALL, Conductor.Phase.PREVIEW]:
+		j.set_turn(phase)
+		for degrees in [0, 45, 90, 180, 270]:
+			j._update_thumb(Vector2(0, -400).rotated(deg_to_rad(degrees)))
+			for node: Node in j.find_children("*", "", true, false):
+				if not (node is Line2D or node is Polygon2D):
+					continue
+				var at := Vector2.ZERO
+				var walker: Node = node
+				while walker != j:
+					at += walker.position
+					walker = walker.get_parent()
+				var points: PackedVector2Array = node.points if node is Line2D else node.polygon
+				var width: float = node.width * 0.5 if node is Line2D else 0.0
+				for point in points:
+					medidos += 1
+					# Folga de um centésimo: Vector2 é float32 e o miolo na borda fecha exato.
+					assert_lte((at + point - j.size * 0.5).length() + width, half + 0.01,
+						"%s sai da caixa (fase %d, %d graus)" % [node.name, phase, degrees])
+	assert_gt(medidos, 1000, "a varredura precisa ter olhado os traços")
+
+func test_the_hub_shows_the_moment_with_an_icon():
+	var j = _make_joystick()
+	if not j.has_method("set_turn"):
+		fail_test("a roda mostra a vez")
+		return
+	var cases := {Conductor.Phase.IDLE: "back_hand", Conductor.Phase.CALL: "back_hand",
+		Conductor.Phase.REPLAY: "directions_run", Conductor.Phase.PREVIEW: ""}
+	for phase in cases:
+		j.set_turn(phase)
+		var name: String = cases[phase]
+		assert_eq(j._hub_speaker.visible, name == "", "fase %d: alto-falante na escuta" % phase)
+		assert_eq(j._hub_icon.visible, name != "", "fase %d" % phase)
+		if name != "":
+			assert_eq(j._hub_icon._texture.resource_path, "res://assets/ui/icons/%s.svg" % name, "fase %d" % phase)
+	for piece: Control in [j._hub_icon, j._hub_speaker]:
+		assert_eq(piece.size, Vector2(40, 40))
+		assert_eq(piece.position, Vector2(-20, -20), "no centro do miolo")
+		assert_eq(piece.get_parent(), j._thumb, "acompanha o miolo")
+		assert_eq(piece.mouse_filter, Control.MOUSE_FILTER_IGNORE, "não rouba o arrasto")
+	assert_eq(j._hub_icon.frac, 1.0)
+
+func test_the_hub_is_paper_by_day_and_night_paper_in_the_dark():
+	var j = _make_joystick()
+	if not j.has_method("set_night"):
+		fail_test("a roda escurece com o HUD")
+		return
+	for night in [false, true]:
+		j.set_night(night)
+		var paper := HudPalette.NIGHT if night else HudPalette.PAPER
+		var ink := HudPalette.PAPER if night else HudPalette.INK
+		assert_eq(j._thumb.color, paper, "noite %s" % night)
+		assert_eq(j._hub_border.default_color, ink, "noite %s" % night)
+		assert_eq(j._hub_border.width, 3.0, "noite %s" % night)
+		assert_eq(j._hub_icon._tint, ink, "noite %s" % night)
+		assert_eq(j._hub_ink, ink, "noite %s: alto-falante" % night)
+		assert_gte(ColorDistance.contrast_ratio(ink, paper), 7.0)
+
+func test_a_real_touch_on_the_wheel_still_plays_its_slice():
+	var screen := SubViewport.new()
+	screen.size = Vector2i(720, 1280)
+	add_child_autofree(screen)
+	var j = JoystickScene.instantiate()
+	screen.add_child(j)
+	await wait_frames(2)
+	if j.has_method("set_turn"):
+		j.set_turn(Conductor.Phase.CALL)
+	watch_signals(j)
+	var at: Vector2 = j.get_global_rect().get_center() + Vector2(0, -90)
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = at
+		event.global_position = at
+		event.pressed = pressed
+		screen.push_input(event)
+	assert_signal_emitted_with_parameters(j, "note_triggered", ["C4"])
+
+## Na cena: o aro acompanha o condutor e o miolo escurece nos Atos II e III.
+func test_in_the_match_the_wheel_follows_the_conductor_and_the_night():
+	var level_before = LevelManager.current_level
+	var sandbox_before := LevelManager.is_sandbox
+	LevelManager.is_sandbox = true
+	var screen := SubViewport.new()
+	screen.size = Vector2i(720, 1280)
+	add_child_autofree(screen)
+	var p = PlaygroundScene.instantiate()
+	screen.add_child(p)
+	var j = p._joystick
+	var c = p._conductor
+	if j.has_method("set_turn"):
+		p._begin_preset("ch1_tempo_partitura", 0)
+		assert_eq(c.phase, c.Phase.PREVIEW, "pré-condição: ouvindo")
+		assert_eq(j._turn_band.default_color, HudPalette.INK, "escuta")
+		assert_true(j._hub_speaker.visible)
+		assert_eq(j._thumb.color, HudPalette.PAPER, "Ato I")
+		while c.phase == c.Phase.PREVIEW:
+			c._advance()
+		assert_eq(j._turn_band.default_color, HudPalette.AMBER, "sua vez")
+		assert_eq(j._hub_icon._texture.resource_path, "res://assets/ui/icons/back_hand.svg")
+		p._begin_preset("ch2_sem_baba", 0)
+		assert_eq(j._thumb.color, HudPalette.NIGHT, "Ato II")
+		assert_eq(j._turn_band.default_color, HudPalette.INK, "cena nova, escuta")
+	else:
+		fail_test("a roda mostra a vez")
+	LevelManager.current_level = level_before
+	LevelManager.is_sandbox = sandbox_before
+	CueSettings.set_level(0)
+
 func test_joystick_has_2d_tactile_thumb_details_and_drag_line():
 	var j = _make_joystick()
 	assert_not_null(j._backdrop_bezel, "Joystick deve possuir bisel externo 2D no backdrop")
