@@ -65,7 +65,7 @@ func _ready() -> void:
 	bg.add_child(margin)
 
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 14)
+	col.add_theme_constant_override("separation", 16)
 	margin.add_child(col)
 
 	_title = Label.new()
@@ -93,7 +93,7 @@ func _ready() -> void:
 	_hue.min_value = 0.0
 	_hue.max_value = 360.0
 	_hue.step = 1.0
-	_hue.custom_minimum_size = Vector2(0, SLIDER_TRACK_H + 8)
+	_hue.custom_minimum_size = Vector2(0, maxi(SLIDER_TRACK_H + 8, 96))
 	_hue.add_theme_stylebox_override("slider", _make_hue_track())
 	# "grabber_area" é a parte preenchida, desenhada POR CIMA do trilho: em tinta,
 	# ela taparia justamente a parte do espectro para onde o jogador arrasta.
@@ -122,7 +122,7 @@ func _ready() -> void:
 	wcol.add_child(_warning_label)
 	# Um sobre o outro: lado a lado os dois rótulos passam da largura da tela.
 	var wbtns := VBoxContainer.new()
-	wbtns.add_theme_constant_override("separation", 10)
+	wbtns.add_theme_constant_override("separation", 16)
 	wcol.add_child(wbtns)
 	_auto_btn = Button.new()
 	_auto_btn.text = "Ajustar automaticamente"
@@ -136,7 +136,7 @@ func _ready() -> void:
 	wbtns.add_child(_keep_btn)
 
 	var botoes := HBoxContainer.new()
-	botoes.add_theme_constant_override("separation", 12)
+	botoes.add_theme_constant_override("separation", 16)
 	col.add_child(botoes)
 	_confirm_btn = Button.new()
 	_confirm_btn.text = "Confirmar"

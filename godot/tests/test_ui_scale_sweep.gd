@@ -1,11 +1,13 @@
 extends GutTest
 ## Varredura das telas de menu e dos modais num telefone de 720x1280: todo texto
-## num dos seis tamanhos da escala (nunca abaixo de 26) e nada cortado pelos lados.
-## Não há lista de exceções. A barra e os controles da partida ficam fora por
-## inteiro: o layout deles só muda na etapa 4 do plano.
+## num dos seis tamanhos da escala (nunca abaixo de 26), todo botão e deslizante com
+## pelo menos 96x96 e nada cortado pelos lados. Não há lista de exceções. A barra de
+## rolagem não é alvo (arrasta-se o conteúdo). A barra e os controles da partida ficam
+## fora por inteiro: o layout deles só muda na etapa 4 do plano.
 
 const SCALE := [26, 32, 40, 48, 56, 80]
 const SCREEN := Vector2(720, 1280)
+const TOUCH := 96.0
 const SAVE_PATH := "user://test_scale_sweep_save.json"
 const CUES_PATH := "user://test_scale_sweep_cues.cfg"
 
@@ -62,9 +64,13 @@ func _assert_on_screen(node: Control, what: String) -> void:
 
 func _measure(root: Node, where: String) -> void:
 	for node: Node in [root] + root.find_children("*", "Control", true, false):
-		if not (node is Label or node is Button) or node.is_queued_for_deletion():
+		if node.is_queued_for_deletion() or not (node as Control).is_visible_in_tree():
 			continue
-		if not node.is_visible_in_tree() or node.text.is_empty():
+		if node is BaseButton or node is Slider:
+			var side: Vector2 = node.size
+			assert_true(side.x >= TOUCH and side.y >= TOUCH, "%s: alvo %s \"%s\" com %s" % [
+				where, node.get_class(), str(node.get("text")).left(40), side])
+		if not (node is Label or node is Button) or node.text.is_empty():
 			continue
 		var size: int = node.get_theme_font_size("font_size")
 		var what := "%s: %s \"%s\"" % [where, node.get_class(), node.text.left(40)]
@@ -89,6 +95,10 @@ func test_main_menu() -> void:
 func test_settings_and_the_armed_reset() -> void:
 	var screen := await _open("res://scenes/SettingsScreen.tscn")
 	_measure(screen, "Ajustes")
+	# Arrastar sobre um botão não rola a lista: tudo tem de estar à vista.
+	var list: ScrollContainer = screen.find_children("*", "ScrollContainer", true, false)[0]
+	assert_true(list.get_v_scroll_bar().max_value <= list.size.y + 0.5,
+		"os Ajustes precisam caber sem rolar: %s em %s" % [list.get_v_scroll_bar().max_value, list.size.y])
 	screen._on_reset_pressed()
 	await wait_frames(2)
 	_measure(screen, "Ajustes com o apagar armado")
@@ -179,15 +189,27 @@ func test_the_results_of_free_practice() -> void:
 # --- Listas abertas ---
 
 func test_the_open_lists() -> void:
+	_phone.gui_embed_subwindows = true
 	var owners := {
-		"res://scenes/LevelSelectScreen.tscn": "_chapter_opt",
-		"res://scenes/SettingsScreen.tscn": "_mode_opt",
-		"res://scenes/ColorSchemeScreen.tscn": "_scheme_opt",
+		"res://scenes/LevelSelectScreen.tscn": ["_chapter_opt"],
+		"res://scenes/SettingsScreen.tscn": ["_mode_opt"],
+		"res://scenes/ColorSchemeScreen.tscn": ["_scheme_opt"],
+		"res://scenes/GameHUD.tscn": ["_preset_opt", "_cue_opt", "_mode_opt"],
 	}
 	for path: String in owners:
 		var screen := await _open(path)
-		var popup: PopupMenu = screen.get(owners[path]).get_popup()
-		assert_true(popup.get_theme_font_size("font_size") in SCALE,
-			"%s: lista em %d px" % [path, popup.get_theme_font_size("font_size")])
+		for owner_name: String in owners[path]:
+			var option: OptionButton = screen.get(owner_name)
+			option.show_popup()
+			await wait_frames(3)
+			var popup := option.get_popup()
+			var what := "%s %s" % [path.get_file(), owner_name]
+			var size := popup.get_theme_font_size("font_size")
+			assert_true(size in SCALE, "%s: lista em %d px" % [what, size])
+			var row := popup.get_theme_font("font").get_height(size) + popup.get_theme_constant("v_separation")
+			assert_true(row >= TOUCH, "%s: item da lista com %s px de altura" % [what, row])
+			assert_true(popup.position.x >= 0 and popup.position.x + popup.size.x <= SCREEN.x,
+				"%s: lista passa da tela pelos lados: %s %s" % [what, popup.position, popup.size])
+			popup.hide()
 		screen.queue_free()
 		await wait_frames(2)

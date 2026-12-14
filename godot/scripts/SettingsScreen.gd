@@ -37,7 +37,7 @@ func _ready() -> void:
 	bg.add_child(margin)
 
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 20)
+	col.add_theme_constant_override("separation", 12)
 	margin.add_child(col)
 
 	var title := Label.new()
@@ -53,12 +53,10 @@ func _ready() -> void:
 
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 24)
+	content.add_theme_constant_override("separation", 16)
 	scroll.add_child(content)
 
 	# --- Seção Áudio ---
-	_build_section_header(content, "Áudio")
-	
 	var vol_box := VBoxContainer.new()
 	vol_box.add_theme_constant_override("separation", 8)
 	content.add_child(vol_box)
@@ -70,6 +68,7 @@ func _ready() -> void:
 	_master_slider = HSlider.new()
 	_master_slider.min_value = 0.0
 	_master_slider.max_value = 1.0
+	_master_slider.custom_minimum_size = Vector2(0, 96)
 	_master_slider.step = 0.05
 	_master_slider.value = db_to_linear(AudioServer.get_bus_volume_db(0))
 	_master_slider.value_changed.connect(_on_master_volume_changed)
@@ -93,7 +92,7 @@ func _ready() -> void:
 	var vision_toggle := _switch()
 	vision_toggle.button_pressed = CueSettings.vision_effects_enabled
 	var vision_text := func(): _update_switch_text(
-		vision_toggle, "Efeitos de Transição Visual (Cores/Túnel)", "Ligados", "Desligados")
+		vision_toggle, "Efeitos de Transição", "Ligados", "Desligados")
 	vision_text.call()
 	vision_toggle.toggled.connect(_on_vision_effects_toggled)
 	vision_toggle.toggled.connect(vision_text.unbind(1))
@@ -188,7 +187,7 @@ func _on_cues_toggled(enabled: bool) -> void:
 	_update_switch_text(_cues_toggle, "Pistas nos controles", "Ligadas", "Desligadas")
 
 func _update_talkback_button_text(btn: Button) -> void:
-	_update_switch_text(btn, "Voz do Narrador (Talkback)", "Ligada", "Desligada")
+	_update_switch_text(btn, "Voz do Narrador", "Ligada", "Desligada")
 
 func _on_colors_pressed() -> void:
 	if _sub_modal != null:

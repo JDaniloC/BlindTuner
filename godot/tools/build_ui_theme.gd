@@ -33,8 +33,10 @@ const OFF_NIGHT_TEXT := Color("#a89884")
 const RADIUS := 16
 const OUTLINE := 3
 const SINK := 4
-## Margem de conteúdo dos botões de menu e do HUD de jogo.
-const PAD := Vector2(24, 12)
+## Margem de conteúdo dos botões de menu: com a letra, dá o alvo de 96 px (120 no
+## principal) sem cada tela ter de pedir altura. A partida tem margens próprias.
+const PAD := Vector2(24, 26)
+const PAD_PRINCIPAL := Vector2(24, 33)
 const PAD_PARTIDA := Vector2(8, 8)
 const PAD_OPCAO_PARTIDA := Vector2(12, 8)
 
@@ -131,14 +133,14 @@ func _build_buttons() -> void:
 	_button("BotaoSecundario", _paper())
 	_button("BotaoPrincipal", _paper({
 		"body": INK, "ink": PAPER, "pressed_body": INK_PRESSED, "pressed_ink": PAPER,
-		"width": 4, "pad": Vector2(24, 16), "size": 40,
+		"width": 4, "pad": PAD_PRINCIPAL, "size": 40,
 	}))
 	_button("BotaoPerigo", _paper(danger))
 	_button("BotaoPerigoArmado", _paper({
 		"body": WINE, "ink": PAPER, "border": WINE,
 		"pressed_body": WINE_PRESSED, "pressed_ink": PAPER, "pressed_border": WINE_PRESSED,
 	}))
-	_button("BotaoRedondo", _paper({"radius": 48, "pad": Vector2(8, 8)}))
+	_button("BotaoRedondo", _paper({"radius": 48, "pad": Vector2(26, 26)}))
 	_button("BotaoNoturno", _paper({
 		"body": NIGHT, "ink": PAPER, "border": PAPER,
 		"pressed_body": NIGHT_PRESSED, "pressed_ink": PAPER, "pressed_border": PAPER,
@@ -151,7 +153,7 @@ func _build_buttons() -> void:
 	_button("ChavePartida", partida)
 
 	# A seta é o ícone do pacote; a margem a afasta do contorno.
-	_button("OptionButton", _paper({"pad": Vector2(20, 12), "base": "Button"}))
+	_button("OptionButton", _paper({"pad": Vector2(20, PAD.y), "base": "Button"}))
 	_theme.set_icon("arrow", "OptionButton", load(ARROW))
 	_theme.set_constant("arrow_margin", "OptionButton", 12)
 	_button("OpcaoPartida", _paper({
@@ -245,6 +247,8 @@ func _build_popup() -> void:
 	_theme.set_color("font_accelerator_color", "PopupMenu", INK_2)
 	_theme.set_font("font", "PopupMenu", _forte)
 	_theme.set_font_size("font_size", "PopupMenu", 32)
+	# A linha da lista é a letra mais o vão: 96 px de alvo.
+	_theme.set_constant("v_separation", "PopupMenu", 52)
 	# Halo de papel por fora: o mesmo ícone serve na linha invertida.
 	var on := _disc(32, [[0.34, INK], [0.56, PAPER], [0.8, INK], [0.96, PAPER]])
 	var off := _disc(32, [[0.56, PAPER], [0.8, INK], [0.96, PAPER]])

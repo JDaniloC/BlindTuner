@@ -51,7 +51,7 @@ func _ready() -> void:
 
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 14)
+	col.add_theme_constant_override("separation", 16)
 	margin.add_child(col)
 	_menu_col = col
 
@@ -65,7 +65,6 @@ func _ready() -> void:
 	# 1. Continuar
 	_resume_btn = Button.new()
 	_resume_btn.theme_type_variation = &"BotaoPrincipal"
-	_resume_btn.custom_minimum_size = Vector2(0, 50)
 	_resume_btn.text = "Retomar os Passos"
 	_resume_btn.pressed.connect(_on_resume_pressed)
 	_resume_btn.focus_entered.connect(func():
@@ -75,7 +74,6 @@ func _ready() -> void:
 
 	# 2. Reiniciar
 	_restart_btn = Button.new()
-	_restart_btn.custom_minimum_size = Vector2(0, 50)
 	_restart_btn.text = "Recomeçar a Memória"
 	_restart_btn.pressed.connect(_on_restart_pressed)
 	_restart_btn.focus_entered.connect(func():
@@ -87,7 +85,6 @@ func _ready() -> void:
 	_cues_toggle = Button.new()
 	_cues_toggle.theme_type_variation = &"Chave"
 	_cues_toggle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_cues_toggle.custom_minimum_size = Vector2(0, 50)
 	_cues_toggle.toggle_mode = true
 	_cues_toggle.button_pressed = ColorSchemeSettings.shows_control_cues()
 	_update_cues_toggle_text()
@@ -102,7 +99,6 @@ func _ready() -> void:
 	_talkback_toggle = Button.new()
 	_talkback_toggle.theme_type_variation = &"Chave"
 	_talkback_toggle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_talkback_toggle.custom_minimum_size = Vector2(0, 50)
 	_talkback_toggle.toggle_mode = true
 	_talkback_toggle.button_pressed = AccessibleAnnouncer.is_tts_enabled()
 	_update_talkback_toggle_text()
@@ -115,7 +111,6 @@ func _ready() -> void:
 
 	# 5. Cores das Notas
 	_colors_btn = Button.new()
-	_colors_btn.custom_minimum_size = Vector2(0, 50)
 	_colors_btn.text = "Cores e Contrastes..."
 	_colors_btn.pressed.connect(_on_colors_pressed)
 	_colors_btn.focus_entered.connect(func():
@@ -125,7 +120,6 @@ func _ready() -> void:
 
 	# 6. Diário de Memórias
 	_menu_btn = Button.new()
-	_menu_btn.custom_minimum_size = Vector2(0, 50)
 	_menu_btn.text = "Guardar Diário e Sair"
 	_menu_btn.pressed.connect(_on_menu_pressed)
 	_menu_btn.focus_entered.connect(func():
@@ -240,7 +234,7 @@ func _show_confirmation(message: String, on_confirm: Callable, cancel_text: Stri
 
 	_confirm_dialog = VBoxContainer.new()
 	_confirm_dialog.alignment = BoxContainer.ALIGNMENT_CENTER
-	_confirm_dialog.add_theme_constant_override("separation", 14)
+	_confirm_dialog.add_theme_constant_override("separation", 16)
 	# Do tamanho do menu que sai, para o painel não pular.
 	_confirm_dialog.custom_minimum_size = _menu_col.get_combined_minimum_size()
 	_menu_col.hide()
@@ -254,14 +248,12 @@ func _show_confirmation(message: String, on_confirm: Callable, cancel_text: Stri
 
 	var cancel_btn := Button.new()
 	cancel_btn.name = "CancelBtn"
-	cancel_btn.custom_minimum_size = Vector2(0, 50)
 	cancel_btn.text = cancel_text
 	cancel_btn.pressed.connect(_close_confirm_dialog)
 	_confirm_dialog.add_child(cancel_btn)
 
 	var confirm_btn := Button.new()
 	confirm_btn.name = "ConfirmBtn"
-	confirm_btn.custom_minimum_size = Vector2(0, 50)
 	confirm_btn.text = confirm_text
 	confirm_btn.pressed.connect(func():
 		_drop_confirmation()

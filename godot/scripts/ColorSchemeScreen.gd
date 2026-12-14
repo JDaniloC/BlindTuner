@@ -23,7 +23,7 @@ class Row:
 
 var _rows: Array[Row] = []
 var _scheme_opt: OptionButton
-var _note_list: VBoxContainer
+var _note_list: GridContainer
 var _reset_btn: Button
 var _close_btn: Button
 var _modal: Control
@@ -50,7 +50,7 @@ func _ready() -> void:
 	bg.add_child(margin)
 
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
+	col.add_theme_constant_override("separation", 16)
 	margin.add_child(col)
 
 	var titulo := Label.new()
@@ -67,11 +67,15 @@ func _ready() -> void:
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
 
-	_note_list = VBoxContainer.new()
+	# Duas colunas: as doze cores à vista de uma vez, para comparar.
+	_note_list = GridContainer.new()
+	_note_list.columns = 2
 	_note_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_note_list.add_theme_constant_override("separation", 8)
+	_note_list.add_theme_constant_override("h_separation", 24)
+	_note_list.add_theme_constant_override("v_separation", 16)
 	scroll.add_child(_note_list)
 
 	# Confirmação antes de restaurar: o botão fica colado no "Fechar" e apagava
@@ -91,7 +95,7 @@ func _ready() -> void:
 	caviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ccol.add_child(caviso)
 	var cbtns := HBoxContainer.new()
-	cbtns.add_theme_constant_override("separation", 10)
+	cbtns.add_theme_constant_override("separation", 16)
 	ccol.add_child(cbtns)
 	_confirm_yes = Button.new()
 	_confirm_yes.text = "Restaurar"
@@ -130,6 +134,7 @@ func _build_rows() -> void:
 	for i in range(keys.size()):
 		var row := Row.new()
 		var line := HBoxContainer.new()
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_theme_constant_override("separation", 12)
 
 		# Moldura escura em volta do swatch: sem ela, as cores claras da paleta

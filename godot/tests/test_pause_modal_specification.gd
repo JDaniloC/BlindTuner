@@ -87,7 +87,7 @@ func test_confirmation_replaces_the_menu_inside_the_same_panel():
 		for button: Button in [cancel, accept]:
 			assert_true(panel_rect.encloses(button.get_global_rect()), "fora do painel: " + button.text)
 			assert_almost_eq(button.get_global_rect().get_center().x, 360.0, 1.0, "no meio: " + button.text)
-			assert_gte(button.size.y, 48.0, button.text)
+			assert_gte(button.size.y, 96.0, button.text)
 			# Foco preso: seta ou Tab, de qualquer lado, só alcança os dois botões.
 			for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 				assert_has([cancel, accept], button.find_valid_focus_neighbor(side),
@@ -132,6 +132,7 @@ func test_buttons_satisfy_touch_target_minimums():
 		_modal._resume_btn, _modal._restart_btn, _modal._cues_toggle,
 		_modal._talkback_toggle, _modal._colors_btn, _modal._menu_btn
 	]
+	await wait_frames(2)
 	for btn in buttons:
-		assert_gte(btn.custom_minimum_size.y, 48.0,
-			"Botão %s possui altura de %.1fpx, abaixo dos 48px recomendados" % [btn.text, btn.custom_minimum_size.y])
+		# A altura que o botão tem na tela, não a que foi pedida: vale a do tema.
+		assert_gte(btn.size.y, 96.0, "Botão %s com %.1f px de altura" % [btn.text, btn.size.y])

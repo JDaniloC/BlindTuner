@@ -150,7 +150,6 @@ func _ready() -> void:
 	# Botão de Início
 	_start_btn = Button.new()
 	_start_btn.theme_type_variation = &"BotaoPrincipal"
-	_start_btn.custom_minimum_size = Vector2(0, 52)
 	_start_btn.text = "Começar a Ouvir"
 	_start_btn.pressed.connect(_on_start_pressed)
 	layout.add_child(_start_btn)

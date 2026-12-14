@@ -144,13 +144,12 @@ func _ready() -> void:
 	layout.add_child(footer)
 
 	var actions := VBoxContainer.new()
-	actions.add_theme_constant_override("separation", 10)
+	actions.add_theme_constant_override("separation", 16)
 	footer.add_child(actions)
 
 	# 8. Botão Principal: Seguir para a Próxima Lembrança
 	_next_btn = Button.new()
 	_next_btn.theme_type_variation = &"BotaoPrincipal"
-	_next_btn.custom_minimum_size = Vector2(0, 50)
 	_next_btn.text = "Próxima lembrança"
 	_next_btn.pressed.connect(func(): next_level_requested.emit())
 	_next_btn.focus_entered.connect(func():
@@ -160,12 +159,11 @@ func _ready() -> void:
 
 	# 9. Linha de Ações Secundárias (Tocar Outra Vez + Folhear Diário)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 16)
 	actions.add_child(row)
 
 	_retry_btn = Button.new()
 	_retry_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_retry_btn.custom_minimum_size = Vector2(0, 46)
 	_retry_btn.text = "Tocar Outra Vez"
 	_retry_btn.pressed.connect(func(): restart_requested.emit())
 	_retry_btn.focus_entered.connect(func():
@@ -175,7 +173,6 @@ func _ready() -> void:
 
 	_menu_btn = Button.new()
 	_menu_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_menu_btn.custom_minimum_size = Vector2(0, 46)
 	_menu_btn.text = "Folhear Diário"
 	_menu_btn.pressed.connect(func(): level_select_requested.emit())
 	_menu_btn.focus_entered.connect(func():

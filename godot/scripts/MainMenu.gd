@@ -88,7 +88,6 @@ func _ready() -> void:
 
 	_play_btn = Button.new()
 	_play_btn.theme_type_variation = &"BotaoPrincipal"
-	_play_btn.custom_minimum_size = Vector2(260, 56)
 	_play_btn.text = "Começar a Lembrar"
 	_play_btn.pressed.connect(_on_play_pressed)
 	_play_btn.focus_entered.connect(func():
@@ -99,7 +98,6 @@ func _ready() -> void:
 	btn_box.add_child(_play_btn)
 
 	_select_btn = Button.new()
-	_select_btn.custom_minimum_size = Vector2(260, 56)
 	_select_btn.text = "Diário de Memórias"
 	_select_btn.pressed.connect(_on_select_pressed)
 	_select_btn.focus_entered.connect(func():
@@ -108,7 +106,6 @@ func _ready() -> void:
 	btn_box.add_child(_select_btn)
 
 	var sandbox_btn := Button.new()
-	sandbox_btn.custom_minimum_size = Vector2(260, 56)
 	sandbox_btn.text = "Prática Livre"
 	sandbox_btn.pressed.connect(func(): SceneManager.start_sandbox())
 	sandbox_btn.focus_entered.connect(func():
@@ -117,7 +114,6 @@ func _ready() -> void:
 	btn_box.add_child(sandbox_btn)
 
 	_settings_btn = Button.new()
-	_settings_btn.custom_minimum_size = Vector2(260, 56)
 	_settings_btn.text = "Ajustes e Acessibilidade"
 	_settings_btn.pressed.connect(_on_settings_pressed)
 	_settings_btn.focus_entered.connect(func():
@@ -126,7 +122,6 @@ func _ready() -> void:
 	btn_box.add_child(_settings_btn)
 
 	_colors_btn = Button.new()
-	_colors_btn.custom_minimum_size = Vector2(260, 56)
 	_colors_btn.text = "Cores e Contrastes"
 	_colors_btn.pressed.connect(_on_colors_pressed)
 	_colors_btn.focus_entered.connect(func():
