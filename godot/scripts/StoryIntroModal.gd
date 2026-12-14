@@ -45,7 +45,7 @@ func _ready() -> void:
 	_card = [dim, center]
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(420, 520)
+	panel.custom_minimum_size = Vector2(672, 1184)
 	center.add_child(panel)
 
 	var margin := MarginContainer.new()
@@ -53,39 +53,52 @@ func _ready() -> void:
 		margin.add_theme_constant_override(s, 24)
 	panel.add_child(margin)
 
+	# O bilhete rola; o botão de começar fica fora da rolagem, sempre à vista.
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 12)
+	margin.add_child(layout)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layout.add_child(scroll)
+
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 12)
-	margin.add_child(col)
+	scroll.add_child(col)
 
 	# Tag do Capítulo
 	_chapter_tag_lbl = Label.new()
 	_chapter_tag_lbl.text = "CAPÍTULO 1 • MEMÓRIA"
 	_chapter_tag_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_chapter_tag_lbl.add_theme_font_size_override("font_size", 15)
-	_chapter_tag_lbl.add_theme_color_override("font_color", Color(0.30, 0.16, 0.04))
+	_chapter_tag_lbl.theme_type_variation = &"Apoio"
 	col.add_child(_chapter_tag_lbl)
 
 	# Título do Nível
 	_title_lbl = Label.new()
 	_title_lbl.text = "A Canção de Ninar"
 	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_lbl.add_theme_font_size_override("font_size", 26)
-	_title_lbl.add_theme_color_override("font_color", Color(0.14, 0.11, 0.08))
+	_title_lbl.theme_type_variation = &"TituloFolha"
+	_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_title_lbl)
 
 	# Peça Musical em Domínio Público
 	_song_lbl = Label.new()
 	_song_lbl.text = ""
 	_song_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_song_lbl.add_theme_font_size_override("font_size", 16)
-	_song_lbl.add_theme_color_override("font_color", Color(0.10, 0.25, 0.38))
+	_song_lbl.theme_type_variation = &"Apoio"
+	_song_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_song_lbl)
 
 	# Retrato do Personagem ouvindo atentamente
 	var portrait_box := CenterContainer.new()
 	col.add_child(portrait_box)
 	_portrait = PORTRAIT_SCENE.instantiate()
+	# Painéis param o toque por padrão: com PASS o arrasto sobre eles chega à rolagem.
+	_portrait.mouse_filter = Control.MOUSE_FILTER_PASS
 	portrait_box.add_child(_portrait)
 	if _portrait.has_method("set_listening"):
 		_portrait.set_listening(true)
@@ -95,13 +108,13 @@ func _ready() -> void:
 	_story_lbl.text = ""
 	_story_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_story_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_story_lbl.add_theme_font_size_override("font_size", 18)
-	_story_lbl.add_theme_color_override("font_color", Color(0.16, 0.13, 0.10))
+	_story_lbl.theme_type_variation = &"Fala"
 	col.add_child(_story_lbl)
 
 	# Caixa de Destaque do Farol Sonoro
 	var beacon_panel := PanelContainer.new()
 	beacon_panel.theme_type_variation = &"Cartao"
+	beacon_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	col.add_child(beacon_panel)
 
 	var beacon_margin := MarginContainer.new()
@@ -124,33 +137,32 @@ func _ready() -> void:
 	_beacon_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_beacon_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_beacon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_beacon_lbl.add_theme_font_size_override("font_size", 16)
-	_beacon_lbl.add_theme_color_override("font_color", Color(0.08, 0.26, 0.40))
 	beacon_hbox.add_child(_beacon_lbl)
 
 	# Resumo de Pistas & Modo
 	_config_lbl = Label.new()
 	_config_lbl.text = ""
 	_config_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_config_lbl.add_theme_font_size_override("font_size", 15)
-	_config_lbl.add_theme_color_override("font_color", Color(0.28, 0.23, 0.18))
+	_config_lbl.theme_type_variation = &"Legenda"
+	_config_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_config_lbl)
 
 	# Botão de Início
 	_start_btn = Button.new()
+	_start_btn.theme_type_variation = &"BotaoPrincipal"
 	_start_btn.custom_minimum_size = Vector2(0, 52)
 	_start_btn.text = "Começar a Ouvir"
 	_start_btn.pressed.connect(_on_start_pressed)
-	col.add_child(_start_btn)
+	layout.add_child(_start_btn)
 	_start_btn.grab_focus()
 
 	# Dica de tecla rápida
 	var hint_lbl := Label.new()
 	hint_lbl.text = "(Toque em qualquer lugar ou aperte Espaço / Enter)"
 	hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint_lbl.add_theme_font_size_override("font_size", 14)
-	hint_lbl.add_theme_color_override("font_color", Color(0.32, 0.27, 0.22))
-	col.add_child(hint_lbl)
+	hint_lbl.theme_type_variation = &"Legenda"
+	hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	layout.add_child(hint_lbl)
 
 	if _level_data != null:
 		_apply_data(_level_data)

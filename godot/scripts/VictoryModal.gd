@@ -52,7 +52,7 @@ func _ready() -> void:
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(480, 620)
+	panel.custom_minimum_size = Vector2(672, 620)
 	center.add_child(panel)
 
 	# O conteúdo rola; os botões ficam fora da rolagem, sempre à vista.
@@ -62,7 +62,7 @@ func _ready() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	scroll.custom_minimum_size = Vector2(460, 600)
+	scroll.custom_minimum_size = Vector2(640, 860)
 	layout.add_child(scroll)
 
 	var margin := MarginContainer.new()
@@ -82,8 +82,7 @@ func _ready() -> void:
 	_title_lbl.text = "Memória Concluída!"
 	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_title_lbl.add_theme_font_size_override("font_size", 24)
-	_title_lbl.add_theme_color_override("font_color", Color(0.14, 0.11, 0.08))
+	_title_lbl.theme_type_variation = &"TituloFolha"
 	col.add_child(_title_lbl)
 
 	# 2. Informação da Obra Musical e Compositor
@@ -91,8 +90,7 @@ func _ready() -> void:
 	_song_lbl.text = ""
 	_song_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_song_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_song_lbl.add_theme_font_size_override("font_size", 16)
-	_song_lbl.add_theme_color_override("font_color", Color(0.10, 0.25, 0.38))
+	_song_lbl.theme_type_variation = &"Apoio"
 	col.add_child(_song_lbl)
 
 	# 3. Retrato Emocional do Idoso Feliz
@@ -109,8 +107,9 @@ func _ready() -> void:
 	_stars_lbl = Label.new()
 	_stars_lbl.text = "★★★"
 	_stars_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stars_lbl.add_theme_font_size_override("font_size", 30)
-	_stars_lbl.add_theme_color_override("font_color", Color(0.30, 0.16, 0.04))
+	_stars_lbl.theme_type_variation = &"Display"
+	# Só as estrelas crescem na comemoração, não a linha inteira.
+	_stars_lbl.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(_stars_lbl)
 
 	# 5. Lista de Badges / Selos Categóricos (DEC-0005)
@@ -129,15 +128,14 @@ func _ready() -> void:
 	_story_lbl.text = ""
 	_story_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_story_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_story_lbl.add_theme_font_size_override("font_size", 15)
 	_story_panel.add_child(_story_lbl)
 
 	# 7. Estatísticas de Telemetria (Tempo, Acertos, Tropeços)
 	_stats_lbl = Label.new()
 	_stats_lbl.text = ""
 	_stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stats_lbl.add_theme_font_size_override("font_size", 14)
-	_stats_lbl.add_theme_color_override("font_color", Color(0.26, 0.22, 0.18))
+	_stats_lbl.theme_type_variation = &"Apoio"
+	_stats_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_stats_lbl)
 
 	var footer := MarginContainer.new()
@@ -151,8 +149,9 @@ func _ready() -> void:
 
 	# 8. Botão Principal: Seguir para a Próxima Lembrança
 	_next_btn = Button.new()
+	_next_btn.theme_type_variation = &"BotaoPrincipal"
 	_next_btn.custom_minimum_size = Vector2(0, 50)
-	_next_btn.text = "Seguir para a Próxima Lembrança"
+	_next_btn.text = "Próxima lembrança"
 	_next_btn.pressed.connect(func(): next_level_requested.emit())
 	_next_btn.focus_entered.connect(func():
 		AccessibleAnnouncer.announce("focus", "Seguir para a próxima lembrança. Botão principal.")
@@ -332,7 +331,7 @@ func _create_badge_card(badge_name: String, requirement: String, earned: bool, r
 	star_lbl.custom_minimum_size = Vector2(32, 0)
 	star_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	star_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	star_lbl.add_theme_font_size_override("font_size", 22)
+	star_lbl.theme_type_variation = &"TituloCartao"
 	star_lbl.add_theme_color_override("font_color", INK if earned else MUTED)
 	hbox.add_child(star_lbl)
 
@@ -343,24 +342,21 @@ func _create_badge_card(badge_name: String, requirement: String, earned: bool, r
 
 	var title_lbl := Label.new()
 	title_lbl.text = badge_name
-	title_lbl.add_theme_font_size_override("font_size", 15)
 	title_lbl.add_theme_color_override("font_color", INK if earned else MUTED)
 	text_vbox.add_child(title_lbl)
 
 	var req_lbl := Label.new()
 	req_lbl.text = requirement
-	req_lbl.add_theme_font_size_override("font_size", 13)
 	req_lbl.add_theme_color_override("font_color", INK if earned else MUTED)
 	req_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_vbox.add_child(req_lbl)
 
 	var status_lbl := Label.new()
 	status_lbl.text = "✓ Conquistada" if earned else ("✗ " + reason_detail)
-	status_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	status_lbl.add_theme_font_size_override("font_size", 13)
+	# Embaixo do requisito: ao lado dele, sobraria meia linha para cada um.
+	status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_lbl.add_theme_color_override("font_color", EARNED if earned else MISSED)
-	hbox.add_child(status_lbl)
+	text_vbox.add_child(status_lbl)
 
 	return card
 

@@ -1,0 +1,193 @@
+extends GutTest
+## Varredura das telas de menu e dos modais num telefone de 720x1280: todo texto
+## num dos seis tamanhos da escala (nunca abaixo de 26) e nada cortado pelos lados.
+## Não há lista de exceções. A barra e os controles da partida ficam fora por
+## inteiro: o layout deles só muda na etapa 4 do plano.
+
+const SCALE := [26, 32, 40, 48, 56, 80]
+const SCREEN := Vector2(720, 1280)
+const SAVE_PATH := "user://test_scale_sweep_save.json"
+const CUES_PATH := "user://test_scale_sweep_cues.cfg"
+
+var _phone: SubViewport
+var _cues_before: bool
+var _measured := 0
+
+func before_each() -> void:
+	SaveManager.save_file_path = SAVE_PATH
+	SaveManager.load_data()
+	_cues_before = ColorSchemeSettings.shows_control_cues()
+	ColorSchemeSettings.config_path = CUES_PATH
+	_phone = SubViewport.new()
+	_phone.size = Vector2i(SCREEN)
+	add_child_autofree(_phone)
+	_measured = 0
+
+func after_each() -> void:
+	get_tree().paused = false
+	ColorSchemeSettings.set_control_cues(_cues_before)
+	ColorSchemeSettings.config_path = ColorSchemeSettings.CONFIG_PATH
+	for path in [SAVE_PATH, CUES_PATH]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
+	SaveManager.load_data()
+
+func _open(path: String) -> Control:
+	var node: Control = load(path).instantiate()
+	_phone.add_child(node)
+	await wait_frames(4)
+	return node
+
+# --- A régua ---
+
+func _scroll_above(node: Control) -> ScrollContainer:
+	var parent := node.get_parent()
+	while parent != null:
+		if parent is ScrollContainer:
+			return parent
+		parent = parent.get_parent()
+	return null
+
+## Dentro da tela; o que rola só precisa caber na largura da área que rola.
+func _assert_on_screen(node: Control, what: String) -> void:
+	var r := node.get_global_rect()
+	var scroll := _scroll_above(node)
+	if scroll == null:
+		assert_true(Rect2(Vector2.ZERO, SCREEN).grow(0.5).encloses(r), "%s fora da tela: %s" % [what, r])
+		return
+	var view := scroll.get_global_rect()
+	assert_true(r.position.x >= view.position.x - 0.5 and r.end.x <= view.end.x + 0.5,
+		"%s cortado pelos lados: %s em %s" % [what, r, view])
+
+func _measure(root: Node, where: String) -> void:
+	for node: Node in [root] + root.find_children("*", "Control", true, false):
+		if not (node is Label or node is Button) or node.is_queued_for_deletion():
+			continue
+		if not node.is_visible_in_tree() or node.text.is_empty():
+			continue
+		var size: int = node.get_theme_font_size("font_size")
+		var what := "%s: %s \"%s\"" % [where, node.get_class(), node.text.left(40)]
+		assert_true(size in SCALE, "%s em %d px, fora da escala" % [what, size])
+		_assert_on_screen(node, what)
+		_measured += 1
+
+func _assert_measured(at_least: int) -> void:
+	assert_gt(_measured, at_least - 1, "a varredura precisa ter olhado os textos da tela")
+
+# --- Menus ---
+
+func test_main_menu() -> void:
+	var menu := await _open("res://scenes/MainMenu.tscn")
+	_measure(menu, "Capa")
+	SaveManager.record_level_completion("ch1_tempo_partitura", 3, 42.0, 0, 5)
+	menu._update_stars_display()
+	await wait_frames(2)
+	_measure(menu, "Capa com estrelas")
+	_assert_measured(14)
+
+func test_settings_and_the_armed_reset() -> void:
+	var screen := await _open("res://scenes/SettingsScreen.tscn")
+	_measure(screen, "Ajustes")
+	screen._on_reset_pressed()
+	await wait_frames(2)
+	_measure(screen, "Ajustes com o apagar armado")
+	_assert_measured(16)
+
+func test_every_chapter_of_the_diary() -> void:
+	SaveManager.record_level_completion("ch1_tempo_partitura", 3, 42.0, 0, 5)
+	var diary := await _open("res://scenes/LevelSelectScreen.tscn")
+	for i in diary._chapter_opt.item_count:
+		diary._chapter_opt.select(i)
+		diary._on_chapter_selected(i)
+		await wait_frames(3)
+		_measure(diary, "Diário, %s" % diary._chapter_opt.text)
+	_assert_measured(80)
+
+func test_colour_screen_confirmation_and_editor() -> void:
+	var screen := await _open("res://scenes/ColorSchemeScreen.tscn")
+	_measure(screen, "Cores")
+	screen._on_reset_pressed()
+	await wait_frames(3)
+	_measure(screen, "Cores, confirmação")
+	screen._on_reset_cancelled()
+	screen._modal.open_for(0)
+	screen._modal._warning_label.text = "Essa cor está parecida com a de Ré#"
+	screen._modal._warning.visible = true
+	await wait_frames(3)
+	_measure(screen._modal, "Editor de cor")
+	_assert_measured(40)
+
+# --- Modais ---
+
+func test_every_story_note() -> void:
+	var note: Control = load("res://scenes/StoryIntroModal.tscn").instantiate()
+	_phone.add_child(note)
+	for level in LevelCatalog.ALL:
+		note.setup(level)
+		await wait_frames(2)
+		_measure(note, "Bilhete %s" % level.id)
+		assert_null(_scroll_above(note._start_btn), "começar não pode ficar na área que rola")
+	_assert_measured(LevelCatalog.ALL.size() * 6)
+
+func test_every_spoken_line() -> void:
+	var lines: Array = []
+	for level in LevelCatalog.ALL:
+		lines.append_array(level.dialogue_before)
+		lines.append_array(level.dialogue_after)
+	assert_gt(lines.size(), 10, "há falas para medir")
+	var talk: Control = load("res://scenes/DialogueModal.tscn").instantiate()
+	talk.setup(lines)
+	_phone.add_child(talk)
+	for i in lines.size():
+		talk._show_line(i)
+		await wait_frames(2)
+		_measure(talk, "Fala %d" % i)
+	_assert_measured(lines.size() * 6)
+
+func test_pause_and_its_questions() -> void:
+	var pause := await _open("res://scenes/PauseModal.tscn")
+	for on in [true, false]:
+		pause._cues_toggle.button_pressed = on
+		await wait_frames(2)
+		_measure(pause, "Pausa")
+	for ask in [pause._on_restart_pressed, pause._on_menu_pressed]:
+		ask.call()
+		await wait_frames(3)
+		_measure(pause, "Pausa, pergunta")
+		pause._close_confirm_dialog()
+		await wait_frames(2)
+	_assert_measured(18)
+
+func test_victory_of_every_campaign_scene() -> void:
+	var victory := await _open("res://scenes/VictoryModal.tscn")
+	for level in LevelCatalog.ALL.filter(func(l): return l.chapter <= 3):
+		for stars in [1, 3]:
+			victory.display_result(level, {"stars": stars, "first_try_hits": 3, "trips": 4,
+				"wall_bumps": 4, "pitch_misses": 2, "elapsed_sec": 342.0, "has_next_level": true})
+			await wait_frames(3)
+			_measure(victory, "Vitória %s" % level.id)
+	_assert_measured(200)
+
+func test_the_results_of_free_practice() -> void:
+	var hud := await _open("res://scenes/GameHUD.tscn")
+	hud.show_stats({"first_try_hits": 5, "total_trips": 12, "pitch_misses": 6, "wall_bumps": 6, "elapsed_sec": 127.3})
+	await wait_frames(3)
+	_measure(hud._stats_panel, "Resultado da prática")
+	_assert_measured(2)
+
+# --- Listas abertas ---
+
+func test_the_open_lists() -> void:
+	var owners := {
+		"res://scenes/LevelSelectScreen.tscn": "_chapter_opt",
+		"res://scenes/SettingsScreen.tscn": "_mode_opt",
+		"res://scenes/ColorSchemeScreen.tscn": "_scheme_opt",
+	}
+	for path: String in owners:
+		var screen := await _open(path)
+		var popup: PopupMenu = screen.get(owners[path]).get_popup()
+		assert_true(popup.get_theme_font_size("font_size") in SCALE,
+			"%s: lista em %d px" % [path, popup.get_theme_font_size("font_size")])
+		screen.queue_free()
+		await wait_frames(2)

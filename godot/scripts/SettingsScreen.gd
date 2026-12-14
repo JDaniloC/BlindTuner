@@ -41,9 +41,8 @@ func _ready() -> void:
 	margin.add_child(col)
 
 	var title := Label.new()
-	title.text = "Configurações & Acessibilidade"
-	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_color_override("font_color", Color(0.14, 0.11, 0.08))
+	title.text = "Ajustes"
+	title.theme_type_variation = &"Titulo"
 	col.add_child(title)
 
 	var scroll := ScrollContainer.new()
@@ -160,8 +159,7 @@ func handle_go_back() -> void:
 func _build_section_header(parent: Control, header_text: String) -> void:
 	var lbl := Label.new()
 	lbl.text = "— %s —" % header_text
-	lbl.add_theme_font_size_override("font_size", 18)
-	lbl.add_theme_color_override("font_color", Color(0.30, 0.16, 0.04))
+	lbl.theme_type_variation = &"Apoio"
 	parent.add_child(lbl)
 
 ## Chave: invertida quando ligada, com o estado escrito no rótulo.

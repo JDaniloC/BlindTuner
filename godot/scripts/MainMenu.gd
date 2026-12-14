@@ -43,15 +43,14 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = "BlindTuner"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 34)
-	title.add_theme_color_override("font_color", Color(0.14, 0.11, 0.08))
+	title.theme_type_variation = &"Display"
 	header_box.add_child(title)
 
 	var subtitle := Label.new()
 	subtitle.text = "Onde a visão descansa e a música lembra"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 18)
-	subtitle.add_theme_color_override("font_color", Color(0.28, 0.22, 0.16))
+	subtitle.theme_type_variation = &"Apoio"
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	header_box.add_child(subtitle)
 
 	# --- Ilustração Central com Palco Acústico 2D ---
@@ -78,8 +77,8 @@ func _ready() -> void:
 	# --- Contador de Estrelas ---
 	_stars_label = Label.new()
 	_stars_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stars_label.add_theme_font_size_override("font_size", 17)
-	_stars_label.add_theme_color_override("font_color", Color(0.30, 0.16, 0.04))
+	_stars_label.theme_type_variation = &"Apoio"
+	_stars_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_stars_label)
 
 	# --- Lista de Botões ---
@@ -88,6 +87,7 @@ func _ready() -> void:
 	col.add_child(btn_box)
 
 	_play_btn = Button.new()
+	_play_btn.theme_type_variation = &"BotaoPrincipal"
 	_play_btn.custom_minimum_size = Vector2(260, 56)
 	_play_btn.text = "Começar a Lembrar"
 	_play_btn.pressed.connect(_on_play_pressed)
@@ -138,8 +138,8 @@ func _ready() -> void:
 	var footer := Label.new()
 	footer.text = "BlindTuner • Uma jornada de afeto e som"
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.add_theme_font_size_override("font_size", 14)
-	footer.add_theme_color_override("font_color", Color(0.32, 0.27, 0.22))
+	footer.theme_type_variation = &"Legenda"
+	footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(footer)
 
 	_update_stars_display()

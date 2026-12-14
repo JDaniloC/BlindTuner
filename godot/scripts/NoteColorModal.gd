@@ -69,6 +69,7 @@ func _ready() -> void:
 	margin.add_child(col)
 
 	_title = Label.new()
+	_title.theme_type_variation = &"TituloFolha"
 	col.add_child(_title)
 
 	# Moldura escura em volta do preview, igual à dos swatches da lista: sem ela

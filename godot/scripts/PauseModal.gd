@@ -41,12 +41,12 @@ func _ready() -> void:
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(380, 500)
+	panel.custom_minimum_size = Vector2(672, 500)
 	center.add_child(panel)
 
 	var margin := MarginContainer.new()
 	for s in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
-		margin.add_theme_constant_override(s, 24)
+		margin.add_theme_constant_override(s, 16)
 	panel.add_child(margin)
 
 	var col := VBoxContainer.new()
@@ -58,12 +58,13 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = "Um Instante de Silêncio"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 24)
-	title.add_theme_color_override("font_color", Color(0.14, 0.11, 0.08))
+	title.theme_type_variation = &"TituloFolha"
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(title)
 
 	# 1. Continuar
 	_resume_btn = Button.new()
+	_resume_btn.theme_type_variation = &"BotaoPrincipal"
 	_resume_btn.custom_minimum_size = Vector2(0, 50)
 	_resume_btn.text = "Retomar os Passos"
 	_resume_btn.pressed.connect(_on_resume_pressed)
@@ -85,6 +86,7 @@ func _ready() -> void:
 	# 3. Pistas nos Controles (Toggle com texto, glifo e som dinâmicos)
 	_cues_toggle = Button.new()
 	_cues_toggle.theme_type_variation = &"Chave"
+	_cues_toggle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_cues_toggle.custom_minimum_size = Vector2(0, 50)
 	_cues_toggle.toggle_mode = true
 	_cues_toggle.button_pressed = ColorSchemeSettings.shows_control_cues()
@@ -99,6 +101,7 @@ func _ready() -> void:
 	# 4. Voz do Narrador / Talkback (Opcional)
 	_talkback_toggle = Button.new()
 	_talkback_toggle.theme_type_variation = &"Chave"
+	_talkback_toggle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_talkback_toggle.custom_minimum_size = Vector2(0, 50)
 	_talkback_toggle.toggle_mode = true
 	_talkback_toggle.button_pressed = AccessibleAnnouncer.is_tts_enabled()

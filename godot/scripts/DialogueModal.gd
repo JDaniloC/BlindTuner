@@ -72,19 +72,19 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 16)
 	margin.add_child(col)
 
-	_speaker_lbl = _make_label(32, Color(0.10, 0.25, 0.38))
+	_speaker_lbl = _make_label(&"Apoio")
 	col.add_child(_speaker_lbl)
 
-	_text_lbl = _make_label(38, Color(0.14, 0.11, 0.08))
+	_text_lbl = _make_label(&"Fala")
 	_text_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text_lbl.custom_minimum_size = Vector2(0, 220)
 	col.add_child(_text_lbl)
 
-	_count_lbl = _make_label(24, Color(0.28, 0.23, 0.18))
+	_count_lbl = _make_label(&"Legenda")
 	_count_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	col.add_child(_count_lbl)
 
-	_next_btn = _make_button("Continuar", 120, 36)
+	_next_btn = _make_button("Continuar", 120, &"BotaoPrincipal")
 	_next_btn.pressed.connect(func(): _try(advance))
 	col.add_child(_next_btn)
 
@@ -93,11 +93,11 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 16)
 	col.add_child(row)
 
-	_skip_btn = _make_button("Pular falas", 96, 28)
+	_skip_btn = _make_button("Pular falas", 96)
 	_skip_btn.pressed.connect(func(): _try(skip))
 	row.add_child(_skip_btn)
 
-	_pause_btn = _make_button("Pausa", 96, 28)
+	_pause_btn = _make_button("Pausa", 96)
 	_pause_btn.pressed.connect(func():
 		if not _closing:
 			pause_requested.emit()
@@ -112,18 +112,17 @@ func _ready() -> void:
 
 	_show_line(0)
 
-func _make_label(font_size: int, color: Color) -> Label:
+func _make_label(variation: StringName) -> Label:
 	var label := Label.new()
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
+	label.theme_type_variation = variation
 	return label
 
-func _make_button(text: String, height: float, font_size: int) -> Button:
+func _make_button(text: String, height: float, variation: StringName = &"") -> Button:
 	var button := Button.new()
+	button.theme_type_variation = variation
 	button.text = text
 	button.custom_minimum_size = Vector2(0, height)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", font_size)
 	return button
 
 func _show_line(index: int) -> void:

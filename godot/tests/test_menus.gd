@@ -171,7 +171,7 @@ func test_no_chapter_of_the_diary_scrolls_sideways():
 ## textos com quebra de linha só têm a altura final depois de um quadro.
 func test_the_diary_opens_showing_the_first_memory():
 	var phone := SubViewport.new()
-	phone.size = Vector2i(720, 800)
+	phone.size = Vector2i(720, 1280)
 	add_child_autofree(phone)
 	var diary = LevelSelectScene.instantiate()
 	phone.add_child(diary)

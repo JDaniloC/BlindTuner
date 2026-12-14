@@ -79,11 +79,10 @@ func test_level_select_accessible_card_buttons():
 			"Botão de fase deve ter nome acessível explícito identificando a memória, e não rótulo genérico solto: %s" % text)
 		assert_eq(btn.focus_mode, Control.FOCUS_ALL, "Todos os cards (inclusive bloqueados) devem ser focáveis para leitura de tela")
 
-## Diário numa tela baixa o bastante para a lista rolar, tratada como tela de toque
+## Diário na tela do jogo (720x1280), onde a lista já rola, tratada como tela de toque
 ## (é o que faz o ScrollContainer rolar com o dedo; o aparelho de teste não tem toque).
 func _diary_on_a_touch_screen() -> Control:
 	Input.emulate_touch_from_mouse = true
-	_screen.size.y = 800
 	var screen: Control = LevelSelectScene.instantiate()
 	_screen.add_child(screen)
 	await wait_frames(3)
@@ -226,7 +225,9 @@ func _assert_the_tap_only_stops(screen: Control, button: Button) -> void:
 func test_after_the_diary_stops_by_itself_the_first_tap_opens():
 	var screen: Control = await _diary_gliding_after_a_flick()
 	var last := -1
-	for i in 40:
+	# Sai assim que a lista para; a folga é para um caderno longo, onde o embalo não
+	# esbarra no fim e dura o que a velocidade do dedo mandar.
+	for i in 120:
 		if screen._scroll.scroll_vertical == last:
 			break
 		last = screen._scroll.scroll_vertical

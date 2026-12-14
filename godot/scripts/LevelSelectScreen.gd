@@ -43,14 +43,14 @@ func _ready() -> void:
 
 	var title := Label.new()
 	title.text = "Diário de Memórias"
-	title.add_theme_font_size_override("font_size", 28)
-	title.add_theme_color_override("font_color", Color(0.14, 0.11, 0.08))
+	title.theme_type_variation = &"Titulo"
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	header_box.add_child(title)
 
 	var subtitle := Label.new()
 	subtitle.text = "Escolha uma recordação para afinar e praticar"
-	subtitle.add_theme_font_size_override("font_size", 16)
-	subtitle.add_theme_color_override("font_color", Color(0.28, 0.22, 0.16))
+	subtitle.theme_type_variation = &"Apoio"
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	header_box.add_child(subtitle)
 
 	# --- Seletor de Capítulos ---
@@ -325,8 +325,7 @@ func _create_level_card(lvl) -> Button:
 	title_lbl.text = "%s %s" % [num_str, lvl.title]
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title_lbl.add_theme_font_size_override("font_size", 20)
-	title_lbl.add_theme_color_override("font_color", Color(0.14, 0.11, 0.08))
+	title_lbl.theme_type_variation = &"TituloCartao"
 	top_row.add_child(title_lbl)
 
 	var stars_lbl := Label.new()
@@ -334,8 +333,6 @@ func _create_level_card(lvl) -> Button:
 	for i in range(3):
 		stars_text += "★" if i < stars else "☆"
 	stars_lbl.text = "%s (%d/3)" % [stars_text, stars]
-	stars_lbl.add_theme_font_size_override("font_size", 18)
-	stars_lbl.add_theme_color_override("font_color", Color(0.30, 0.16, 0.04))
 	top_row.add_child(stars_lbl)
 
 	# Linha 2: Resumo / Detalhes da música e farol sonoro
@@ -353,8 +350,7 @@ func _create_level_card(lvl) -> Button:
 	var song_info: String = ("🎵 %s • " % lvl.song_title) if not lvl.song_title.is_empty() else ""
 	details_lbl.text = "%s%s • %s%s • %d notas" % [song_info, beacon_desc, scenario_info, inst_name, lvl.total_steps()]
 	details_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	details_lbl.add_theme_font_size_override("font_size", 15)
-	details_lbl.add_theme_color_override("font_color", Color(0.10, 0.25, 0.38))
+	details_lbl.theme_type_variation = &"Apoio"
 	card_vbox.add_child(details_lbl)
 
 	# Linha 3: Texto de história. Na campanha o bilhete só aparece com a cena
@@ -363,8 +359,6 @@ func _create_level_card(lvl) -> Button:
 		var story_lbl := Label.new()
 		story_lbl.text = "\"%s\"" % lvl.story_intro
 		story_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		story_lbl.add_theme_font_size_override("font_size", 16)
-		story_lbl.add_theme_color_override("font_color", Color(0.24, 0.20, 0.16))
 		card_vbox.add_child(story_lbl)
 
 	# Linha 4: Botão de Ação Acessível
@@ -420,6 +414,7 @@ func _create_teaser_card(t: Dictionary) -> Button:
 
 	var title_lbl := Label.new()
 	title_lbl.text = "%s %s" % [t.get("num", ""), t.get("title", "")]
+	title_lbl.theme_type_variation = &"TituloCartao"
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top_row.add_child(title_lbl)

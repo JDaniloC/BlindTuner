@@ -55,6 +55,7 @@ func _ready() -> void:
 
 	var titulo := Label.new()
 	titulo.text = "Cores das notas"
+	titulo.theme_type_variation = &"Titulo"
 	col.add_child(titulo)
 
 	_scheme_opt = OptionButton.new()
