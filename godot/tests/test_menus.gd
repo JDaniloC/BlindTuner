@@ -76,6 +76,7 @@ func test_the_second_tap_erases_and_says_so():
 	assert_eq(SaveManager.get_total_stars(), 0)
 	assert_eq(settings._reset_btn.text, "Progresso Redefinido!")
 	assert_eq(AccessibleAnnouncer._last_announced_text, "Progresso redefinido.")
+	assert_eq(settings._reset_btn.theme_type_variation, &"BotaoPerigo", "desarmado")
 
 func test_the_reset_confirmation_expires_by_itself():
 	var settings = _settings_with_progress()
@@ -88,6 +89,7 @@ func test_the_reset_confirmation_expires_by_itself():
 	settings._reset_btn.pressed.emit()
 	await wait_seconds(0.3)
 	assert_eq(settings._reset_btn.text, "Redefinir Progresso")
+	assert_eq(settings._reset_btn.theme_type_variation, &"BotaoPerigo", "desarmado")
 	settings._reset_btn.pressed.emit()
 	assert_eq(SaveManager.get_total_stars(), 3, "voltou a pedir confirmação")
 
@@ -97,6 +99,7 @@ func test_leaving_the_settings_disarms_the_reset():
 		settings._reset_btn.pressed.emit()
 		leave.pressed.emit()
 		assert_eq(settings._reset_btn.text, "Redefinir Progresso", leave.text)
+		assert_eq(settings._reset_btn.theme_type_variation, &"BotaoPerigo", leave.text)
 	settings._reset_btn.pressed.emit()
 	assert_eq(SaveManager.get_total_stars(), 3, "voltou a pedir confirmação")
 
