@@ -13,6 +13,7 @@ const HudLayout := preload("res://scripts/HudLayout.gd")
 const HudPalette := preload("res://scripts/HudPalette.gd")
 const ActionIconScript := preload("res://scripts/ActionIcon.gd")
 const FocusRing := preload("res://scripts/FocusRing.gd")
+const TouchButton := preload("res://scripts/TouchButton.gd")
 
 const ACTION_NOTES := ["Gs4", "A4", "As4", "B4"]
 const ACTION_WORDS := {"interagir": "Usar", "pegar": "Pegar", "correr": "Correr", "pular": "Pular"}
@@ -33,12 +34,15 @@ const PRESS_SINK := 4.0
 
 ## O botão redondo. O alvo de toque pega também o adesivo, que passa do topo do aro e é
 ## parte do botão que o jogador vê.
-class ActionButton extends Button:
+class ActionButton extends TouchButton:
 	var sticker: Control
 
 	func _has_point(point: Vector2) -> bool:
 		return Rect2(Vector2.ZERO, size).has_point(point) \
 				or (sticker != null and sticker.visible and STICKER_RECT.has_point(point))
+
+	func _is_over(at: Vector2) -> bool:
+		return _has_point(at)
 
 var _buttons: Array[Button] = []
 var _button_notes: Array[String] = []

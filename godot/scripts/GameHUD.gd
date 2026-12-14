@@ -7,6 +7,7 @@ signal start_requested(preset_id: String, cue_level: int, input_mode: int)
 signal restart_requested
 signal pause_requested
 
+const TouchButton := preload("res://scripts/TouchButton.gd")
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const PLAY_ICON := preload("res://assets/ui/flat/UI_Flat_ButtonPlay01a.png")
 ## Lugares de quando ninguém diz outro; o Playground escreve os do HudLayout.
@@ -63,7 +64,7 @@ func _ready() -> void:
 	_start_btn.pressed.connect(_on_start_pressed)
 	_row1.add_child(_start_btn)
 
-	_pause_btn = Button.new()
+	_pause_btn = TouchButton.new()
 	_pause_btn.theme_type_variation = &"BotaoPausa"
 	_pause_btn.text = "Pausa"
 	_pause_btn.pressed.connect(func(): pause_requested.emit())
