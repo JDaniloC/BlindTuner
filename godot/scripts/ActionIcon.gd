@@ -33,6 +33,8 @@ const ICON_FOR_DIRECTION := {
 }
 
 var action_id: String = ""
+## Lado do desenho neste Control. Quem já dá ao ícone a caixa do tamanho do desenho usa 1.
+var frac := ICON_FRAC
 var _texture: Texture2D = null
 var _tint: Color = ICON_COLOR
 
@@ -102,7 +104,7 @@ static func icon_name_for_note(note_key: String) -> String:
 func _draw() -> void:
 	if _texture == null:
 		return
-	var side := minf(size.x, size.y) * ICON_FRAC
+	var side := minf(size.x, size.y) * frac
 	var rect := Rect2((size - Vector2(side, side)) * 0.5, Vector2(side, side))
 	# O SVG é branco; o 4º argumento tinge pra qualquer cor sem precisar de
 	# outra cópia do asset.

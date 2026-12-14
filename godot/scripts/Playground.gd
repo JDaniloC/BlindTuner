@@ -350,6 +350,7 @@ func _apply_level_visual_cues(preset: Resource) -> void:
 	_hud.set_night(night)
 	_note_panel.set_night(night)
 	_replay_button.set_night(night)
+	_special_actions.set_night(night)
 	if _character_portrait != null:
 		_character_portrait.set_night(night)
 	var dark := _is_blackout()

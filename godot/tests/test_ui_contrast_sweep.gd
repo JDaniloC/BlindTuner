@@ -387,10 +387,10 @@ func _relato(falhas: Array) -> String:
 # --------------------------------------------------------------------------
 
 ## Arma correr e pular em quem responde por isso (as teclas Lá#/Si do piano e as
-## placas correspondentes), e devolve quantos controles foram armados.
+## ações correspondentes), e devolve quantos controles foram armados.
 ##
 ## Existe porque a varredura montava o Playground e media só o estado inicial: o
-## ARMADO é outra cor de fundo (bg x1,6 clareado), e é o pior caso documentado em
+## ARMADO é outra cor de fundo (clareada), e é o pior caso documentado em
 ## ColorDistance -- 3,70:1 no azul do Clássico. Enquanto ele ficou de fora, tinta,
 ## halo e anel de foco podiam ser decididos contra a cor de REPOUSO e ninguém via.
 func _arma(root: Node) -> int:
@@ -515,11 +515,14 @@ func test_playground_contrast_on_night_paper():
 		_populate(p)
 		p._note_panel.display_miss("D4", "G4")
 		await wait_frames(1)
-		# Só o HUD de leitura, e só o que aparece: os controles não mudam à noite.
-		var falhas := _sweep(p._hud) + _sweep(p._replay_button) + _sweep(p._note_panel)
+		# O que escurece: o HUD de leitura e as ações. Só o que aparece. Cada _sweep
+		# recomeça o censo, daí a conferência logo depois de cada um.
+		var falhas := _sweep(p._special_actions)
+		assert_gt(int(_censo.get("SpecialActionPanel", 0)), 0, "as ações foram medidas")
+		falhas += _sweep(p._hud) + _sweep(p._replay_button) + _sweep(p._note_panel)
+		assert_gt(int(_censo.get("NotePanel", 0)), 0, "a pílula foi medida")
 		falhas = falhas.filter(func(f): return (_screen.get_node(f.path) as CanvasItem).is_visible_in_tree())
 		assert_eq(falhas.size(), 0, "%s\n%s" % [caso[0], _relato(falhas)])
-		assert_gt(int(_censo.get("NotePanel", 0)), 0, "a pílula foi medida")
 
 func test_playground_popup_lists_contrast():
 	var p := _mount(PlaygroundScene)
@@ -590,8 +593,8 @@ func test_the_sweep_actually_measures_every_control():
 	_sweep(p)
 	# 12 teclas x (nome + glifo) x 6 estados de desenho, mais 1 anel de foco cada.
 	assert_gte(int(_censo.get("PianoInput", 0)), 156, "PianoInput mal varrido: %s" % _censo)
-	# 4 placas x (nome + glifo) x 6 estados, mais 1 anel cada.
-	assert_gte(int(_censo.get("SpecialActionPanel", 0)), 52, "SpecialActionPanel mal varrido: %s" % _censo)
+	# 4 ações x (palavra + ícone + nome no adesivo) x 6 estados, mais 1 anel cada.
+	assert_gte(int(_censo.get("SpecialActionPanel", 0)), 76, "SpecialActionPanel mal varrido: %s" % _censo)
 	# 8 fatias x (nome + seta).
 	assert_gte(int(_censo.get("DirectionJoystick", 0)), 16, "DirectionJoystick mal varrido: %s" % _censo)
 	# 6 botões/dropdowns (texto x 6 estados + anel), 4 ícones x 6 estados e os stats.

@@ -1,19 +1,67 @@
 extends GutTest
+## As quatro ações redondas. O aro é a stylebox do botão, na cor da nota; o miolo de 100 leva
+## o ícone e a palavra da ação; o nome da nota vai num adesivo sobre o topo do aro.
 
 const PanelScene := preload("res://scenes/SpecialActionPanel.tscn")
 # ColorDistance é RefCounted, não autoload -- precisa de preload pra ser usado.
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
+const ActionIconScript := preload("res://scripts/ActionIcon.gd")
+const HudLayout := preload("res://scripts/HudLayout.gd")
+
+const PAPER := Color("#f5efe4")
+const PAPER_PRESSED := Color("#e6dbc8")
+const INK := Color("#1a120c")
+const NIGHT := Color("#241c16")
+const NIGHT_PRESSED := Color("#3a2d23")
+const AMBER := Color("#ffd27a")
+const SOFT_PAPER := Color("#cfc4b2")
+const WORDS := ["Usar", "Pegar", "Correr", "Pular"]
+const SCHEMES := ["classico", "pedagogico", "alto_contraste"]
 
 func _make() -> Node:
 	var p = PanelScene.instantiate()
 	add_child_autofree(p)
 	return p
 
-## Cor da placa do botão. Ela mora na StyleBoxFlat e NÃO no modulate: modulate
-## se propaga pros filhos, e tingir o botão com a cor da nota deixava o ícone
-## branco exatamente da cor do próprio fundo -- invisível.
+## O painel numa tela do tamanho de projeto, para o toque de verdade.
+func _on_screen() -> Node:
+	var screen := SubViewport.new()
+	screen.size = Vector2i(720, 1280)
+	add_child_autofree(screen)
+	var p = PanelScene.instantiate()
+	screen.add_child(p)
+	p.position = Vector2(100, 100)
+	p.size = HudLayout.ACTIONS_SIZE
+	return p
+
+func _push(viewport: Viewport, at: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = at
+	event.global_position = at
+	event.pressed = pressed
+	viewport.push_input(event)
+
+## Cor do aro. Ela mora na StyleBoxFlat e NÃO no modulate: modulate se propaga pros
+## filhos, e tingir o botão com a cor da nota tingiria o miolo junto.
 func _bg(btn: Button) -> Color:
 	return btn.get_theme_stylebox("normal").bg_color
+
+func _ring(btn: Button, state := "normal") -> StyleBoxFlat:
+	return btn.get_theme_stylebox(state) as StyleBoxFlat
+
+func _core(p: Node, i: int) -> StyleBoxFlat:
+	return p._cores[i].get_theme_stylebox("panel") as StyleBoxFlat
+
+## Retângulo de um filho, nas coordenadas do botão dele. Somado pelas posições locais:
+## o pulso do toque aumenta o botão inteiro e entraria no retângulo global.
+func _within(btn: Button, child: Control) -> Rect2:
+	var at := Vector2.ZERO
+	var walker: Control = child
+	while walker != btn:
+		at += walker.position
+		walker = walker.get_parent()
+	return Rect2(at, child.size)
 
 func before_each():
 	ColorSchemeSettings.reset_to_defaults()
@@ -63,62 +111,83 @@ func test_panel_visible_in_all_cue_levels():
 		CueSettings.set_level(lvl)
 		assert_true(p.visible, "nível %d: painel visível" % lvl)
 
-func test_control_cues_on_shows_name_and_color():
-	var p = _make()
-	assert_eq(p._labels[0].text, NoteMapping.label_for("Gs4"))
-	assert_eq(_bg(p._buttons[0]), NoteMapping.color_for("Gs4"))
+# --- A forma -------------------------------------------------------------------
 
-func test_control_cues_off_is_neutral_and_empty():
-	ColorSchemeSettings.set_control_cues(false)
+func test_four_round_buttons_of_120_in_the_corners_of_the_panel():
 	var p = _make()
-	assert_eq(p._labels[0].text, "")
-	assert_eq(_bg(p._buttons[0]), p.NEUTRAL_BUTTON)
+	await wait_frames(1)
+	var corners := [Vector2(0, 0), Vector2(136, 0), Vector2(0, 148), Vector2(136, 148)]
+	for i in range(4):
+		var btn: Button = p._buttons[i]
+		assert_eq(btn.position, corners[i], "ação %d" % i)
+		assert_eq(btn.size, Vector2(120, 120), "ação %d" % i)
+		for state in ["normal", "pressed", "hover", "disabled"]:
+			assert_eq(_ring(btn, state).corner_radius_top_left, 60, "ação %d %s: redonda" % [i, state])
+			assert_eq(_ring(btn, state).border_width_left, 3, "ação %d %s: borda" % [i, state])
+		assert_eq(_ring(btn).border_color, INK, "ação %d" % i)
 
-func test_flipping_the_switch_repaints_without_restarting():
-	# Este painel NÃO escutava o interruptor: só se repintava de carona no sinal
-	# do nível de pista. Sem a conexão de control_cues_changed, virar a chave não
-	# mexeria nas 4 placas até a fase reiniciar -- e nenhum outro teste pega isso.
+func test_each_button_has_a_core_of_100_in_the_middle():
 	var p = _make()
-	ColorSchemeSettings.set_control_cues(false)
-	assert_eq(_bg(p._buttons[0]), p.NEUTRAL_BUTTON, "a placa tem que ficar neutra na hora")
-	assert_eq(p._labels[0].text, "", "o nome tem que sumir na hora")
-	ColorSchemeSettings.set_control_cues(true)
-	assert_eq(_bg(p._buttons[0]), NoteMapping.color_for("Gs4"), "e voltar na hora")
-	assert_eq(p._labels[0].text, NoteMapping.label_for("Gs4"))
+	await wait_frames(1)
+	for i in range(4):
+		assert_eq(_within(p._buttons[i], p._cores[i]), Rect2(10, 10, 100, 100), "ação %d" % i)
+		var core := _core(p, i)
+		assert_eq(core.bg_color, PAPER, "ação %d" % i)
+		assert_eq(core.border_color, INK, "ação %d" % i)
+		assert_eq(core.border_width_left, 2, "ação %d" % i)
+		assert_eq(core.corner_radius_top_left, 50, "ação %d: redondo" % i)
 
-func test_the_cue_level_no_longer_touches_the_plates():
-	# O nível de PISTA não mexe nas placas: elas continuam coloridas e nomeadas até
-	# no "só som" do modo livre se o interruptor estiver ligado. Quem tira nome e
-	# cor é a CENA da campanha (set_level_names_allowed / set_level_cues_allowed),
-	# como manda a coluna HUD de docs/story.md.
+func test_the_panel_and_everything_inside_the_buttons_let_the_touch_through():
 	var p = _make()
-	for lvl in range(4):
-		CueSettings.set_level(lvl)
-		assert_eq(p._labels[0].text, NoteMapping.label_for("Gs4"),
-			"nível %d: o nome da placa é material didático, não dificuldade" % lvl)
-		assert_eq(_bg(p._buttons[0]), NoteMapping.color_for("Gs4"),
-			"nível %d: a cor da placa é material didático, não dificuldade" % lvl)
+	assert_eq(p.mouse_filter, Control.MOUSE_FILTER_IGNORE, "a raiz não segura o toque nos vãos")
+	for btn: Button in p._buttons:
+		assert_eq(btn.mouse_filter, Control.MOUSE_FILTER_STOP)
+		for node in btn.find_children("*", "Control", true, false):
+			assert_eq(node.mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s come o toque" % node.name)
 
-func test_a_scene_without_names_keeps_the_color_and_centers_the_glyph_alone():
-	var p = _make()
-	p.set_level_names_allowed(false)
+func test_a_real_touch_on_each_circle_plays_its_note_and_the_gaps_play_nothing():
+	var p = _on_screen()
 	await wait_frames(2)
-	for i in range(p._buttons.size()):
-		assert_false(p._labels[i].visible, "placa %d: sem a linha do nome" % i)
-		assert_eq(p._labels[i].text, "")
-		assert_eq(_bg(p._buttons[i]), NoteMapping.color_for(p._button_notes[i]))
-		assert_almost_eq(p._icons[i].position.y + p._icons[i].size.y * 0.5, p._buttons[i].size.y * 0.5, 2.0,
-			"placa %d: glifo sozinho fica no centro" % i)
+	watch_signals(p)
+	for i in range(4):
+		var at: Vector2 = p._buttons[i].get_global_rect().get_center()
+		_push(p.get_viewport(), at, true)
+		_push(p.get_viewport(), at, false)
+		assert_signal_emit_count(p, "note_triggered", i + 1, "ação %d" % i)
+		assert_signal_emitted_with_parameters(p, "note_triggered", [p._button_notes[i]])
+	# Entre as colunas, entre as linhas e no meio dos quatro.
+	for gap: Vector2 in [Vector2(128, 60), Vector2(60, 134), Vector2(128, 134)]:
+		_push(p.get_viewport(), p.global_position + gap, true)
+		_push(p.get_viewport(), p.global_position + gap, false)
+	assert_signal_emit_count(p, "note_triggered", 4, "vão não toca nada")
 
-const ActionIconScript := preload("res://scripts/ActionIcon.gd")
+func test_a_finger_down_sinks_the_face_and_darkens_the_core():
+	var p = _on_screen()
+	await wait_frames(2)
+	for night in [false, true]:
+		p.set_night(night)
+		await wait_frames(1)
+		var btn: Button = p._buttons[0]
+		var rest_core := _within(btn, p._cores[0])
+		var at: Vector2 = btn.get_global_rect().get_center()
+		_push(p.get_viewport(), at, true)
+		await wait_frames(2)
+		assert_eq(_within(btn, p._cores[0]).position, rest_core.position + Vector2(0, 4), "noite %s: afunda" % night)
+		assert_eq(_core(p, 0).bg_color, NIGHT_PRESSED if night else PAPER_PRESSED, "noite %s" % night)
+		assert_eq(_ring(btn, "pressed").expand_margin_top, -4.0, "noite %s: o aro desce junto" % night)
+		assert_eq(_ring(btn, "pressed").expand_margin_bottom, 4.0, "noite %s: o aro desce junto" % night)
+		_push(p.get_viewport(), at, false)
+		await wait_frames(2)
+		assert_eq(_within(btn, p._cores[0]), rest_core, "noite %s: volta" % night)
+		assert_eq(_core(p, 0).bg_color, NIGHT if night else PAPER, "noite %s" % night)
+
+# --- Palavra, ícone e adesivo ---------------------------------------------------
 
 func test_each_button_has_action_icon_child():
 	var p = _make()
 	var expected_actions = ["interagir", "pegar", "correr", "pular"]
 	for i in range(p._buttons.size()):
 		var btn = p._buttons[i]
-		# O ícone é NETO do botão desde que glifo e nome passaram a viver numa
-		# VBox que os centra como um grupo -- busca recursiva, não só nos filhos.
 		var icon: Node = null
 		for child in btn.find_children("*", "", true, false):
 			if child.get_script() == ActionIconScript:
@@ -143,6 +212,136 @@ func test_action_icon_ignores_unknown_action():
 	await get_tree().process_frame  # força _draw() para garantir que o match no-op não quebra
 	assert_eq(icon.action_id, "inexistente")
 
+func test_with_names_each_core_shows_a_30px_icon_over_the_action_word():
+	var p = _make()
+	await wait_frames(2)
+	for i in range(4):
+		var btn: Button = p._buttons[i]
+		var icon: Control = p._icons[i]
+		var word: Label = p._labels[i]
+		assert_true(word.visible, "ação %d" % i)
+		assert_eq(word.text, WORDS[i])
+		assert_eq(word.get_theme_font_size("font_size"), 26, "ação %d" % i)
+		assert_eq(_within(btn, icon), Rect2(45, 25, 30, 30), "ação %d: ícone" % i)
+		assert_eq(icon.frac, 1.0, "ação %d: o desenho enche os 30" % i)
+		var box := _within(btn, word)
+		assert_almost_eq(box.get_center().x, 60.0, 0.5, "ação %d: palavra no meio" % i)
+		var font := word.get_theme_font("font")
+		var baseline := box.position.y + (box.size.y - font.get_height(26)) * 0.5 + font.get_ascent(26)
+		assert_almost_eq(baseline, 78.0, 2.0, "ação %d: linha de base" % i)
+		assert_gte(baseline - 0.73 * 26.0 - 55.0, 3.0, "ação %d: respiro entre o ícone e a palavra" % i)
+		var width := font.get_string_size(word.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+		assert_lte(width, 85.0, "%s: não cabe na corda do círculo (%.1f)" % [word.text, width])
+
+func test_without_names_only_a_48px_icon_sits_in_the_middle():
+	var p = _make()
+	p.set_level_names_allowed(false)
+	await wait_frames(2)
+	for i in range(4):
+		assert_false(p._labels[i].visible, "ação %d: sem palavra" % i)
+		assert_eq(p._labels[i].text, "", "ação %d" % i)
+		assert_false(p._stickers[i].visible, "ação %d: sem adesivo" % i)
+		assert_eq(p._sticker_labels[i].text, "", "ação %d" % i)
+		assert_eq(_bg(p._buttons[i]), NoteMapping.color_for(p._button_notes[i]))
+		assert_eq(_within(p._buttons[i], p._icons[i]), Rect2(36, 36, 48, 48), "ação %d" % i)
+	p.set_level_names_allowed(true)
+	await wait_frames(1)
+	assert_eq(_within(p._buttons[0], p._icons[0]), Rect2(45, 25, 30, 30), "e volta")
+
+func test_the_sticker_on_the_ring_names_the_note():
+	var p = _make()
+	await wait_frames(2)
+	for i in range(4):
+		var sticker: Control = p._stickers[i]
+		assert_true(sticker.visible, "ação %d" % i)
+		assert_eq(_within(p._buttons[i], sticker), Rect2(22, -18, 76, 30), "ação %d" % i)
+		var box := sticker.get_theme_stylebox("panel") as StyleBoxFlat
+		assert_eq(box.bg_color, PAPER, "ação %d" % i)
+		assert_eq(box.border_color, INK, "ação %d" % i)
+		assert_eq(box.border_width_left, 2, "ação %d" % i)
+		assert_eq(box.corner_radius_top_left, 15, "ação %d" % i)
+		var name: Label = p._sticker_labels[i]
+		assert_eq(name.text, NoteMapping.label_for(p._button_notes[i]), "ação %d" % i)
+		assert_eq(name.get_theme_font_size("font_size"), 26, "ação %d" % i)
+		assert_almost_eq(name.get_global_rect().get_center().y, sticker.get_global_rect().get_center().y, 0.5)
+
+# --- Pistas ---------------------------------------------------------------------
+
+func test_control_cues_on_shows_name_and_color():
+	var p = _make()
+	assert_eq(p._sticker_labels[0].text, NoteMapping.label_for("Gs4"))
+	assert_eq(_bg(p._buttons[0]), NoteMapping.color_for("Gs4"))
+
+## O interruptor tira a cor e o nome da nota; a palavra da ação continua.
+func test_control_cues_off_is_neutral_and_keeps_only_the_word():
+	ColorSchemeSettings.set_control_cues(false)
+	var p = _make()
+	assert_eq(p._labels[0].text, "Usar")
+	assert_true(p._labels[0].visible)
+	assert_false(p._stickers[0].visible)
+	assert_eq(p._sticker_labels[0].text, "")
+	assert_eq(_bg(p._buttons[0]), p.NEUTRAL_BUTTON)
+	assert_eq(p.NEUTRAL_BUTTON.to_html(false), "8c8c94")
+
+func test_flipping_the_switch_repaints_without_restarting():
+	# Sem a conexão de control_cues_changed, virar a chave não mexeria nos 4 botões até
+	# a fase reiniciar -- e nenhum outro teste pega isso.
+	var p = _make()
+	ColorSchemeSettings.set_control_cues(false)
+	assert_eq(_bg(p._buttons[0]), p.NEUTRAL_BUTTON, "o aro tem que ficar neutro na hora")
+	assert_false(p._stickers[0].visible, "o adesivo tem que sumir na hora")
+	ColorSchemeSettings.set_control_cues(true)
+	assert_eq(_bg(p._buttons[0]), NoteMapping.color_for("Gs4"), "e voltar na hora")
+	assert_true(p._stickers[0].visible)
+
+func test_the_cue_level_no_longer_touches_the_plates():
+	# O nível de PISTA não mexe nas ações. Quem tira nome e cor é a CENA da campanha
+	# (set_level_names_allowed / set_level_cues_allowed), como manda docs/story.md.
+	var p = _make()
+	for lvl in range(4):
+		CueSettings.set_level(lvl)
+		assert_eq(p._sticker_labels[0].text, NoteMapping.label_for("Gs4"),
+			"nível %d: o nome é material didático, não dificuldade" % lvl)
+		assert_eq(_bg(p._buttons[0]), NoteMapping.color_for("Gs4"),
+			"nível %d: a cor é material didático, não dificuldade" % lvl)
+
+func test_buttons_repaint_when_scheme_changes():
+	var p = _make()
+	var antes = _bg(p._buttons[0])
+	ColorSchemeSettings.set_scheme("alto_contraste")
+	var depois = _bg(p._buttons[0])
+	assert_ne(antes, depois, "os botões de ação deveriam seguir o esquema ativo")
+	ColorSchemeSettings.reset_to_defaults()
+
+# --- Noite ----------------------------------------------------------------------
+
+func test_act_two_at_night_keeps_the_note_color_around_a_night_core():
+	var p = _make()
+	p.set_level_names_allowed(false)
+	p.set_night(true)
+	for i in range(4):
+		assert_eq(_bg(p._buttons[i]), NoteMapping.color_for(p._button_notes[i]), "ação %d" % i)
+		assert_eq(_ring(p._buttons[i]).border_color, PAPER, "ação %d" % i)
+		assert_eq(_core(p, i).bg_color, NIGHT, "ação %d" % i)
+		assert_eq(_core(p, i).border_color, PAPER, "ação %d" % i)
+		assert_eq(p._icons[i]._tint, PAPER, "ação %d" % i)
+	p.set_night(false)
+	assert_eq(_core(p, 0).bg_color, PAPER, "e volta ao papel claro")
+	assert_eq(p._icons[0]._tint, INK)
+
+func test_act_three_at_night_has_a_brown_ring_without_color():
+	var p = _make()
+	p.set_level_cues_allowed(false)
+	p.set_level_names_allowed(false)
+	p.set_night(true)
+	for i in range(4):
+		assert_eq(_bg(p._buttons[i]), NIGHT_PRESSED, "ação %d" % i)
+		assert_eq(_ring(p._buttons[i]).border_color, PAPER, "ação %d" % i)
+		assert_eq(_core(p, i).bg_color, NIGHT, "ação %d" % i)
+		assert_eq(_core(p, i).border_color, SOFT_PAPER, "ação %d" % i)
+
+# --- Armada ---------------------------------------------------------------------
+
 func test_on_armed_state_changed_brightens_correr_button():
 	var p = _make()
 	var base = _bg(p._buttons[2])  # As4 = correr (índice 2)
@@ -157,179 +356,105 @@ func test_on_armed_state_changed_brightens_pular_button():
 	assert_gt(_bg(p._buttons[3]).get_luminance(), base.get_luminance(), "armed brighten")
 	assert_eq(p._armed, [false, false, false, true])
 
+## Armada: o aro clareia (55% de branco) e ganha um halo âmbar de 8.
+func test_an_armed_ring_whitens_and_gets_an_amber_halo():
+	var p = _make()
+	p.on_armed_state_changed(false, true)
+	assert_eq(_bg(p._buttons[3]), NoteMapping.color_for("B4").lerp(Color.WHITE, 0.55))
+	for state in ["normal", "pressed"]:
+		assert_eq(_ring(p._buttons[3], state).shadow_size, 8, state)
+		assert_eq(_ring(p._buttons[3], state).shadow_color, AMBER, state)
+	assert_ne(_ring(p._buttons[2]).shadow_color, AMBER, "só a armada tem halo")
+	p.on_armed_state_changed(false, false)
+	assert_ne(_ring(p._buttons[3]).shadow_color, AMBER, "o halo sai")
+
 func test_disarm_restores_plate_color_to_cue_base():
 	var p = _make()
 	var base = _bg(p._buttons[2])
 	p.on_armed_state_changed(true, false)
 	p.on_armed_state_changed(false, false)
-	assert_eq(_bg(p._buttons[2]), base, "a placa volta ao base após disarm")
+	assert_eq(_bg(p._buttons[2]), base, "o aro volta ao base após disarm")
 
 func test_armed_brighten_respects_the_neutral_plate():
-	# Com o interruptor desligado a cor base é NEUTRAL_BUTTON; armed multiplica
-	# em cima dela, e não da cor da nota.
+	# Com o interruptor desligado a cor base é NEUTRAL_BUTTON; armada clareia em cima
+	# dela, e não da cor da nota.
 	var p = _make()
 	ColorSchemeSettings.set_control_cues(false)
 	p.on_armed_state_changed(true, false)
-	var expected = Color(p.NEUTRAL_BUTTON.r * p.ARMED_BRIGHTNESS,
-		p.NEUTRAL_BUTTON.g * p.ARMED_BRIGHTNESS,
-		p.NEUTRAL_BUTTON.b * p.ARMED_BRIGHTNESS, p.NEUTRAL_BUTTON.a)
-	assert_eq(_bg(p._buttons[2]), expected)
-
-func test_buttons_repaint_when_scheme_changes():
-	var p = _make()
-	var antes = _bg(p._buttons[0])
-	ColorSchemeSettings.set_scheme("alto_contraste")
-	var depois = _bg(p._buttons[0])
-	assert_ne(antes, depois, "os botões de ação deveriam seguir o esquema ativo")
-	ColorSchemeSettings.reset_to_defaults()
+	assert_eq(_bg(p._buttons[2]), p.NEUTRAL_BUTTON.lerp(Color.WHITE, 0.55))
 
 func test_action_icons_have_nonzero_width():
 	# Regressão: set_anchors_preset com keep_offsets preservava o rect 0x0 do
 	# Control recém-criado, e o ícone desenhava um retângulo de lado zero --
 	# invisível, sem erro nem warning.
 	var p = _make()
-	await wait_frames(2)  # o GridContainer só dimensiona os botões no sort
+	await wait_frames(2)
 	for i in range(p._buttons.size()):
-		for child in p._buttons[i].find_children("*", "", true, false):
-			if child.get_script() == ActionIconScript:
-				assert_gt(child.size.x, 0.0, "ícone %d com largura zero não desenha nada" % i)
-				assert_gt(child.size.y, 0.0, "ícone %d com altura zero não desenha nada" % i)
+		assert_gt(p._icons[i].size.x, 0.0, "ícone %d com largura zero não desenha nada" % i)
+		assert_gt(p._icons[i].size.y, 0.0, "ícone %d com altura zero não desenha nada" % i)
 
 func test_button_color_is_in_the_stylebox_not_in_modulate():
-	# modulate propaga pros filhos: com a cor da nota no modulate, o ícone
-	# branco vira exatamente a cor do fundo do botão.
+	# modulate propaga pros filhos: com a cor da nota no modulate, o ícone e o miolo
+	# seriam tingidos junto.
 	var p = _make()
 	assert_eq(p._buttons[0].modulate, Color.WHITE, "a cor não pode morar no modulate")
 	assert_eq(_bg(p._buttons[0]), NoteMapping.color_for("Gs4"))
 
-func test_icon_tint_contrasts_with_its_own_button():
-	var p = _make()
-	for i in range(p._buttons.size()):
-		var fundo = _bg(p._buttons[i])
-		for child in p._buttons[i].find_children("*", "", true, false):
-			if child.get_script() == ActionIconScript:
-				assert_gt(ColorDistance.contrast_ratio(fundo, child._tint), 3.0,
-					"glifo do botão %d se confunde com a própria placa" % i)
+# --- Contraste ------------------------------------------------------------------
 
-## O nome saiu do Button.text para uma Label dentro da VBox que centra glifo e
-## nome como um grupo. Isso simplificou o contraste: uma Label tem UM estado de
-## cor, enquanto o Button ainda clareava o rótulo no hover/pressed/focus e exigia
-## sobrescrever os cinco.
-func _piores_contrastes(lbl: Label, fundo: Color) -> Array:
-	return [ColorDistance.contrast_ratio(fundo, lbl.get_theme_color("font_color")), "font_color"]
-
-func test_note_name_contrasts_with_its_own_plate():
-	# Regressão da rodada 3: a cor da nota saiu do modulate (que tingia o rótulo
-	# junto, por acidente) e foi pro bg_color da StyleBoxFlat, que pinta só o
-	# FUNDO. O nome ficou no cinza claro do tema padrão do Godot -- e este painel
-	# NÃO está sob blindtuner_theme.tres, é irmão do GameHUD na CanvasLayer.
-	# Medido no esquema de fábrica: 1,25:1 no Si, 1,36:1 no Lá. Ilegível.
-	#
-	# O nome aparece sempre que o interruptor de pistas estiver ligado, que é o
-	# padrão de fábrica -- ou seja, este é o caso comum, não o caso de borda.
+## Ícone e palavra são lidos contra o miolo (o aro só distingue a nota), e o nome da nota
+## contra o papel do adesivo. De dia e de noite, com os três esquemas e armada.
+func test_icon_and_word_are_readable_against_the_core():
 	var p = _make()
-	for esquema in ["classico", "pedagogico", "alto_contraste"]:
-		ColorSchemeSettings.set_scheme(esquema)
-		for i in range(p._buttons.size()):
-			assert_ne(p._labels[i].text, "", "pré-condição: o botão %d exibe o nome" % i)
-			var res := _piores_contrastes(p._labels[i], _bg(p._buttons[i]))
-			assert_gte(res[0], 4.5,
-				"%s: o nome do botão %d dá %.2f:1 contra a própria placa em %s (WCAG pede 4,5:1 pra texto)" % [
-					esquema, i, res[0], res[1]])
-
-func test_note_name_stays_legible_while_the_action_is_armed():
-	# A placa armada é a MESMA cor multiplicada por 1.6 e CLAMPADA, e o corte de
-	# luminância pode virar a tinta do rótulo do claro pro escuro no meio do
-	# caminho. Aqui a barra é a de elemento gráfico (3:1) e não a de texto
-	# (4,5:1): o pior caso medido é o azul #3949AB do Clássico clareado, que dá
-	# 3,87:1, e o estado é transitório -- some assim que a ação dispara.
-	#
-	# Eram 3,70:1 enquanto a conta rodava sem clamp, sobre um azul de canal 1,073
-	# que a tela nunca pintou. O número subiu porque passou a ser medido na cor
-	# que o olho recebe, não porque alguma cor mudou de propósito.
-	var p = _make()
-	for esquema in ["classico", "pedagogico", "alto_contraste"]:
-		ColorSchemeSettings.set_scheme(esquema)
-		p.on_armed_state_changed(true, true)
-		for i in [2, 3]:  # correr e pular são as únicas armáveis
-			var res := _piores_contrastes(p._labels[i], _bg(p._buttons[i]))
-			assert_gte(res[0], 3.0,
-				"%s: o nome do botão armado %d dá %.2f:1 em %s" % [esquema, i, res[0], res[1]])
+	var medidas := 0
+	for night in [false, true]:
+		p.set_night(night)
+		for esquema in SCHEMES:
+			ColorSchemeSettings.set_scheme(esquema)
+			for armed in [false, true]:
+				p.on_armed_state_changed(armed, armed)
+				for i in range(4):
+					var where := "%s, noite %s, ação %d" % [esquema, night, i]
+					var fundo := _core(p, i).bg_color
+					var ink: Color = p._labels[i].get_theme_color("font_color")
+					assert_gte(ColorDistance.contrast_ratio(ink, fundo), 7.0, "palavra: " + where)
+					assert_gte(ColorDistance.contrast_ratio(p._icons[i]._tint, fundo), 7.0, "ícone: " + where)
+					var box := p._stickers[i].get_theme_stylebox("panel") as StyleBoxFlat
+					var name_ink: Color = p._sticker_labels[i].get_theme_color("font_color")
+					assert_gte(ColorDistance.contrast_ratio(name_ink, box.bg_color), 7.0, "adesivo: " + where)
+					medidas += 1
 	p.on_armed_state_changed(false, false)
+	assert_eq(medidas, 2 * 3 * 2 * 4)
 
-func test_icon_and_label_have_breathing_room_between_them():
-	# O nome colava no glifo: o ícone era ancorado na faixa de cima do botão e
-	# o nome era o text do Button, que o Godot centra no botão INTEIRO.
-	var p = _make()
-	await wait_frames(2)
-	for i in range(p._buttons.size()):
-		var fim_do_glifo = p._icons[i].position.y + p._icons[i].size.y
-		var topo_do_nome = p._labels[i].position.y
-		assert_gte(topo_do_nome - fim_do_glifo, float(p.ICON_TEXT_GAP) - 0.5,
-			"botão %d: glifo e nome sem respiro entre eles" % i)
+# --- Foco -----------------------------------------------------------------------
 
-func test_icon_and_label_are_centered_as_a_group():
-	var p = _make()
-	await wait_frames(2)
-	for i in range(p._buttons.size()):
-		var topo = p._icons[i].position.y
-		var base = p._labels[i].position.y + p._labels[i].size.y
-		var centro_do_grupo = (topo + base) * 0.5
-		var centro_do_botao = p._buttons[i].size.y * 0.5
-		assert_almost_eq(centro_do_grupo, centro_do_botao, 2.0,
-			"botão %d: o par glifo+nome não está centrado" % i)
-
-func test_children_do_not_swallow_the_press():
-	# Regressão em potencial: um Control filho com mouse_filter STOP come o
-	# clique e o botão inteiro para de responder.
-	var p = _make()
-	for i in range(p._buttons.size()):
-		assert_eq(p._labels[i].mouse_filter, Control.MOUSE_FILTER_IGNORE)
-		assert_eq(p._icons[i].mouse_filter, Control.MOUSE_FILTER_IGNORE)
-		assert_eq(p._labels[i].get_parent().mouse_filter, Control.MOUSE_FILTER_IGNORE)
-
-## Todo estado em que uma placa pode ser desenhada: os dois lados do interruptor
-## de pistas, os 3 esquemas, armado/desarmado e os 2 fundos que o anel pode ter
-## embaixo. 4 placas x 2 x 3 x 2 x 2.
+## Todo estado em que um aro pode ser desenhado: os dois lados do interruptor de pistas,
+## os 3 esquemas, armado/desarmado e os 2 fundos que o anel pode ter ao lado.
 const ESTADOS_DE_PLACA := 4 * 2 * 3 * 2 * 2
 
+## O anel de foco é o do tema (âmbar e tinta), redondo, por fora do botão: uma cor só não
+## daria 3:1 contra todos os aros.
 func test_focus_ring_is_visible_against_the_plate_it_marks():
-	# As 4 placas são irmãs do GameHUD na CanvasLayer e não veem
-	# blindtuner_theme.tres, então o `focus` delas era o do tema padrão do Godot:
-	# uma borda #CCCCCC feita pra skin escura -- 1,28:1 sobre a tecla branca do
-	# piano, 1,37:1 sobre o amarelo do Mi, e nenhum teste olhava pra cá (o do tema
-	# só confere Button/focus e OptionButton/focus, que nenhuma placa usa).
-	#
-	# Com emulate_mouse_from_touch, tocar uma placa dá foco a ela e o foco FICA:
-	# não é indicador transitório de navegação por teclado, é o "você está aqui"
-	# de quem acabou de tocar.
-	#
-	# Mede contra os dois fundos possíveis embaixo do anel -- o Godot desenha
-	# `focus` POR CIMA da stylebox do estado, então numa placa focada e apertada o
-	# anel cai sobre o fundo do pressed.
 	var p = _make()
 	var piores: Array[String] = []
 	var medidas := 0
 	for pistas in [true, false]:
 		ColorSchemeSettings.set_control_cues(pistas)
-		for esquema in ["classico", "pedagogico", "alto_contraste"]:
+		for esquema in SCHEMES:
 			ColorSchemeSettings.set_scheme(esquema)
 			for armado in [false, true]:
 				p.on_armed_state_changed(armado, armado)
 				for i in range(p._buttons.size()):
 					var btn: Button = p._buttons[i]
-					var anel := btn.get_theme_stylebox("focus") as StyleBoxFlat
-					assert_not_null(anel, "placa %s sem anel de foco próprio" % p._button_notes[i])
-					if anel == null:
+					var anel := btn.get_theme_stylebox("focus")
+					assert_true(anel.has_method("ring_layers"), "%s sem o anel duplo" % p._button_notes[i])
+					if not anel.has_method("ring_layers"):
 						continue
-					assert_false(anel.draw_center,
-						"placa %s: o anel pinta o miolo e tapa glifo e nome" % p._button_notes[i])
-					assert_gte(anel.border_width_top, 2,
-						"placa %s: borda de %dpx não é anel, é serrilhado" % [
-							p._button_notes[i], anel.border_width_top])
 					for estado in ["normal", "pressed"]:
 						var fundo: Color = btn.get_theme_stylebox(estado).bg_color
-						var razao := ColorDistance.contrast_ratio(anel.border_color, fundo)
+						var razao := 0.0
+						for layer in anel.ring_layers():
+							razao = maxf(razao, ColorDistance.contrast_ratio(layer.color, fundo))
 						medidas += 1
 						if razao < ColorDistance.GRAPHIC_MIN:
 							piores.append("%s/%s %s armado=%s %s: %.2f:1" % [
@@ -338,69 +463,27 @@ func test_focus_ring_is_visible_against_the_plate_it_marks():
 	p.on_armed_state_changed(false, false)
 	assert_eq(piores.size(), 0, "anel de foco abaixo de %.1f:1 em: %s" % [
 		ColorDistance.GRAPHIC_MIN, ", ".join(piores)])
-	# Sem esta linha a varredura aprova de graça se algum laço deixar de iterar --
-	# uma lista de esquemas vazia, um _buttons vazio, um `continue` mal posto.
+	# Sem esta linha a varredura aprova de graça se algum laço deixar de iterar.
 	assert_eq(medidas, ESTADOS_DE_PLACA,
-		"a varredura mediu %d fundos, e a placa tem %d estados de desenho" % [medidas, ESTADOS_DE_PLACA])
+		"a varredura mediu %d fundos, e o aro tem %d estados de desenho" % [medidas, ESTADOS_DE_PLACA])
 
-func test_focus_ring_does_not_cover_the_glyph_or_the_name():
-	# O anel é a única coisa desenhada DEPOIS do glifo e do nome, e por cima
-	# deles. Duas coisas o mantêm fora do caminho: o miolo transparente e a
-	# espessura, que tem que caber na folga até a TINTA -- não até a caixa. O
-	# ActionIcon desenha ICON_FRAC do menor lado do próprio rect (o Control ocupa a
-	# largura inteira da VBox, o glifo não), e o contorno do nome é desenhado FORA
-	# da caixa do texto, por isso entra na conta.
-	#
-	# Folga medida hoje: 26,6px até o topo do glifo e 21px até a base do nome,
-	# contra um anel de 4px.
+## O anel cresce para fora a partir da borda do botão: nunca cobre o ícone nem a palavra.
+func test_focus_ring_follows_the_circle_from_outside():
 	var p = _make()
-	await wait_frames(2)
 	for i in range(p._buttons.size()):
-		var btn: Button = p._buttons[i]
-		var nota: String = p._button_notes[i]
-		var anel := btn.get_theme_stylebox("focus") as StyleBoxFlat
-		assert_not_null(anel, "placa %s sem anel de foco próprio" % nota)
-		if anel == null:
-			continue
-		assert_false(anel.draw_center, "placa %s: miolo pintado tapa glifo e nome" % nota)
-		var banda := float(maxi(maxi(anel.border_width_left, anel.border_width_right),
-			maxi(anel.border_width_top, anel.border_width_bottom)))
-		var icone: Control = p._icons[i]
-		var lado: float = minf(icone.size.x, icone.size.y) * ActionIconScript.ICON_FRAC
-		var gx: float = icone.position.x + (icone.size.x - lado) * 0.5
-		var gy: float = icone.position.y + (icone.size.y - lado) * 0.5
-		var folga_glifo: float = minf(minf(gx, btn.size.x - (gx + lado)),
-			minf(gy, btn.size.y - (gy + lado)))
-		assert_gt(folga_glifo, banda,
-			"placa %s: anel de %.0fpx sobre um glifo que começa a %.1fpx da borda" % [nota, banda, folga_glifo])
-		var lbl: Label = p._labels[i]
-		var fonte: Font = lbl.get_theme_font("font")
-		var tam: Vector2 = fonte.get_string_size(lbl.text, HORIZONTAL_ALIGNMENT_CENTER, -1,
-			lbl.get_theme_font_size("font_size"))
-		var contorno := float(lbl.get_theme_constant("outline_size"))
-		var esq: float = lbl.position.x + (lbl.size.x - tam.x) * 0.5 - contorno
-		var folga_nome: float = minf(minf(esq, btn.size.x - (esq + tam.x + 2.0 * contorno)),
-			minf(lbl.position.y - contorno, btn.size.y - (lbl.position.y + lbl.size.y + contorno)))
-		assert_gt(folga_nome, banda,
-			"placa %s: anel de %.0fpx sobre um nome que começa a %.1fpx da borda" % [nota, banda, folga_nome])
+		var anel: StyleBox = p._buttons[i].get_theme_stylebox("focus")
+		assert_true(anel.has_method("ring_layers"), "ação %d" % i)
+		assert_eq(int(anel.get("radius")), 60, "ação %d: redondo como o botão" % i)
 
 func test_the_armed_plate_never_leaves_the_gamut():
-	# A tela pinta qualquer canal acima de 1,0 como 1,0, mas icon_tint_for,
-	# text_outline_px_for, pressed_shade_for e contrast_ratio calculam sobre o
-	# número. Sem o clamp de armed_shade() o azul #3949AB do Clássico armado ia a
-	# (0,358 / 0,458 / 1,073) -- a única superfície do jogo onde a régua e o pixel
-	# liam cores diferentes. As 6 combinações embarcadas (3 esquemas x correr e
-	# pular) estouravam o gamut, e a mais distante era o #A5EEFE do Alto Contraste,
-	# lido a 37,94:1 quando o olho via 17,42:1.
-	#
-	# Nenhuma decisão de tinta ou de halo virava com o clamp -- é justamente por
-	# isso que só um teste de gamut pega a regressão: medir contraste não pega.
+	# A tela pinta qualquer canal acima de 1,0 como 1,0, mas a régua calcula sobre o
+	# número: os dois têm que ler a mesma cor.
 	var p = _make()
 	var fora: Array[String] = []
 	var medidas := 0
 	for pistas in [true, false]:
 		ColorSchemeSettings.set_control_cues(pistas)
-		for esquema in ["classico", "pedagogico", "alto_contraste"]:
+		for esquema in SCHEMES:
 			ColorSchemeSettings.set_scheme(esquema)
 			p.on_armed_state_changed(true, true)
 			for i in range(p._buttons.size()):
@@ -416,11 +499,3 @@ func test_the_armed_plate_never_leaves_the_gamut():
 		"a tela pinta 1,0 e a régua lê outra coisa em: %s" % ", ".join(fora))
 	assert_eq(medidas, 4 * 2 * 3 * 3,
 		"a varredura de gamut mediu %d styleboxes, e há %d" % [medidas, 4 * 2 * 3 * 3])
-
-func test_label_is_hidden_when_the_control_cues_are_off():
-	# Escondida, não só vazia: uma Label vazia ainda reserva a altura da linha
-	# na VBox e o glifo ficaria alto em vez de centrado sozinho.
-	var p = _make()
-	ColorSchemeSettings.set_control_cues(false)
-	for lbl in p._labels:
-		assert_false(lbl.visible)

@@ -31,7 +31,7 @@ const ICON_BOTTOM_MARGIN := 12.0
 const FOCUS_RING_PX := 4
 ## ColorDistance é RefCounted, não autoload -- precisa de preload pra ser usado.
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
-const ARMED_BRIGHTNESS := 1.6  # espelha SpecialActionPanel.ARMED_BRIGHTNESS
+const ARMED_BRIGHTNESS := 1.6  # multiplicador da cor da tecla com a ação armada
 const WHITE_KEY_COLOR := Color(0.92, 0.90, 0.85)
 const BLACK_KEY_COLOR := Color(0.12, 0.12, 0.14)
 
@@ -286,8 +286,8 @@ func _apply_cue() -> void:
 ## sobre cores DIFERENTES. Medido nesse caso: 39,2:1 na conta contra 17,4:1 no
 ## que o olho vê.
 ##
-## Espelha SpecialActionPanel.armed_shade(): as duas superfícies armam as mesmas
-## duas notas (correr/pular) e têm que clarear igual.
+## As ações redondas armam as mesmas duas notas (correr/pular), mas clareiam o aro
+## misturando branco e ganham um halo (SpecialActionPanel.armed_shade).
 static func armed_shade(base: Color) -> Color:
 	return Color(minf(base.r * ARMED_BRIGHTNESS, 1.0),
 		minf(base.g * ARMED_BRIGHTNESS, 1.0),

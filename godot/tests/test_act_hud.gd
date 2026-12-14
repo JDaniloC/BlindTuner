@@ -9,8 +9,8 @@ const ColorDistance := preload("res://scripts/ColorDistance.gd")
 
 const ACT_TWO := ["ch2_sem_baba", "ch2_gravacao_esquecida", "ch2_treino_bairro", "ch2_ligacao_maestro"]
 const ACT_THREE := ["ch3_rumo_estacao", "ch3_saguao_embarque", "ch3_porta_vagao"]
-## Roda (8), piano (12) e placas de ação (4): o braço de afinação não escreve nomes.
-const NAMES_ON_ALL_CONTROLS := 24
+## Roda (8), piano (12) e ações (4 palavras e 4 adesivos): o braço de afinação não escreve nomes.
+const NAMES_ON_ALL_CONTROLS := 28
 
 var _level_before = null
 var _sandbox_before := true

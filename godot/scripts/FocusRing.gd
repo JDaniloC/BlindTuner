@@ -11,6 +11,8 @@ const OUTSET := 8
 @export var filet_color := Color("#1a120c")
 @export var filet_px := 2
 @export var radius := 16
+## Segmentos por canto: um anel redondo grande pede mais que o padrão.
+@export var corner_detail := 8
 
 var _layer := StyleBoxFlat.new()
 
@@ -20,6 +22,7 @@ func ring_layers() -> Array:
 
 func _draw(canvas_item: RID, rect: Rect2) -> void:
 	_layer.draw_center = false
+	_layer.corner_detail = corner_detail
 	var grow := 0
 	for layer in ring_layers():
 		grow += layer.px

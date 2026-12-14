@@ -439,9 +439,11 @@ func test_apply_input_mode_mouse_filter_invariant_across_all_modes():
 	# Essa é exatamente a invariante "só um grupo visível E interativo" que
 	# _apply_input_mode() promete -- e cuja quebra (achado #1) nenhum teste
 	# detectava antes desta.
+	# Nas ações quem toca são os quatro botões: a raiz do painel é sempre IGNORE, para
+	# o vão entre os círculos não segurar o toque, e fora da roda o painel some.
 	var p = _playground()
 	var groups := {
-		InputModeSettings.Mode.JOYSTICK: [p._joystick, p._special_actions],
+		InputModeSettings.Mode.JOYSTICK: [p._joystick] + p._special_actions._buttons,
 		InputModeSettings.Mode.PIANO: [p._piano_input],
 		InputModeSettings.Mode.PITCH_SCROLL: [p._pitch_scroll_input],
 	}
@@ -453,6 +455,10 @@ func test_apply_input_mode_mouse_filter_invariant_across_all_modes():
 				if mode == active_mode:
 					assert_ne(node.mouse_filter, Control.MOUSE_FILTER_IGNORE,
 						"%s deveria ser clicável no modo %d" % [node.name, active_mode])
+					assert_true(node.is_visible_in_tree(), "%s no modo %d" % [node.name, active_mode])
+				elif node is Button:
+					assert_false(node.is_visible_in_tree(), "botão de ação à vista no modo %d" % active_mode)
 				else:
 					assert_eq(node.mouse_filter, Control.MOUSE_FILTER_IGNORE,
 						"%s deveria estar mouse_filter=IGNORE fora do modo %d (ativo: %d)" % [node.name, mode, active_mode])
+		assert_eq(p._special_actions.mouse_filter, Control.MOUSE_FILTER_IGNORE, "modo %d" % active_mode)
