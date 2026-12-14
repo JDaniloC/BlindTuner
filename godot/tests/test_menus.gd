@@ -500,7 +500,7 @@ func test_victory_modal_display_result():
 		"has_next_level": true
 	}
 	victory.display_result(lvl, summary)
-	assert_eq(victory._stars_lbl.text, "★★★")
+	assert_eq(victory._stars_lbl.text, "3 de 3")
 	assert_true(victory._next_btn.visible)
 
 func test_game_hud_pause_button_emits():

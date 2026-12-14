@@ -222,7 +222,20 @@ func test_lines_after_come_before_the_victory_screen_with_progress_already_saved
 	p._dialogue_modal.advance()
 	assert_null(p._dialogue_modal)
 	assert_not_null(p._victory_modal)
-	assert_true(p._hud._stats_panel.visible)
+	assert_false(p._hud._stats_panel.visible, "a Vitória é a tela inteira: nada atrás dela")
+
+## "Tocar de novo" volta ao bilhete da cena, em vez de recomeçar no lugar.
+func test_play_again_after_the_victory_asks_for_the_scene_card():
+	var p = _campaign(HOUSE)
+	_close_card(p)
+	_play_scene(p)
+	assert_not_null(p._victory_modal)
+	assert_false(p._hud._stats_panel.visible)
+	LevelManager.current_level = LevelCatalog.by_id(STATION)
+	SceneManager._is_transitioning = true  # sem trocar de cena no teste
+	p._victory_modal._retry_btn.pressed.emit()
+	assert_eq(LevelManager.get_current_level().id, HOUSE, "pede a mesma cena, que abre no bilhete")
+	assert_eq(p._conductor.phase, p._conductor.Phase.DONE, "não recomeça no lugar")
 
 func test_the_clock_waits_while_the_station_speaks():
 	var p = _campaign(STATION, LINES)

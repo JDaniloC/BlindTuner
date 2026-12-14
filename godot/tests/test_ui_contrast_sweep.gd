@@ -50,6 +50,7 @@ const PlaygroundScene := preload("res://scenes/Playground.tscn")
 const ColorSchemeScreenScene := preload("res://scenes/ColorSchemeScreen.tscn")
 const LevelSelectScreenScene := preload("res://scenes/LevelSelectScreen.tscn")
 const PauseModalScene := preload("res://scenes/PauseModal.tscn")
+const VictoryModalScene := preload("res://scenes/VictoryModal.tscn")
 const DialogueModalScene := preload("res://scenes/DialogueModal.tscn")
 const MainMenuScene := preload("res://scenes/MainMenu.tscn")
 const UiIconScript := preload("res://scripts/UiIcon.gd")
@@ -615,6 +616,22 @@ func test_pause_modal_contrast():
 	await wait_frames(3)
 	falhas = _sweep(s)
 	assert_eq(falhas.size(), 0, "pergunta\n%s" % _relato(falhas))
+	CueSettings.vision_effects_enabled = effects
+
+## A Vitória com um critério cumprido e outro não: as duas tintas de estado, as estrelas
+## cheias e vazias, a caixa da frase e os três botões.
+func test_victory_modal_contrast():
+	var effects := CueSettings.vision_effects_enabled
+	CueSettings.vision_effects_enabled = false
+	var s := _mount(VictoryModalScene)
+	await wait_frames(2)
+	s.display_result(LevelCatalog.by_id("ch1_cancelamento"),
+		{"stars": 2, "wall_bumps": 3, "elapsed_sec": 48.0, "has_next_level": true})
+	await wait_frames(4)
+	var falhas := _sweep(s)
+	assert_eq(falhas.size(), 0, _relato(falhas))
+	assert_gt(_censo_tipo.get("texto", 0), 15, "a varredura precisa ter olhado a tela")
+	assert_gte(_censo_tipo.get("glifo", 0), 7, "três estrelas, três critérios e o play")
 	CueSettings.vision_effects_enabled = effects
 
 ## A Capa e a pergunta antes de sair, com progresso gravado num save de teste. Os ícones

@@ -243,6 +243,9 @@ func _build_labels() -> void:
 	_label("LegendaForte", 26, INK_2)
 	# O porquê da pausa automática, dentro da faixa dele.
 	_label("AvisoForte", 26)
+	# O estado de cada critério da Vitória; quem não o cumpriu lê em vinho.
+	_label("EstadoFeito", 26)
+	_label("EstadoFalhou", 26, WINE)
 	# A linha de capítulo do Bilhete: maiúsculas em negrito, um pouco espaçadas.
 	var spaced := _forte.duplicate() as FontVariation
 	spaced.spacing_glyph = 1
@@ -276,6 +279,7 @@ func _build_panels() -> void:
 		"PanelContainer")
 	_panel("Fio", _box(STAFF, STAFF, 0, 0, Vector2.ZERO, false), "Panel")
 	_panel("FaixaAviso", _box(PAPER_PRESSED, INK, 2, 12, Vector2(16, 10), false), "PanelContainer")
+	_build_victory_page()
 	_panel("Cartao", _box(PAPER, INK, OUTLINE, RADIUS, Vector2(16, 12), true), "PanelContainer")
 	_panel("CartaoApagado", _box(OFF_BG, OFF_BORDER, OUTLINE, RADIUS, Vector2(16, 12), false),
 		"PanelContainer")
@@ -302,6 +306,27 @@ func _build_panels() -> void:
 
 	_theme.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())
 	_theme.set_stylebox("focus", "ScrollContainer", StyleBoxEmpty.new())
+
+## A Vitória: a folha de página, o rodapé fixo dela, a linha de cada critério (só o fio em
+## cima) e a caixa da frase que fecha a cena.
+func _build_victory_page() -> void:
+	var page := _box(PAPER, INK, 0, 32, Vector2.ZERO, false)
+	page.border_width_top = OUTLINE
+	page.content_margin_top = OUTLINE
+	page.corner_radius_bottom_left = 0
+	page.corner_radius_bottom_right = 0
+	_panel("FolhaPagina", page, "PanelContainer")
+	var footer := _box(PAPER, INK, 0, 0, Vector2.ZERO, false)
+	footer.border_width_top = OUTLINE
+	footer.shadow_color = Color(INK, 0.18)
+	footer.shadow_size = 1
+	footer.shadow_offset = Vector2(0, -6)
+	_panel("RodapeFolha", footer, "PanelContainer")
+	var row := _box(PAPER, STAFF, 0, 0, Vector2(0, 14), false)
+	row.border_width_top = 2
+	_panel("LinhaCriterio", row, "PanelContainer")
+	_panel("CaixaFala", _box(PAPER_PRESSED, INK, 2, RADIUS, Vector2(20, 16), false),
+		"PanelContainer")
 
 ## A folha que sobe nos menus: encostada embaixo, com contorno e sombra só em cima. A
 ## folga de baixo são os 32 do desenho e os 48 do gesto do Android.

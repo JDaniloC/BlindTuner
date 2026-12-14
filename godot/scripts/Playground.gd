@@ -718,7 +718,6 @@ func _on_sequence_complete(stats: Dictionary) -> void:
 	# Grava antes das falas: quem sai no meio delas não perde a cena.
 	var summary = LevelManager.complete_level(stats)
 	var show_result := func():
-		_hud.show_stats(stats)
 		_show_victory_modal(current_lvl, summary)
 	if current_lvl.dialogue_after.is_empty():
 		show_result.call()
@@ -738,10 +737,9 @@ func _show_victory_modal(lvl_data, summary: Dictionary) -> void:
 		else:
 			SceneManager.go_to_level_select()
 	)
+	# "Tocar de novo" volta ao bilhete da cena; o recomeço no lugar é o da Pausa.
 	_victory_modal.restart_requested.connect(func():
-		_victory_modal.queue_free()
-		_victory_modal = null
-		_on_restart_requested()
+		SceneManager.start_level(lvl_data.id)
 	)
 	_victory_modal.level_select_requested.connect(func():
 		SceneManager.go_to_level_select()

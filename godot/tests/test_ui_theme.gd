@@ -266,6 +266,22 @@ func test_the_story_note_pieces():
 	assert_eq(_flat("panel", "Fio").bg_color, Color("#d8cfc0"))
 
 ## A faixa da pausa automática: papel apertado, contorno fino e letra forte de 26.
+func test_the_pieces_of_the_victory_page():
+	var theme: Theme = load("res://assets/ui/blindtuner_theme.tres")
+	for type in ["FolhaPagina", "RodapeFolha", "LinhaCriterio", "CaixaFala"]:
+		assert_eq(theme.get_type_variation_base(type), &"PanelContainer", type)
+	var sheet: StyleBoxFlat = theme.get_stylebox("panel", "FolhaPagina")
+	assert_eq([sheet.corner_radius_top_left, sheet.corner_radius_bottom_left, sheet.border_width_top],
+		[32, 0, 3])
+	var row: StyleBoxFlat = theme.get_stylebox("panel", "LinhaCriterio")
+	assert_eq([row.border_width_top, row.border_width_bottom, row.content_margin_top], [2, 0, 14.0])
+	assert_eq(row.border_color, Color("#d8cfc0"))
+	assert_eq(row.bg_color, Color("#f5efe4"), "o papel da própria folha")
+	for label: Array in [["EstadoFeito", Color("#1a120c")], ["EstadoFalhou", Color("#8e1b2c")]]:
+		assert_eq(theme.get_type_variation_base(label[0]), &"Label")
+		assert_eq(theme.get_font_size("font_size", label[0]), 26)
+		assert_eq(theme.get_color("font_color", label[0]), label[1])
+
 func test_the_banner_of_the_automatic_pause():
 	var box := _flat("panel", "FaixaAviso")
 	assert_eq(t.get_type_variation_base("FaixaAviso"), &"PanelContainer")
