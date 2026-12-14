@@ -127,6 +127,9 @@ func _populate(root: Node) -> void:
 			node.set_phase(Conductor.Phase.CALL)
 		if node.has_method("display_note"):
 			node.display_note("C4")
+		# O eco só aparece durante o arrasto: escondido e sem texto, escaparia.
+		if node.has_method("show_slice"):
+			node.show_slice("C4", true, true)
 
 func _all_nodes(root: Node) -> Array[Node]:
 	var out: Array[Node] = []
@@ -515,10 +518,13 @@ func test_playground_contrast_on_night_paper():
 		_populate(p)
 		p._note_panel.display_miss("D4", "G4")
 		await wait_frames(1)
-		# O que escurece: o HUD de leitura e as ações. Só o que aparece. Cada _sweep
-		# recomeça o censo, daí a conferência logo depois de cada um.
+		# O que escurece: o HUD de leitura, as ações, o eco e o miolo da roda. Só o que
+		# aparece. Cada _sweep recomeça o censo, daí a conferência logo depois de cada um.
 		var falhas := _sweep(p._special_actions)
 		assert_gt(int(_censo.get("SpecialActionPanel", 0)), 0, "as ações foram medidas")
+		falhas += _sweep(p._slice_echo)
+		assert_gt(int(_censo.get("SliceEcho", 0)), 0, "o eco foi medido")
+		falhas += _sweep(p._joystick._thumb)
 		falhas += _sweep(p._hud) + _sweep(p._replay_button) + _sweep(p._note_panel)
 		assert_gt(int(_censo.get("NotePanel", 0)), 0, "a pílula foi medida")
 		falhas = falhas.filter(func(f): return (_screen.get_node(f.path) as CanvasItem).is_visible_in_tree())
@@ -597,6 +603,8 @@ func test_the_sweep_actually_measures_every_control():
 	assert_gte(int(_censo.get("SpecialActionPanel", 0)), 76, "SpecialActionPanel mal varrido: %s" % _censo)
 	# 8 fatias x (nome + seta), mais o ícone do miolo.
 	assert_gte(int(_censo.get("DirectionJoystick", 0)), 17, "DirectionJoystick mal varrido: %s" % _censo)
+	# O eco da fatia: o nome e a seta do chip.
+	assert_gte(int(_censo.get("SliceEcho", 0)), 2, "SliceEcho mal varrido: %s" % _censo)
 	# 6 botões/dropdowns (texto x 6 estados + anel), 4 ícones x 6 estados e os stats.
 	assert_gte(int(_censo.get("GameHUD", 0)), 67, "GameHUD mal varrido: %s" % _censo)
 	# O "Ouvir de novo": o texto nos 6 estados e o anel.
@@ -617,14 +625,14 @@ func test_the_sweep_measures_every_class_of_element():
 	_populate(p)
 	await wait_frames(1)
 	_sweep(p)
-	# 12 teclas + 4 placas + 6 botões/dropdowns do HUD + o "Ouvir de novo".
+	# 12 teclas + 4 ações + 6 botões/dropdowns do HUD + o "Ouvir de novo".
 	assert_gte(int(_censo_tipo.get("anel", 0)), 23, "anéis de foco mal varridos: %s" % _censo_tipo)
 	# O chip do NotePanel -- a única superfície de cor do Playground que a régua
 	# consegue enxergar o fundo (as fatias do joystick e o cenário são polígonos
 	# irmãos dentro de Node2D; ver _medir_superficie).
 	assert_gte(int(_censo_tipo.get("superfície", 0)), 1, "superfícies mal varridas: %s" % _censo_tipo)
-	assert_gte(int(_censo_tipo.get("glifo", 0)), 105, "glifos mal varridos: %s" % _censo_tipo)
-	assert_gte(int(_censo_tipo.get("texto", 0)), 150, "textos mal varridos: %s" % _censo_tipo)
+	assert_gte(int(_censo_tipo.get("glifo", 0)), 107, "glifos mal varridos: %s" % _censo_tipo)
+	assert_gte(int(_censo_tipo.get("texto", 0)), 177, "textos mal varridos: %s" % _censo_tipo)
 
 ## As 12 amostras de cor da lista mais o preview do modal. Mora aqui e não no
 ## teste de contraste da tela porque é pergunta diferente: lá é "as que foram

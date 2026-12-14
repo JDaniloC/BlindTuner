@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/Playground.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/Character.tscn" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/PianoInput.tscn" id="93"]
 [ext_resource type="PackedScene" path="res://scenes/PitchScrollInput.tscn" id="95"]
 [ext_resource type="Script" path="res://scripts/ReplayButton.gd" id="97"]
+[ext_resource type="Script" path="res://scripts/SliceEcho.gd" id="98"]
 
 [node name="Playground" type="Node2D"]
 script = ExtResource("1")
@@ -85,3 +86,12 @@ offset_left = 448.0
 offset_top = 852.0
 offset_right = 704.0
 offset_bottom = 1120.0
+
+[node name="SliceEcho" type="PanelContainer" parent="UI"]
+visible = false
+offset_left = 122.0
+offset_top = 866.0
+offset_right = 290.0
+offset_bottom = 922.0
+mouse_filter = 2
+script = ExtResource("98")

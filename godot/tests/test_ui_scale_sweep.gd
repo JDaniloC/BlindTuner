@@ -1,9 +1,9 @@
 extends GutTest
-## Varredura das telas de menu e dos modais num telefone de 720x1280: todo texto
-## num dos seis tamanhos da escala (nunca abaixo de 26), todo botão e deslizante com
-## pelo menos 96x96 e nada cortado pelos lados. Não há lista de exceções. A barra de
-## rolagem não é alvo (arrasta-se o conteúdo). A barra e os controles da partida ficam
-## fora por inteiro: o layout deles só muda na etapa 4 do plano.
+## Varredura das telas de menu, dos modais e do HUD da partida num telefone de 720x1280:
+## todo texto num dos seis tamanhos da escala (nunca abaixo de 26), todo botão e deslizante
+## com pelo menos 96x96 e nada cortado pelos lados. A barra de rolagem não é alvo
+## (arrasta-se o conteúdo). Da partida ficam fora só a barra da Prática e as teclas do
+## piano (tipos "Partida" do tema), cujo desenho ainda vai mudar.
 
 const SCALE := [26, 32, 40, 48, 56, 80]
 const SCREEN := Vector2(720, 1280)
@@ -185,6 +185,46 @@ func test_the_results_of_free_practice() -> void:
 	await wait_frames(3)
 	_measure(hud._stats_panel, "Resultado da prática")
 	_assert_measured(2)
+
+# --- A partida ---
+
+## Uma cena de cada ato, na vez do jogador, nos três modos; na roda, também com o eco.
+func test_the_match_hud_of_the_campaign() -> void:
+	var level_before = LevelManager.current_level
+	var sandbox_before := LevelManager.is_sandbox
+	LevelManager.is_sandbox = false
+	for id in ["ch1_tempo_partitura", "ch2_sem_baba", "ch3_saguao_embarque"]:
+		LevelManager.select_level(id)
+		InputModeSettings.set_mode(InputModeSettings.Mode.JOYSTICK)
+		var p = load("res://scenes/Playground.tscn").instantiate()
+		_phone.add_child(p)
+		var note = p._story_intro_modal
+		note._on_start_pressed()
+		if note.dialogue != null:
+			note.dialogue.skip()
+		note.free()
+		var c = p._conductor
+		while c.phase == c.Phase.PREVIEW:
+			c._advance()
+		for mode in InputModeSettings.Mode.values():
+			InputModeSettings.set_mode(mode)
+			p._apply_input_mode()
+			if mode == InputModeSettings.Mode.JOYSTICK:
+				p._on_slice_hovered("Fs4")
+			# O relógio só se atualiza no quadro de processo.
+			await get_tree().process_frame
+			await get_tree().process_frame
+			await wait_frames(2)
+			for piece in p.get_node("UI").get_children():
+				if piece is Control and not piece.name in [&"PianoInput", &"ScreenFlash"]:
+					_measure(piece, "HUD %s, modo %d, %s" % [id, mode, piece.name])
+			p._on_slice_hovered("")
+		p.free()
+	InputModeSettings.set_mode(InputModeSettings.Mode.JOYSTICK)
+	LevelManager.current_level = level_before
+	LevelManager.is_sandbox = sandbox_before
+	CueSettings.set_level(0)
+	_assert_measured(60)
 
 # --- Listas abertas ---
 

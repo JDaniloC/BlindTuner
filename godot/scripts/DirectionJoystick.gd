@@ -4,6 +4,9 @@ extends Control
 ## ação saíram do círculo (vão pro SpecialActionPanel).
 
 signal note_triggered(note_key: String)
+## A fatia sob o dedo mudou: a nota dela, ou "" quando não há nenhuma (soltar, cancelar,
+## zona morta, roda escondida).
+signal slice_hovered(note_key: String)
 
 ## ColorDistance é RefCounted, não autoload -- precisa de preload pra ser usado.
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
@@ -388,6 +391,13 @@ func _effective_show_cues() -> bool:
 func _effective_show_names() -> bool:
 	return _effective_show_cues() and _level_names_allowed
 
+## O que as fatias mostram agora: o eco repete isto.
+func shows_colors() -> bool:
+	return _effective_show_cues()
+
+func shows_names() -> bool:
+	return _effective_show_names()
+
 func slice_display_color(note_key: String) -> Color:
 	if _effective_show_cues():
 		return NoteMapping.color_for(note_key)
@@ -485,6 +495,8 @@ func _update_thumb(offset: Vector2) -> void:
 		if OS.has_feature("mobile"):
 			Input.vibrate_handheld(15)
 	_refresh_slice_alphas()
+	if prev_slice != _active_slice_index:
+		slice_hovered.emit(_slice_note_keys[_active_slice_index] if _active_slice_index >= 0 else "")
 
 func _reset_thumb() -> void:
 	_thumb_offset = Vector2.ZERO
@@ -492,8 +504,17 @@ func _reset_thumb() -> void:
 	_thumb.position = center
 	if _drag_line != null:
 		_drag_line.visible = false
+	var had_slice := _active_slice_index >= 0
 	_active_slice_index = -1
 	_refresh_slice_alphas()
+	if had_slice:
+		slice_hovered.emit("")
+
+## Escondida no meio de um arrasto (troca de modo), a roda larga o dedo.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready() and not is_visible_in_tree():
+		_dragging = false
+		_reset_thumb()
 
 func _refresh_slice_alphas() -> void:
 	for i in range(_slice_polygons.size()):

@@ -75,6 +75,7 @@ var _mobs: Array = []
 @onready var _special_actions: Control = $UI/SpecialActionPanel
 @onready var _piano_input: Control = $UI/PianoInput
 @onready var _pitch_scroll_input: Control = $UI/PitchScrollInput
+@onready var _slice_echo: Control = $UI/SliceEcho
 @onready var _goal_node: Node2D = $Goal
 var _current_map_id: String = ""
 ## Melodia para a qual o corredor da sala atual foi montado (vazia: sala sem corredor).
@@ -173,6 +174,7 @@ func _ready() -> void:
 	_character.cane_tapped.connect(_on_cane_tapped)
 	CueSettings.vision_effects_changed.connect(_on_vision_effects_changed)
 	_joystick.note_triggered.connect(_on_note_triggered)
+	_joystick.slice_hovered.connect(_on_slice_hovered)
 	_special_actions.note_triggered.connect(_on_note_triggered)
 	_piano_input.note_triggered.connect(_on_note_triggered)
 	_pitch_scroll_input.note_triggered.connect(_on_note_triggered)
@@ -352,6 +354,7 @@ func _apply_level_visual_cues(preset: Resource) -> void:
 	_replay_button.set_night(night)
 	_special_actions.set_night(night)
 	_joystick.set_night(night)
+	_slice_echo.set_night(night)
 	if _character_portrait != null:
 		_character_portrait.set_night(night)
 	var dark := _is_blackout()
@@ -464,6 +467,7 @@ func _apply_layout() -> void:
 		InputModeSettings.mode, _conductor.time_limit_sec() > 0.0, LevelManager.is_sandbox)
 	_place(_joystick, _layout.wheel)
 	_place(_special_actions, _layout.actions)
+	_place(_slice_echo, _layout.echo)
 	_place(_piano_input, _layout.piano)
 	_place(_pitch_scroll_input, _layout.pitch)
 	_place(_clock_label, _layout.clock)
@@ -627,6 +631,10 @@ func _on_note_triggered(note_key: String) -> void:
 		_:
 			# PREVIEW/REPLAY/DONE: feedback sonoro imediato sem dead click silencioso
 			AudioManager.play_trip_blocked_sfx()
+
+## O eco mostra o mesmo que a fatia sob o dedo.
+func _on_slice_hovered(note_key: String) -> void:
+	_slice_echo.show_slice(note_key, _joystick.shows_colors(), _joystick.shows_names())
 
 func _on_replay_cue_requested() -> void:
 	if _conductor != null and _conductor.phase == _conductor.Phase.CALL:
