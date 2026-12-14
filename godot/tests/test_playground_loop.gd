@@ -171,6 +171,45 @@ func test_a_wrong_note_keeps_the_counter_on_the_same_note():
 	assert_eq(p._note_panel._counter.text, "1 de 6", "a pista repetida não avança")
 	CueSettings.set_level(0)
 
+## Carrega a cena, passa a prévia e acerta as `hits` primeiras notas (todas, sem dizer).
+func _play_the_turn(p: Node, preset_id: String, hits := -1) -> void:
+	p._begin_preset(preset_id, 0)
+	var c = p._conductor
+	while c.phase == c.Phase.PREVIEW:
+		c._advance()
+	var notes: Array = c._preset.notes
+	for i in range(notes.size() if hits < 0 else hits):
+		p._on_note_triggered(notes[i])
+
+## Nos cadernos o Si é só uma nota da melodia: o botão acende, como sempre, mas a pílula
+## não manda escolher uma direção que não muda nada.
+func test_in_the_notebooks_a_si_keeps_the_count_on_the_pill():
+	var p = _playground()
+	var notes: Array = LevelCatalog.by_id("arcade_suzuki_1_7").notes
+	var si: int = notes.find("B4")
+	assert_gt(si, -1, "pré-condição: o caderno tem um Si")
+	_play_the_turn(p, "arcade_suzuki_1_7", si + 1)
+	assert_true(p._special_actions._armed[3], "o botão Pular continua acendendo")
+	assert_false(p._note_panel._armed_row.visible, "nada a escolher")
+	assert_true(p._note_panel._counter.visible)
+	assert_eq(p._note_panel._counter.text, "%d de %d" % [si + 2, notes.size()])
+
+## Na campanha o Si salta: a pílula pede a direção, na vez do jogador e andando livre.
+func test_where_the_si_jumps_the_pill_asks_for_the_direction():
+	var p = _playground()
+	var si: int = LevelCatalog.by_id("ch2_sem_baba").notes.find("B4")
+	_play_the_turn(p, "ch2_sem_baba", si + 1)
+	assert_eq(p._conductor.phase, p._conductor.Phase.CALL, "pré-condição: ainda na vez")
+	assert_true(p._note_panel._armed_row.visible)
+	assert_eq(p._note_panel._armed_lbl.text, "Pular: escolha a direção")
+	CueSettings.set_level(0)
+
+func test_walking_free_a_si_still_asks_for_the_direction():
+	var p = _playground()
+	p._character.handle_action("B4")
+	assert_true(p._note_panel._armed_row.visible)
+	assert_eq(p._note_panel._armed_lbl.text, "Pular: escolha a direção")
+
 func test_arthur_waits_at_the_start_when_the_replay_begins():
 	var p = _playground()
 	p._begin_preset("curto", 0)

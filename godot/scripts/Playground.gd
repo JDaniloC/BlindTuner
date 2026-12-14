@@ -168,7 +168,7 @@ func _ready() -> void:
 	_character.trip_state_changed.connect(_on_character_trip_state_changed)
 	_character.armed_state_changed.connect(_special_actions.on_armed_state_changed)
 	_character.armed_state_changed.connect(_piano_input.on_armed_state_changed)
-	_character.armed_state_changed.connect(_note_panel.on_armed_state_changed)
+	_character.armed_state_changed.connect(_on_armed_state_changed)
 	_character.tactile_pulse_requested.connect(_on_tactile_pulse_requested)
 	_character.listening_focus_requested.connect(_on_listening_focus_requested)
 	_character.cane_tapped.connect(_on_cane_tapped)
@@ -564,6 +564,13 @@ func _on_character_trip_state_changed(is_tripping: bool) -> void:
 	_set_controls_alpha(alpha)
 	if not is_tripping:
 		_rearm_pending_jump()
+
+## A pílula só pede a direção de um salto onde a direção salta: nos cadernos o Si é uma
+## nota da melodia, e a seguinte só anda. Andando livre, o salto sempre vale.
+func _on_armed_state_changed(running: bool, jumping: bool) -> void:
+	var jump_counts: bool = _conductor.phase == _conductor.Phase.IDLE \
+			or SinglePathScript.jumps_in(_conductor._preset)
+	_note_panel.on_armed_state_changed(running, jumping and jump_counts)
 
 ## Um erro entre o Si e a direção apaga o salto, mas a melodia segue esperando a direção:
 ## ao se recompor, Arthur volta a agachar e o botão Pular reacende. Não conta como nota.
