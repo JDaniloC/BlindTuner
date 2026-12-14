@@ -55,6 +55,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 	var bg := PanelContainer.new()
+	bg.theme_type_variation = &"Tela"
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
@@ -93,10 +94,8 @@ func _ready() -> void:
 	_hue.step = 1.0
 	_hue.custom_minimum_size = Vector2(0, SLIDER_TRACK_H + 8)
 	_hue.add_theme_stylebox_override("slider", _make_hue_track())
-	# O tema do projeto não define HSlider, então "grabber_area" vem do tema
-	# padrão da engine: uma camada clara desenhada POR CIMA do trilho, da borda
-	# esquerda até o pegador, que lavava justamente a parte do espectro para onde
-	# o jogador arrasta quando quer ir pro vermelho/laranja.
+	# "grabber_area" é a parte preenchida, desenhada POR CIMA do trilho: em tinta,
+	# ela taparia justamente a parte do espectro para onde o jogador arrasta.
 	_hue.add_theme_stylebox_override("grabber_area", StyleBoxEmpty.new())
 	_hue.add_theme_stylebox_override("grabber_area_highlight", StyleBoxEmpty.new())
 	var grabber := _make_grabber()
@@ -120,7 +119,8 @@ func _ready() -> void:
 	_warning_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_warning_label.add_theme_color_override("font_color", WARNING_TEXT)
 	wcol.add_child(_warning_label)
-	var wbtns := HBoxContainer.new()
+	# Um sobre o outro: lado a lado os dois rótulos passam da largura da tela.
+	var wbtns := VBoxContainer.new()
 	wbtns.add_theme_constant_override("separation", 10)
 	wcol.add_child(wbtns)
 	_auto_btn = Button.new()

@@ -68,6 +68,8 @@ func _ready() -> void:
 		var note_key: String = keys[i]
 		var black := is_black_key(i)
 		var btn := Button.new()
+		# Nome da tecla no tamanho de antes: as teclas não mudam até a etapa 4.
+		btn.theme_type_variation = &"BotaoPartida"
 		btn.position = Vector2(key_x_position(i), 0)
 		btn.size = Vector2(BLACK_KEY_WIDTH, BLACK_KEY_HEIGHT) if black else Vector2(WHITE_KEY_WIDTH - 2, WHITE_KEY_HEIGHT)
 		btn.pivot_offset = Vector2(btn.size.x * 0.5, 0.0)
@@ -239,6 +241,7 @@ func _apply_cue() -> void:
 		_buttons[i].add_theme_stylebox_override("normal", sb)
 		_buttons[i].add_theme_stylebox_override("hover", sb)
 		_buttons[i].add_theme_stylebox_override("pressed", pressed_sb)
+		_buttons[i].add_theme_stylebox_override("hover_pressed", pressed_sb)
 		# Rede, não recurso: nada desabilita uma tecla hoje. Sem o override, uma
 		# que fosse desabilitada cairia na caixa cinza escura do tema padrão do
 		# Godot com a tinta calculada pra cor da NOTA -- 1,00:1.

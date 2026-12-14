@@ -61,9 +61,12 @@ func test_after_resetting_the_progress_the_menu_starts_at_the_first_scene():
 
 func test_one_tap_on_reset_erases_nothing_and_asks_for_another():
 	var settings = _settings_with_progress()
+	var calm: Color = settings._reset_btn.get_theme_stylebox("normal").bg_color
 	settings._reset_btn.pressed.emit()
 	assert_eq(SaveManager.get_total_stars(), 3, "um toque só não apaga")
 	assert_eq(settings._reset_btn.text, "Toque de novo para apagar")
+	assert_ne(settings._reset_btn.get_theme_stylebox("normal").bg_color, calm,
+		"armado, o botão inteiro muda de cor, não só o texto")
 	assert_string_contains(AccessibleAnnouncer._last_announced_text, "Toque de novo")
 
 func test_the_second_tap_erases_and_says_so():
@@ -164,6 +167,19 @@ func test_no_chapter_of_the_diary_scrolls_sideways():
 	assert_eq(diary._scroll.horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED,
 		"o dedo não arrasta a lista para os lados")
 
+## O foco inicial não pode rolar a lista para longe da primeira lembrança: os
+## textos com quebra de linha só têm a altura final depois de um quadro.
+func test_the_diary_opens_showing_the_first_memory():
+	var phone := SubViewport.new()
+	phone.size = Vector2i(720, 800)
+	add_child_autofree(phone)
+	var diary = LevelSelectScene.instantiate()
+	phone.add_child(diary)
+	await wait_frames(4)
+	var first: Control = diary._first_focusable
+	assert_true(diary._scroll.get_global_rect().encloses(first.get_global_rect()),
+		"botão %s fora da lista %s" % [first.get_global_rect(), diary._scroll.get_global_rect()])
+
 func test_the_notebooks_show_display_names_and_never_map_ids():
 	var diary = _diary_on_a_phone()
 	for i in diary._chapter_opt.item_count:
@@ -184,6 +200,83 @@ func test_the_notebooks_show_display_names_and_never_map_ids():
 			assert_false(details[0].contains(lvl.title), "%s: o título não se repete" % lvl.id)
 			if place != lvl.title:
 				assert_string_contains(details[0], "• %s •" % place)
+
+## O fundo de uma tela inteira é papel até a borda: com contorno e canto
+## arredondado, o cinza do motor aparecia nos quatro cantos.
+func test_full_screen_backgrounds_are_flat_paper():
+	for path in ["MainMenu", "SettingsScreen", "LevelSelectScreen", "ColorSchemeScreen"]:
+		var screen = load("res://scenes/%s.tscn" % path).instantiate()
+		add_child_autofree(screen)
+		var found := 0
+		for child in screen.get_children():
+			if child is PanelContainer and child.anchor_right == 1.0 and child.anchor_bottom == 1.0:
+				var sb := child.get_theme_stylebox("panel") as StyleBoxFlat
+				assert_eq(sb.corner_radius_top_left, 0, "%s: sem canto arredondado" % path)
+				assert_eq(sb.border_width_left, 0, "%s: sem contorno" % path)
+				found += 1
+		assert_eq(found, 1, "%s: um fundo de tela" % path)
+
+## Ligado é o negativo do desligado em toda chave, não um papel mais escuro.
+func test_every_switch_inverts_when_on():
+	# As chaves gravam ao mudar: nunca no save nem nas cores de quem joga.
+	SaveManager.save_file_path = RESET_SAVE_PATH  # after_each devolve
+	SaveManager.load_data()
+	ColorSchemeSettings.config_path = "user://test_menus_cues.cfg"
+	for path in ["SettingsScreen", "PauseModal"]:
+		var screen = load("res://scenes/%s.tscn" % path).instantiate()
+		add_child_autofree(screen)
+		var switches: Array = screen.find_children("*", "Button", true, false).filter(
+			func(b: Button): return b.toggle_mode and not b is OptionButton)
+		assert_gte(switches.size(), 2, "%s: chaves" % path)
+		for b: Button in switches:
+			var off := b.get_theme_stylebox("normal") as StyleBoxFlat
+			var on := b.get_theme_stylebox("pressed") as StyleBoxFlat
+			assert_lt(on.bg_color.get_luminance(), 0.2, "%s/%s: ligada em tinta" % [path, b.text])
+			assert_gt(off.bg_color.get_luminance(), 0.8, "%s/%s: desligada em papel" % [path, b.text])
+			# Além da cor, o estado vem escrito, e muda junto.
+			var before := b.text
+			assert_true(before.contains("Ligad") or before.contains("Desligad"),
+				"%s: \"%s\" não diz se está ligada" % [path, before])
+			b.button_pressed = not b.button_pressed
+			assert_ne(b.text, before, "%s: \"%s\" não acompanha o estado" % [path, before])
+			b.button_pressed = not b.button_pressed
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ColorSchemeSettings.config_path))
+	ColorSchemeSettings.config_path = ColorSchemeSettings.CONFIG_PATH
+
+func test_the_colour_editor_with_its_warning_fits_the_screen():
+	var phone := SubViewport.new()
+	phone.size = Vector2i(720, 1280)
+	add_child_autofree(phone)
+	var screen = load("res://scenes/ColorSchemeScreen.tscn").instantiate()
+	phone.add_child(screen)
+	await wait_frames(2)
+	screen._modal.open_for(0)
+	screen._modal._warning_label.text = "Essa cor está parecida com a de Ré#"
+	screen._modal._warning.visible = true
+	await wait_frames(3)
+	for node: Control in screen._modal.find_children("*", "Control", true, false):
+		if not node.is_visible_in_tree() or not (node is Button or node is Slider or node is Label):
+			continue
+		var r := node.get_global_rect()
+		assert_true(r.position.x >= 0.0 and r.end.x <= 720.0 and r.end.y <= 1280.0,
+			"%s \"%s\" passa da tela: %s" % [node.get_class(), node.get("text"), r])
+
+func test_the_settings_do_not_scroll_sideways():
+	var phone := SubViewport.new()
+	phone.size = Vector2i(720, 1280)
+	add_child_autofree(phone)
+	var settings = SettingsScene.instantiate()
+	phone.add_child(settings)
+	await wait_frames(3)
+	var scroll: ScrollContainer = settings.find_children("*", "ScrollContainer", true, false)[0]
+	assert_false(scroll.get_h_scroll_bar().visible, "sem barra lateral")
+	var screen := Rect2(0, 0, 720, 1280)
+	for node: Control in settings.find_children("*", "Control", true, false):
+		if not (node is Button or node is Slider or node is Label):
+			continue
+		var r := node.get_global_rect()
+		assert_true(r.position.x >= screen.position.x and r.end.x <= screen.end.x,
+			"%s \"%s\" passa da tela: %s" % [node.get_class(), node.get("text"), r])
 
 func test_pause_modal_instantiation():
 	var pause = PauseModalScene.instantiate()

@@ -27,6 +27,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 	var bg := PanelContainer.new()
+	bg.theme_type_variation = &"Tela"
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
@@ -47,6 +48,8 @@ func _ready() -> void:
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# Rótulos compridos quebram a linha; a lista não anda para os lados.
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
 
 	var content := VBoxContainer.new()
@@ -76,27 +79,28 @@ func _ready() -> void:
 	# --- Seção Visual & Acessibilidade ---
 	_build_section_header(content, "Acessibilidade Visual")
 
-	_cues_toggle = Button.new()
-	_cues_toggle.toggle_mode = true
-	_cues_toggle.text = "Pistas nos controles"
+	_cues_toggle = _switch()
 	_cues_toggle.button_pressed = ColorSchemeSettings.shows_control_cues()
+	_update_switch_text(_cues_toggle, "Pistas nos controles", "Ligadas", "Desligadas")
 	_cues_toggle.toggled.connect(_on_cues_toggled)
 	content.add_child(_cues_toggle)
 
 	_colors_btn = Button.new()
+	_colors_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_colors_btn.text = "Paleta de Cores das Notas..."
 	_colors_btn.pressed.connect(_on_colors_pressed)
 	content.add_child(_colors_btn)
 
-	var vision_toggle := Button.new()
-	vision_toggle.toggle_mode = true
-	vision_toggle.text = "Efeitos de Transição Visual (Cores/Túnel)"
+	var vision_toggle := _switch()
 	vision_toggle.button_pressed = CueSettings.vision_effects_enabled
+	var vision_text := func(): _update_switch_text(
+		vision_toggle, "Efeitos de Transição Visual (Cores/Túnel)", "Ligados", "Desligados")
+	vision_text.call()
 	vision_toggle.toggled.connect(_on_vision_effects_toggled)
+	vision_toggle.toggled.connect(vision_text.unbind(1))
 	content.add_child(vision_toggle)
 
-	var talkback_toggle := Button.new()
-	talkback_toggle.toggle_mode = true
+	var talkback_toggle := _switch()
 	talkback_toggle.button_pressed = AccessibleAnnouncer.is_tts_enabled()
 	_update_talkback_button_text(talkback_toggle)
 	talkback_toggle.toggled.connect(func(pressed: bool):
@@ -112,6 +116,8 @@ func _ready() -> void:
 	_build_section_header(content, "Modo de Entrada Padrão")
 
 	_mode_opt = OptionButton.new()
+	_mode_opt.fit_to_longest_item = false
+	_mode_opt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for m in ["Joystick (8 direções)", "Piano Virtual", "Scroll de Afinação"]:
 		_mode_opt.add_item(m)
 	_mode_opt.selected = InputModeSettings.mode
@@ -119,11 +125,14 @@ func _ready() -> void:
 	content.add_child(_mode_opt)
 
 	# --- Botões de Ação Inferiores ---
-	var footer_box := HBoxContainer.new()
+	# Um sobre o outro: o pedido de confirmação é comprido, e lado a lado ele
+	# empurrava o "Salvar e Voltar" para fora da tela.
+	var footer_box := VBoxContainer.new()
 	footer_box.add_theme_constant_override("separation", 16)
 	col.add_child(footer_box)
 
 	_reset_btn = Button.new()
+	_reset_btn.theme_type_variation = &"BotaoPerigo"
 	_reset_btn.text = RESET_LABEL
 	_reset_btn.pressed.connect(_on_reset_pressed)
 	footer_box.add_child(_reset_btn)
@@ -135,6 +144,7 @@ func _ready() -> void:
 	add_child(_reset_timer)
 
 	_close_btn = Button.new()
+	_close_btn.theme_type_variation = &"BotaoPrincipal"
 	_close_btn.text = "Salvar e Voltar"
 	_close_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_close_btn.pressed.connect(func():
@@ -154,6 +164,18 @@ func _build_section_header(parent: Control, header_text: String) -> void:
 	lbl.add_theme_color_override("font_color", Color(0.30, 0.16, 0.04))
 	parent.add_child(lbl)
 
+## Chave: invertida quando ligada, com o estado escrito no rótulo.
+func _switch() -> Button:
+	var btn := Button.new()
+	btn.theme_type_variation = &"Chave"
+	btn.toggle_mode = true
+	btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return btn
+
+func _update_switch_text(btn: Button, label: String, on_word: String, off_word: String) -> void:
+	var on := btn.button_pressed
+	btn.text = "%s: %s [%s]" % [label, on_word if on else off_word, "✓" if on else "✕"]
+
 func _on_master_volume_changed(val: float) -> void:
 	AudioManager.set_master_volume(val)
 	SaveManager.set_preference("master_volume", val)
@@ -165,13 +187,10 @@ func _on_vision_effects_toggled(enabled: bool) -> void:
 func _on_cues_toggled(enabled: bool) -> void:
 	ColorSchemeSettings.set_control_cues(enabled)
 	ColorSchemeSettings.save_to_disk()
+	_update_switch_text(_cues_toggle, "Pistas nos controles", "Ligadas", "Desligadas")
 
 func _update_talkback_button_text(btn: Button) -> void:
-	var on := btn.button_pressed
-	btn.text = "Voz do Narrador (Talkback): %s [%s]" % [
-		"Ligada" if on else "Desligada",
-		"✓" if on else "✕"
-	]
+	_update_switch_text(btn, "Voz do Narrador (Talkback)", "Ligada", "Desligada")
 
 func _on_colors_pressed() -> void:
 	if _sub_modal != null:
@@ -192,6 +211,7 @@ func _on_mode_selected(idx: int) -> void:
 func _on_reset_pressed() -> void:
 	if _reset_timer.is_stopped():
 		_reset_btn.text = RESET_CONFIRM_LABEL
+		_reset_btn.theme_type_variation = &"BotaoPerigoArmado"
 		_reset_timer.start()
 		AccessibleAnnouncer.announce("boundary", "Toque de novo para apagar todo o progresso.")
 		return
@@ -199,9 +219,11 @@ func _on_reset_pressed() -> void:
 	SaveManager.reset_progress()
 	# A cena em que o jogador estava pode ter voltado a ficar trancada.
 	LevelManager.current_level = LevelCatalog.get_first_level()
+	_reset_btn.theme_type_variation = &"BotaoPerigo"
 	_reset_btn.text = "Progresso Redefinido!"
 	AccessibleAnnouncer.announce("confirm", "Progresso redefinido.")
 
 func _disarm_reset() -> void:
 	_reset_timer.stop()
+	_reset_btn.theme_type_variation = &"BotaoPerigo"
 	_reset_btn.text = RESET_LABEL

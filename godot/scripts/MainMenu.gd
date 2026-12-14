@@ -20,6 +20,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 	var bg := PanelContainer.new()
+	bg.theme_type_variation = &"Tela"
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 

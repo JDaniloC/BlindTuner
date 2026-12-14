@@ -54,6 +54,10 @@ window/handheld/orientation=1
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
+[gui]
+
+theme/custom="res://assets/ui/blindtuner_theme.tres"
+
 [input]
 
 pause={

@@ -261,6 +261,7 @@ func _build_slice_labels() -> void:
 	var box := LABEL_SIZE_FRAC * RADIUS
 	for i in range(_slice_note_keys.size()):
 		var lbl := Label.new()
+		lbl.theme_type_variation = &"TextoPartida"
 		# O padrão de Label já é IGNORE, mas explícito aqui porque um rótulo que
 		# capture o ponteiro engole o arrasto do joystick inteiro.
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE

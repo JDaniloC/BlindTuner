@@ -1,33 +1,224 @@
 extends GutTest
 
 const THEME_PATH := "res://assets/ui/blindtuner_theme.tres"
+const ColorDistance := preload("res://scripts/ColorDistance.gd")
+
+# Tokens do plano de menu e HUD (tinta sobre papel).
+const PAPER := Color("#f5efe4")
+const PAPER_PRESSED := Color("#e6dbc8")
+const INK := Color("#1a120c")
+
+const ESCALA := [26, 32, 40, 48, 56, 80]
+## Estado desenhado -> cor de texto que o Godot usa nele.
+const ESTADOS := {
+	"normal": "font_color",
+	"hover": "font_hover_color",
+	"pressed": "font_pressed_color",
+	"hover_pressed": "font_hover_pressed_color",
+	"disabled": "font_disabled_color",
+}
+## Piso por estado, dos pares do plano: 7:1 no repouso, 6,54:1 no vinho sobre
+## papel apertado e 5,30:1 no desabilitado noturno.
+const PISO := {"normal": 7.0, "hover": 7.0, "pressed": 6.5, "hover_pressed": 6.5, "disabled": 5.0}
+const BOTOES := ["Button", "OptionButton", "BotaoPrincipal", "BotaoSecundario", "BotaoPerigo",
+	"BotaoPerigoArmado", "BotaoRedondo", "BotaoNoturno", "Chave",
+	"BotaoPartida", "ChavePartida", "OpcaoPartida"]
+const PAINEIS := ["PanelContainer", "Panel", "PopupPanel", "PopupMenu", "TooltipPanel"]
 
 var t: Theme
 
 func before_all() -> void:
 	t = load(THEME_PATH)
 
+## Item do tema como o Godot resolve: a variação primeiro, depois o tipo base.
+func _cor(item: String, tipo: String) -> Color:
+	var atual := tipo
+	while atual != "":
+		if t.has_color(item, atual):
+			return t.get_color(item, atual)
+		atual = t.get_type_variation_base(atual)
+	return t.get_color(item, "Button")
+
+func _flat(item: String, tipo: String) -> StyleBoxFlat:
+	assert_true(t.has_stylebox(item, tipo), "%s/%s definido no tema" % [tipo, item])
+	var sb := t.get_stylebox(item, tipo) as StyleBoxFlat
+	assert_not_null(sb, "%s/%s deve ser StyleBoxFlat" % [tipo, item])
+	return sb if sb != null else StyleBoxFlat.new()
+
 func test_theme_resource_loads():
 	assert_not_null(t, "theme deve carregar")
 	assert_true(t is Theme, "deve ser um Theme")
 
-func test_theme_has_button_styleboxes():
-	for s in ["normal", "hover", "pressed", "disabled"]:
-		assert_true(t.has_stylebox(s, "Button"), "Button/%s" % s)
-		var sb := t.get_stylebox(s, "Button") as StyleBoxTexture
-		assert_not_null(sb, "Button/%s deve ser StyleBoxTexture" % s)
-		assert_not_null(sb.texture, "Button/%s texture" % s)
+func test_the_project_uses_it_as_its_only_theme():
+	assert_eq(ProjectSettings.get_setting("gui/theme/custom"), THEME_PATH)
+	assert_not_null(ThemeDB.get_project_theme(), "o Godot carregou o tema do projeto")
+	if ThemeDB.get_project_theme() != null:
+		assert_eq(ThemeDB.get_project_theme().resource_path, THEME_PATH)
 
-func test_theme_has_optionbutton_styleboxes_and_arrow():
-	for s in ["normal", "hover", "pressed", "disabled", "focus"]:
-		assert_true(t.has_stylebox(s, "OptionButton"), "OptionButton/%s" % s)
+## Sem tema próprio e sem override: nada pode cair no tema escuro padrão.
+func test_no_bare_control_falls_back_to_the_engine_theme():
+	var tema := ThemeDB.get_project_theme()
+	assert_not_null(tema)
+	if tema == null:
+		return
+	var casos := [
+		[Button.new(), "Button", ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]],
+		[OptionButton.new(), "OptionButton", ["normal", "hover", "pressed", "disabled", "focus"]],
+		[PanelContainer.new(), "PanelContainer", ["panel"]],
+		[Panel.new(), "Panel", ["panel"]],
+		[HSlider.new(), "HSlider", ["slider", "grabber_area", "grabber_area_highlight"]],
+		[VScrollBar.new(), "VScrollBar", ["scroll", "grabber", "grabber_highlight", "grabber_pressed"]],
+		[HScrollBar.new(), "HScrollBar", ["scroll", "grabber", "grabber_highlight", "grabber_pressed"]],
+		[ScrollContainer.new(), "ScrollContainer", ["panel"]],
+	]
+	for caso in casos:
+		var c: Control = caso[0]
+		add_child_autofree(c)
+		for item in caso[2]:
+			assert_eq(c.get_theme_stylebox(item), tema.get_stylebox(item, caso[1]),
+				"%s/%s veio do tema padrão" % [caso[1], item])
+	var lbl := Label.new()
+	add_child_autofree(lbl)
+	assert_eq(lbl.get_theme_color("font_color"), INK)
+	var opt := OptionButton.new()
+	add_child_autofree(opt)
+	assert_eq(opt.get_popup().get_theme_stylebox("panel"), tema.get_stylebox("panel", "PopupMenu"))
+
+func test_every_button_state_is_a_flat_box_and_readable():
+	for tipo in BOTOES:
+		for estado in ESTADOS:
+			var sb := _flat(estado, tipo)
+			var tinta := _cor(ESTADOS[estado], tipo)
+			assert_eq(tinta.a, 1.0, "%s/%s: texto translúcido" % [tipo, ESTADOS[estado]])
+			var razao := ColorDistance.contrast_ratio(tinta, sb.bg_color)
+			assert_gte(razao, float(PISO[estado]), "%s/%s: texto a %.2f:1" % [tipo, estado, razao])
+
+## Cada peça tem corpo e contorno, para aparecer sobre qualquer fundo.
+func test_bodies_have_an_outline():
+	for tipo in BOTOES:
+		var sb := _flat("normal", tipo)
+		assert_gte(sb.border_width_left, 3, "%s: contorno de 3 px" % tipo)
+		assert_eq(sb.bg_color.a, 1.0, "%s: corpo opaco" % tipo)
+
+func test_pressed_sinks_and_loses_the_shadow():
+	for tipo in ["Button", "OptionButton", "BotaoPrincipal", "BotaoPerigo", "BotaoPartida"]:
+		var solto := _flat("normal", tipo)
+		var apertado := _flat("pressed", tipo)
+		assert_ne(apertado.bg_color, solto.bg_color, "%s: apertado precisa mudar o corpo" % tipo)
+		assert_gt(solto.shadow_size, 0, "%s: repouso com sombra" % tipo)
+		assert_eq(apertado.shadow_size, 0, "%s: apertado sem sombra" % tipo)
+		assert_eq(apertado.content_margin_top - solto.content_margin_top, 4.0,
+			"%s: o conteúdo desce 4 px" % tipo)
+		assert_eq(apertado.get_minimum_size(), solto.get_minimum_size(),
+			"%s: apertar não pode mudar o tamanho" % tipo)
+
+## Ligado é o negativo do desligado, e não uma faixa de poucos pixels.
+func test_toggled_is_the_inverse_of_off():
+	for tipo in ["Chave", "ChavePartida"]:
+		var solto := _flat("normal", tipo)
+		var ligado := _flat("pressed", tipo)
+		assert_gte(ColorDistance.contrast_ratio(solto.bg_color, ligado.bg_color), 7.0,
+			"%s: ligado precisa inverter o corpo" % tipo)
+		assert_gte(ColorDistance.contrast_ratio(_cor("font_color", tipo), _cor("font_pressed_color", tipo)), 7.0,
+			"%s: ligado precisa inverter a tinta" % tipo)
+	for par in [["Button", "BotaoPrincipal"], ["BotaoPerigo", "BotaoPerigoArmado"]]:
+		assert_gte(ColorDistance.contrast_ratio(
+			_flat("normal", par[0]).bg_color, _flat("normal", par[1]).bg_color), 6.5,
+			"%s e %s precisam se distinguir pelo corpo" % par)
+
+func test_disabled_looks_different_from_resting():
+	for tipo in ["Button", "OptionButton"]:
+		var solto := _flat("normal", tipo)
+		var morto := _flat("disabled", tipo)
+		assert_ne(morto.bg_color, solto.bg_color)
+		assert_ne(morto.border_color, solto.border_color)
+		assert_eq(morto.shadow_size, 0)
+
+## Anel âmbar com filete de tinta: aparece no papel e no escuro.
+func test_focus_ring_has_two_contrasting_layers():
+	for tipo in BOTOES:
+		assert_true(t.has_stylebox("focus", tipo), "%s/focus definido" % tipo)
+		var anel := t.get_stylebox("focus", tipo)
+		assert_true(anel.has_method("ring_layers"), "%s/focus precisa ser o anel de duas cores" % tipo)
+		if not anel.has_method("ring_layers"):
+			continue
+		var camadas: Array = anel.ring_layers()
+		assert_eq(camadas.size(), 2)
+		assert_gte(int(camadas[0].px), 6, "%s: anel fino" % tipo)
+		assert_gte(int(camadas[1].px), 2, "%s: filete fino" % tipo)
+		assert_gte(ColorDistance.contrast_ratio(camadas[0].color, camadas[1].color), 7.0,
+			"%s: as duas cores do anel precisam contrastar entre si" % tipo)
+
+func test_panels_are_paper_boxes():
+	for tipo in PAINEIS:
+		var sb := _flat("panel", tipo)
+		assert_eq(sb.bg_color, PAPER, "%s é papel" % tipo)
+		assert_gte(sb.border_width_left, 3, "%s com contorno" % tipo)
+	for tipo in ["Tela", "Folha", "Cartao", "CartaoApagado", "Pilula", "PilulaNoturna"]:
+		_flat("panel", tipo)
+		assert_eq(t.get_type_variation_base(tipo), &"PanelContainer", tipo)
+
+func test_popup_list_is_readable_on_paper():
+	var hover := _flat("hover", "PopupMenu")
+	assert_gte(ColorDistance.contrast_ratio(t.get_color("font_hover_color", "PopupMenu"), hover.bg_color), 7.0)
+	assert_gte(ColorDistance.contrast_ratio(t.get_color("font_color", "PopupMenu"), PAPER), 7.0)
+	assert_gte(ColorDistance.contrast_ratio(hover.bg_color, PAPER), 7.0, "item sob o dedo invertido")
+	# Os ícones padrão são claros e sumiriam no papel.
+	for nome in ["radio_checked", "radio_unchecked", "checked", "unchecked"]:
+		assert_true(t.has_icon(nome, "PopupMenu"), "PopupMenu/%s" % nome)
+
+func test_sliders_and_scroll_bars_are_16_px_thick():
+	for tipo in ["HSlider", "VSlider"]:
+		var lado := 1 if tipo == "HSlider" else 0
+		assert_gte(_flat("slider", tipo).get_minimum_size()[lado], 16.0, "%s/slider" % tipo)
+		_flat("grabber_area", tipo)
+		_flat("grabber_area_highlight", tipo)
+		for icone in ["grabber", "grabber_highlight", "grabber_disabled"]:
+			assert_true(t.has_icon(icone, tipo), "%s/%s" % [tipo, icone])
+			if t.has_icon(icone, tipo):
+				assert_gte(t.get_icon(icone, tipo).get_width(), 56, "%s/%s pequeno" % [tipo, icone])
+	for tipo in ["VScrollBar", "HScrollBar"]:
+		var lado := 0 if tipo == "VScrollBar" else 1
+		assert_gte(_flat("scroll", tipo).get_minimum_size()[lado], 16.0, "%s/scroll" % tipo)
+		for item in ["scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
+			_flat(item, tipo)
+
+func test_optionbutton_keeps_the_arrow():
 	assert_true(t.has_icon("arrow", "OptionButton"), "OptionButton/arrow")
 
-func test_theme_has_panelcontainer_stylebox():
-	assert_true(t.has_stylebox("panel", "PanelContainer"), "PanelContainer/panel")
-	var sb := t.get_stylebox("panel", "PanelContainer") as StyleBoxTexture
-	assert_not_null(sb, "PanelContainer/panel deve ser StyleBoxTexture")
-	assert_not_null(sb.texture, "PanelContainer/panel texture")
+func test_text_color_is_the_ink_token():
+	for ty in ["Button", "OptionButton", "Label"]:
+		assert_true(t.has_color("font_color", ty), "%s/font_color definido" % ty)
+		assert_eq(t.get_color("font_color", ty), INK, "%s/font_color" % ty)
+
+## Os cinco estados vêm do tema: os que faltassem cairiam na tinta quase branca
+## do tema padrão. Quem mede na UI real é test_ui_contrast_sweep.gd.
+func test_theme_defines_every_button_text_state_not_just_the_resting_one():
+	for item in ["font_color", "font_hover_color", "font_pressed_color",
+			"font_hover_pressed_color", "font_focus_color", "font_disabled_color"]:
+		assert_true(t.has_color(item, "Button"), "Button/%s precisa vir do tema" % item)
+
+func test_type_scale_has_six_sizes():
+	assert_eq(t.default_font_size, 32)
+	var vistos := 0
+	for tipo in t.get_font_size_type_list():
+		# "...Partida" é o HUD de jogo, que só muda de desenho na etapa 4 do plano.
+		if tipo.ends_with("Partida"):
+			continue
+		assert_true(t.get_font_size("font_size", tipo) in ESCALA,
+			"%s usa %d, fora da escala" % [tipo, t.get_font_size("font_size", tipo)])
+		vistos += 1
+	assert_gte(vistos, 10, "poucos tipos com tamanho")
+	for par in [["Titulo", 56], ["TituloFolha", 48], ["TituloCartao", 40], ["Display", 80],
+			["Fala", 40], ["Legenda", 26], ["BotaoPrincipal", 40], ["Button", 32], ["Label", 32]]:
+		assert_eq(t.get_font_size("font_size", par[0]), par[1], par[0])
+
+func test_body_text_is_bold_enough():
+	for tipo in ["Button", "Label", "OptionButton", "PopupMenu"]:
+		var fonte := t.get_font("font", tipo) as FontVariation
+		assert_not_null(fonte, "%s/font é a variação forte" % tipo)
+		if fonte != null:
+			assert_gt(fonte.variation_embolden, 0.0)
 
 func test_gamehud_has_theme_applied():
 	var h = preload("res://scenes/GameHUD.tscn").instantiate()
@@ -52,30 +243,6 @@ func test_joystick_has_procedural_backdrop():
 	assert_eq(slices.get_child(0), j._backdrop_disc, "disc desenha primeiro (índice 0)")
 	assert_eq(slices.get_child(1), j._backdrop_ring, "ring índice 1")
 	assert_eq(j._slice_polygons.size(), 8, "_slice_polygons só as 8 fatias de movimento (backdrop fora)")
-
-func test_theme_font_color_is_dark():
-	for ty in ["Button", "OptionButton", "Label"]:
-		assert_true(t.has_color("font_color", ty), "%s/font_color definido" % ty)
-		var c: Color = t.get_color("font_color", ty)
-		assert_true(c.get_luminance() < 0.5, "%s/font_color deve ser escuro" % ty)
-		assert_eq(c, Color(0.16, 0.13, 0.10), "%s/font_color valor exato" % ty)
-
-## O tema definia SÓ `font_color`. Os outros cinco estados caíam no tema padrão
-## do Godot, que é de skin escura e por isso usa tinta quase branca -- sobre as
-## texturas quase brancas do pack flat, 1,02:1 a 1,14:1 em 29 botões e dropdowns.
-##
-## Este teste é o contrato; quem mede o número na UI real, estado por estado, é
-## test_ui_contrast_sweep.gd. Os dois precisam existir: sem o contrato, ler o
-## tema não conta o que ele promete; sem a varredura, o contrato não alcança o
-## que está FORA do tema.
-func test_theme_defines_every_button_text_state_not_just_the_resting_one():
-	for item in ["font_color", "font_hover_color", "font_pressed_color",
-			"font_hover_pressed_color", "font_focus_color", "font_disabled_color"]:
-		assert_true(t.has_color(item, "Button"), "Button/%s precisa vir do tema" % item)
-		var c: Color = t.get_color(item, "Button")
-		assert_true(c.get_luminance() < 0.5,
-			"Button/%s é claro (%s) -- some sobre a textura clara do botão" % [item, c.to_html(false)])
-		assert_eq(c.a, 1.0, "Button/%s não pode ser translúcido" % item)
 
 ## A cadeia de tipos do Godot leva uma entrada de "Button" para OptionButton,
 ## CheckButton e CheckBox. É por isso que a correção coube no tema em vez de num

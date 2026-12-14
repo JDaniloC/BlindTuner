@@ -24,19 +24,20 @@ custom_minimum_size = Vector2(28, 28)
 color = Color(0.3, 0.3, 0.3, 1)
 
 [node name="Label" type="Label" parent="Margin/HBox"]
+theme_type_variation = &"NotaPartida"
 text = "—"
-theme_override_font_sizes/font_size = 24
 
 [node name="Freq" type="Label" parent="Margin/HBox"]
+theme_type_variation = &"LegendaPartida"
 text = "—"
-theme_override_font_sizes/font_size = 18
 
 [node name="Guide" type="Label" parent="Margin/HBox"]
 visible = false
+theme_type_variation = &"LegendaPartida"
 text = ""
-theme_override_font_sizes/font_size = 18
 
 [node name="ReplayBtn" type="Button" parent="Margin/HBox"]
+theme_type_variation = &"BotaoPartida"
 custom_minimum_size = Vector2(96, 36)
 size_flags_horizontal = 10
 text = "Ouvir 👂"

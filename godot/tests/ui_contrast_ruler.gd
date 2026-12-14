@@ -400,7 +400,7 @@ static func surface_edge(rings: Array) -> Dictionary:
 # Anel de foco
 # --------------------------------------------------------------------------
 
-## Espessura e cor do anel de foco de um botão: {"px", "color", "tipo"}.
+## Espessura e cores do anel de foco de um botão: {"px", "colors", "tipo"}.
 ##
 ## button_fill() NÃO serve para isto: ela compõe o MIOLO da stylebox de foco, que é
 ## vazio numa caixa draw_center=false. O anel é só borda, e borda não entra em
@@ -408,19 +408,27 @@ static func surface_edge(rings: Array) -> Dictionary:
 ## exatamente o mesmo fundo da linha "normal" e o anel nunca era medido.
 ##
 ## px = a MENOR das quatro bordas: anel que só existe de um lado não circunda nada.
+## O anel do tema (FocusRing.gd) tem duas camadas, e a soma é a espessura.
 static func focus_ring(btn: BaseButton, tint: Color) -> Dictionary:
 	if not btn.has_theme_stylebox("focus"):
-		return {"px": 0, "color": Color(0, 0, 0, 0), "tipo": "sem stylebox de foco"}
+		return {"px": 0, "colors": [], "tipo": "sem stylebox de foco"}
 	var sb := btn.get_theme_stylebox("focus")
 	if sb is StyleBoxFlat:
 		var f := sb as StyleBoxFlat
 		var px: int = mini(mini(f.border_width_left, f.border_width_top),
 			mini(f.border_width_right, f.border_width_bottom))
-		return {"px": px, "color": f.border_color * tint, "tipo": "borda"}
+		return {"px": px, "colors": [f.border_color * tint], "tipo": "borda"}
+	if sb.has_method("ring_layers"):
+		var total := 0
+		var cores: Array = []
+		for layer in sb.ring_layers():
+			total += int(layer.px)
+			cores.append((layer.color as Color) * tint)
+		return {"px": total, "colors": cores, "tipo": "anel duplo"}
 	# StyleBoxTexture/Empty/Line: a régua não sabe dizer que cor tem a borda. Devolve
 	# espessura zero de propósito -- quem varre reprova, em vez de aprovar por não
 	# ter conseguido medir.
-	return {"px": 0, "color": Color(0, 0, 0, 0), "tipo": sb.get_class()}
+	return {"px": 0, "colors": [], "tipo": sb.get_class()}
 
 # --------------------------------------------------------------------------
 # Veredito

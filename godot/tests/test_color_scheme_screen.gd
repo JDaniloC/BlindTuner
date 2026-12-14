@@ -102,17 +102,15 @@ func test_edit_buttons_have_readable_disabled_text():
 	#
 	# O defeito era a RAZÃO de contraste, não a ausência de override -- a versão
 	# anterior comparava a constante do script com ela mesma, e passava com
-	# DISABLED_TEXT trocada por um cinza claro ilegível. O fundo aqui é amostrado
-	# da textura do próprio stylebox "disabled" do tema.
+	# DISABLED_TEXT trocada por um cinza claro ilegível. O fundo aqui é o corpo
+	# do próprio stylebox "disabled" do tema.
 	var s = _make()
 	var botao: Button = s._rows[0].button
 	assert_true(botao.disabled, "pré-condição: a tela abre com os botões desabilitados")
-	var estilo = botao.get_theme_stylebox("disabled")
-	assert_true(estilo is StyleBoxTexture, "o tema desenha o botão desabilitado com textura")
-	var img: Image = (estilo as StyleBoxTexture).texture.get_image()
-	assert_not_null(img, "não foi possível amostrar a textura do botão")
-	var fundo: Color = img.get_pixel(img.get_width() / 2, img.get_height() / 2)
-	var razao: float = CD.contrast_ratio(botao.get_theme_color("font_disabled_color"), fundo)
+	var estilo := botao.get_theme_stylebox("disabled") as StyleBoxFlat
+	assert_not_null(estilo, "o tema desenha o botão desabilitado com corpo")
+	assert_true(estilo.draw_center and estilo.bg_color.a >= 0.999, "e o corpo é opaco")
+	var razao: float = CD.contrast_ratio(botao.get_theme_color("font_disabled_color"), estilo.bg_color)
 	assert_gte(razao, 4.5,
 		"rótulo 'Editar' desabilitado a %.2f:1 sobre o fundo do botão" % razao)
 

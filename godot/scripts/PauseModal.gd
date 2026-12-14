@@ -84,6 +84,7 @@ func _ready() -> void:
 
 	# 3. Pistas nos Controles (Toggle com texto, glifo e som dinâmicos)
 	_cues_toggle = Button.new()
+	_cues_toggle.theme_type_variation = &"Chave"
 	_cues_toggle.custom_minimum_size = Vector2(0, 50)
 	_cues_toggle.toggle_mode = true
 	_cues_toggle.button_pressed = ColorSchemeSettings.shows_control_cues()
@@ -97,6 +98,7 @@ func _ready() -> void:
 
 	# 4. Voz do Narrador / Talkback (Opcional)
 	_talkback_toggle = Button.new()
+	_talkback_toggle.theme_type_variation = &"Chave"
 	_talkback_toggle.custom_minimum_size = Vector2(0, 50)
 	_talkback_toggle.toggle_mode = true
 	_talkback_toggle.button_pressed = AccessibleAnnouncer.is_tts_enabled()

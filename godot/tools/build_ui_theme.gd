@@ -1,92 +1,58 @@
 extends SceneTree
-## Gera res://assets/ui/blindtuner_theme.tres a partir dos sprites flat.
+## Gera res://assets/ui/blindtuner_theme.tres, o tema único do projeto (tinta
+## sobre papel), apontado por gui/theme/custom no project.godot.
 ## Rodar: godot --headless --path godot --script res://tools/build_ui_theme.gd
-
-## Tinta do texto. O tema só definia `font_color` -- os outros CINCO estados
-## caíam no tema padrão do Godot, que foi desenhado para skin ESCURA e por isso
-## usa tinta quase branca (#F2F2F2, #FFFFFF, #DFDFDF). Como as texturas do pack
-## flat são quase brancas (#FFFDF5 no miolo das quatro), o resultado era branco
-## sobre branco: 1,02:1 a 1,14:1 em 29 botões e dropdowns.
 ##
-## Uma entrada em "Button" alcança OptionButton, CheckButton e CheckBox pela
-## cadeia de tipos do Godot -- por isso a correção mora aqui e não em override
-## por nó. test_ui_contrast_sweep.gd mede isso na UI real, estado por estado.
-const DARK := Color(0.16, 0.13, 0.10)
-## Desabilitado: escurece menos, mas continua legível. O padrão do Godot
-## (#DFDFDF com alfa 0,50) dava 1,14:1. Este valor mede 8,96:1 sobre #FFFDF5 e
-## torna redundante o override pontual que ColorSchemeScreen carregava.
-const DARK_MUTED := Color(0.30, 0.28, 0.26)
-## Superfície clara do pack (miolo de UI_Flat_InputField01a / Button01a).
-const SURFACE := Color(1.0, 0.992, 0.961)
+## Cores e medidas são as do plano de menu e HUD (2026-12-09). Cada peça tem
+## corpo e contorno de cor oposta, e os estados mudam o corpo inteiro: apertado
+## escurece o papel, perde a sombra e desce 4 px; ligado inverte papel e tinta.
+## Os tipos terminados em "Partida" são o HUD de jogo, que guarda o tamanho e as
+## margens de antes até a etapa 4 redesenhar a partida.
 
-## A lista do OptionButton é uma Window separada: não herda o tema pela árvore e
-## por isso abria no escuro padrão do Godot. Ela FICA escura de propósito -- o
-## normal já media 7,82:1 e clarear o painel apagaria os ícones de rádio/check do
-## tema padrão, que são claros e não temos substituto pra eles. O que se conserta
-## aqui são os dois estados que reprovavam: hover (4,31:1) e disabled (1,61:1).
-const POPUP_PANEL := Color(0.118, 0.102, 0.082)
-## Ajustado para Color(0.35, 0.29, 0.22): contraste 8,38:1 com SURFACE (#FFFDF5),
-## superando o piso WCAG AAA (>= 7,0:1). O tom anterior (0.478, 0.400, 0.314) media 5,36:1.
-const POPUP_HOVER := Color(0.35, 0.29, 0.22)
-const POPUP_MUTED := Color(0.604, 0.569, 0.518)
+const OUT := "res://assets/ui/blindtuner_theme.tres"
+const FocusRing := preload("res://scripts/FocusRing.gd")
+const ARROW := "res://assets/ui/flat/UI_Flat_IconArrow01a.png"
+
+const PAPER := Color("#f5efe4")
+const PAPER_PRESSED := Color("#e6dbc8")
+const INK := Color("#1a120c")
+const INK_2 := Color("#4e3d30")
+const INK_PRESSED := Color("#3a2c22")
+const WINE := Color("#8e1b2c")
+const WINE_PRESSED := Color("#6f1522")
+const STAFF := Color("#d8cfc0")
+const AMBER := Color("#ffd27a")
+const NIGHT := Color("#241c16")
+const NIGHT_PRESSED := Color("#3a2d23")
+const OFF_BG := Color("#eae4d9")
+const OFF_TEXT := Color("#5e5145")
+const OFF_BORDER := Color("#7a6c5e")
+const OFF_NIGHT_BG := Color("#2e2620")
+const OFF_NIGHT_TEXT := Color("#a89884")
+
+const RADIUS := 16
+const OUTLINE := 3
+const SINK := 4
+## Margem de conteúdo dos botões de menu e do HUD de jogo.
+const PAD := Vector2(24, 12)
+const PAD_PARTIDA := Vector2(8, 8)
+const PAD_OPCAO_PARTIDA := Vector2(12, 8)
+
+var _theme := Theme.new()
+var _forte := FontVariation.new()  # sem base_font: a fonte embutida do Godot
+var _comum := FontVariation.new()
+var _anel := FocusRing.new()
 
 func _init() -> void:
-	var base := "res://assets/ui/flat/"
-	var theme := Theme.new()
+	_forte.variation_embolden = 0.5
+	_theme.default_font_size = 32
+	_build_buttons()
+	_build_labels()
+	_build_panels()
+	_build_popup()
+	_build_ranges()
 
-	var btn := {
-		"normal": "UI_Flat_Button01a_1.png",
-		"hover": "UI_Flat_Button01a_2.png",
-		"pressed": "UI_Flat_Button01a_3.png",
-		"disabled": "UI_Flat_Button01a_4.png",
-	}
-	for state in btn:
-		var sb := StyleBoxTexture.new()
-		sb.texture = load(base + btn[state])
-		sb.set_texture_margin_all(8.0)
-		theme.set_stylebox(state, "Button", sb)
-	# Os cinco estados que faltavam, mais o de repouso.
-	for item in ["font_color", "font_hover_color", "font_pressed_color",
-			"font_hover_pressed_color", "font_focus_color"]:
-		theme.set_color(item, "Button", DARK)
-	theme.set_color("font_disabled_color", "Button", DARK_MUTED)
-	# Ícone do botão (a seta de Play do "Começar"). O padrão do Godot para o
-	# estado desabilitado é alfa 0,40, que sobre #FFFDF5 lava o glifo até 2,84:1
-	# -- abaixo dos 3:1 de elemento gráfico.
-	for item in ["icon_normal_color", "icon_hover_color", "icon_pressed_color",
-			"icon_hover_pressed_color", "icon_focus_color"]:
-		theme.set_color(item, "Button", Color.WHITE)
-	theme.set_color("icon_disabled_color", "Button", Color(1, 1, 1, 0.8))
-	# Contorno de foco. Com emulate_mouse_from_touch, tocar um botão dá foco a
-	# ele e o foco FICA -- é estado de repouso, não transitório. O `focus` padrão
-	# do Godot é uma borda quase branca (skin escura), invisível sobre #FFFDF5:
-	# o jogador não tinha como saber qual botão estava focado.
-	theme.set_stylebox("focus", "Button", _focus_ring())
-
-	var opt_sb := StyleBoxTexture.new()
-	opt_sb.texture = load(base + "UI_Flat_InputField01a.png")
-	opt_sb.texture_margin_left = 12.0
-	opt_sb.texture_margin_right = 12.0
-	opt_sb.texture_margin_top = 8.0
-	opt_sb.texture_margin_bottom = 8.0
-	for state in ["normal", "hover", "pressed", "disabled"]:
-		theme.set_stylebox(state, "OptionButton", opt_sb)
-	# `focus` é desenhada POR CIMA da normal, não no lugar dela: repetir ali a
-	# textura opaca do campo apagava qualquer sinal de foco.
-	theme.set_stylebox("focus", "OptionButton", _focus_ring())
-	theme.set_icon("arrow", "OptionButton", load(base + "UI_Flat_IconArrow01a.png"))
-	theme.set_color("font_color", "OptionButton", DARK)
-
-	var panel_sb := StyleBoxTexture.new()
-	panel_sb.texture = load(base + "UI_Flat_Frame01a.png")
-	panel_sb.set_texture_margin_all(16.0)
-	theme.set_stylebox("panel", "PanelContainer", panel_sb)
-
-	theme.set_color("font_color", "Label", DARK)
-
-	_build_popup(theme)
-
-	var err := ResourceSaver.save(theme, "res://assets/ui/blindtuner_theme.tres")
+	var err := ResourceSaver.save(_theme, OUT)
 	if err != OK:
 		push_error("theme save falhou: %d" % err)
 		quit(1)
@@ -94,31 +60,222 @@ func _init() -> void:
 	print("THEME_BUILD_OK")
 	quit(0)
 
-## Anel de foco: só borda, miolo transparente -- o fundo do estado normal
-## continua aparecendo, que é como o Godot desenha `focus`.
-func _focus_ring() -> StyleBoxFlat:
+func _box(bg: Color, border: Color, width: int, radius: int, pad: Vector2,
+		shadow: bool, sink: int = 0) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.draw_center = false
-	sb.set_border_width_all(3)
-	sb.border_color = DARK
-	sb.set_corner_radius_all(4)
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(width)
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = pad.x
+	sb.content_margin_right = pad.x
+	sb.content_margin_top = pad.y + sink
+	sb.content_margin_bottom = pad.y - sink
+	if shadow:
+		sb.shadow_color = Color(INK, 0.4)
+		sb.shadow_size = 1
+		sb.shadow_offset = Vector2(0, 4)
 	return sb
 
-func _build_popup(theme: Theme) -> void:
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = POPUP_PANEL
-	panel.set_corner_radius_all(4)
-	for lado in ["content_margin_left", "content_margin_top", "content_margin_right", "content_margin_bottom"]:
-		panel.set(lado, 8)
-	theme.set_stylebox("panel", "PopupMenu", panel)
+# --- Botões ------------------------------------------------------------------
 
-	var hover := StyleBoxFlat.new()
-	hover.bg_color = POPUP_HOVER
-	hover.set_corner_radius_all(3)
-	theme.set_stylebox("hover", "PopupMenu", hover)
+## Cores de uma peça no repouso e apertada. `toggle`: apertado é o estado ligado,
+## que fica na tela, então não afunda.
+func _paper(extra: Dictionary = {}) -> Dictionary:
+	var p := {
+		"body": PAPER, "ink": INK, "border": INK,
+		"pressed_body": PAPER_PRESSED, "pressed_ink": INK, "pressed_border": INK,
+		"off_body": OFF_BG, "off_ink": OFF_TEXT, "off_border": OFF_BORDER,
+		"pad": PAD, "width": OUTLINE, "radius": RADIUS, "toggle": false,
+		"size": 32, "font": _forte, "base": "Button",
+	}
+	p.merge(extra, true)
+	return p
 
-	theme.set_color("font_color", "PopupMenu", SURFACE)
-	theme.set_color("font_hover_color", "PopupMenu", SURFACE)
-	theme.set_color("font_disabled_color", "PopupMenu", POPUP_MUTED)
-	theme.set_color("font_separator_color", "PopupMenu", POPUP_MUTED)
-	theme.set_color("font_accelerator_color", "PopupMenu", POPUP_MUTED)
+func _button(type: String, p: Dictionary) -> void:
+	if type != p.base and type != "OptionButton":
+		_theme.set_type_variation(type, p.base)
+	var pressed: StyleBoxFlat
+	if p.toggle:
+		pressed = _box(p.pressed_body, p.pressed_border, p.width, p.radius, p.pad, true)
+	else:
+		pressed = _box(p.pressed_body, p.pressed_border, p.width, p.radius, p.pad, false, SINK)
+	_theme.set_stylebox("normal", type, _box(p.body, p.border, p.width, p.radius, p.pad, true))
+	# Hover é só de mouse: o InputDeviceTracker o solta depois de um toque.
+	_theme.set_stylebox("hover", type, _box(p.body, p.border, p.width + 1, p.radius, p.pad, true))
+	_theme.set_stylebox("pressed", type, pressed)
+	_theme.set_stylebox("hover_pressed", type, pressed)
+	_theme.set_stylebox("disabled", type,
+		_box(p.off_body, p.off_border, p.width, p.radius, p.pad, false))
+	_theme.set_stylebox("focus", type, _anel)
+
+	_theme.set_color("font_color", type, p.ink)
+	_theme.set_color("font_hover_color", type, p.ink)
+	_theme.set_color("font_focus_color", type, p.ink)
+	_theme.set_color("font_pressed_color", type, p.pressed_ink)
+	_theme.set_color("font_hover_pressed_color", type, p.pressed_ink)
+	_theme.set_color("font_disabled_color", type, p.off_ink)
+	for item in ["icon_normal_color", "icon_hover_color", "icon_pressed_color",
+			"icon_hover_pressed_color", "icon_focus_color"]:
+		_theme.set_color(item, type, Color.WHITE)
+	_theme.set_color("icon_disabled_color", type, Color(1, 1, 1, 0.8))
+	_theme.set_font("font", type, p.font)
+	_theme.set_font_size("font_size", type, p.size)
+
+func _build_buttons() -> void:
+	var danger := {"ink": WINE, "border": WINE, "pressed_ink": WINE, "pressed_border": WINE}
+	var on := {"toggle": true, "pressed_body": INK, "pressed_ink": PAPER}
+	var match_hud := {"pad": PAD_PARTIDA, "size": 16, "font": _comum}
+
+	_button("Button", _paper())
+	_button("BotaoSecundario", _paper())
+	_button("BotaoPrincipal", _paper({
+		"body": INK, "ink": PAPER, "pressed_body": INK_PRESSED, "pressed_ink": PAPER,
+		"width": 4, "pad": Vector2(24, 16), "size": 40,
+	}))
+	_button("BotaoPerigo", _paper(danger))
+	_button("BotaoPerigoArmado", _paper({
+		"body": WINE, "ink": PAPER, "border": WINE,
+		"pressed_body": WINE_PRESSED, "pressed_ink": PAPER, "pressed_border": WINE_PRESSED,
+	}))
+	_button("BotaoRedondo", _paper({"radius": 48, "pad": Vector2(8, 8)}))
+	_button("BotaoNoturno", _paper({
+		"body": NIGHT, "ink": PAPER, "border": PAPER,
+		"pressed_body": NIGHT_PRESSED, "pressed_ink": PAPER, "pressed_border": PAPER,
+		"off_body": OFF_NIGHT_BG, "off_ink": OFF_NIGHT_TEXT, "off_border": OFF_NIGHT_TEXT,
+	}))
+	_button("Chave", _paper(on))
+	var partida := _paper(match_hud)
+	_button("BotaoPartida", partida)
+	partida.merge(on, true)
+	_button("ChavePartida", partida)
+
+	# A seta é o ícone do pacote; a margem a afasta do contorno.
+	_button("OptionButton", _paper({"pad": Vector2(20, 12), "base": "Button"}))
+	_theme.set_icon("arrow", "OptionButton", load(ARROW))
+	_theme.set_constant("arrow_margin", "OptionButton", 12)
+	_button("OpcaoPartida", _paper({
+		"base": "OptionButton", "pad": PAD_OPCAO_PARTIDA, "size": 16, "font": _comum,
+	}))
+	_theme.set_constant("arrow_margin", "OpcaoPartida", 8)
+
+# --- Texto -------------------------------------------------------------------
+
+func _label(type: String, size: int, color: Color = INK, font: Font = null) -> void:
+	if type != "Label":
+		_theme.set_type_variation(type, "Label")
+	_theme.set_color("font_color", type, color)
+	_theme.set_font("font", type, font if font != null else _forte)
+	_theme.set_font_size("font_size", type, size)
+
+func _build_labels() -> void:
+	_label("Label", 32)
+	_label("Display", 80)
+	_label("Titulo", 56)
+	_label("TituloFolha", 48)
+	_label("TituloCartao", 40)
+	_label("Fala", 40)
+	_label("Apoio", 32, INK_2)
+	_label("Legenda", 26, INK_2, _comum)
+	_label("TextoPartida", 16, INK, _comum)
+	_label("NotaPartida", 24, INK, _comum)
+	_label("LegendaPartida", 18, INK, _comum)
+	_label("TooltipLabel", 26)
+
+# --- Painéis -----------------------------------------------------------------
+
+func _panel(type: String, sb: StyleBoxFlat, base: String = "") -> void:
+	if base != "":
+		_theme.set_type_variation(type, base)
+	_theme.set_stylebox("panel", type, sb)
+
+func _build_panels() -> void:
+	var pad := Vector2(16, 16)
+	for type in ["PanelContainer", "Panel", "PopupPanel", "TooltipPanel"]:
+		_panel(type, _box(PAPER, INK, OUTLINE, RADIUS, pad, true))
+	# Fundo de tela cheia: papel até a borda.
+	_panel("Tela", _box(PAPER, PAPER, 0, 0, pad, false), "PanelContainer")
+	var folha := _box(PAPER, INK, OUTLINE, 32, pad, true)
+	folha.corner_radius_bottom_left = 0
+	folha.corner_radius_bottom_right = 0
+	_panel("Folha", folha, "PanelContainer")
+	_panel("Cartao", _box(PAPER, INK, OUTLINE, RADIUS, Vector2(16, 12), true), "PanelContainer")
+	_panel("CartaoApagado", _box(OFF_BG, OFF_BORDER, OUTLINE, RADIUS, Vector2(16, 12), false),
+		"PanelContainer")
+	_panel("Pilula", _box(PAPER, INK, OUTLINE, 48, Vector2(24, 12), true), "PanelContainer")
+	_panel("PilulaNoturna", _box(NIGHT, PAPER, OUTLINE, 48, Vector2(24, 12), true), "PanelContainer")
+
+	_theme.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())
+	_theme.set_stylebox("focus", "ScrollContainer", StyleBoxEmpty.new())
+
+# --- Lista do OptionButton ---------------------------------------------------
+
+## Aros concêntricos [fração do raio, cor], de dentro para fora. Os ícones do
+## tema padrão são claros e sumiriam no papel.
+func _disc(side: int, rings: Array) -> GradientTexture2D:
+	var offsets := PackedFloat32Array()
+	var colors := PackedColorArray()
+	var start := 0.0
+	for ring in rings:
+		offsets.append_array([start, ring[0] - 0.01])
+		colors.append_array([ring[1], ring[1]])
+		start = ring[0]
+	offsets.append(1.0)
+	colors.append(Color(rings[-1][1], 0.0))
+	var gradient := Gradient.new()
+	gradient.offsets = offsets
+	gradient.colors = colors
+	var tex := GradientTexture2D.new()
+	tex.gradient = gradient
+	tex.width = side
+	tex.height = side
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	return tex
+
+func _build_popup() -> void:
+	_theme.set_stylebox("panel", "PopupMenu",
+		_box(PAPER, INK, OUTLINE, RADIUS, Vector2(8, 8), true))
+	_theme.set_stylebox("hover", "PopupMenu", _box(INK, INK, 0, 8, Vector2.ZERO, false))
+	_theme.set_color("font_color", "PopupMenu", INK)
+	_theme.set_color("font_hover_color", "PopupMenu", PAPER)
+	_theme.set_color("font_disabled_color", "PopupMenu", OFF_TEXT)
+	_theme.set_color("font_separator_color", "PopupMenu", INK_2)
+	_theme.set_color("font_accelerator_color", "PopupMenu", INK_2)
+	_theme.set_font("font", "PopupMenu", _forte)
+	_theme.set_font_size("font_size", "PopupMenu", 32)
+	# Halo de papel por fora: o mesmo ícone serve na linha invertida.
+	var on := _disc(32, [[0.34, INK], [0.56, PAPER], [0.8, INK], [0.96, PAPER]])
+	var off := _disc(32, [[0.56, PAPER], [0.8, INK], [0.96, PAPER]])
+	for suffix in ["", "_disabled"]:
+		for prefix in ["", "radio_"]:
+			_theme.set_icon(prefix + "checked" + suffix, "PopupMenu", on)
+			_theme.set_icon(prefix + "unchecked" + suffix, "PopupMenu", off)
+
+# --- Deslizante e barra de rolagem -------------------------------------------
+
+func _build_ranges() -> void:
+	var grabbers := {
+		"grabber": _disc(56, [[0.7, PAPER], [0.96, INK]]),
+		"grabber_highlight": _disc(56, [[0.7, AMBER], [0.96, INK]]),
+		"grabber_disabled": _disc(56, [[0.7, OFF_BG], [0.96, OFF_BORDER]]),
+	}
+	for type in ["HSlider", "VSlider"]:
+		var pad := Vector2(0, 8) if type == "HSlider" else Vector2(8, 0)
+		_theme.set_stylebox("slider", type, _box(PAPER_PRESSED, INK, OUTLINE, 8, pad, false))
+		var filled := _box(INK, INK, 0, 8, pad, false)
+		_theme.set_stylebox("grabber_area", type, filled)
+		_theme.set_stylebox("grabber_area_highlight", type, filled)
+		for icon in grabbers:
+			_theme.set_icon(icon, type, grabbers[icon])
+	for type in ["VScrollBar", "HScrollBar"]:
+		var vertical: bool = type == "VScrollBar"
+		var track := _box(STAFF, STAFF, 0, 8, Vector2(8, 0) if vertical else Vector2(0, 8), false)
+		_theme.set_stylebox("scroll", type, track)
+		_theme.set_stylebox("scroll_focus", type, track)
+		# A margem ao longo do eixo é o comprimento mínimo do pegador.
+		var pad := Vector2(8, 24) if vertical else Vector2(24, 8)
+		_theme.set_stylebox("grabber", type, _box(INK, INK, 0, 8, pad, false))
+		_theme.set_stylebox("grabber_highlight", type, _box(INK_2, INK_2, 0, 8, pad, false))
+		_theme.set_stylebox("grabber_pressed", type, _box(INK_PRESSED, INK_PRESSED, 0, 8, pad, false))

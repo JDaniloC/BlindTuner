@@ -101,12 +101,7 @@ func _ready() -> void:
 
 	# Caixa de Destaque do Farol Sonoro
 	var beacon_panel := PanelContainer.new()
-	var b_sb := StyleBoxFlat.new()
-	b_sb.bg_color = Color(0.88, 0.93, 0.96, 1.0)
-	b_sb.border_color = Color(0.14, 0.42, 0.62, 1.0)
-	b_sb.set_border_width_all(2)
-	b_sb.set_corner_radius_all(6)
-	beacon_panel.add_theme_stylebox_override("panel", b_sb)
+	beacon_panel.theme_type_variation = &"Cartao"
 	col.add_child(beacon_panel)
 
 	var beacon_margin := MarginContainer.new()

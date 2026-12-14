@@ -23,6 +23,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 	var bg := PanelContainer.new()
+	bg.theme_type_variation = &"Tela"
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
@@ -54,6 +55,9 @@ func _ready() -> void:
 
 	# --- Seletor de Capítulos ---
 	_chapter_opt = OptionButton.new()
+	# O nome de um caderno não cabe numa linha: quebra em vez de alargar a tela.
+	_chapter_opt.fit_to_longest_item = false
+	_chapter_opt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for ch in [1, 2, 3]:
 		_chapter_opt.add_item(LevelCatalog.get_chapter_info(ch)["title"])
 		_chapter_opt.set_item_metadata(ch - 1, ch)
@@ -114,11 +118,16 @@ func _unhandled_input(event: InputEvent) -> void:
 func handle_go_back() -> void:
 	_on_back_pressed()
 
+## O primeiro cartão já está no alto da lista. Deixar a lista seguir o foco aqui
+## a rolaria pelas alturas ainda provisórias dos textos com quebra de linha.
 func _focus_initial_element() -> void:
+	_scroll.follow_focus = false
+	_scroll.scroll_vertical = 0
 	if _first_focusable != null and is_instance_valid(_first_focusable):
 		_first_focusable.grab_focus()
 	elif _back_btn != null and is_instance_valid(_back_btn):
 		_back_btn.grab_focus()
+	_scroll.follow_focus = true
 
 func _on_chapter_selected(idx: int) -> void:
 	var chapter_text := _chapter_opt.get_item_text(idx)
@@ -422,6 +431,7 @@ func _create_teaser_card(t: Dictionary) -> Button:
 	# Linha 2: Farol Sonoro
 	var beacon_lbl := Label.new()
 	beacon_lbl.text = "%s Farol Sonoro: %s" % [t.get("icon", "👂"), t.get("beacon", "")]
+	beacon_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card_vbox.add_child(beacon_lbl)
 
 	# Linha 3: Texto de história poética

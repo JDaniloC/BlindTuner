@@ -40,6 +40,7 @@ func _ready() -> void:
 	# cenário competir com os swatches -- justamente o que não pode acontecer
 	# numa tela cujo assunto é discriminar cor.
 	var bg := PanelContainer.new()
+	bg.theme_type_variation = &"Tela"
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 

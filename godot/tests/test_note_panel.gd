@@ -92,7 +92,11 @@ func test_sound_only_gives_the_replay_button_the_whole_panel():
 	await wait_frames(2)
 	assert_lt(p._replay_btn.size.x, p.size.x * 0.3, "com as pistas de volta, o botão encolhe")
 	assert_lt(p._replay_btn.size.y, 50.0)
-	assert_true(p.get_theme_stylebox("panel") is StyleBoxTexture, "e a moldura do painel volta")
+	var moldura := p.get_theme_stylebox("panel") as StyleBoxFlat
+	assert_not_null(moldura, "e a moldura do painel volta")
+	if moldura != null:
+		assert_true(moldura.draw_center, "com o corpo de papel")
+		assert_gt(moldura.border_width_left, 0, "e o contorno")
 
 ## A voz do narrador conta o mesmo que a tela: o nome só na pista 0, o sentido do
 ## erro só nas pistas 0 e 1.

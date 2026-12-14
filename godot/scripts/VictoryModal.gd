@@ -12,6 +12,11 @@ signal level_select_requested
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const PORTRAIT_SCENE := preload("res://scenes/CharacterPortrait.tscn")
+# Tintas dos selos sobre os cartões de papel.
+const INK := Color("#1a120c")
+const MUTED := Color("#5e5145")
+const EARNED := Color("#1f5a2a")
+const MISSED := Color("#8e1b2c")
 
 var _title_lbl: Label
 var _song_lbl: Label
@@ -117,16 +122,7 @@ func _ready() -> void:
 	# 6. Painel Poético da Memória Desbloqueada
 	_story_panel = PanelContainer.new()
 	_story_panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	var story_sb := StyleBoxFlat.new()
-	story_sb.set_corner_radius_all(6)
-	story_sb.bg_color = Color(0.12, 0.10, 0.08, 0.94)
-	story_sb.border_width_left = 3
-	story_sb.border_color = Color(0.85, 0.65, 0.25, 0.95)
-	story_sb.content_margin_left = 14
-	story_sb.content_margin_right = 14
-	story_sb.content_margin_top = 10
-	story_sb.content_margin_bottom = 10
-	_story_panel.add_theme_stylebox_override("panel", story_sb)
+	_story_panel.theme_type_variation = &"Cartao"
 	col.add_child(_story_panel)
 
 	_story_lbl = Label.new()
@@ -134,7 +130,6 @@ func _ready() -> void:
 	_story_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_story_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_story_lbl.add_theme_font_size_override("font_size", 15)
-	_story_lbl.add_theme_color_override("font_color", Color(0.96, 0.93, 0.86))
 	_story_panel.add_child(_story_lbl)
 
 	# 7. Estatísticas de Telemetria (Tempo, Acertos, Tropeços)
@@ -326,25 +321,7 @@ func display_result(level_data, summary: Dictionary) -> void:
 func _create_badge_card(badge_name: String, requirement: String, earned: bool, reason_detail: String) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
-	var sb := StyleBoxFlat.new()
-	sb.set_corner_radius_all(8)
-	sb.border_width_left = 2
-	sb.border_width_top = 2
-	sb.border_width_right = 2
-	sb.border_width_bottom = 2
-	sb.content_margin_left = 12
-	sb.content_margin_right = 12
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
-
-	if earned:
-		sb.bg_color = Color(0.16, 0.13, 0.08, 0.96)
-		sb.border_color = Color(0.92, 0.76, 0.20, 0.98)
-	else:
-		sb.bg_color = Color(0.12, 0.12, 0.15, 0.94)
-		sb.border_color = Color(0.45, 0.45, 0.52, 0.75)
-
-	card.add_theme_stylebox_override("panel", sb)
+	card.theme_type_variation = &"Cartao" if earned else &"CartaoApagado"
 
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 12)
@@ -356,7 +333,7 @@ func _create_badge_card(badge_name: String, requirement: String, earned: bool, r
 	star_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	star_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	star_lbl.add_theme_font_size_override("font_size", 22)
-	star_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.20) if earned else Color(0.80, 0.80, 0.86))
+	star_lbl.add_theme_color_override("font_color", INK if earned else MUTED)
 	hbox.add_child(star_lbl)
 
 	var text_vbox := VBoxContainer.new()
@@ -367,13 +344,13 @@ func _create_badge_card(badge_name: String, requirement: String, earned: bool, r
 	var title_lbl := Label.new()
 	title_lbl.text = badge_name
 	title_lbl.add_theme_font_size_override("font_size", 15)
-	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.88) if earned else Color(0.88, 0.88, 0.92))
+	title_lbl.add_theme_color_override("font_color", INK if earned else MUTED)
 	text_vbox.add_child(title_lbl)
 
 	var req_lbl := Label.new()
 	req_lbl.text = requirement
 	req_lbl.add_theme_font_size_override("font_size", 13)
-	req_lbl.add_theme_color_override("font_color", Color(0.90, 0.86, 0.78) if earned else Color(0.76, 0.76, 0.82))
+	req_lbl.add_theme_color_override("font_color", INK if earned else MUTED)
 	req_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_vbox.add_child(req_lbl)
 
@@ -382,7 +359,7 @@ func _create_badge_card(badge_name: String, requirement: String, earned: bool, r
 	status_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	status_lbl.add_theme_font_size_override("font_size", 13)
-	status_lbl.add_theme_color_override("font_color", Color(0.45, 0.95, 0.55) if earned else Color(0.96, 0.72, 0.58))
+	status_lbl.add_theme_color_override("font_color", EARNED if earned else MISSED)
 	hbox.add_child(status_lbl)
 
 	return card

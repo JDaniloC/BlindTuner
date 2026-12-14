@@ -366,6 +366,8 @@ func _build_ui() -> void:
 	_facing_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_facing_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_facing_label.add_theme_font_size_override("font_size", 22)
+	# Sobre o fundo escuro: sem isto herdaria a tinta do tema do projeto.
+	_facing_label.add_theme_color_override("font_color", Color.WHITE)
 	_facing_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	_facing_label.add_theme_constant_override("outline_size", 4)
 	ui.add_child(_facing_label)
@@ -377,6 +379,7 @@ func _build_ui() -> void:
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	help.add_theme_font_size_override("font_size", 18)
+	help.add_theme_color_override("font_color", Color.WHITE)
 	help.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	help.add_theme_constant_override("outline_size", 4)
 	ui.add_child(help)

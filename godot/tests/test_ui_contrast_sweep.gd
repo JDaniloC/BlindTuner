@@ -294,8 +294,11 @@ func _medir_superficie(node: CanvasItem, st: Dictionary, falhas: Array) -> void:
 ##
 ## Botão que não aceita foco não precisa de indicador, e é a única saída daqui.
 ## Fora isso a régua reprova mesmo sem conseguir medir (stylebox de foco que não
-## seja StyleBoxFlat devolve espessura 0): aprovar por não ter enxergado é o modo
-## de falha que este arquivo inteiro existe para acabar.
+## seja StyleBoxFlat nem o anel duplo devolve espessura 0): aprovar por não ter
+## enxergado é o modo de falha que este arquivo inteiro existe para acabar.
+##
+## No anel duplo basta uma camada se destacar do botão: a outra existe para o
+## fundo de fora, e o contraste entre as duas é cobrado no teste do tema, abaixo.
 func _medir_anel(btn: BaseButton, st: Dictionary, bg: Color, tint: Color, falhas: Array) -> void:
 	if btn.focus_mode == Control.FOCUS_NONE:
 		return
@@ -303,11 +306,17 @@ func _medir_anel(btn: BaseButton, st: Dictionary, bg: Color, tint: Color, falhas
 	_conta(btn, "anel")
 	if anel.px < Ruler.MIN_RING_PX:
 		falhas.append(_falha(btn, st.state, "anel(%s %dpx)" % [anel.tipo, anel.px],
-			anel.color, {"ratio": 0.0, "bg": bg}, Ruler.GLYPH_MIN))
+			Color(0, 0, 0, 0), {"ratio": 0.0, "bg": bg}, Ruler.GLYPH_MIN))
 		return
-	var r := _worst(anel.color, bg, Color(0, 0, 0, 0), 0, false)
-	if r.ratio < Ruler.GLYPH_MIN:
-		falhas.append(_falha(btn, st.state, "anel", anel.color, r, Ruler.GLYPH_MIN))
+	var melhor := {"ratio": -1.0, "bg": bg}
+	var tinta := Color(0, 0, 0, 0)
+	for cor: Color in anel.colors:
+		var r := _worst(cor, bg, Color(0, 0, 0, 0), 0, false)
+		if r.ratio > melhor.ratio:
+			melhor = r
+			tinta = cor
+	if melhor.ratio < Ruler.GLYPH_MIN:
+		falhas.append(_falha(btn, st.state, "anel", tinta, melhor, Ruler.GLYPH_MIN))
 
 ## Ícone de sprite (não glifo monocromático tingido): cobra o contraste que pelo
 ## menos um quinto da área do desenho alcança. Quando o fundo não fecha opaco,
@@ -603,12 +612,13 @@ func test_the_sweep_measures_the_colour_samples_of_the_palette_screen():
 ## O foco NÃO é transitório num aparelho de toque: com emulate_mouse_from_touch,
 ## tocar um botão dá foco a ele e o foco fica até outro controle tomá-lo. Se o
 ## anel de foco for invisível, o jogador não tem como saber onde está -- e o
-## `focus` padrão do Godot é uma borda quase branca, feita pra skin escura, sobre
-## botões #FFFDF5.
+## `focus` padrão do Godot é uma borda quase branca, feita pra skin escura.
 ##
-## É contraste de elemento gráfico (WCAG 1.4.11), medido entre a borda do anel e
-## o preenchimento do próprio botão. A varredura de texto não alcança isto: ela
-## mede o miolo, e este anel é só borda.
+## É contraste de elemento gráfico (WCAG 1.4.11), medido entre o anel e o
+## preenchimento do próprio botão, no repouso e apertado. O âmbar sozinho some no
+## papel (1,24:1); por isso o anel tem o filete de tinta, e as duas cores têm de
+## contrastar entre si para ele aparecer também sobre o fundo escuro. A varredura
+## de texto não alcança isto: ela mede o miolo, e o anel é só borda.
 ##
 ## Este teste olha o RECURSO de tema, e sozinho ele nunca foi suficiente: os dois
 ## tipos daqui não cobrem as 12 teclas do piano nem as 4 placas de ação, que são
@@ -617,45 +627,46 @@ func test_the_sweep_measures_the_colour_samples_of_the_palette_screen():
 ## este continua porque pega um tipo do tema que nenhuma cena montada instancie.
 func test_the_theme_focus_ring_is_visible_against_the_button_it_marks():
 	var tema: Theme = load("res://assets/ui/blindtuner_theme.tres")
-	for tipo in ["Button", "OptionButton"]:
+	for tipo in ["Button", "OptionButton", "BotaoPrincipal", "BotaoPerigo", "Chave", "BotaoNoturno"]:
 		assert_true(tema.has_stylebox("focus", tipo), "%s/focus definido" % tipo)
-		var anel := tema.get_stylebox("focus", tipo) as StyleBoxFlat
-		assert_not_null(anel, "%s/focus precisa ser StyleBoxFlat (só borda)" % tipo)
-		assert_false(anel.draw_center, "%s/focus não pode pintar o miolo (tapa o estado normal)" % tipo)
-		assert_gte(anel.border_width_top, Ruler.MIN_RING_PX, "%s/focus com borda fina demais pra enxergar" % tipo)
-		var fundo := Ruler.stylebox_fill(tema.get_stylebox("normal", tipo))
-		var razao := ColorDistance.contrast_ratio(anel.border_color, fundo)
-		assert_gte(razao, Ruler.GLYPH_MIN,
-			"%s: anel de foco a %.2f:1 do próprio botão" % [tipo, razao])
+		var anel := tema.get_stylebox("focus", tipo)
+		assert_true(anel.has_method("ring_layers"), "%s/focus precisa ser o anel duplo (só borda)" % tipo)
+		if not anel.has_method("ring_layers"):
+			continue
+		var camadas: Array = anel.ring_layers()
+		var px := 0
+		for camada in camadas:
+			px += int(camada.px)
+		assert_gte(px, Ruler.MIN_RING_PX, "%s/focus com borda fina demais pra enxergar" % tipo)
+		for estado in ["normal", "pressed"]:
+			var fundo := Ruler.stylebox_fill(tema.get_stylebox(estado, tipo))
+			var razao := 0.0
+			for camada in camadas:
+				razao = maxf(razao, ColorDistance.contrast_ratio(camada.color, fundo))
+			assert_gte(razao, Ruler.GLYPH_MIN,
+				"%s/%s: anel de foco a %.2f:1 do próprio botão" % [tipo, estado, razao])
+		var entre := ColorDistance.contrast_ratio(camadas[0].color, camadas[1].color)
+		assert_gte(entre, Ruler.GLYPH_MIN, "%s: as camadas do anel a %.2f:1 uma da outra" % [tipo, entre])
 
-## PRÉ-CONDIÇÃO da régua, e o motivo dela reprovar alto: a medição de superfície de
-## botão é PIXEL DE TEXTURA, e textura que não abre não dá erro -- dá transparente.
-##
-## Com stylebox_fill() devolvendo transparente, todo texto de botão passa a ser
-## medido contra as cores do CENÁRIO em vez da superfície do botão, e a varredura
-## fica verde medindo a coisa errada. Não é hipótese: godot/**/*.import é
-## gitignored e nenhum CI roda esta suíte, então clone frio é o caso real e o
-## "537/537" é o número de uma máquina só.
-func test_the_theme_textures_hand_the_ruler_a_real_opaque_pixel():
+## PRÉ-CONDIÇÃO da régua, e o motivo dela reprovar alto: ela lê o corpo de cada
+## stylebox do tema, e um que não fosse lido daria transparente -- o texto passaria
+## a ser medido contra o CENÁRIO e a varredura ficaria verde medindo a coisa errada.
+## Só o anel de foco (borda) e as caixas vazias ficam de fora.
+func test_the_theme_boxes_hand_the_ruler_a_real_opaque_fill():
 	var tema: Theme = load("res://assets/ui/blindtuner_theme.tres")
 	var conferidas := 0
 	for tipo in tema.get_stylebox_type_list():
 		for nome in tema.get_stylebox_list(tipo):
 			var sb := tema.get_stylebox(nome, tipo)
-			if not (sb is StyleBoxTexture):
+			if nome == "focus" or sb is StyleBoxEmpty:
 				continue
-			var tex := (sb as StyleBoxTexture).texture
-			assert_not_null(tex, "%s/%s sem textura" % [tipo, nome])
-			assert_true(Ruler.texture_is_readable(tex),
-				"%s/%s: get_image() não devolveu imagem (clone sem .import?)" % [tipo, nome])
 			assert_gte(Ruler.stylebox_fill(sb).a, 0.999,
-				"%s/%s: o pixel que fica embaixo do texto não é opaco (%s)"
+				"%s/%s: o que fica embaixo do texto não é opaco (%s)"
 					% [tipo, nome, Ruler.hex(Ruler.stylebox_fill(sb))])
 			conferidas += 1
-	# Piso: as 4 do Button, as 4 do OptionButton (a de foco é Flat) e o quadro do
-	# PanelContainer. Sem isto, um tema que perdesse todas as StyleBoxTexture
+	# Piso: os 5 estados dos 12 tipos de botão. Sem isto, um tema esvaziado
 	# passaria com o laço vazio -- a aprovação-por-vacuidade de sempre.
-	assert_gte(conferidas, 9, "poucas texturas conferidas (%d)" % conferidas)
+	assert_gte(conferidas, 60, "poucas caixas conferidas (%d)" % conferidas)
 	var seta: Texture2D = tema.get_icon("arrow", "OptionButton")
 	assert_false(Ruler.icon_buckets(seta).is_empty(), "a seta do OptionButton não tem pixel opaco")
 	assert_eq(Ruler.unreadable_textures().size(), 0,

@@ -54,6 +54,7 @@ func _ready() -> void:
 	add_child(grid)
 	for note_key in ACTION_NOTES:
 		var btn := Button.new()
+		btn.theme_type_variation = &"BotaoPartida"
 		btn.custom_minimum_size = BUTTON_SIZE
 		btn.pivot_offset = BUTTON_SIZE * 0.5
 		btn.pressed.connect(_emit_note.bind(note_key))
@@ -78,6 +79,7 @@ func _ready() -> void:
 		icon.set_action(NoteMapping.action_id_for(note_key))
 
 		var lbl := Label.new()
+		lbl.theme_type_variation = &"TextoPartida"
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(lbl)
@@ -197,6 +199,7 @@ func _apply_cue() -> void:
 		pressed_sb.corner_radius_bottom_left = CORNER_RADIUS
 		pressed_sb.corner_radius_bottom_right = CORNER_RADIUS
 		_buttons[i].add_theme_stylebox_override("pressed", pressed_sb)
+		_buttons[i].add_theme_stylebox_override("hover_pressed", pressed_sb)
 		_buttons[i].modulate = Color.WHITE  # neutro: qualquer cor aqui tingiria o ícone junto
 		# Glifo e NOME da nota recebem a MESMA tinta: é a mesma decisão ("tinta
 		# escura em placa clara e vice-versa"), e duas tintas diferentes na mesma

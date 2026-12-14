@@ -54,21 +54,25 @@ func _ready() -> void:
 	_row1 = row
 
 	_preset_opt = OptionButton.new()
+	_preset_opt.theme_type_variation = &"OpcaoPartida"
 	for p in SequencePresets.ALL:
 		_preset_opt.add_item(p.label)
 	row.add_child(_preset_opt)
 
 	_cue_opt = OptionButton.new()
+	_cue_opt.theme_type_variation = &"OpcaoPartida"
 	for lvl in ["Pista 0 (tudo)", "Pista 1 (freq+cor)", "Pista 2 (só cor)", "Pista 3 (só som)"]:
 		_cue_opt.add_item(lvl)
 	row.add_child(_cue_opt)
 
 	_mode_opt = OptionButton.new()
+	_mode_opt.theme_type_variation = &"OpcaoPartida"
 	for m in ["Joystick", "Piano Virtual", "Scroll de Afinação"]:
 		_mode_opt.add_item(m)
 	row.add_child(_mode_opt)
 
 	_start_btn = Button.new()
+	_start_btn.theme_type_variation = &"BotaoPartida"
 	_start_btn.text = "Começar"
 	_start_btn.icon = PLAY_ICON
 	_start_btn.pressed.connect(_on_start_pressed)
@@ -76,7 +80,7 @@ func _ready() -> void:
 
 	_title_label = Label.new()
 	_title_label.visible = false
-	_title_label.add_theme_color_override("font_color", Color(0.10, 0.08, 0.06))
+	_title_label.theme_type_variation = &"TextoPartida"
 	top_vbox.add_child(_title_label)
 
 	# "Cores" vai para a segunda linha: enfiado na primeira, os 5 controles
@@ -87,6 +91,7 @@ func _ready() -> void:
 	top_vbox.add_child(row2)
 
 	_color_btn = Button.new()
+	_color_btn.theme_type_variation = &"BotaoPartida"
 	_color_btn.text = "Cores"
 	_color_btn.pressed.connect(_on_color_pressed)
 	row2.add_child(_color_btn)
@@ -96,6 +101,7 @@ func _ready() -> void:
 	# tem SIZE_EXPAND_FILL -- inserido depois dele, o botão seria empurrado
 	# contra a borda da tela.
 	_cues_btn = Button.new()
+	_cues_btn.theme_type_variation = &"ChavePartida"
 	_cues_btn.toggle_mode = true
 	# button_pressed antes de conectar: o setter emite `toggled`, e conectar
 	# primeiro faria o HUD gravar em disco só por ter nascido.
@@ -110,18 +116,19 @@ func _ready() -> void:
 	row2.add_child(_cues_btn)
 
 	_pause_btn = Button.new()
+	_pause_btn.theme_type_variation = &"BotaoPartida"
 	_pause_btn.text = "Pausa"
 	_pause_btn.pressed.connect(func(): pause_requested.emit())
 	row2.add_child(_pause_btn)
 
 	_phase_label = Label.new()
 	_phase_label.text = ""
-	_phase_label.add_theme_color_override("font_color", Color(0.06, 0.16, 0.26))
+	_phase_label.theme_type_variation = &"TextoPartida"
 	row2.add_child(_phase_label)
 
 	_progress = Label.new()
 	_progress.text = "—"
-	_progress.add_theme_color_override("font_color", Color(0.18, 0.10, 0.04))
+	_progress.theme_type_variation = &"TextoPartida"
 	_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row2.add_child(_progress)
 
@@ -136,7 +143,6 @@ func _ready() -> void:
 	var col := VBoxContainer.new()
 	_stats_panel.add_child(col)
 	_stats_label = Label.new()
-	_stats_label.add_theme_color_override("font_color", Color(0.10, 0.08, 0.06))
 	col.add_child(_stats_label)
 	var again := Button.new()
 	again.text = "Repetir"
