@@ -7,6 +7,9 @@ const ColorDistance := preload("res://scripts/ColorDistance.gd")
 const PAPER := Color("#f5efe4")
 const PAPER_PRESSED := Color("#e6dbc8")
 const INK := Color("#1a120c")
+# O escuro do Diário, dos Ajustes, das Cores e dos Créditos, e o texto secundário nele.
+const VOID := Color("#1b1821")
+const PAPER_80 := Color("#c9c4bd")
 
 const ESCALA := [26, 32, 40, 48, 56, 80]
 ## Estado desenhado -> cor de texto que o Godot usa nele.
@@ -24,7 +27,8 @@ const BOTOES := ["Button", "OptionButton", "BotaoPrincipal", "BotaoSecundario", 
 	"BotaoPerigoArmado", "BotaoRedondo", "BotaoNoturno", "Chave", "ChaveTrilho",
 	"BotaoPartida", "ChavePartida", "OpcaoPartida", "BotaoNoturnoPartida", "ChaveNoturnaPartida",
 	"BotaoPausa", "BotaoPausaNoturno",
-	"BotaoOuvir", "BotaoOuvirNoturno"]
+	"BotaoOuvir", "BotaoOuvirNoturno",
+	"BotaoVoltar", "Segmento", "Aba"]
 const PAINEIS := ["PanelContainer", "Panel", "PopupPanel", "PopupMenu", "TooltipPanel"]
 
 var t: Theme
@@ -179,7 +183,8 @@ func test_focus_ring_has_two_contrasting_layers():
 ## As margens próprias do Ouvir e da Pausa valem uma vez só: apertar desce as palavras
 ## 4 px, sem empurrá-las para o lado.
 func test_pressing_the_listen_and_pause_buttons_only_sinks_the_words():
-	for tipo in ["BotaoOuvir", "BotaoOuvirNoturno", "BotaoPausa", "BotaoPausaNoturno"]:
+	for tipo in ["BotaoOuvir", "BotaoOuvirNoturno", "BotaoPausa", "BotaoPausaNoturno",
+			"BotaoVoltar"]:
 		var solto := _flat("normal", tipo)
 		for estado in ["pressed", "hover_pressed"]:
 			var apertado := _flat(estado, tipo)
@@ -190,7 +195,7 @@ func test_pressing_the_listen_and_pause_buttons_only_sinks_the_words():
 
 ## A Pausa é redonda: o anel de foco dela acompanha o círculo, de dia e de noite.
 func test_the_focus_ring_of_the_round_pause_button_is_round():
-	for tipo in ["BotaoPausa", "BotaoPausaNoturno"]:
+	for tipo in ["BotaoPausa", "BotaoPausaNoturno", "BotaoVoltar"]:
 		var anel := t.get_stylebox("focus", tipo)
 		assert_eq(anel.get("radius"), _flat("normal", tipo).corner_radius_top_left, tipo)
 		assert_eq(anel.get("radius"), 48, tipo)
@@ -414,3 +419,58 @@ func test_gamehud_stats_overlay_does_not_block_input():
 	var center = h._stats_panel.get_parent()
 	assert_eq(center.mouse_filter, Control.MOUSE_FILTER_IGNORE,
 		"overlay full-rect dos stats não pode capturar input (bloqueava botões/joystick)")
+
+## O fundo escuro chapado e os textos que ficam direto nele, sem cartão.
+func test_the_dark_screen_and_its_texts():
+	var screen := _flat("panel", "TelaEscura")
+	assert_eq(t.get_type_variation_base("TelaEscura"), &"PanelContainer")
+	assert_eq(screen.bg_color, VOID)
+	assert_eq([screen.border_width_left, screen.corner_radius_top_left, screen.shadow_size], [0, 0, 0])
+	for label: Array in [["TituloPapel", 56, PAPER], ["RotuloPapel", 32, PAPER],
+			["RotuloPapel80", 32, PAPER_80], ["LegendaPapel80", 26, PAPER_80]]:
+		assert_eq(t.get_type_variation_base(label[0]), &"Label", label[0])
+		assert_eq(t.get_font_size("font_size", label[0]), label[1], label[0])
+		assert_eq(_cor("font_color", label[0]), label[2], label[0])
+		assert_gte(ColorDistance.contrast_ratio(_cor("font_color", label[0]), VOID), 7.0, label[0])
+	# A barra das listas sobre o escuro: trilho discreto e opaco, pegador de papel, 12 px.
+	assert_eq(t.get_type_variation_base("BarraEscura"), &"VScrollBar")
+	assert_eq(_flat("scroll", "BarraEscura").get_minimum_size().x, 12.0)
+	var grabber := _flat("grabber", "BarraEscura")
+	assert_eq(grabber.bg_color, PAPER)
+	assert_gte(ColorDistance.contrast_ratio(grabber.bg_color, _flat("scroll", "BarraEscura").bg_color), 3.0)
+
+## A aba ativa é de papel; a outra mostra o escuro, contornada de papel. O segmento ativo é
+## de tinta com letra de papel. Nenhum afunda: apertado é o estado que fica na tela.
+func test_tabs_and_segments():
+	for par: Array in [["Aba", "normal", VOID, PAPER, PAPER], ["Aba", "pressed", PAPER, PAPER, INK],
+			["Segmento", "normal", PAPER, INK, INK], ["Segmento", "pressed", INK, INK, PAPER]]:
+		var box := _flat(par[1], par[0])
+		var where := "%s/%s" % [par[0], par[1]]
+		assert_eq(box.bg_color, par[2], where)
+		assert_eq(box.border_color, par[3], where)
+		assert_eq(box.border_width_left, 3, where)
+		assert_eq(_cor("font_color" if par[1] == "normal" else "font_pressed_color", par[0]), par[4],
+			where)
+		assert_eq(box.content_margin_top, _flat("normal", par[0]).content_margin_top, where)
+	for type in ["Aba", "Segmento"]:
+		assert_eq(t.get_font_size("font_size", type), 32, type)
+	assert_eq(_flat("normal", "Segmento").corner_radius_top_left, 12)
+	assert_eq(_flat("normal", "Aba").corner_radius_top_left, 16)
+
+## O texto secundário dentro dos cartões: 32 regular na tinta secundária.
+func test_the_support_text_of_the_cards():
+	assert_eq(t.get_type_variation_base("ApoioCartao"), &"Label")
+	assert_eq(t.get_font_size("font_size", "ApoioCartao"), 32)
+	assert_eq(_cor("font_color", "ApoioCartao"), Color("#4e3d30"))
+	var font := t.get_font("font", "ApoioCartao") as FontVariation
+	assert_not_null(font)
+	if font != null:
+		assert_eq(font.variation_embolden, 0.0)
+
+## O Voltar é um círculo de papel de 96, com a palavra em tinta secundária embaixo da seta.
+func test_the_round_back_button_box():
+	var box := _flat("normal", "BotaoVoltar")
+	assert_eq([box.corner_radius_top_left, box.border_width_left], [48, 3])
+	assert_eq([box.content_margin_top, box.content_margin_bottom], [37.0, 23.0])
+	assert_eq(t.get_font_size("font_size", "BotaoVoltar"), 26)
+	assert_eq(_cor("font_color", "BotaoVoltar"), Color("#4e3d30"))

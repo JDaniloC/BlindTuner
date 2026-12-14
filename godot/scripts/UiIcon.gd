@@ -6,7 +6,8 @@ extends Control
 const SpeakerGlyph := preload("res://scripts/SpeakerGlyph.gd")
 
 const GLIFOS: Array[StringName] = [&"play", &"chevron", &"voltar", &"estrela",
-	&"estrela_vazia", &"check", &"cadeado", &"falante", &"sair", &"recomecar", &"tela"]
+	&"estrela_vazia", &"check", &"cadeado", &"falante", &"sair", &"recomecar", &"tela",
+	&"menos", &"mais"]
 
 ## Estado de desenho do botão -> item de tema da cor da letra.
 const COR_DA_LETRA := {
@@ -103,6 +104,11 @@ func _draw() -> void:
 			draw_arc(Vector2(24, 24), 14.0, 0.0, deg_to_rad(315.0), 32, tinta, 4.5, true)
 			draw_circle(Vector2(38, 24), 2.25, tinta, true, -1.0, true)
 			_traco([Vector2(36, 6), Vector2(36, 16), Vector2(26, 16)], 4.5, tinta)
+		&"menos":
+			_traco([Vector2(9, 24), Vector2(39, 24)], 6.0, tinta)
+		&"mais":
+			_traco([Vector2(9, 24), Vector2(39, 24)], 6.0, tinta)
+			_traco([Vector2(24, 9), Vector2(24, 39)], 6.0, tinta)
 		&"tela":
 			_traco(_fechado(_retangulo(Rect2(12, 5, 22, 38), 4.0)), 4.0, tinta)
 			_traco([Vector2(26, 24), Vector2(44, 24)], 4.0, tinta)

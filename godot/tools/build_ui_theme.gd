@@ -34,6 +34,11 @@ const OFF_NIGHT_TEXT := Color("#a89884")
 ## Texto secundário no papel noturno, e o vinho do aviso de erro, que ali não se leria.
 const INK_2_NIGHT := Color("#cfc4b2")
 const WARN_NIGHT := Color("#ffb3a6")
+## O escuro dos menus cheios (Diário, Ajustes, Cores e Créditos), o texto secundário nele e o
+## trilho da barra de rolagem (papel a 18%, já composto: a régua de contraste pede corpo opaco).
+const VOID := Color("#1b1821")
+const PAPER_80 := Color("#c9c4bd")
+const TRACK_DARK := Color("#423f44")
 
 const RADIUS := 16
 const OUTLINE := 3
@@ -47,6 +52,8 @@ const PAD_OUVIR := Vector2(24, 24)
 const LISTEN_RADIUS := 24
 const LISTEN_GLYPH_ROOM := 50.0  # o alto-falante de 38 e o vão de 12 (ReplayButton)
 const PAD_OPCAO_PARTIDA := Vector2(12, 8)
+## Em cima e embaixo dos segmentos e das abas: os 96 saem da altura mínima que a tela pede.
+const PAD_SEGMENT := 24.0
 
 var _theme := Theme.new()
 var _forte := FontVariation.new()  # sem base_font: a fonte embutida do Godot
@@ -163,6 +170,19 @@ func _build_buttons() -> void:
 	# A chave dos menus é um cartão que não inverte: ligada tem a mesma caixa de desligada, e
 	# quem diz o estado são a palavra e o trilho. As margens ficam com o ChaveTrilho.
 	_button("ChaveTrilho", _paper({"toggle": true, "pressed_body": PAPER, "pad": Vector2.ZERO}))
+	# O segmento ativo é cheio de tinta. A aba ativa é de papel, e a outra deixa ver o escuro.
+	_button("Segmento", _paper({
+		"toggle": true, "pressed_body": INK, "pressed_ink": PAPER, "radius": 12,
+		"pad": Vector2(12, PAD_SEGMENT),
+	}))
+	_button("Aba", _paper({
+		"toggle": true, "body": VOID, "ink": PAPER, "border": PAPER,
+		"pressed_body": PAPER, "pressed_ink": INK, "pressed_border": PAPER,
+		"off_body": OFF_NIGHT_BG, "off_ink": OFF_NIGHT_TEXT, "off_border": OFF_NIGHT_TEXT,
+		"pad": Vector2(12, PAD_SEGMENT),
+	}))
+	# O Voltar redondo: a palavra nos 36 px de baixo, a seta desenhada em cima (BotaoVoltar.gd).
+	_round_button("BotaoVoltar", _paper({"ink": INK_2, "pressed_ink": INK_2}), 7)
 	var partida := _paper(match_hud)
 	_button("BotaoPartida", partida)
 	partida.merge(on, true)
@@ -206,21 +226,25 @@ func _listen_button(type: String, p: Dictionary) -> void:
 	_theme.set_stylebox("focus", type, ring)
 
 ## A Pausa redonda de 96: as barras são desenhadas em código na metade de cima (na cor
-## "glyph_color") e a palavra fica embaixo, pelas margens. A soma delas com a letra dá os
-## 96 exatos; apertada, a palavra desce sem o botão mudar de tamanho.
+## "glyph_color") e a palavra fica embaixo.
 func _pause_button(type: String, p: Dictionary, glyph: Color) -> void:
+	_round_button(type, p, 10)
+	_theme.set_color("glyph_color", type, glyph)
+
+## Um círculo de 96 com a palavra de 26 abaixo do meio, `drop` px pelas margens. A soma delas
+## com a letra dá os 96 exatos; apertado, a palavra desce sem o botão mudar de tamanho.
+func _round_button(type: String, p: Dictionary, drop: int) -> void:
 	p.merge({"radius": 48, "size": 26, "pad": Vector2(OUTLINE, 30)}, true)
 	_button(type, p)
 	for state in OWN_BOXES:
 		var sb: StyleBoxFlat = _theme.get_stylebox(state, type)
-		sb.content_margin_top += 10
-		sb.content_margin_bottom -= 10
+		sb.content_margin_top += drop
+		sb.content_margin_bottom -= drop
 		sb.corner_detail = 16
 	var ring := FocusRing.new()
 	ring.radius = 48
 	ring.corner_detail = 16
 	_theme.set_stylebox("focus", type, ring)
-	_theme.set_color("glyph_color", type, glyph)
 
 # --- Texto -------------------------------------------------------------------
 
@@ -259,6 +283,13 @@ func _build_labels() -> void:
 	_label("LegendaPartida", 18, INK, _comum)
 	_label("TooltipLabel", 26)
 	_label("PilulaForte", 26)
+	# Direto sobre o escuro dos menus cheios.
+	_label("TituloPapel", 56, PAPER)
+	_label("RotuloPapel", 32, PAPER)
+	_label("RotuloPapel80", 32, PAPER_80)
+	_label("LegendaPapel80", 26, PAPER_80, _comum)
+	# O texto secundário dentro dos cartões de papel.
+	_label("ApoioCartao", 32, INK_2, _comum)
 
 # --- Painéis -----------------------------------------------------------------
 
@@ -273,6 +304,7 @@ func _build_panels() -> void:
 		_panel(type, _box(PAPER, INK, OUTLINE, RADIUS, pad, true))
 	# Fundo de tela cheia: papel até a borda.
 	_panel("Tela", _box(PAPER, PAPER, 0, 0, pad, false), "PanelContainer")
+	_panel("TelaEscura", _box(VOID, VOID, 0, 0, pad, false), "PanelContainer")
 	_panel("Folha", _sheet_box(), "PanelContainer")
 	# A dica do farol no Bilhete e o fio de pauta que separa a peça da frase.
 	_panel("CaixaFarol", _box(PAPER_PRESSED, INK, 2, RADIUS, Vector2(18, 14), false),
@@ -404,6 +436,7 @@ func _build_ranges() -> void:
 		_theme.set_stylebox("grabber_area_highlight", type, filled)
 		for icon in grabbers:
 			_theme.set_icon(icon, type, grabbers[icon])
+	_dark_scroll_bar()
 	for type in ["VScrollBar", "HScrollBar"]:
 		var vertical: bool = type == "VScrollBar"
 		var track := _box(STAFF, STAFF, 0, 8, Vector2(8, 0) if vertical else Vector2(0, 8), false)
@@ -414,3 +447,15 @@ func _build_ranges() -> void:
 		_theme.set_stylebox("grabber", type, _box(INK, INK, 0, 8, pad, false))
 		_theme.set_stylebox("grabber_highlight", type, _box(INK_2, INK_2, 0, 8, pad, false))
 		_theme.set_stylebox("grabber_pressed", type, _box(INK_PRESSED, INK_PRESSED, 0, 8, pad, false))
+
+## A barra das listas sobre o escuro: 12 px, pegador de papel num trilho discreto.
+func _dark_scroll_bar() -> void:
+	_theme.set_type_variation("BarraEscura", "VScrollBar")
+	var track := _box(TRACK_DARK, TRACK_DARK, 0, 6, Vector2(6, 0), false)
+	_theme.set_stylebox("scroll", "BarraEscura", track)
+	_theme.set_stylebox("scroll_focus", "BarraEscura", track)
+	var pad := Vector2(6, 24)
+	_theme.set_stylebox("grabber", "BarraEscura", _box(PAPER, PAPER, 0, 6, pad, false))
+	_theme.set_stylebox("grabber_highlight", "BarraEscura", _box(PAPER, PAPER, 0, 6, pad, false))
+	_theme.set_stylebox("grabber_pressed", "BarraEscura",
+		_box(PAPER_PRESSED, PAPER_PRESSED, 0, 6, pad, false))

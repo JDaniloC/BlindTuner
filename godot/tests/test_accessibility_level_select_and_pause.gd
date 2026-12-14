@@ -185,7 +185,7 @@ func _diary_gliding_after_a_flick() -> Control:
 		if _button_in_view(screen) != null:
 			break
 		await _physics_frames(1)
-	assert_true(screen._list_moving, "a lista segue no embalo")
+	assert_true(screen._scroll.movendo, "a lista segue no embalo")
 	return screen
 
 func _physics_frames(count: int) -> void:
@@ -244,9 +244,9 @@ func test_after_the_diary_stops_by_itself_the_first_tap_opens():
 	# A folga é para um caderno longo, onde o embalo não esbarra no fim e dura o que a
 	# velocidade do dedo mandar.
 	var give_up := Time.get_ticks_msec() + 15000
-	while screen._list_moving and Time.get_ticks_msec() < give_up:
+	while screen._scroll.movendo and Time.get_ticks_msec() < give_up:
 		await get_tree().process_frame
-	assert_false(screen._list_moving, "o embalo acaba")
+	assert_false(screen._scroll.movendo, "o embalo acaba")
 	await _physics_frames(2)  # o toque que parou a lista e o que abre não são o mesmo quadro
 	var button := _button_in_view(screen)
 	if button == null:  # parou entre dois botões: rola até o próximo
@@ -449,7 +449,8 @@ func test_moving_down_by_keyboard_brings_the_whole_card_into_view():
 		if card.size.y <= view.size.y:
 			assert_true(view.grow(1.0).encloses(card), "cartão %d inteiro: %s em %s" % [i, card, view])
 		else:
-			assert_almost_eq(card.position.y, view.position.y, 1.0, "cartão %d alto demais: começa no topo" % i)
+			assert_almost_eq(card.position.y, view.position.y + 8.0, 1.0,
+				"cartão %d alto demais: começa no topo, com a folga do anel de foco" % i)
 
 func test_page_keys_and_the_right_stick_scroll_the_diary_keeping_the_focus():
 	var screen: Control = await _diary_of_the_first_notebook()

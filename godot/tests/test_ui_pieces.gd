@@ -6,18 +6,26 @@ const ICONE := "res://scripts/UiIcon.gd"
 const BOTAO := "res://scripts/BotaoLinha.gd"
 const FOLHA := "res://scripts/FolhaInferior.gd"
 const TEXTO := "res://scripts/TextoPeca.gd"
+const LISTA := "res://scripts/ListaArrastavel.gd"
+const VOLTAR := "res://scripts/BotaoVoltar.gd"
+const SEGMENTO := "res://scripts/Segmentado.gd"
+const DESLIZANTE := "res://scripts/DeslizanteBotoes.gd"
 const THEME := preload("res://assets/ui/blindtuner_theme.tres")
 
 const GLIFOS := [&"play", &"chevron", &"voltar", &"estrela", &"estrela_vazia", &"check",
-	&"cadeado", &"falante", &"sair", &"recomecar", &"tela"]
+	&"cadeado", &"falante", &"sair", &"recomecar", &"tela", &"menos", &"mais"]
 
 var _effects_before: bool
+var _max_fps_before: int
 
 func before_each() -> void:
+	_max_fps_before = Engine.max_fps
 	_effects_before = CueSettings.vision_effects_enabled
 	CueSettings.vision_effects_enabled = false
 
 func after_each() -> void:
+	Engine.max_fps = _max_fps_before
+	Input.emulate_touch_from_mouse = false
 	CueSettings.vision_effects_enabled = _effects_before
 
 func _script(path: String) -> GDScript:
@@ -589,3 +597,302 @@ func test_a_wrapped_name_never_breaks_inside_the_parentheses() -> void:
 			var line: String = shown.substr(span.x, span.y - span.x)
 			assert_eq(line.count("("), line.count(")"),
 				"em %d px a linha \"%s\" partiu o parêntese" % [width, line])
+
+# --- Voltar redondo ---
+
+func test_the_round_back_button_is_a_96_circle_with_the_arrow_over_the_word() -> void:
+	var screen := _phone()
+	var Voltar := _script(VOLTAR)
+	if Voltar == null:
+		return
+	var button: Button = Voltar.new()
+	screen.add_child(button)
+	await wait_frames(2)
+	assert_eq(button.get_global_rect(), Rect2(16, 16, 96, 96))
+	assert_eq(button.text, "Voltar")
+	assert_eq(button.theme_type_variation, &"BotaoVoltar")
+	var box := button.get_theme_stylebox("normal") as StyleBoxFlat
+	assert_eq([box.corner_radius_top_left, box.border_width_left], [48, 3], "um círculo contornado")
+	assert_eq(button.get_theme_font_size("font_size"), 26)
+	var icons := _icons(button)
+	assert_eq(icons.size(), 1)
+	if icons.size() != 1:
+		return
+	assert_eq(icons[0].glifo, &"voltar")
+	assert_eq(icons[0].get_rect(), Rect2(31, 9, 34, 34), "a seta de 34 em cima da palavra")
+	assert_lte(icons[0].get_rect().end.y - 7.0, box.get_margin(SIDE_TOP),
+		"o traço da seta não encosta na palavra")
+	button.grab_focus()
+	assert_eq(AccessibleAnnouncer._last_announced_text, "Voltar. Botão.")
+
+# --- Segmentado ---
+
+func _segments(screen: SubViewport, items: Array, columns := 0, width := 600.0,
+		gap := 8) -> Control:
+	var Segmentado := _script(SEGMENTO)
+	if Segmentado == null:
+		return null
+	var group: Control = Segmentado.new(items, columns, &"Segmento", gap)
+	group.theme = THEME
+	group.position = Vector2(48, 400)
+	group.size.x = width
+	screen.add_child(group)
+	return group
+
+func _on_buttons(group: Control) -> Array:
+	return group.botoes.map(func(b: Button): return b.button_pressed)
+
+func test_a_segmented_control_keeps_one_on_and_answers_a_real_tap() -> void:
+	var screen := _phone()
+	var group := _segments(screen, ["Roda", "Piano", "Braço"])
+	if group == null:
+		return
+	await wait_frames(3)
+	assert_eq(group.botoes.map(func(b: Button): return b.text), ["Roda", "Piano", "Braço"])
+	for button: Button in group.botoes:
+		assert_gte(button.size.y, 96.0, button.text)
+		assert_gte(button.size.x, 96.0, button.text)
+		assert_eq(button.theme_type_variation, &"Segmento")
+		assert_eq(button.get_theme_font_size("font_size"), 32)
+	assert_eq(_on_buttons(group), [true, false, false], "nasce no primeiro")
+	watch_signals(group)
+	_tap(screen, group.botoes[1].get_global_rect().get_center())
+	assert_eq(_on_buttons(group), [false, true, false])
+	assert_eq(group.selecionado, 1)
+	assert_signal_emitted_with_parameters(group, "escolhido", [1])
+	_tap(screen, group.botoes[1].get_global_rect().get_center())
+	assert_eq(_on_buttons(group), [false, true, false], "tocar no ativo não o desliga")
+	assert_signal_emit_count(group, "escolhido", 1)
+	group.selecionar(2)
+	assert_eq(_on_buttons(group), [false, false, true])
+	assert_eq(group.selecionado, 2)
+	assert_signal_emit_count(group, "escolhido", 1, "marcar por código não é escolha de quem joga")
+
+func test_a_segmented_control_can_be_a_grid_of_two_by_two() -> void:
+	var screen := _phone()
+	var group := _segments(screen, ["Clássico", "Pedagógico", "Alto Contraste", "Personalizado"],
+		2, 624.0, 16)
+	if group == null:
+		return
+	await wait_frames(3)
+	var rects: Array = group.botoes.map(func(b: Button): return b.get_global_rect())
+	assert_eq(rects, [Rect2(48, 400, 304, 96), Rect2(368, 400, 304, 96),
+		Rect2(48, 512, 304, 96), Rect2(368, 512, 304, 96)])
+
+# --- Deslizante com menos e mais ---
+
+func _slider(screen: SubViewport, value: float) -> Control:
+	var Deslizante := _script(DESLIZANTE)
+	if Deslizante == null:
+		return null
+	var control: Control = Deslizante.new("Volume geral")
+	control.theme = THEME
+	control.position = Vector2(48, 400)
+	control.size.x = 568.0
+	control.deslizante.value = value
+	screen.add_child(control)
+	return control
+
+func test_the_slider_has_minus_and_plus_and_writes_the_value() -> void:
+	var screen := _phone()
+	var control := _slider(screen, 0.8)
+	if control == null:
+		return
+	await wait_frames(3)
+	var slider: HSlider = control.deslizante
+	assert_eq(control.menos.size, Vector2(96, 96))
+	assert_eq(control.mais.size, Vector2(96, 96))
+	assert_eq(slider.size.y, 96.0)
+	assert_eq([slider.min_value, slider.max_value, slider.step], [0.0, 1.0, 0.05])
+	assert_eq(control.valor_lbl.text, "80%")
+	assert_eq(control.rotulo_lbl.text, "Volume geral")
+	for pair: Array in [[control.menos, &"menos"], [control.mais, &"mais"]]:
+		assert_eq(pair[0].text, "", "o sinal é desenhado, não é letra de fonte")
+		assert_eq(_icons(pair[0]).map(func(i): return i.glifo), [pair[1]])
+	assert_eq(control.menos.accessibility_name, "Diminuir Volume geral")
+	assert_eq(control.mais.accessibility_name, "Aumentar Volume geral")
+	watch_signals(slider)
+	_tap(screen, control.mais.get_global_rect().get_center())
+	assert_almost_eq(slider.value, 0.9, 0.001, "o botão anda 10%")
+	assert_eq(control.valor_lbl.text, "90%")
+	assert_signal_emitted(slider, "value_changed")
+	assert_eq(AccessibleAnnouncer._last_announced_text, "Volume geral: 90%")
+	for i in 3:
+		_tap(screen, control.mais.get_global_rect().get_center())
+	assert_eq(slider.value, 1.0, "não passa de 100%")
+	assert_eq(control.valor_lbl.text, "100%")
+	for i in 12:
+		_tap(screen, control.menos.get_global_rect().get_center())
+	assert_eq(slider.value, 0.0, "não passa de 0%")
+	assert_eq(control.valor_lbl.text, "0%")
+	slider.value = 0.55
+	assert_eq(control.valor_lbl.text, "55%", "o arrasto anda de 5 em 5")
+
+# --- Lista arrastável ---
+
+## Uma lista de 600 de altura com botões e uma chave, mais compridos que ela.
+func _list(screen: SubViewport, buttons := 8) -> ScrollContainer:
+	var Lista := _script(LISTA)
+	if Lista == null:
+		return null
+	var list: ScrollContainer = Lista.new()
+	list.theme = THEME
+	list.position = Vector2(40, 100)
+	list.size = Vector2(664, 600)
+	var switch: Button = load(CHAVE).new("Voz do narrador")
+	list.conteudo.add_child(switch)
+	screen.add_child(list)
+	# Depois de entrar na tela: o que chega mais tarde também se deixa arrastar.
+	for i in buttons:
+		var button := Button.new()
+		button.name = "Botao%d" % i
+		button.text = "Botão %d" % i
+		button.custom_minimum_size = Vector2(0, 120)
+		list.conteudo.add_child(button)
+	return list
+
+func _drag(screen: Viewport, from: Vector2, to: Vector2) -> void:
+	_finger(screen, from, true)
+	for i in range(1, 9):
+		var motion := InputEventMouseMotion.new()
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		motion.position = from.lerp(to, i / 8.0)
+		motion.global_position = motion.position
+		motion.relative = (to - from) / 8.0
+		screen.push_input(motion)
+	_finger(screen, to, false)
+
+func test_the_list_keeps_624_of_content_with_room_for_the_focus_ring() -> void:
+	var screen := _phone()
+	var list := _list(screen)
+	if list == null:
+		return
+	await wait_frames(3)
+	var content: Rect2 = list.conteudo.get_global_rect()
+	assert_eq([content.position.x, content.size.x], [48.0, 624.0])
+	assert_eq(content.position.y, 108.0, "o anel do primeiro item não é cortado")
+	var bar := list.get_v_scroll_bar()
+	assert_true(bar.visible, "há o que rolar")
+	assert_eq([bar.get_global_rect().position.x, bar.size.x], [692.0, 12.0])
+	assert_true(list.follow_focus)
+	assert_eq(list.scroll_deadzone, 24)
+	assert_eq(list.horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED)
+	for node: Button in list.conteudo.find_children("*", "Button", true, false):
+		assert_eq(node.mouse_filter, Control.MOUSE_FILTER_PASS, "%s deixa o arrasto passar" % node)
+
+func test_dragging_over_a_button_or_a_switch_scrolls_and_does_nothing() -> void:
+	Input.emulate_touch_from_mouse = true
+	var screen := _phone()
+	var list := _list(screen)
+	if list == null:
+		return
+	await wait_frames(3)
+	var switch: Button = list.conteudo.get_child(0)
+	var button: Button = list.conteudo.get_child(2)
+	watch_signals(switch)
+	watch_signals(button)
+	for target: Button in [switch, button]:
+		list.scroll_vertical = 0
+		await wait_frames(2)
+		var from := target.get_global_rect().get_center()
+		_drag(screen, from, from + Vector2(0, -200))
+		assert_gt(list.scroll_vertical, 100, "arrastar sobre %s rola" % target)
+	assert_signal_not_emitted(button, "pressed")
+	assert_signal_not_emitted(switch, "toggled")
+	assert_false(switch.button_pressed)
+
+func test_a_tap_on_the_list_without_dragging_acts() -> void:
+	Input.emulate_touch_from_mouse = true
+	var screen := _phone()
+	var list := _list(screen)
+	if list == null:
+		return
+	await wait_frames(3)
+	var switch: Button = list.conteudo.get_child(0)
+	var button: Button = list.conteudo.get_child(2)
+	watch_signals(button)
+	_tap(screen, button.get_global_rect().get_center())
+	assert_signal_emit_count(button, "pressed", 1)
+	_tap(screen, switch.get_global_rect().get_center())
+	assert_true(switch.button_pressed)
+
+func test_the_tap_that_only_stops_the_gliding_list_does_nothing() -> void:
+	# Sem tela os quadros saem em menos de 1 ms e o embalo acaba antes de se olhar.
+	Engine.max_fps = 60
+	Input.emulate_touch_from_mouse = true
+	var screen := _phone()
+	var list := _list(screen, 60)
+	if list == null:
+		return
+	await wait_frames(3)
+	var at := list.get_global_rect().get_center()
+	await get_tree().process_frame
+	_finger(screen, at, true)
+	for i in 4:
+		at.y -= 40
+		var motion := InputEventMouseMotion.new()
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		motion.position = at
+		motion.global_position = at
+		motion.relative = Vector2(0, -40)
+		screen.push_input(motion)
+		await get_tree().process_frame
+	_finger(screen, at, false)
+	var released := list.scroll_vertical
+	for i in 4:
+		await get_tree().process_frame
+	assert_gt(list.scroll_vertical, released, "a lista segue no embalo")
+	var view := list.get_global_rect()
+	var seen: Array = list.conteudo.get_children().filter(
+		func(b: Control): return b is Button and view.encloses(b.get_global_rect()))
+	var button: Button = seen[1]
+	watch_signals(button)
+	watch_signals(list.conteudo.get_child(0))
+	_tap(screen, button.get_global_rect().get_center())
+	assert_signal_not_emitted(button, "pressed", "o toque só para a lista")
+	var stopped := list.scroll_vertical
+	for i in 4:
+		await get_tree().process_frame
+	assert_eq(list.scroll_vertical, stopped, "a lista parou")
+	_tap(screen, button.get_global_rect().get_center())
+	assert_signal_emit_count(button, "pressed", 1, "parada, o toque aciona")
+
+func test_keyboard_focus_brings_the_whole_item_of_the_list_into_view() -> void:
+	var screen := _phone()
+	var list := _list(screen, 0)
+	if list == null:
+		return
+	# Itens com o botão em cima e texto embaixo dele.
+	for i in 6:
+		var item := VBoxContainer.new()
+		var button := Button.new()
+		button.text = "Item %d" % i
+		button.custom_minimum_size = Vector2(0, 96)
+		item.add_child(button)
+		var below := Control.new()
+		below.custom_minimum_size = Vector2(0, 160)
+		item.add_child(below)
+		list.conteudo.add_child(item)
+	await wait_frames(3)
+	list.conteudo.get_child(0).grab_focus()
+	for i in range(1, 7):
+		_action(screen, &"ui_down")
+		await wait_frames(2)
+		var item: Control = list.conteudo.get_child(i)
+		assert_true(item.get_child(0).has_focus(), "baixo vai ao item %d" % i)
+		assert_true(list.get_global_rect().encloses(item.get_global_rect().grow(8.0)),
+			"item %d inteiro, com o anel: %s em %s" % [i, item.get_global_rect(),
+				list.get_global_rect()])
+
+func test_focusing_without_scrolling_leaves_the_list_at_the_top() -> void:
+	var screen := _phone()
+	var list := _list(screen)
+	if list == null:
+		return
+	await wait_frames(3)
+	var last: Button = list.conteudo.get_child(list.conteudo.get_child_count() - 1)
+	list.focar_sem_rolar(last)
+	await wait_frames(2)
+	assert_true(last.has_focus())
+	assert_eq(list.scroll_vertical, 0)
+	assert_true(list.follow_focus, "volta a acompanhar o foco")

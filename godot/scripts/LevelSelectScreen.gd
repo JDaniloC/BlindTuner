@@ -6,17 +6,13 @@ extends Control
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const BeaconArt := preload("res://scripts/BeaconArt.gd")
-const PadScroll := preload("res://scripts/PadScroll.gd")
-## Folga, em unidades da tela de 720, para o dedo tremer num toque sem virar arrasto.
-const SCROLL_DEADZONE := 24
+const ListaArrastavel := preload("res://scripts/ListaArrastavel.gd")
 
 var _chapter_opt: OptionButton
 var _cards_container: VBoxContainer
-var _scroll: ScrollContainer
+var _scroll: ListaArrastavel
 var _back_btn: Button
 var _first_focusable: Control = null
-var _list_moving := false  # arrastada ou ainda no embalo
-var _list_stopped_at := -1  # quadro de física em que ela parou
 
 func _ready() -> void:
 	add_to_group(SceneManager.BACK_GROUP)
@@ -82,23 +78,10 @@ func _ready() -> void:
 	col.add_child(_chapter_opt)
 
 	# --- Lista Rolável de Cards de Nível ---
-	_scroll = ScrollContainer.new()
+	_scroll = ListaArrastavel.new(12)
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_scroll.follow_focus = true # F6: Rolagem acompanha o foco automaticamente
-	_scroll.scroll_deadzone = SCROLL_DEADZONE
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.scroll_started.connect(func(): _list_moving = true)
-	_scroll.scroll_ended.connect(func():
-		_list_moving = false
-		_list_stopped_at = Engine.get_physics_frames()
-	)
 	col.add_child(_scroll)
-	_scroll.add_child(PadScroll.new(), false, Node.INTERNAL_MODE_BACK)
-
-	_cards_container = VBoxContainer.new()
-	_cards_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_cards_container.add_theme_constant_override("separation", 12)
-	_scroll.add_child(_cards_container)
+	_cards_container = _scroll.conteudo
 
 	# --- Rodapé com botão de voltar ---
 	_back_btn = Button.new()
@@ -120,16 +103,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func handle_go_back() -> void:
 	_on_back_pressed()
 
-## O primeiro cartão já está no alto da lista. Deixar a lista seguir o foco aqui
-## a rolaria pelas alturas ainda provisórias dos textos com quebra de linha.
+## O primeiro cartão já está no alto da lista, que não precisa se mexer.
 func _focus_initial_element() -> void:
-	_scroll.follow_focus = false
 	_scroll.scroll_vertical = 0
 	if _first_focusable != null and is_instance_valid(_first_focusable):
-		_first_focusable.grab_focus()
+		_scroll.focar_sem_rolar(_first_focusable)
 	elif _back_btn != null and is_instance_valid(_back_btn):
 		_back_btn.grab_focus()
-	_scroll.follow_focus = true
 
 func _on_chapter_selected(idx: int) -> void:
 	var chapter_text := _chapter_opt.get_item_text(idx)
@@ -162,42 +142,6 @@ func _populate_levels_for_chapter(chapter_num: int) -> void:
 		b_vbox.add_child(sub_lbl)
 
 	_build_cards(chapter_num, ch_info)
-	_let_drag_reach_the_list(_cards_container)
-
-## PanelContainer e Button seguram o toque (STOP): o dedo que arrasta sobre um cartão
-## não chegaria à lista. Com PASS o botão continua recebendo o toque.
-func _let_drag_reach_the_list(node: Node) -> void:
-	if node is Control and node.mouse_filter == Control.MOUSE_FILTER_STOP:
-		node.mouse_filter = Control.MOUSE_FILTER_PASS
-	if node is BaseButton:
-		node.button_down.connect(_on_card_button_down.bind(node))
-	for child in node.get_children():
-		# Os cartões do capítulo anterior continuam aqui até o fim do quadro.
-		if not child.is_queued_for_deletion():
-			_let_drag_reach_the_list(child)
-
-## O toque na lista em movimento serve para pará-la, não para abrir o cartão de baixo.
-## Se esse toque muda o foco, a lista (follow_focus) para antes do button_down, no mesmo
-## quadro; se o cartão já tinha o foco, o button_down chega com ela ainda andando.
-## O aviso de rolagem desfaz o aperto, como o Godot faz quando um arrasto começa.
-func _on_card_button_down(button: BaseButton) -> void:
-	if _list_moving or _list_stopped_at == Engine.get_physics_frames():
-		button.notification(Control.NOTIFICATION_SCROLL_BEGIN)
-
-## Teclado e controle: vem o cartão inteiro, não só o botão, porque os detalhes e a
-## história ficam abaixo dele. O toque (foco sem anel) não mexe na lista, nem o foco
-## inicial, que chega com follow_focus desligado.
-func _on_card_focused(card: Control, button: Button) -> void:
-	if _scroll.follow_focus and button.has_focus(true):
-		_reveal_card.call_deferred(card)
-
-## Cartão mais alto que a lista: fica o alto dele, e o resto se lê rolando.
-func _reveal_card(card: Control) -> void:
-	if not is_instance_valid(card) or card.is_queued_for_deletion():
-		return
-	var top := int(card.position.y)
-	var bottom := int(card.position.y + card.size.y)
-	_scroll.scroll_vertical = clampi(_scroll.scroll_vertical, mini(top, bottom - int(_scroll.size.y)), top)
 
 func _build_cards(chapter_num: int, ch_info: Dictionary) -> void:
 	var levels := LevelCatalog.by_chapter(chapter_num)
@@ -408,7 +352,6 @@ func _create_level_card(lvl) -> Button:
 
 	play_level_btn.focus_entered.connect(func():
 		AccessibleAnnouncer.announce("focus" if is_unlocked else "locked", speech_text)
-		_on_card_focused(card_panel, play_level_btn)
 	)
 
 	return play_level_btn
@@ -473,7 +416,6 @@ func _create_teaser_card(t: Dictionary) -> Button:
 	)
 	teaser_btn.focus_entered.connect(func():
 		AccessibleAnnouncer.announce("locked", speech_text)
-		_on_card_focused(card_panel, teaser_btn)
 	)
 
 	return teaser_btn
