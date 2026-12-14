@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/Playground.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/Character.tscn" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/SpecialActionPanel.tscn" id="92"]
 [ext_resource type="PackedScene" path="res://scenes/PianoInput.tscn" id="93"]
 [ext_resource type="PackedScene" path="res://scenes/PitchScrollInput.tscn" id="95"]
+[ext_resource type="Script" path="res://scripts/ReplayButton.gd" id="97"]
 
 [node name="Playground" type="Node2D"]
 script = ExtResource("1")
@@ -38,17 +39,23 @@ mouse_filter = 2
 color = Color(1, 0.4, 0.4, 0)
 
 [node name="CharacterPortrait" parent="UI" instance=ExtResource("96")]
-offset_left = 16.0
-offset_top = 140.0
-offset_right = 152.0
-offset_bottom = 276.0
+offset_left = 568.0
+offset_top = 120.0
+offset_right = 704.0
+offset_bottom = 256.0
 
 [node name="NotePanel" parent="UI" instance=ExtResource("4")]
-anchor_right = 1.0
-offset_left = 160.0
-offset_top = 140.0
-offset_right = -16.0
-offset_bottom = 216.0
+offset_left = 128.0
+offset_top = 16.0
+offset_right = 592.0
+offset_bottom = 112.0
+
+[node name="ReplayButton" type="Button" parent="UI"]
+offset_left = 384.0
+offset_top = 1160.0
+offset_right = 704.0
+offset_bottom = 1256.0
+script = ExtResource("97")
 
 [node name="DirectionJoystick" parent="UI" instance=ExtResource("3")]
 offset_left = 16.0

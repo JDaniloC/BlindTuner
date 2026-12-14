@@ -1,24 +1,36 @@
 extends GutTest
+## O que sobra no GameHUD: a Pausa redonda, a faixa de escolhas da Prática Livre e o painel
+## de resultado. O que se lê durante a vez mora na pílula (test_note_panel.gd).
 
 const HudScene := preload("res://scenes/GameHUD.tscn")
-
-## Arquivo próprio para o teste do botão de pistas, que dispara save_to_disk()
-## no autoload de verdade. Sem a redireção a suíte sobrescreveria o
-## color_scheme.cfg REAL de quem joga na mesma máquina.
-const CUES_TEST_PATH := "user://test_hud_cues.cfg"
 
 func _hud() -> Node:
 	var h = HudScene.instantiate()
 	add_child_autofree(h)
 	return h
 
-## A restauração mora aqui, e não no fim do teste: se ele falhar no meio, a
-## redireção vazaria para os outros scripts da suíte -- e o próximo save_to_disk()
-## de qualquer um deles cairia no arquivo do jogador.
-func after_each():
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(CUES_TEST_PATH))
-	ColorSchemeSettings.config_path = ColorSchemeSettings.CONFIG_PATH
-	ColorSchemeSettings.reset_to_defaults()
+## Tela de projeto: a janela raiz em headless não tem esse tamanho.
+func _phone() -> SubViewport:
+	var screen := SubViewport.new()
+	screen.size = Vector2i(720, 1280)
+	add_child_autofree(screen)
+	return screen
+
+func _tap(viewport: Viewport, at: Vector2) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = at
+		event.global_position = at
+		event.pressed = pressed
+		viewport.push_input(event)
+
+func _texts(h: Node, kind: String) -> Array:
+	var out: Array = []
+	for node in h.find_children("*", kind, true, false):
+		if node.is_visible_in_tree() and node.text != "":
+			out.append(node.text)
+	return out
 
 func test_preset_dropdown_filled_from_presets():
 	var h = _hud()
@@ -36,23 +48,6 @@ func test_start_button_emits_selection():
 	h._mode_opt.select(1)     # Piano Virtual
 	h._on_start_pressed()
 	assert_signal_emitted_with_parameters(h, "start_requested", ["medio", 2, 1])
-
-func test_set_progress_updates_label():
-	var h = _hud()
-	h.set_progress(3, 8)
-	assert_eq(h._progress.text, "Nota 3 / 8")
-
-func test_set_phase_updates_phase_label():
-	var h = _hud()
-	assert_eq(h._phase_label.text, "")
-	h.set_phase(1) # PREVIEW
-	assert_string_contains(h._phase_label.text, "Ouça")
-	h.set_phase(2) # CALL
-	assert_string_contains(h._phase_label.text, "Sua Vez")
-	h.set_phase(3) # REPLAY
-	assert_string_contains(h._phase_label.text, "Passos")
-	h.set_phase(4) # DONE
-	assert_string_contains(h._phase_label.text, "Concluído")
 
 func test_show_stats_reveals_panel_and_text():
 	var h = _hud()
@@ -88,131 +83,64 @@ func test_mode_dropdown_has_three_options():
 	var h = _hud()
 	assert_eq(h._mode_opt.item_count, 3)
 
-func test_hud_has_color_settings_button():
+# --- A barra antiga acabou ------------------------------------------------------
+
+## Na campanha só fica a Pausa: título, fase, contagem, Cores e Pistas saíram da barra
+## (a pílula mostra os três primeiros; os dois últimos já estão na Pausa).
+func test_the_campaign_has_no_bar():
 	var h = _hud()
-	assert_not_null(h._color_btn)
-	assert_eq(h._color_btn.text, "Cores")
+	h.set_campaign_mode()
+	assert_false(h._top_panel.is_visible_in_tree())
+	assert_eq(_texts(h, "Button"), ["Pausa"])
+	assert_eq(_texts(h, "Label"), [])
 
-func test_color_button_emits_request():
+func test_free_practice_keeps_only_the_choices():
 	var h = _hud()
-	watch_signals(h)
-	h._color_btn.pressed.emit()
-	assert_signal_emitted(h, "color_settings_requested")
+	h.set_sandbox_mode()
+	assert_true(h._top_panel.is_visible_in_tree())
+	var na_faixa: Array = h._top_panel.find_children("*", "Button", true, false)
+	assert_eq(na_faixa, [h._preset_opt, h._cue_opt, h._mode_opt, h._start_btn])
+	assert_eq(h._top_panel.find_children("*", "Label", true, false), [])
+	for text: String in _texts(h, "Button"):
+		assert_false(text in ["Cores", "Pistas nos controles"], text)
 
-# --- Botão "Pistas nos controles" ----------------------------------------------
-
-func test_cues_toggle_starts_in_sync_with_the_setting():
-	var h = _hud()
-	assert_not_null(h._cues_btn)
-	assert_true(h._cues_btn.toggle_mode, "é um interruptor, não um botão de ação")
-	assert_eq(h._cues_btn.button_pressed, ColorSchemeSettings.shows_control_cues())
-
-func test_cues_toggle_is_named_after_what_it_governs():
-	# Deixou de ser só do piano: hoje governa cor e nome no joystick, no piano e
-	# nos botões de ação. "Piano colorido" mentia sobre dois dos três.
-	var h = _hud()
-	assert_eq(h._cues_btn.text, "Pistas nos controles")
-
-func test_cues_toggle_sits_before_the_progress_label():
-	# _progress tem SIZE_EXPAND_FILL e come toda a sobra da linha: inserido
-	# depois dele, o botão seria empurrado pra borda da tela.
-	var h = _hud()
-	assert_eq(h._cues_btn.get_parent(), h._progress.get_parent(),
-		"o botão mora na segunda linha -- uma terceira cobriria o NotePanel")
-	assert_lt(h._cues_btn.get_index(), h._progress.get_index())
-
-func test_cues_toggle_applies_and_persists_the_choice():
-	ColorSchemeSettings.config_path = CUES_TEST_PATH
-	var h = _hud()
-	h._cues_btn.button_pressed = false  # o setter do Button já emite toggled
-	assert_false(ColorSchemeSettings.shows_control_cues(), "o botão tem que mandar na preferência")
-	assert_true(FileAccess.file_exists(CUES_TEST_PATH),
-		"a escolha é ajuste de acessibilidade: tem que sobreviver a fechar o jogo")
-
-func test_cues_toggle_does_not_write_to_disk_just_by_being_created():
-	# button_pressed é setado ANTES do connect de propósito: o setter emite
-	# `toggled`, e conectar primeiro faria o HUD gravar em disco só por nascer.
-	ColorSchemeSettings.config_path = CUES_TEST_PATH
-	_hud()
-	assert_false(FileAccess.file_exists(CUES_TEST_PATH),
-		"montar o HUD não pode escrever a configuração do jogador")
-
-func test_cues_toggle_follows_a_change_made_somewhere_else():
-	# O interruptor não é a única porta pra essa preferência: "Restaurar tudo ao
-	# padrão", na tela de Cores, religa as pistas. Sem escutar
-	# control_cues_changed, o botão ficava mostrando "desligado" com as pistas
-	# ligadas -- e o toque seguinte era um toque MORTO: button_pressed ia pra
-	# true, set_control_cues recebia o valor que já estava lá e não emitia nada,
-	# então o jogador precisava apertar duas vezes pra ver qualquer coisa.
-	ColorSchemeSettings.set_control_cues(false)
-	var h = _hud()
-	assert_false(h._cues_btn.button_pressed, "pré-condição: nasce desligado")
-	ColorSchemeSettings.reset_to_defaults()  # é o que _on_reset_confirmed chama
-	assert_true(ColorSchemeSettings.shows_control_cues(), "pré-condição: o reset religa as pistas")
-	assert_true(h._cues_btn.button_pressed,
-		"o interruptor tem que refletir a preferência, não a última vez que foi tocado")
-
-func test_reflecting_an_external_change_does_not_write_to_disk():
-	# set_pressed_no_signal, não button_pressed: reentrar em _on_cues_toggled
-	# gravaria a configuração do jogador a cada mudança vinda de outra tela -- e,
-	# no boot, gravaria só por ter LIDO a configuração dele.
-	ColorSchemeSettings.config_path = CUES_TEST_PATH
-	ColorSchemeSettings.set_control_cues(false)
-	_hud()
-	ColorSchemeSettings.set_control_cues(true)
-	assert_false(FileAccess.file_exists(CUES_TEST_PATH),
-		"refletir uma mudança externa não é o jogador tocando no interruptor")
-
-# --- Layout na largura de projeto (720px) --------------------------------------
-
-func _design_width() -> int:
-	return ProjectSettings.get_setting("display/window/size/viewport_width")
-
-func test_top_rows_fit_the_design_width():
-	# O botão "Cores" tinha sido enfiado na primeira linha, que ficou com 7px de
-	# folga em 720 -- qualquer rótulo maior (ou fonte maior por acessibilidade)
-	# já transbordaria, e nenhum teste media isso.
-	#
-	# A comparação é contra a largura REAL da linha, não contra os 720px da tela:
-	# a HBox vive dentro de um MarginContainer (16 de cada lado) dentro de um
-	# PanelContainer cuja moldura come outros 16, então o orçamento é 656px. Medir
-	# contra 720 concedia 64px de folga fantasma.
-	var vp = SubViewport.new()
-	vp.size = Vector2i(_design_width(), ProjectSettings.get_setting("display/window/size/viewport_height"))
-	add_child_autofree(vp)
+func test_the_practice_choices_fit_their_band():
+	var screen := _phone()
 	var h = HudScene.instantiate()
-	vp.add_child(h)
+	screen.add_child(h)
+	var band := Rect2(16, 128, 688, 112)
+	h.place(Rect2(16, 16, 96, 96), band)
 	await wait_frames(2)
+	assert_eq(h._top_panel.get_global_rect(), band)
+	assert_lte(h._row1.get_combined_minimum_size().x, h._row1.size.x)
 
-	var linha1: Control = h._preset_opt.get_parent()
-	var linha2: Control = h._color_btn.get_parent()
-	for par in [["primeira", linha1], ["segunda", linha2]]:
-		var nome: String = par[0]
-		var linha: Control = par[1]
-		assert_lt(linha.size.x, float(_design_width()),
-			"a %s linha não pode ocupar a tela inteira -- as margens do painel existem" % nome)
-		assert_lte(linha.get_combined_minimum_size().x, linha.size.x,
-			"a %s linha do HUD precisa de %.0fpx e só tem %.0f" % [
-				nome, linha.get_combined_minimum_size().x, linha.size.x])
+# --- A Pausa redonda ------------------------------------------------------------
 
-func test_note_panel_is_not_covered_by_the_top_bar():
-	# A barra do topo cresceu ~16px quando "Cores" foi para a segunda linha, e o
-	# NotePanel estava fixado em offset_top=140 no Playground.tscn: o painel opaco
-	# do HUD (irmão posterior na CanvasLayer) desenhava 10px por cima do chip de
-	# pista, que é a única informação visível no nível 2.
-	var vp = SubViewport.new()
-	vp.size = Vector2i(_design_width(), ProjectSettings.get_setting("display/window/size/viewport_height"))
-	add_child_autofree(vp)
-	var pg = load("res://scenes/Playground.tscn").instantiate()
-	vp.add_child(pg)
-	await wait_frames(4)
+func test_pause_is_a_96_circle_that_takes_a_real_tap():
+	var screen := _phone()
+	var h = HudScene.instantiate()
+	screen.add_child(h)
+	await wait_frames(2)
+	assert_eq(h._pause_btn.get_global_rect(), Rect2(16, 16, 96, 96))
+	assert_eq(h._pause_btn.text, "Pausa")
+	var box := h._pause_btn.get_theme_stylebox("normal") as StyleBoxFlat
+	assert_eq(box.corner_radius_top_left, 48)
+	watch_signals(h)
+	_tap(screen, h._pause_btn.get_global_rect().get_center())
+	assert_signal_emit_count(h, "pause_requested", 1)
 
-	var hud: Control = pg.get_node("UI/GameHUD")
-	var note_panel: Control = pg.get_node("UI/NotePanel")
-	var barra: Rect2 = hud._top_panel.get_global_rect()
-	var painel: Rect2 = note_panel.get_global_rect()
-	assert_gt(barra.size.y, 0.0, "pré-condição: a barra do topo já foi disposta")
-	assert_gte(painel.position.y, barra.end.y,
-		"o HUD termina em y=%.0f e o NotePanel começa em y=%.0f" % [barra.end.y, painel.position.y])
-	assert_lte(painel.end.y, float(ProjectSettings.get_setting("display/window/size/viewport_height")),
-		"o NotePanel não pode ser empurrado para fora da tela")
+## Nem o estado apertado nem o papel noturno alargam o botão além do alvo.
+func test_pause_darkens_without_growing():
+	var h = _hud()
+	for night in [false, true]:
+		h.set_night(night)
+		var body := (h._pause_btn.get_theme_stylebox("normal") as StyleBoxFlat).bg_color
+		if night:
+			assert_lt(body.get_luminance(), 0.2)
+		else:
+			assert_gt(body.get_luminance(), 0.8)
+		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			var sb: StyleBox = h._pause_btn.get_theme_stylebox(state)
+			assert_lte(sb.get_minimum_size().y + 36.0, 96.0, "%s: não passa de 96 de alto" % state)
+		assert_eq(h._pause_btn.get_combined_minimum_size().y, 96.0, "noite %s" % night)
+		assert_lte(h._pause_btn.get_combined_minimum_size().x, 96.0, "noite %s" % night)

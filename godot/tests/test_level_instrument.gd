@@ -64,7 +64,7 @@ func test_a_cello_scene_plays_everything_on_the_cello():
 	while c.phase == c.Phase.PREVIEW:
 		c._advance()
 	assert_eq(_heard(), "cello", "nota pedida")
-	p._note_panel.replay_cue_requested.emit()
+	p._replay_button.pressed.emit()
 	assert_eq(_heard(), "cello", "botão Ouvir")
 	p._on_note_triggered(c._preset.notes[0])
 	assert_eq(_heard(), "cello", "nota do jogador")

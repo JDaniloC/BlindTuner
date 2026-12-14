@@ -75,6 +75,11 @@ func set_note(note_key: String) -> void:
 		action_id = ""
 	_set_texture_by_name(icon_name_for_note(note_key))
 
+## Ícone avulso, pelo nome do arquivo (a seta de "suba" e "desça" na pílula).
+func set_icon_name(icon_name: String) -> void:
+	action_id = ""
+	_set_texture_by_name(icon_name)
+
 func _set_texture_by_name(icon_name: String) -> void:
 	if icon_name == "":
 		_texture = null

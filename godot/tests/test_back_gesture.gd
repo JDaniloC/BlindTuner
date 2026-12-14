@@ -171,12 +171,19 @@ func test_in_the_pause_it_closes_one_panel_at_a_time():
 	_gesture()
 	assert_null(p._pause_modal, "volta ao jogo")
 
-func test_the_colors_of_free_practice_close_without_pausing():
+## Na Prática Livre as cores também saem da Pausa (o HUD não tem mais o botão "Cores"):
+## o primeiro gesto fecha as cores e o jogo continua pausado.
+func test_the_colors_of_free_practice_close_before_the_pause():
+	LevelManager.is_sandbox = true
 	var p = _screen(PlaygroundScene)
-	p._on_color_settings_requested()
-	var colors = p._color_screen
+	p._hud._pause_btn.pressed.emit()
+	var pause = p._pause_modal
+	pause._colors_btn.pressed.emit()
+	var colors = pause._sub_modal
 	_gesture()
 	assert_true(colors.is_queued_for_deletion())
+	assert_eq(p._pause_modal, pause)
+	_gesture()
 	assert_null(p._pause_modal)
 
 func test_holding_the_back_key_counts_once():

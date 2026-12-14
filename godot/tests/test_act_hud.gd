@@ -1,8 +1,8 @@
 extends GutTest
 
 # HUD por ato, como na coluna "HUD / Auxílio Visual" de docs/story.md.
-# Do Ato II em diante os controles não dizem o nome das notas; no Ato III o painel
-# da pista fica só com o botão de ouvir de novo.
+# Do Ato II em diante os controles não dizem o nome das notas; no Ato III a pílula
+# fica sem nome, frequência nem cor, e o botão de ouvir de novo continua fora dela.
 
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
@@ -132,23 +132,16 @@ func _assert_paper(control: Control, inks: Array, night: bool, what: String, box
 			"%s: texto %s sobre %s" % [what, ink.to_html(false), body.to_html(false)])
 
 func _assert_hud_paper(p: Node, night: bool, what: String) -> void:
-	var hud = p._hud
-	var inks: Array = [hud._title_label, hud._phase_label, hud._progress].map(
-		func(label: Label): return label.get_theme_color("font_color"))
-	_assert_paper(hud._top_panel, inks, night, what + ", barra")
-	for button: Button in [hud._pause_btn, hud._cues_btn]:
-		var on := button.button_pressed
-		_assert_paper(button, [button.get_theme_color("font_pressed_color" if on else "font_color")],
-			night != (on and button.toggle_mode), "%s, %s" % [what, button.text], "pressed" if on else "normal")
-	var note = p._note_panel
-	var listen: Button = note._replay_btn
+	var pause: Button = p._hud._pause_btn
+	_assert_paper(pause, [pause.get_theme_color("font_color"), pause.get_theme_color("glyph_color")],
+		night, what + ", pausa", "normal")
+	var listen: Button = p._replay_button
 	_assert_paper(listen, [listen.get_theme_color("font_color")], night, what + ", ouvir", "normal")
-	# No "só som" a faixa não tem corpo: fica só o botão de ouvir.
-	if note.get_theme_stylebox("panel") is StyleBoxFlat:
-		_assert_paper(note, [note._label, note._freq, note._guide_lbl].map(
-			func(label: Label): return label.get_theme_color("font_color")), night, what + ", faixa")
+	var note = p._note_panel
+	_assert_paper(note, [note._label, note._freq, note._counter, note._guide_lbl].map(
+		func(label: Label): return label.get_theme_color("font_color")), night, what + ", pílula")
 
-func test_the_bar_and_the_note_strip_are_night_paper_only_in_acts_two_and_three():
+func test_the_hud_is_night_paper_only_in_acts_two_and_three():
 	var p = _playground()
 	var seen := {true: 0, false: 0}
 	for lvl in LevelCatalog.ALL:
@@ -164,7 +157,7 @@ func test_the_bar_and_the_note_strip_are_night_paper_only_in_acts_two_and_three(
 	_load(p, "curto")
 	_assert_hud_paper(p, false, "prática livre")
 
-## Sem os efeitos de visão o Arthur não escurece, e a barra também não.
+## Sem os efeitos de visão o Arthur não escurece, e o HUD também não.
 func test_turning_the_vision_effects_off_brings_the_light_paper_back():
 	var p = _playground()
 	_load(p, "ch2_sem_baba")
@@ -174,7 +167,7 @@ func test_turning_the_vision_effects_off_brings_the_light_paper_back():
 	_assert_hud_paper(p, true, "efeitos religados")
 
 ## O retrato faz parte do HUD: fica no escuro junto, sem perder a cor do estado.
-func test_the_portrait_card_darkens_with_the_bar():
+func test_the_portrait_card_darkens_with_the_hud():
 	var p = _playground()
 	var portrait: CharacterPortrait = p._character_portrait
 	_load(p, "ch3_rumo_estacao")
@@ -187,14 +180,15 @@ func test_the_portrait_card_darkens_with_the_bar():
 	portrait.set_state(CharacterPortrait.State.IDLE)
 	assert_gt(_body(portrait).get_luminance(), 0.7, "de dia o cartão volta a ser claro")
 
-## O emoji de nota sai escuro sobre o papel noturno: a barra fica só no texto.
-func test_the_bar_has_no_note_emoji():
+## O emoji sai escuro sobre o papel noturno: o HUD fica no texto e no desenho em código.
+func test_the_hud_has_no_note_emoji():
 	var p = _playground()
 	_load(p, "ch2_sem_baba")
-	p._hud.set_phase(2)
-	assert_eq(p._hud._phase_label.text, "Sua Vez")
-	p._hud.set_campaign_mode("Sem Babá")
-	assert_eq(p._hud._title_label.text, "Sem Babá")
+	p._note_panel.set_phase(Conductor.Phase.CALL)
+	assert_eq(p._note_panel._badge_label.text, "SUA VEZ")
+	assert_eq(p._replay_button.text, "Ouvir de novo")
+	p._note_panel.show_title("Memória 2.1", "Sem Babá")
+	assert_eq(p._note_panel._title_name.text, "Sem Babá")
 
 # --------------------------------------------------------------------------
 # Ouvir de novo no escuro
@@ -240,7 +234,7 @@ func _tap(viewport: Viewport, at: Vector2) -> void:
 
 func test_the_station_keeps_a_listen_button_clear_of_the_clock_and_controls():
 	var p = await _station_on_the_player_turn()
-	var button: Button = p._note_panel._replay_btn
+	var button: Button = p._replay_button
 	assert_true(p._is_blackout(), "pré-condição: apagão")
 	assert_true(p._clock_label.visible, "pré-condição: relógio na tela")
 	assert_true(button.is_visible_in_tree(), "o botão de ouvir aparece no escuro")
@@ -251,7 +245,7 @@ func test_the_station_keeps_a_listen_button_clear_of_the_clock_and_controls():
 		var area := button.get_global_rect()
 		assert_gte(area.size.y, 88.0, "modo %d: baixo demais para achar no escuro" % mode)
 		assert_true(p.get_viewport().get_visible_rect().encloses(area), "modo %d: fora da tela" % mode)
-		for other: Control in [p._clock_label, p._hud._top_panel, p._character_portrait,
+		for other: Control in [p._clock_label, p._note_panel, p._hud._pause_btn, p._character_portrait,
 				p._joystick, p._special_actions, p._piano_input, p._pitch_scroll_input]:
 			if other.visible:
 				assert_false(area.intersects(other.get_global_rect()),
@@ -261,7 +255,7 @@ func test_tapping_listen_in_the_station_replays_the_note_without_a_miss():
 	var p = await _station_on_the_player_turn()
 	var c = p._conductor
 	watch_signals(c)
-	_tap(p.get_viewport(), p._note_panel._replay_btn.get_global_rect().get_center())
+	_tap(p.get_viewport(), p._replay_button.get_global_rect().get_center())
 	assert_signal_emit_count(c, "call_cue", 1, "um toque, uma repetição da nota")
 	assert_signal_emitted_with_parameters(c, "call_cue", [c._preset.notes[0], 0])
 	assert_signal_not_emitted(c, "note_resolved")
@@ -272,7 +266,7 @@ func test_tapping_listen_in_the_station_replays_the_note_without_a_miss():
 ## O toque que pede a nota não pode ser coberto pela descrição do botão.
 func test_tapping_listen_does_not_talk_over_the_note():
 	var p = await _station_on_the_player_turn()
-	var button: Button = p._note_panel._replay_btn
+	var button: Button = p._replay_button
 	AccessibleAnnouncer._last_announced_text = ""
 	_tap(p.get_viewport(), button.get_global_rect().get_center())
 	assert_true(button.has_focus(), "pré-condição: o toque deu foco ao botão")
@@ -284,14 +278,13 @@ func test_a_miss_in_the_station_is_spoken_without_note_or_direction():
 	assert_eq(p._conductor._stats.pitch_misses, 1, "pré-condição: errou")
 	assert_eq(AccessibleAnnouncer._last_announced_text, "Nota errada.")
 
-## Na Prática Livre a barra do topo é mais alta: o botão grande não pode descer
-## até o braço de afinação.
-func test_the_big_listen_button_clears_the_pitch_board_in_free_play():
+## Na Prática Livre há a faixa de escolhas: o Ouvir não cruza nem ela nem o braço.
+func test_the_listen_button_clears_the_pitch_board_in_free_play():
 	var screen := _phone_screen()
 	var p = PlaygroundScene.instantiate()
 	screen.add_child(p)
 	p._begin_preset("curto", 3, InputModeSettings.Mode.PITCH_SCROLL)
 	await wait_frames(2)
-	var area: Rect2 = p._note_panel._replay_btn.get_global_rect()
+	var area: Rect2 = p._replay_button.get_global_rect()
 	assert_false(area.intersects(p._pitch_scroll_input.get_global_rect()), "braço")
-	assert_false(area.intersects(p._hud._top_panel.get_global_rect()), "barra do topo")
+	assert_false(area.intersects(p._hud._top_panel.get_global_rect()), "faixa da Prática")

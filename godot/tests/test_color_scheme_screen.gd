@@ -212,23 +212,24 @@ func test_color_screen_rows_fit_the_design_width():
 			"a linha da nota %d começa antes da borda esquerda" % i)
 
 func test_opening_from_playground_adds_exactly_one_screen():
-	# O handler do Playground usa $UI; só um teste que instancia a cena de jogo
-	# de verdade prova que esse caminho existe.
+	# Na partida, "Cores" mora na Pausa: só um teste que instancia a cena de jogo de
+	# verdade prova que o caminho Pausa -> Cores existe.
 	#
-	# O toque vai no BOTÃO do HUD, não no handler: chamando o handler direto, o
-	# teste passava com a linha que liga color_settings_requested ao Playground
-	# apagada -- o jogador apertaria "Cores" e não aconteceria nada.
+	# O toque vai nos BOTÕES, não nos handlers: chamando o handler direto, o teste
+	# passaria com a ligação do sinal apagada -- o jogador apertaria e nada abriria.
 	_screen_vp = SubViewport.new()
 	_screen_vp.size = _design_size()
 	add_child_autofree(_screen_vp)
 	var p = PlaygroundScene.instantiate()
 	_screen_vp.add_child(p)
 	await wait_frames(2)
-	p._hud._color_btn.pressed.emit()
-	p._hud._color_btn.pressed.emit()  # segunda vez não pode abrir outra
+	p._hud._pause_btn.pressed.emit()
+	await wait_frames(2)
+	p._pause_modal._colors_btn.pressed.emit()
+	p._pause_modal._colors_btn.pressed.emit()  # segunda vez não pode abrir outra
 	await wait_frames(2)
 	var abertas := 0
-	for child in p.get_node("UI").get_children():
+	for child in p._pause_modal.get_children():
 		if child.get_script() != null and child.get_script().resource_path.ends_with("ColorSchemeScreen.gd"):
 			abertas += 1
 	assert_eq(abertas, 1, "deveria haver exatamente uma tela de cores aberta")

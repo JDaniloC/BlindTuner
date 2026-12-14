@@ -31,6 +31,9 @@ const OFF_TEXT := Color("#5e5145")
 const OFF_BORDER := Color("#7a6c5e")
 const OFF_NIGHT_BG := Color("#2e2620")
 const OFF_NIGHT_TEXT := Color("#a89884")
+## Texto secundário no papel noturno, e o vinho do aviso de erro, que ali não se leria.
+const INK_2_NIGHT := Color("#cfc4b2")
+const WARN_NIGHT := Color("#ffb3a6")
 
 const RADIUS := 16
 const OUTLINE := 3
@@ -40,6 +43,7 @@ const SINK := 4
 const PAD := Vector2(24, 26)
 const PAD_PRINCIPAL := Vector2(24, 33)
 const PAD_PARTIDA := Vector2(8, 8)
+const PAD_OUVIR := Vector2(24, 24)
 const PAD_OPCAO_PARTIDA := Vector2(12, 8)
 
 var _theme := Theme.new()
@@ -160,6 +164,17 @@ func _build_buttons() -> void:
 	# No escuro, ligado é o papel claro.
 	noturno.merge({"toggle": true, "pressed_body": PAPER, "pressed_ink": NIGHT}, true)
 	_button("ChaveNoturnaPartida", noturno)
+	# O "Ouvir de novo" tem a caixa de 96 exatos: com a margem de menu passaria a 97.
+	_button("BotaoOuvir", _paper({"pad": PAD_OUVIR}))
+	var ouvir_noturno := _paper(night)
+	ouvir_noturno.pad = PAD_OUVIR
+	_button("BotaoOuvirNoturno", ouvir_noturno)
+	_pause_button("BotaoPausa", _paper(), INK)
+	_pause_button("BotaoPausaNoturno", _paper({
+		"body": NIGHT, "ink": INK_2_NIGHT, "border": PAPER,
+		"pressed_body": NIGHT_PRESSED, "pressed_ink": INK_2_NIGHT, "pressed_border": PAPER,
+		"off_body": OFF_NIGHT_BG, "off_ink": OFF_NIGHT_TEXT, "off_border": OFF_NIGHT_TEXT,
+	}), PAPER)
 
 	# A seta é o ícone do pacote; a margem a afasta do contorno.
 	_button("OptionButton", _paper({"pad": Vector2(20, PAD.y), "base": "Button"}))
@@ -169,6 +184,19 @@ func _build_buttons() -> void:
 		"base": "OptionButton", "pad": PAD_OPCAO_PARTIDA, "size": 16, "font": _comum,
 	}))
 	_theme.set_constant("arrow_margin", "OpcaoPartida", 8)
+
+## A Pausa redonda de 96: as barras são desenhadas em código na metade de cima (na cor
+## "glyph_color") e a palavra fica embaixo, pelas margens. A soma delas com a letra dá os
+## 96 exatos; apertada, a palavra desce sem o botão mudar de tamanho.
+func _pause_button(type: String, p: Dictionary, glyph: Color) -> void:
+	p.merge({"radius": 48, "size": 26, "pad": Vector2(OUTLINE, 30)}, true)
+	_button(type, p)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var sb: StyleBoxFlat = _theme.get_stylebox(state, type)
+		sb.content_margin_top += 10
+		sb.content_margin_bottom -= 10
+		sb.corner_detail = 16
+	_theme.set_color("glyph_color", type, glyph)
 
 # --- Texto -------------------------------------------------------------------
 
@@ -193,6 +221,7 @@ func _build_labels() -> void:
 	_label("NotaPartida", 24, INK, _comum)
 	_label("LegendaPartida", 18, INK, _comum)
 	_label("TooltipLabel", 26)
+	_label("PilulaForte", 26)
 
 # --- Painéis -----------------------------------------------------------------
 
@@ -214,8 +243,18 @@ func _build_panels() -> void:
 	_panel("Cartao", _box(PAPER, INK, OUTLINE, RADIUS, Vector2(16, 12), true), "PanelContainer")
 	_panel("CartaoApagado", _box(OFF_BG, OFF_BORDER, OUTLINE, RADIUS, Vector2(16, 12), false),
 		"PanelContainer")
-	_panel("Pilula", _box(PAPER, INK, OUTLINE, 48, Vector2(24, 12), true), "PanelContainer")
-	_panel("PilulaNoturna", _box(NIGHT, PAPER, OUTLINE, 48, Vector2(24, 12), true), "PanelContainer")
+	# A pílula de partitura da partida: a margem de conteúdo é só o contorno, o miolo se
+	# posiciona sozinho. A borda muda de cor no aviso de erro.
+	for pill: Array in [["Pilula", PAPER, INK], ["PilulaNoturna", NIGHT, PAPER],
+			["PilulaErro", PAPER, WINE], ["PilulaErroNoturna", NIGHT, WARN_NIGHT]]:
+		var box := _box(pill[1], pill[2], OUTLINE, 48, Vector2(OUTLINE, OUTLINE), true)
+		box.corner_detail = 16
+		_panel(pill[0], box, "PanelContainer")
+	# O selo do estado: OUÇA é contorno, SUA VEZ é cheio.
+	_panel("Selo", _box(PAPER, INK, 2, 8, Vector2.ZERO, false), "PanelContainer")
+	_panel("SeloNoturno", _box(NIGHT, PAPER, 2, 8, Vector2.ZERO, false), "PanelContainer")
+	_panel("SeloVez", _box(INK, INK, 0, 8, Vector2.ZERO, false), "PanelContainer")
+	_panel("SeloVezNoturno", _box(PAPER, PAPER, 0, 8, Vector2.ZERO, false), "PanelContainer")
 	_panel("PainelNoturno", _box(NIGHT, PAPER, OUTLINE, RADIUS, pad, true), "PanelContainer")
 
 	_theme.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())

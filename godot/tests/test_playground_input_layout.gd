@@ -235,5 +235,60 @@ func test_the_act_three_clock_stays_clear_of_the_top():
 		assert_gte(clock.position.y, board.position.y, "%s: acima do tabuleiro" % size)
 		assert_lt(clock.end.y, board.get_center().y, "%s: no alto dele" % size)
 		assert_eq(clock.size.x, float(size.x), "%s: na largura toda" % size)
-		for other: Control in [p._hud._top_panel, p.get_node("UI/NotePanel"), p.get_node("UI/CharacterPortrait")]:
+		assert_eq(clock.position.y, board.position.y, "%s: no alto do tabuleiro, sem remendo" % size)
+		for other: Control in [p._hud._pause_btn, p.get_node("UI/NotePanel"), p.get_node("UI/ReplayButton")]:
 			assert_false(clock.intersects(other.get_global_rect()), "%s: cruza %s" % [size, other.name])
+
+## A pílula, a Pausa e o Ouvir saem do mesmo HudLayout; na campanha não há barra.
+func test_the_top_row_and_the_listen_button_get_the_exact_rect_of_the_layout():
+	for size in SIZES:
+		var p = _campaign_at(size, "ch1_tempo_partitura")
+		await wait_frames(2)
+		var layout := _expected(size)
+		assert_eq((p.get_node("UI/NotePanel") as Control).get_global_rect(), layout.pill, "%s: pílula" % size)
+		assert_eq((p.get_node("UI/ReplayButton") as Control).get_global_rect(), layout.replay, "%s: Ouvir" % size)
+		assert_eq(p._hud._pause_btn.get_global_rect(), layout.pause, "%s: Pausa" % size)
+		assert_false(p._hud._top_panel.is_visible_in_tree(), "%s: sem barra" % size)
+
+func test_resizing_moves_the_top_row_and_the_listen_button_too():
+	var p = _campaign_at(SIZES[0], "ch1_tempo_partitura")
+	await wait_frames(2)
+	_screen.size = SIZES[1]
+	var layout := _expected(SIZES[1])
+	assert_eq((p.get_node("UI/ReplayButton") as Control).get_global_rect(), layout.replay)
+	assert_eq((p.get_node("UI/NotePanel") as Control).get_global_rect(), layout.pill)
+
+## Prática Livre: as escolhas ficam numa faixa abaixo da pílula, e o tabuleiro abaixo dela.
+func test_free_practice_keeps_its_choices_in_the_band_below_the_pill():
+	LevelManager.is_sandbox = true
+	var p = _playground_at(SIZES[0])
+	await wait_frames(2)
+	var layout := _expected(SIZES[0])
+	assert_eq(p._hud._top_panel.get_global_rect(), layout.practice_bar)
+	assert_false(p._hud._top_panel.get_global_rect().intersects(
+		(p.get_node("UI/NotePanel") as Control).get_global_rect()), "a faixa cruza a pílula")
+	assert_gte(p.board_rect().position.y, layout.practice_bar.end.y)
+
+## A peça do canto direito não cruza a pílula, na campanha e na Prática.
+func test_the_portrait_stays_off_the_pill():
+	for sandbox in [false, true]:
+		LevelManager.is_sandbox = sandbox
+		LevelManager.select_level("ch1_tempo_partitura")
+		var p = _playground_at(SIZES[0])
+		await wait_frames(2)
+		var portrait := (p.get_node("UI/CharacterPortrait") as Control).get_global_rect()
+		_assert_on_screen(portrait, "retrato")
+		assert_false(portrait.intersects((p.get_node("UI/NotePanel") as Control).get_global_rect()),
+			"prática %s" % sandbox)
+		if sandbox:
+			assert_false(portrait.intersects(p._hud._top_panel.get_global_rect()), "cruza a faixa")
+
+## Atos II e III: o HUD escurece junto; a ação armada chega à pílula pelo personagem.
+func test_arming_an_action_reaches_the_pill():
+	var p = _campaign_at(SIZES[0], "ch1_tempo_partitura")
+	await wait_frames(2)
+	p._character.handle_action("B4")
+	assert_true(p._note_panel._armed_lbl.visible)
+	assert_eq(p._note_panel._armed_lbl.text, "Pular: escolha a direção")
+	p._character.handle_action("B4")
+	assert_false(p._note_panel._armed_lbl.visible)

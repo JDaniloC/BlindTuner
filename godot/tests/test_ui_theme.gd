@@ -22,7 +22,9 @@ const ESTADOS := {
 const PISO := {"normal": 7.0, "hover": 7.0, "pressed": 6.5, "hover_pressed": 6.5, "disabled": 5.0}
 const BOTOES := ["Button", "OptionButton", "BotaoPrincipal", "BotaoSecundario", "BotaoPerigo",
 	"BotaoPerigoArmado", "BotaoRedondo", "BotaoNoturno", "Chave",
-	"BotaoPartida", "ChavePartida", "OpcaoPartida", "BotaoNoturnoPartida", "ChaveNoturnaPartida"]
+	"BotaoPartida", "ChavePartida", "OpcaoPartida", "BotaoNoturnoPartida", "ChaveNoturnaPartida",
+	"BotaoPausa", "BotaoPausaNoturno",
+	"BotaoOuvir", "BotaoOuvirNoturno"]
 const PAINEIS := ["PanelContainer", "Panel", "PopupPanel", "PopupMenu", "TooltipPanel"]
 
 var t: Theme
@@ -154,7 +156,8 @@ func test_panels_are_paper_boxes():
 		var sb := _flat("panel", tipo)
 		assert_eq(sb.bg_color, PAPER, "%s é papel" % tipo)
 		assert_gte(sb.border_width_left, 3, "%s com contorno" % tipo)
-	for tipo in ["Tela", "Folha", "Cartao", "CartaoApagado", "Pilula", "PilulaNoturna", "PainelNoturno"]:
+	for tipo in ["Tela", "Folha", "Cartao", "CartaoApagado", "Pilula", "PilulaNoturna", "PilulaErro",
+			"PilulaErroNoturna", "Selo", "SeloNoturno", "SeloVez", "SeloVezNoturno", "PainelNoturno"]:
 		_flat("panel", tipo)
 		assert_eq(t.get_type_variation_base(tipo), &"PanelContainer", tipo)
 
@@ -263,12 +266,9 @@ func test_gamehud_layout_uses_containers():
 	assert_eq(h.anchor_bottom, 1.0, "GameHUD root anchor_bottom=1.0 (preenche viewport)")
 	assert_true(h._stats_panel.get_parent() is CenterContainer,
 		"_stats_panel deve estar sob CenterContainer")
-	# _progress divide a SEGUNDA linha com o botão "Cores" -- na primeira, os 5
-	# controles deixavam 7px de folga em 720px de largura.
-	assert_true(h._progress.get_parent() is HBoxContainer,
-		"_progress deve estar sob a HBox da segunda linha")
-	assert_true(h._progress.get_parent().get_parent() is VBoxContainer,
-		"a segunda linha deve estar sob o VBoxContainer do topo")
+	# A faixa da Prática Livre é uma linha só, dentro do seu painel.
+	assert_true(h._top_panel is PanelContainer)
+	assert_eq(h._row1.get_parent(), h._top_panel)
 	assert_true(h._preset_opt.get_parent() is HBoxContainer,
 		"_preset_opt deve estar sob HBoxContainer")
 

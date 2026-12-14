@@ -123,6 +123,8 @@ func _populate(root: Node) -> void:
 			node.show_stats({"first_try_hits": 1, "total_trips": 1, "elapsed_sec": 1.0})
 		if node.has_method("set_progress"):
 			node.set_progress(1, 8)
+		if node.has_method("set_phase"):
+			node.set_phase(Conductor.Phase.CALL)
 		if node.has_method("display_note"):
 			node.display_note("C4")
 
@@ -503,17 +505,17 @@ func test_playground_contrast_with_the_worst_palette_a_player_can_build():
 func test_playground_contrast_on_night_paper():
 	var p := _mount(PlaygroundScene)
 	await wait_frames(2)
-	# [cena, pista]: com todos os textos da faixa e no "só som", em que só o botão fica.
+	# [cena, pista]: com todos os textos da pílula e no "só som", em que ela fica sem pistas.
 	for caso in [["ch2_sem_baba", 0], ["ch3_rumo_estacao", 3]]:
 		p._begin_preset(caso[0], caso[1])
 		_populate(p)
 		p._note_panel.display_miss("D4", "G4")
 		await wait_frames(1)
-		# Só a barra e a faixa, e só o que aparece: os controles não mudam à noite.
-		var falhas := _sweep(p._hud) + _sweep(p._note_panel)
+		# Só o HUD de leitura, e só o que aparece: os controles não mudam à noite.
+		var falhas := _sweep(p._hud) + _sweep(p._replay_button) + _sweep(p._note_panel)
 		falhas = falhas.filter(func(f): return (_screen.get_node(f.path) as CanvasItem).is_visible_in_tree())
 		assert_eq(falhas.size(), 0, "%s\n%s" % [caso[0], _relato(falhas)])
-		assert_gt(int(_censo.get("NotePanel", 0)), 0, "a faixa foi medida")
+		assert_gt(int(_censo.get("NotePanel", 0)), 0, "a pílula foi medida")
 
 func test_playground_popup_lists_contrast():
 	var p := _mount(PlaygroundScene)
@@ -588,10 +590,12 @@ func test_the_sweep_actually_measures_every_control():
 	assert_gte(int(_censo.get("SpecialActionPanel", 0)), 52, "SpecialActionPanel mal varrido: %s" % _censo)
 	# 8 fatias x (nome + seta).
 	assert_gte(int(_censo.get("DirectionJoystick", 0)), 16, "DirectionJoystick mal varrido: %s" % _censo)
-	# 3 dropdowns + 5 botões (x6 estados + anel) + o progresso + os stats.
-	assert_gte(int(_censo.get("GameHUD", 0)), 57, "GameHUD mal varrido: %s" % _censo)
-	# nome + frequência + o chip de cor.
-	assert_gte(int(_censo.get("NotePanel", 0)), 3, "NotePanel mal varrido: %s" % _censo)
+	# 6 botões/dropdowns (texto x 6 estados + anel), 4 ícones x 6 estados e os stats.
+	assert_gte(int(_censo.get("GameHUD", 0)), 67, "GameHUD mal varrido: %s" % _censo)
+	# O "Ouvir de novo": o texto nos 6 estados e o anel.
+	assert_gte(int(_censo.get("ReplayButton", 0)), 7, "ReplayButton mal varrido: %s" % _censo)
+	# nome + frequência + selo + contagem + o título, o chip de cor e a seta dele.
+	assert_gte(int(_censo.get("NotePanel", 0)), 7, "NotePanel mal varrido: %s" % _censo)
 
 ## Companheiro do teste acima, por TIPO de medição -- e é este que segura as duas
 ## classes que a varredura deixava passar inteiras.
@@ -606,14 +610,14 @@ func test_the_sweep_measures_every_class_of_element():
 	_populate(p)
 	await wait_frames(1)
 	_sweep(p)
-	# 12 teclas + 4 placas + 7 botões/dropdowns do HUD.
+	# 12 teclas + 4 placas + 6 botões/dropdowns do HUD + o "Ouvir de novo".
 	assert_gte(int(_censo_tipo.get("anel", 0)), 23, "anéis de foco mal varridos: %s" % _censo_tipo)
 	# O chip do NotePanel -- a única superfície de cor do Playground que a régua
 	# consegue enxergar o fundo (as fatias do joystick e o cenário são polígonos
 	# irmãos dentro de Node2D; ver _medir_superficie).
 	assert_gte(int(_censo_tipo.get("superfície", 0)), 1, "superfícies mal varridas: %s" % _censo_tipo)
-	assert_gte(int(_censo_tipo.get("glifo", 0)), 100, "glifos mal varridos: %s" % _censo_tipo)
-	assert_gte(int(_censo_tipo.get("texto", 0)), 140, "textos mal varridos: %s" % _censo_tipo)
+	assert_gte(int(_censo_tipo.get("glifo", 0)), 105, "glifos mal varridos: %s" % _censo_tipo)
+	assert_gte(int(_censo_tipo.get("texto", 0)), 150, "textos mal varridos: %s" % _censo_tipo)
 
 ## As 12 amostras de cor da lista mais o preview do modal. Mora aqui e não no
 ## teste de contraste da tela porque é pergunta diferente: lá é "as que foram
@@ -648,7 +652,8 @@ func test_the_sweep_measures_the_colour_samples_of_the_palette_screen():
 func test_the_theme_focus_ring_is_visible_against_the_button_it_marks():
 	var tema: Theme = load("res://assets/ui/blindtuner_theme.tres")
 	for tipo in ["Button", "OptionButton", "BotaoPrincipal", "BotaoPerigo", "Chave", "BotaoNoturno",
-			"BotaoNoturnoPartida", "ChaveNoturnaPartida"]:
+			"BotaoNoturnoPartida", "ChaveNoturnaPartida", "BotaoPausa", "BotaoPausaNoturno",
+			"BotaoOuvir", "BotaoOuvirNoturno"]:
 		assert_true(tema.has_stylebox("focus", tipo), "%s/focus definido" % tipo)
 		var anel := tema.get_stylebox("focus", tipo)
 		assert_true(anel.has_method("ring_layers"), "%s/focus precisa ser o anel duplo (só borda)" % tipo)

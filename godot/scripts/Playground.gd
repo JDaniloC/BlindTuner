@@ -1,7 +1,6 @@
 extends Node2D
 ## Cena raiz. Chão/paredes procedurais + loop de jogo (Conductor + GameHUD).
 
-const COLOR_SCREEN_SCENE := preload("res://scenes/ColorSchemeScreen.tscn")
 const PAUSE_MODAL_SCENE := preload("res://scenes/PauseModal.tscn")
 const VICTORY_MODAL_SCENE := preload("res://scenes/VictoryModal.tscn")
 const STORY_INTRO_MODAL_SCENE := preload("res://scenes/StoryIntroModal.tscn")
@@ -52,7 +51,6 @@ const COAT_RACK_PROP := preload("res://assets/sprites/pipeline/furniture/coat_ra
 const BLANKET_PROP := preload("res://assets/sprites/pipeline/furniture/blanket_folded_36x26.png")
 const RUG_FOLDED_PROP := preload("res://assets/sprites/obstacles/rug_folded_80x44.png")
 
-var _color_screen: Control = null
 var _pause_modal: Control = null
 var _victory_modal: Control = null
 var _story_intro_modal: Control = null
@@ -67,6 +65,7 @@ var _mobs: Array = []
 @onready var _joystick: Control = $UI/DirectionJoystick
 @onready var _character_portrait: Control = $UI/CharacterPortrait
 @onready var _note_panel: PanelContainer = $UI/NotePanel
+@onready var _replay_button: Button = $UI/ReplayButton
 @onready var _floor_node: Node2D = $Floor
 @onready var _walls_node: Node2D = $Walls
 @onready var _camera: Camera2D = $Camera2D
@@ -168,6 +167,7 @@ func _ready() -> void:
 	_character.trip_state_changed.connect(_on_character_trip_state_changed)
 	_character.armed_state_changed.connect(_special_actions.on_armed_state_changed)
 	_character.armed_state_changed.connect(_piano_input.on_armed_state_changed)
+	_character.armed_state_changed.connect(_note_panel.on_armed_state_changed)
 	_character.tactile_pulse_requested.connect(_on_tactile_pulse_requested)
 	_character.listening_focus_requested.connect(_on_listening_focus_requested)
 	_character.cane_tapped.connect(_on_cane_tapped)
@@ -189,16 +189,8 @@ func _ready() -> void:
 	_conductor.time_expired.connect(_on_time_expired)
 	_hud.start_requested.connect(_on_start_requested)
 	_hud.restart_requested.connect(_on_restart_requested)
-	_hud.color_settings_requested.connect(_on_color_settings_requested)
 	_hud.pause_requested.connect(_on_pause_requested)
-	_note_panel.replay_cue_requested.connect(_on_replay_cue_requested)
-	# O NotePanel estava fixado em offset_top=140 no .tscn, e a barra do topo
-	# passou de ~134 para 150px quando "Cores" ganhou uma segunda linha: o painel
-	# opaco do HUD (irmão posterior na CanvasLayer) passou a desenhar 10px por
-	# cima do chip de pista. Posicionar pela altura MEDIDA da barra também
-	# sobrevive a um aumento de fonte por acessibilidade.
-	_hud.top_bar_resized.connect(_place_note_panel_below_hud)
-	_place_note_panel_below_hud()
+	_replay_button.pressed.connect(_on_replay_cue_requested)
 	# Garante a invariante de _apply_input_mode() (só um grupo visível+clicável)
 	# desde o frame zero, em vez de depender "por coincidência" dos defaults do
 	# .tscn até a 1ª chamada de _begin_preset().
@@ -212,7 +204,7 @@ func _ready() -> void:
 	if not LevelManager.is_sandbox:
 		var lvl = LevelManager.get_current_level()
 		if lvl != null:
-			_hud.set_campaign_mode(lvl.title)
+			_hud.set_campaign_mode()
 			_vision_overlay.setup_from_level_data(lvl)
 			_begin_preset(lvl.id, lvl.default_cue_level, lvl.default_input_mode, false)
 			_show_story_intro_modal(lvl)
@@ -236,6 +228,10 @@ func _show_story_intro_modal(lvl_data) -> void:
 	_story_intro_modal.setup(lvl_data)
 	_story_intro_modal.started.connect(func():
 		_story_intro_modal = null
+		# A cena começa: o título entra na pílula. Só a campanha numera as memórias.
+		var memory := "Memória %d.%d" % [lvl_data.chapter, lvl_data.level_number] \
+				if lvl_data.chapter <= 3 else ""
+		_note_panel.show_title(memory, lvl_data.title)
 		if _conductor != null:
 			_conductor.start()
 	)
@@ -268,30 +264,8 @@ func _close_dialogue_after() -> void:
 		_dialogue_modal.queue_free()
 	_dialogue_modal = null
 
-## Folga entre a barra do topo e o NotePanel. Preserva a altura autorada no
-## .tscn, só desloca o painel para baixo do HUD.
-const NOTE_PANEL_GAP := 8.0
-
-func _place_note_panel_below_hud() -> void:
-	var top_y: float = _hud.top_bar_height() + NOTE_PANEL_GAP
-	var altura := _note_panel.offset_bottom - _note_panel.offset_top
-	_note_panel.offset_top = top_y
-	_note_panel.offset_bottom = top_y + altura
-	if _character_portrait != null:
-		var port_altura := _character_portrait.offset_bottom - _character_portrait.offset_top
-		_character_portrait.offset_top = top_y
-		_character_portrait.offset_bottom = top_y + port_altura
-
 func _on_start_requested(preset_id: String, cue_level: int, input_mode: int) -> void:
 	_begin_preset(preset_id, cue_level, input_mode)
-
-## Abre a tela de paleta por cima do jogo. Uma instância por vez -- abrir duas
-## deixaria dois seletores disputando o mesmo esquema ativo.
-func _on_color_settings_requested() -> void:
-	if _color_screen != null and is_instance_valid(_color_screen):
-		return
-	_color_screen = COLOR_SCREEN_SCENE.instantiate()
-	$UI.add_child(_color_screen)
 
 func _on_restart_requested() -> void:
 	# Com o bilhete ou as falas de antes na tela a cena nem começou: o bilhete fica, as
@@ -324,7 +298,7 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 	_hud.hide_stats()
 	if _character_portrait != null:
 		_character_portrait.reset()
-	_note_panel.clear_guide()
+	_note_panel.reset()
 	_conductor.load_preset(preset)
 	_apply_layout()  # com ou sem relógio o tabuleiro começa em alturas diferentes
 	# A fase diz o instrumento; as sequências da Prática Livre não dizem: piano.
@@ -352,7 +326,7 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 	_camera.position = _camera_target()
 	if start_conductor:
 		_conductor.start()
-	_hud.set_progress(0, preset.notes.size())
+	_note_panel.set_progress(0, preset.notes.size())
 
 func _apply_level_visual_cues(preset: Resource) -> void:
 	if preset == null:
@@ -375,6 +349,7 @@ func _apply_level_visual_cues(preset: Resource) -> void:
 			and CueSettings.vision_effects_enabled
 	_hud.set_night(night)
 	_note_panel.set_night(night)
+	_replay_button.set_night(night)
 	if _character_portrait != null:
 		_character_portrait.set_night(night)
 	var dark := _is_blackout()
@@ -408,16 +383,12 @@ func _update_clock_label() -> void:
 	_clock_label.visible = _conductor.time_limit_sec() > 0.0
 	if not _clock_label.visible:
 		return
-	# Enquanto a barra antiga existe, a faixa da nota e o retrato descem mais que o alto do
-	# tabuleiro: o relógio não fica atrás deles. Sai junto com a barra.
-	_clock_label.position.y = maxf(_layout.clock.position.y, maxf(
-		_note_panel.get_global_rect().end.y, _character_portrait.get_global_rect().end.y))
 	var seconds := ceili(_conductor.time_left_sec)
 	_clock_label.text = "O trem partiu" if seconds <= 0 else "%d:%02d" % [seconds / 60, seconds % 60]
 
 func _on_time_expired() -> void:
 	# O Conductor encerra a rodada em DONE, mas a cena não foi concluída.
-	_hud.show_time_up()
+	_note_panel.show_time_up()
 	_update_clock_label()
 	_flash_screen()
 	AccessibleAnnouncer.announce("focus", "Tempo esgotado. O trem partiu. A cena vai recomeçar.")
@@ -494,6 +465,12 @@ func _apply_layout() -> void:
 	_place(_piano_input, _layout.piano)
 	_place(_pitch_scroll_input, _layout.pitch)
 	_place(_clock_label, _layout.clock)
+	_place(_note_panel, _layout.pill)
+	_place(_replay_button, _layout.replay)
+	_hud.place(_layout.pause, _layout.practice_bar)
+	# Até virar o medalhão, o retrato fica no canto direito, abaixo do que está no topo.
+	var below: Rect2 = _layout.practice_bar if LevelManager.is_sandbox else _layout.pill
+	_place(_character_portrait, Rect2(_layout.medallion.end.x - 136.0, below.end.y + 8.0, 136.0, 136.0))
 	_update_clock_label()
 
 ## O que o aparelho reserva em cima (x) e embaixo (y). Só no celular: no computador a área
@@ -531,7 +508,7 @@ func _on_call_cue(note_key: String, index: int) -> void:
 	AudioManager.play_note(note_key)
 	_note_panel.display_note(note_key)
 	# De 1 até o total: o número é o da nota que se pede.
-	_hud.set_progress(index + 1, _conductor._preset.notes.size())
+	_note_panel.set_progress(index + 1, _conductor._preset.notes.size())
 	if _character != null:
 		trigger_synesthesia_acoustic_wave(_character.position, note_key)
 	if _character_portrait != null:
@@ -551,7 +528,7 @@ func _on_replay_note(note_key: String, index: int) -> void:
 		# O passo termina antes da nota seguinte; senão Arthur corta as quinas.
 		_step_character(note_key, index, _conductor.get_replay_step_sec(index) * 0.9)
 	# Esta nota já foi tocada: depois da última, o contador fica cheio.
-	_hud.set_progress(index + 1, _conductor._preset.notes.size())
+	_note_panel.set_progress(index + 1, _conductor._preset.notes.size())
 
 func _on_phase_changed(phase: int) -> void:
 	if _goal_beacon != null and is_instance_valid(_goal_beacon):
@@ -575,8 +552,7 @@ func _on_phase_changed(phase: int) -> void:
 		_set_controls_alpha(0.65)
 	elif phase == _conductor.Phase.CALL or phase == _conductor.Phase.IDLE:
 		_set_controls_alpha(1.0)
-	if _hud != null:
-		_hud.set_phase(phase)
+	_note_panel.set_phase(phase)
 
 func _on_character_trip_state_changed(is_tripping: bool) -> void:
 	var alpha: float = 0.55 if is_tripping else 1.0
@@ -664,7 +640,7 @@ func _on_note_resolved(hit: bool, index: int) -> void:
 		_note_panel.clear_guide()
 		# Conta já a seguinte: quem toca antes da pista a cancela, e o número ficava parado.
 		var total: int = _conductor._preset.notes.size()
-		_hud.set_progress(mini(index + 2, total), total)
+		_note_panel.set_progress(mini(index + 2, total), total)
 	else:
 		_note_panel.display_miss(_last_triggered_note, note_key)
 	if not hit:

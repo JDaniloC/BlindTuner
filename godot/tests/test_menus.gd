@@ -407,16 +407,13 @@ func test_game_hud_campaign_and_sandbox_modes():
 	var h = HudScene.instantiate()
 	add_child_autofree(h)
 	
-	h.set_campaign_mode("A Canção de Ninar")
-	assert_false(h._row1.visible)
-	assert_true(h._title_label.visible)
-	assert_string_contains(h._title_label.text, "A Canção de Ninar")
-	assert_false(h._color_btn.visible)
+	h.set_campaign_mode()
+	assert_false(h._top_panel.visible)
+	assert_true(h._pause_btn.visible)
 	
 	h.set_sandbox_mode()
-	assert_true(h._row1.visible)
-	assert_false(h._title_label.visible)
-	assert_true(h._color_btn.visible)
+	assert_true(h._top_panel.visible)
+	assert_true(h._pause_btn.visible)
 
 func test_playground_auto_starts_in_campaign_mode():
 	var PgScene := preload("res://scenes/Playground.tscn")
@@ -426,8 +423,7 @@ func test_playground_auto_starts_in_campaign_mode():
 	var pg = PgScene.instantiate()
 	add_child_autofree(pg)
 	
-	assert_false(pg._hud._row1.visible)
-	assert_true(pg._hud._title_label.visible)
+	assert_false(pg._hud._top_panel.visible)
 	assert_not_null(pg._story_intro_modal, "Modal narrativo deve ser exibido antes de iniciar a fase")
 	pg._story_intro_modal._on_start_pressed()
 	# Havendo falas antes (Roteiro.gd), a cena começa depois delas.
@@ -435,3 +431,7 @@ func test_playground_auto_starts_in_campaign_mode():
 		pg._story_intro_modal.dialogue.skip()
 	assert_eq(pg._conductor.phase, pg._conductor.Phase.PREVIEW)
 	assert_eq(pg._current_map_id, "quarto_lullaby")
+	# O título entra na pílula quando a cena começa.
+	assert_true(pg._note_panel._title_box.visible)
+	assert_eq(pg._note_panel._title_memory.text, "Memória 1.2")
+	assert_eq(pg._note_panel._title_name.text, LevelCatalog.by_id("ch1_gaveta_trancada").title)

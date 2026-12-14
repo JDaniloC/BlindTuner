@@ -138,11 +138,11 @@ func test_the_note_counter_is_full_when_the_scene_ends():
 	for n in ["Cs4", "D4", "D4", "D4", "Ds4", "D4"]:
 		p._on_note_triggered(n)
 	p._conductor._advance()
-	assert_eq(p._hud._progress.text, "Nota 1 / 6", "a repetição conta a nota que toca")
+	assert_eq(p._note_panel._counter.text, "1 de 6", "a repetição conta a nota que toca")
 	for i in range(6):
 		p._conductor._advance()
 	assert_eq(p._conductor.phase, p._conductor.Phase.DONE)
-	assert_eq(p._hud._progress.text, "Nota 6 / 6")
+	assert_eq(p._note_panel._counter.text, "6 de 6")
 	CueSettings.set_level(0)
 
 ## Na vez do jogador o contador diz qual nota se pede, de 1 até a última, mesmo para
@@ -152,11 +152,11 @@ func test_the_note_counter_runs_from_one_to_the_last_in_the_players_turn():
 	p._begin_preset("curto", 0)
 	for i in range(7):
 		p._conductor._advance()
-	assert_eq(p._hud._progress.text, "Nota 1 / 6", "pedindo a primeira")
+	assert_eq(p._note_panel._counter.text, "1 de 6", "pedindo a primeira")
 	var notes := ["Cs4", "D4", "D4", "D4", "Ds4", "D4"]
 	for i in range(notes.size()):
 		p._on_note_triggered(notes[i])
-		assert_eq(p._hud._progress.text, "Nota %d / 6" % mini(i + 2, 6), "depois de %d acertos" % (i + 1))
+		assert_eq(p._note_panel._counter.text, "%d de 6" % mini(i + 2, 6), "depois de %d acertos" % (i + 1))
 	assert_eq(p._conductor.phase, p._conductor.Phase.REPLAY)
 	CueSettings.set_level(0)
 
@@ -166,9 +166,9 @@ func test_a_wrong_note_keeps_the_counter_on_the_same_note():
 	for i in range(7):
 		p._conductor._advance()
 	p._on_note_triggered("C4")  # pedia Dó#
-	assert_eq(p._hud._progress.text, "Nota 1 / 6")
+	assert_eq(p._note_panel._counter.text, "1 de 6")
 	await wait_seconds(p._conductor.CUE_GAP_AFTER_USER_SEC + 0.1)
-	assert_eq(p._hud._progress.text, "Nota 1 / 6", "a pista repetida não avança")
+	assert_eq(p._note_panel._counter.text, "1 de 6", "a pista repetida não avança")
 	CueSettings.set_level(0)
 
 func test_arthur_waits_at_the_start_when_the_replay_begins():
