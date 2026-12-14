@@ -524,13 +524,14 @@ func _on_replay_note(note_key: String, index: int) -> void:
 	AudioManager.play_note(note_key, dur_sec)
 	if _character != null:
 		trigger_synesthesia_acoustic_wave(_character.position, note_key)
-	if NoteMapping.is_rest(note_key):
-		pass
-	elif NoteMapping.is_action_note(note_key):
-		_character.handle_action(note_key)
-	else:
-		# O passo termina antes da nota seguinte; senão Arthur corta as quinas.
-		_step_character(note_key, index, _conductor.get_replay_step_sec(index) * 0.9)
+	if not NoteMapping.is_rest(note_key):
+		# A nota e a contagem estão na mesma pílula: andam juntas.
+		_note_panel.display_note(note_key)
+		if NoteMapping.is_action_note(note_key):
+			_character.handle_action(note_key)
+		else:
+			# O passo termina antes da nota seguinte; senão Arthur corta as quinas.
+			_step_character(note_key, index, _conductor.get_replay_step_sec(index) * 0.9)
 	# Esta nota já foi tocada: depois da última, o contador fica cheio.
 	_note_panel.set_progress(index + 1, _conductor._preset.notes.size())
 

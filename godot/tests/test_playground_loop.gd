@@ -210,6 +210,23 @@ func test_walking_free_a_si_still_asks_for_the_direction():
 	assert_true(p._note_panel._armed_row.visible)
 	assert_eq(p._note_panel._armed_lbl.text, "Pular: escolha a direção")
 
+## Nos passos a nota e a contagem estão na mesma peça: andam juntas, e uma pausa deixa a
+## nota que soava.
+func test_during_the_replay_the_pill_shows_the_note_being_played():
+	var p = _playground()
+	_play_the_turn(p, "ch2_sem_baba")
+	var c = p._conductor
+	assert_eq(c.phase, c.Phase.REPLAY, "pré-condição")
+	c._timer.stop()
+	var notes: Array = c._preset.notes
+	for i in range(notes.size()):
+		p._on_replay_note(notes[i], i)
+		assert_eq(p._note_panel._label.text, NoteMapping.label_for(notes[i]), "passo %d" % (i + 1))
+		assert_eq(p._note_panel._counter.text, "%d de %d" % [i + 1, notes.size()])
+	p._on_replay_note("REST", notes.size())
+	assert_eq(p._note_panel._label.text, NoteMapping.label_for(notes[-1]), "pausa")
+	CueSettings.set_level(0)
+
 func test_arthur_waits_at_the_start_when_the_replay_begins():
 	var p = _playground()
 	p._begin_preset("curto", 0)
