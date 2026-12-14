@@ -176,6 +176,108 @@ func test_a_touch_outside_the_player_turn_does_nothing():
 	assert_signal_not_emitted(c, "note_resolved")
 	assert_eq(c.phase, c.Phase.PREVIEW)
 
+# --- Toque de verdade, com mais de um dedo ----------------------------------------
+
+## A cena na janela de verdade, acima da interface do GUT, já na vez do jogador: o dedo
+## passa pelo caminho do aparelho, em que só o primeiro na tela vira mouse.
+func _turn_on_top() -> Node:
+	LevelManager.is_sandbox = false
+	LevelManager.select_level("ch1_tempo_partitura")
+	var p = PlaygroundScene.instantiate()
+	add_child_autofree(p)
+	p.get_node("UI").layer = 200
+	var bilhete = p._story_intro_modal
+	bilhete._on_start_pressed()
+	if bilhete.dialogue != null:
+		bilhete.dialogue.skip()
+	bilhete.free()
+	await wait_frames(2)
+	_player_turn(p)
+	await wait_frames(2)
+	return p
+
+func _send(event: InputEvent) -> void:
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func _finger(index: int, at: Vector2, pressed: bool, canceled := false) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.index = index
+	touch.position = get_tree().root.get_final_transform() * at
+	touch.pressed = pressed
+	touch.canceled = canceled
+	_send(touch)
+
+func _slide(index: int, at: Vector2) -> void:
+	var drag := InputEventScreenDrag.new()
+	drag.index = index
+	drag.position = get_tree().root.get_final_transform() * at
+	_send(drag)
+
+## O polegar parado numa fatia da roda.
+func _thumb_on_the_wheel(p: Node) -> Vector2:
+	return p._joystick.get_global_rect().get_center() + Vector2(0, -90)
+
+func test_one_finger_listens_exactly_once_and_leaves_the_button_at_rest():
+	var p = await _turn_on_top()
+	var c = p._conductor
+	watch_signals(c)
+	var at: Vector2 = p._replay_button.get_global_rect().get_center()
+	for tap in range(2):
+		# O índice não importa: o primeiro dedo na tela é o que vira mouse.
+		_finger(tap, at, true)
+		_finger(tap, at, false)
+		await wait_frames(2)
+		assert_signal_emit_count(c, "call_cue", tap + 1, "toque %d" % (tap + 1))
+		assert_eq(p._replay_button.get_draw_mode(), BaseButton.DRAW_NORMAL, "toque %d" % (tap + 1))
+
+func test_a_second_finger_listens_while_the_thumb_holds_the_wheel():
+	var p = await _turn_on_top()
+	var c = p._conductor
+	watch_signals(c)
+	var thumb := _thumb_on_the_wheel(p)
+	var at: Vector2 = p._replay_button.get_global_rect().get_center()
+	_finger(0, thumb, true)
+	assert_true(p._joystick._dragging, "pré-condição: o polegar segura a roda")
+	_finger(1, at, true)
+	_finger(1, at, false)
+	assert_signal_emit_count(c, "call_cue", 1)
+	assert_true(p._joystick._dragging, "a roda continua na mão")
+	assert_signal_not_emitted(c, "note_resolved", "ouvir de novo não é uma resposta")
+	_finger(0, thumb, false, true)
+
+func test_the_face_goes_down_under_any_finger_and_sliding_off_gives_up():
+	var p = await _turn_on_top()
+	var c = p._conductor
+	watch_signals(c)
+	var thumb := _thumb_on_the_wheel(p)
+	var b: Button = p._replay_button
+	var rest: Rect2 = b.glyph_rect()
+	var at := b.get_global_rect().get_center()
+	var outside := at + Vector2(0, -200)
+	_finger(0, thumb, true)
+	_finger(1, at, true)
+	await wait_frames(1)
+	assert_eq(b.glyph_rect().position.y, rest.position.y + 4.0, "apertado")
+	_slide(1, outside)
+	await wait_frames(1)
+	assert_eq(b.glyph_rect(), rest, "o dedo saiu: solto")
+	_slide(1, at)
+	await wait_frames(1)
+	assert_eq(b.glyph_rect().position.y, rest.position.y + 4.0, "voltou: apertado")
+	_slide(1, outside)
+	_finger(1, outside, false)
+	await wait_frames(1)
+	assert_signal_not_emitted(c, "call_cue", "soltar fora desiste")
+	assert_eq(b.glyph_rect(), rest)
+	# O sistema tomando o dedo (gesto de voltar) também não é uma escolha.
+	_finger(1, at, true)
+	_finger(1, at, false, true)
+	await wait_frames(1)
+	assert_signal_not_emitted(c, "call_cue", "toque cancelado")
+	assert_eq(b.glyph_rect(), rest)
+	_finger(0, thumb, false, true)
+
 func test_listen_is_night_paper_in_acts_two_and_three():
 	for case in [["ch1_tempo_partitura", PAPER], ["ch2_sem_baba", NIGHT], ["ch3_saguao_embarque", NIGHT]]:
 		var p = await _playground(case[0])
