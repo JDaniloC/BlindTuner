@@ -4,10 +4,31 @@ extends GutTest
 const PauseModalScene := preload("res://scenes/PauseModal.tscn")
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 
+## Arquivo próprio para quem mexe no interruptor de pistas: a tela de Cores grava em disco,
+## e sem a redireção a suíte sobrescreveria a configuração de quem joga na mesma máquina.
+const CUES_TEST_PATH := "user://test_pause_cues.cfg"
+
 var _screen: SubViewport
 var _modal: Control
+var _cues_before := true
+var _scheme_before := ""
+var _custom_before: Array[Color] = []
+
+## Aqui e não no fim dos testes: falhando no meio, a redireção vazaria para a suíte.
+## "Restaurar" zera também o esquema e as cores do jogador: voltam todos.
+func after_each():
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(CUES_TEST_PATH))
+	ColorSchemeSettings.config_path = ColorSchemeSettings.CONFIG_PATH
+	for i in range(_custom_before.size()):
+		ColorSchemeSettings.set_custom_color(i, _custom_before[i])
+	ColorSchemeSettings.set_scheme(_scheme_before)
+	ColorSchemeSettings.set_control_cues(_cues_before)
 
 func before_each():
+	_cues_before = ColorSchemeSettings.control_cues
+	_scheme_before = ColorSchemeSettings.scheme_id
+	_custom_before = ColorSchemeSettings.custom_colors()
+	ColorSchemeSettings.config_path = CUES_TEST_PATH
 	_screen = SubViewport.new()
 	_screen.size = Vector2i(720, 1280)
 	add_child_autofree(_screen)
@@ -123,6 +144,32 @@ func test_submodal_colors_preserves_focus_origin():
 	await wait_frames(2)
 	assert_null(_modal._sub_modal, "Submodal de cores deve ser destruído ao fechar")
 	assert_true(_modal._colors_btn.has_focus(), "O foco DEVE retornar ao botão Cores e Contrastes")
+
+## -------------------------------------------------------------------------
+## A chave de pistas diz a preferência, mude ela onde mudar
+## -------------------------------------------------------------------------
+## "Restaurar", na tela de Cores aberta por cima da Pausa, religa as pistas: parada em
+## "Desligadas", o toque seguinte na chave seria um toque morto.
+func test_the_cues_switch_follows_restore_on_the_color_screen():
+	ColorSchemeSettings.set_control_cues(false)
+	assert_false(_modal._cues_toggle.button_pressed)
+	assert_string_contains(_modal._cues_toggle.text, "Desligadas")
+
+	_modal._on_colors_pressed()
+	await wait_frames(2)
+	_modal._sub_modal._on_reset_confirmed()
+	_modal._close_sub_modal()
+
+	assert_true(ColorSchemeSettings.shows_control_cues(), "pré-condição: restaurar religa")
+	assert_true(_modal._cues_toggle.button_pressed)
+	assert_eq(_modal._cues_toggle.text, "Pistas nos Controles: Ligadas [✓]")
+
+## Refletir não é o jogador tocando na chave: não grava a configuração dele.
+func test_reflecting_an_external_change_does_not_write_to_disk():
+	ColorSchemeSettings.set_control_cues(false)
+	ColorSchemeSettings.set_control_cues(true)
+	assert_true(_modal._cues_toggle.button_pressed, "pré-condição: a chave acompanhou")
+	assert_false(FileAccess.file_exists(CUES_TEST_PATH))
 
 ## -------------------------------------------------------------------------
 ## Cenário 5: Tamanho do Alvo de Toque e Acessibilidade (Touch Target Size)

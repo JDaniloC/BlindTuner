@@ -89,6 +89,8 @@ func _ready() -> void:
 	_cues_toggle.button_pressed = ColorSchemeSettings.shows_control_cues()
 	_update_cues_toggle_text()
 	_cues_toggle.toggled.connect(_on_cues_toggled)
+	# A tela de Cores abre por cima, e o "Restaurar" dela religa as pistas.
+	ColorSchemeSettings.control_cues_changed.connect(_on_control_cues_changed)
 	_cues_toggle.focus_entered.connect(func():
 		var estado := "Ligadas" if _cues_toggle.button_pressed else "Desligadas"
 		AccessibleAnnouncer.announce("focus", "Pistas nos Controles: %s. Pressione A ou Espaço para alterar. Botão 3 de 6." % estado)
@@ -171,6 +173,11 @@ func _on_cues_toggled(enabled: bool) -> void:
 	var earcon := "toggle_on" if enabled else "toggle_off"
 	var estado := "Ligadas" if enabled else "Desligadas"
 	AccessibleAnnouncer.announce(earcon, "Pistas nos controles: %s" % estado)
+
+## Sem sinal: refletir a preferência não é o jogador tocando na chave.
+func _on_control_cues_changed(enabled: bool) -> void:
+	_cues_toggle.set_pressed_no_signal(enabled)
+	_update_cues_toggle_text()
 
 func _update_talkback_toggle_text() -> void:
 	var on := _talkback_toggle.button_pressed
