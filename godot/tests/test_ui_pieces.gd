@@ -431,6 +431,135 @@ func test_swapping_the_content_for_a_question_keeps_the_sheet_still() -> void:
 	assert_true(_button_of(sheet, "Sair").is_visible_in_tree())
 	assert_eq(sheet.painel.get_global_rect(), before)
 
+# --- Chave com trilho ---
+
+const CHAVE := "res://scripts/ChaveTrilho.gd"
+
+## Uma chave larga, como a da Pausa, já na tela.
+func _switch(screen: SubViewport, label: String, on := false) -> Button:
+	var Chave := _script(CHAVE)
+	if Chave == null:
+		return null
+	var card: Button = Chave.new(label)
+	card.theme = THEME
+	card.position = Vector2(48, 400)
+	card.size = Vector2(624, 120)
+	card.set_pressed_no_signal(on)
+	screen.add_child(card)
+	return card
+
+func _track_light(card: Button) -> float:
+	return (card.trilho.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.get_luminance()
+
+## A palavra, o trilho, o pino e o check de um estado.
+func _assert_switch_shows(card: Button, on: bool, when: String) -> void:
+	assert_eq(card.estado_lbl.text, "Ligada" if on else "Desligada", when)
+	assert_eq([card.pino_ligada.visible, card.pino_desligada.visible], [on, not on], when)
+	if on:
+		assert_lt(_track_light(card), 0.1, "%s: ligada, o trilho é escuro" % when)
+		assert_eq(card.pino_ligada.position, Vector2(59, 4), "%s: pino à direita" % when)
+	else:
+		assert_gt(_track_light(card), 0.7, "%s: desligada, o trilho é claro" % when)
+		assert_eq(card.pino_desligada.position, Vector2(5, 4), "%s: pino à esquerda" % when)
+	assert_eq(card.marca.is_visible_in_tree(), on, "%s: o check só na ligada" % when)
+
+func test_a_real_tap_anywhere_on_the_card_flips_the_switch() -> void:
+	var screen := _phone()
+	var card := _switch(screen, "Voz do narrador")
+	if card == null:
+		return
+	await wait_frames(4)
+	assert_true(card.toggle_mode)
+	assert_eq(card.size, Vector2(624, 120), "o cartão inteiro, de 624 por 120")
+	assert_eq(card.text, "", "o nome mora num rótulo filho")
+	assert_eq(card.rotulo_lbl.text, "Voz do narrador")
+	assert_eq(card.trilho.size, Vector2(112, 56))
+	assert_eq(card.pino_ligada.size, Vector2(48, 48))
+	assert_eq(card.pino_desligada.size, Vector2(48, 48))
+	for node: Control in card.find_children("*", "Control", true, false):
+		assert_eq(node.mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s não pega toque" % node)
+	var rect := card.get_global_rect()
+	watch_signals(card)
+	var points := [rect.get_center(), card.rotulo_lbl.get_global_rect().get_center(),
+		card.estado_lbl.get_global_rect().get_center(),
+		card.trilho.get_global_rect().get_center(), rect.position + Vector2(6, 6),
+		rect.end - Vector2(6, 6)]
+	for i in points.size():
+		var before := card.button_pressed
+		_tap(screen, points[i])
+		assert_eq(card.button_pressed, not before, "toque em %s" % points[i])
+	assert_signal_emit_count(card, "toggled", points.size())
+
+func test_the_word_and_the_track_follow_the_state() -> void:
+	var screen := _phone()
+	var card := _switch(screen, "Pistas nos controles")
+	if card == null:
+		return
+	await wait_frames(3)
+	_assert_switch_shows(card, false, "ao nascer")
+	card.button_pressed = true
+	await wait_frames(2)
+	_assert_switch_shows(card, true, "ligada")
+	# A Pausa sincroniza a chave sem sinal quando outra tela muda o ajuste.
+	watch_signals(card)
+	card.set_pressed_no_signal(false)
+	await wait_frames(2)
+	_assert_switch_shows(card, false, "sem sinal, desligada")
+	card.set_pressed_no_signal(true)
+	await wait_frames(2)
+	_assert_switch_shows(card, true, "sem sinal, ligada")
+	assert_signal_not_emitted(card, "toggled")
+
+func test_a_switch_born_on_shows_it() -> void:
+	var screen := _phone()
+	var card := _switch(screen, "Voz do narrador", true)
+	if card == null:
+		return
+	await wait_frames(3)
+	_assert_switch_shows(card, true, "nasceu ligada")
+
+func test_a_short_label_keeps_the_card_at_120_with_the_words_centred() -> void:
+	var screen := _phone()
+	var card := _switch(screen, "Voz do narrador")
+	if card == null:
+		return
+	await wait_frames(4)
+	assert_eq(card.size.y, 120.0)
+	assert_eq(card.rotulo_lbl.get_line_count(), 1)
+	assert_eq(card.rotulo_lbl.get_theme_font_size("font_size"), 32)
+	assert_eq(card.estado_lbl.get_theme_font_size("font_size"), 26)
+	var rect := card.get_global_rect()
+	var name_rect: Rect2 = card.rotulo_lbl.get_global_rect()
+	var word_rect: Rect2 = card.estado_lbl.get_global_rect()
+	assert_eq(name_rect.position.x, rect.position.x + 31.0, "contorno de 3 e folga de 28")
+	assert_eq(name_rect.size.x, 442.0, "largura útil do rótulo")
+	assert_gte(word_rect.position.y, name_rect.end.y - 1.0, "o estado vem embaixo do nome")
+	assert_almost_eq((name_rect.position.y + word_rect.end.y) * 0.5, rect.get_center().y, 1.5)
+	var track: Rect2 = card.trilho.get_global_rect()
+	assert_eq(track.end.x, rect.end.x - 23.0, "contorno de 3 e folga de 20")
+	assert_almost_eq(track.get_center().y, rect.get_center().y, 1.0)
+
+func test_a_long_label_wraps_in_two_lines_without_reaching_the_track() -> void:
+	var screen := _phone()
+	var card := _switch(screen, "Pistas nos controles durante a caminhada")
+	if card == null:
+		return
+	await wait_frames(5)
+	assert_eq(card.rotulo_lbl.get_line_count(), 2, "quebra em duas linhas")
+	var rect := card.get_global_rect()
+	var name_rect: Rect2 = card.rotulo_lbl.get_global_rect()
+	var word_rect: Rect2 = card.estado_lbl.get_global_rect()
+	assert_lte(name_rect.end.x, card.trilho.get_global_rect().position.x - 16.0 + 0.5,
+		"não passa do trilho")
+	assert_gt(card.size.y, 120.0, "o cartão cresce")
+	assert_lt(card.size.y, 190.0, "só o que as duas linhas pedem: %s" % card.size)
+	assert_true(rect.encloses(name_rect) and rect.encloses(word_rect),
+		"tudo dentro do cartão: %s %s %s" % [rect, name_rect, word_rect])
+	# E volta a 120 quando o nome volta a caber.
+	card.rotulo = "Voz do narrador"
+	await wait_frames(5)
+	assert_eq(card.size.y, 120.0)
+
 # --- Nome de peça ---
 
 func test_only_the_spaces_inside_parentheses_become_unbreakable() -> void:

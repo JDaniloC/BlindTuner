@@ -160,6 +160,9 @@ func _build_buttons() -> void:
 	}
 	_button("BotaoNoturno", _paper(night))
 	_button("Chave", _paper(on))
+	# A chave dos menus é um cartão que não inverte: ligada tem a mesma caixa de desligada, e
+	# quem diz o estado são a palavra e o trilho. As margens ficam com o ChaveTrilho.
+	_button("ChaveTrilho", _paper({"toggle": true, "pressed_body": PAPER, "pad": Vector2.ZERO}))
 	var partida := _paper(match_hud)
 	_button("BotaoPartida", partida)
 	partida.merge(on, true)
@@ -286,6 +289,13 @@ func _build_panels() -> void:
 	_panel("SeloVez", _box(INK, INK, 0, 8, Vector2.ZERO, false), "PanelContainer")
 	_panel("SeloVezNoturno", _box(PAPER, PAPER, 0, 8, Vector2.ZERO, false), "PanelContainer")
 	_panel("PainelNoturno", _box(NIGHT, PAPER, OUTLINE, RADIUS, pad, true), "PanelContainer")
+	# O trilho e o pino da chave dos menus: ligada, trilho cheio de tinta e pino de papel.
+	for piece: Array in [["TrilhoChave", PAPER, INK, OUTLINE, 28],
+			["TrilhoChaveLigado", INK, INK, OUTLINE, 28], ["PinoChave", INK, INK, 0, 24],
+			["PinoChaveLigado", PAPER, PAPER, 0, 24]]:
+		var box := _box(piece[1], piece[2], piece[3], piece[4], Vector2.ZERO, false)
+		box.corner_detail = 16
+		_panel(piece[0], box, "Panel")
 
 	_theme.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())
 	_theme.set_stylebox("focus", "ScrollContainer", StyleBoxEmpty.new())

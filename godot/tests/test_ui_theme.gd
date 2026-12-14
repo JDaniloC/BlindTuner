@@ -21,7 +21,7 @@ const ESTADOS := {
 ## papel apertado e 5,30:1 no desabilitado noturno.
 const PISO := {"normal": 7.0, "hover": 7.0, "pressed": 6.5, "hover_pressed": 6.5, "disabled": 5.0}
 const BOTOES := ["Button", "OptionButton", "BotaoPrincipal", "BotaoSecundario", "BotaoPerigo",
-	"BotaoPerigoArmado", "BotaoRedondo", "BotaoNoturno", "Chave",
+	"BotaoPerigoArmado", "BotaoRedondo", "BotaoNoturno", "Chave", "ChaveTrilho",
 	"BotaoPartida", "ChavePartida", "OpcaoPartida", "BotaoNoturnoPartida", "ChaveNoturnaPartida",
 	"BotaoPausa", "BotaoPausaNoturno",
 	"BotaoOuvir", "BotaoOuvirNoturno"]
@@ -127,6 +127,31 @@ func test_toggled_is_the_inverse_of_off():
 		assert_gte(ColorDistance.contrast_ratio(
 			_flat("normal", par[0]).bg_color, _flat("normal", par[1]).bg_color), 6.5,
 			"%s e %s precisam se distinguir pelo corpo" % par)
+
+## A chave com trilho é um cartão que não inverte: quem diz o estado são a palavra e o
+## trilho, cheio de tinta quando ligada e de papel quando desligada.
+func test_the_switch_with_a_track_keeps_the_card_and_swaps_the_track():
+	var off := _flat("normal", "ChaveTrilho")
+	assert_eq(t.get_type_variation_base("ChaveTrilho"), &"Button")
+	assert_eq(off.bg_color, PAPER)
+	assert_eq(off.border_color, INK)
+	assert_eq(off.corner_radius_top_left, 16)
+	for estado in ["pressed", "hover_pressed"]:
+		var on := _flat(estado, "ChaveTrilho")
+		assert_eq(on.bg_color, PAPER, "%s: o cartão não inverte" % estado)
+		assert_gt(on.shadow_size, 0, "%s: ligada não fica afundada" % estado)
+		assert_eq(on.content_margin_top, off.content_margin_top, estado)
+	for item in ["font_color", "font_pressed_color", "font_hover_pressed_color"]:
+		assert_eq(_cor(item, "ChaveTrilho"), INK, item)
+	for par in [["TrilhoChave", PAPER, 3, 28], ["TrilhoChaveLigado", INK, 3, 28],
+			["PinoChave", INK, 0, 24], ["PinoChaveLigado", PAPER, 0, 24]]:
+		var box := _flat("panel", par[0])
+		assert_eq(t.get_type_variation_base(par[0]), &"Panel", par[0])
+		assert_eq(box.bg_color, par[1], par[0])
+		assert_eq(box.border_width_left, par[2], par[0])
+		assert_eq(box.corner_radius_top_left, par[3], par[0])
+		if par[2] > 0:
+			assert_eq(box.border_color, INK, par[0])
 
 func test_disabled_looks_different_from_resting():
 	for tipo in ["Button", "OptionButton"]:
