@@ -17,6 +17,10 @@ const ProceduralFurniture25DScript := preload("res://scripts/ProceduralFurniture
 const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
 const SinglePathScript := preload("res://scripts/SinglePath.gd")
 const CorridorSceneryScript := preload("res://scripts/CorridorScenery.gd")
+const CorridorLightScript := preload("res://scripts/CorridorLight.gd")
+const CameraFramingScript := preload("res://scripts/CameraFraming.gd")
+const SceneryLookScript := preload("res://scripts/SceneryLook.gd")
+const BackWallScript := preload("res://scripts/BackWall.gd")
 const BaseMobScript := preload("res://scripts/mobs/BaseMob.gd")
 const CatMobScript := preload("res://scripts/mobs/CatMob.gd")
 const DogMobScript := preload("res://scripts/mobs/DogMob.gd")
@@ -126,7 +130,10 @@ const COLLISION_SFX_DELAY := 0.5
 ## útil da sala isométrica (entre a barra superior Y=252 e os controles da base Y=889).
 ## Em zoom 1.6x, 42px no mundo correspondem a ~67px na tela (640 - 67 = 573px,
 ## o centro exato da janela desobstruída).
-const CAMERA_VIEWPORT_OFFSET_Y := 42.0
+## Faixas da tela tomadas pela interface (px no tamanho de projeto): o HUD com a pista
+## em cima, os controles embaixo. A sala é enquadrada no que sobra.
+const WINDOW_TOP := 230.0
+const WINDOW_BOTTOM := 370.0
 
 var _wall_tiles: Dictionary = {}
 var _hazard_tiles: Dictionary = {}  # bueiros: não se pisa, salta-se por cima
@@ -157,7 +164,7 @@ func _ready() -> void:
 	_character.blocked_tiles = _wall_tiles
 	_character.hazard_tiles = _hazard_tiles
 	_character.position = _character.grid_to_world(first_map.start_grid)
-	_camera.position = _character.position + Vector2(0.0, CAMERA_VIEWPORT_OFFSET_Y)
+	_camera.position = _camera_target()
 	_character.blocked.connect(_on_character_blocked)
 	_character.moved.connect(_on_character_moved)
 	_character.trip_state_changed.connect(_on_character_trip_state_changed)
@@ -344,7 +351,7 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 	_character.blocked_tiles = _wall_tiles
 	_character.hazard_tiles = _hazard_tiles
 	_character.position = _character.grid_to_world(map.start_grid)
-	_camera.position = _character.position + Vector2(0.0, CAMERA_VIEWPORT_OFFSET_Y)
+	_camera.position = _camera_target()
 	if start_conductor:
 		_conductor.start()
 	_hud.set_progress(0, preset.notes.size())
@@ -854,6 +861,9 @@ func _spawn_single_path_obstacles(map, theme) -> void:
 	var chosen := CorridorSceneryScript.choose(empty, watched, holes, heights)
 	for tile in empty:
 		_spawn_obstacle(tile, chosen[tile], theme)
+	var lit: Array = SinglePathScript.path_cells(map.start_grid, preset.notes, jumps)
+	lit.append_array(holes.keys())
+	_light_the_path(lit, preset.get("chapter"))
 
 func _spawn_obstacle(tile: Vector2i, prop_id: String, theme) -> void:
 	var center: Vector2 = _character.grid_to_world(tile)
@@ -896,6 +906,8 @@ func _clear_corridor() -> void:
 	for node in _floor_node.get_children():
 		if node.has_meta("hole_cell"):
 			node.queue_free()
+		elif node.has_meta("floor_cell"):
+			node.modulate = Color.WHITE
 
 ## Sem a arte do bueiro, uma boca escura com a borda de ferro.
 func _spawn_hole(tile: Vector2i) -> void:
@@ -1004,9 +1016,38 @@ func _spawn_contact_shadow(parent: Node2D, world_pos: Vector2, rx: float, ry: fl
 	parent.add_child(sh)
 	return sh
 
+## O retângulo do mundo que a sala desenha: piso, laje e a parede do fundo.
+func _room_rect() -> Rect2:
+	var map = MapPresets.by_id(_current_map_id)
+	var last := Vector2i(map.size.x - 2, map.size.y - 2)
+	var half := Vector2(TILE_WIDTH, TILE_HEIGHT) * 0.5
+	var top: float = _character.grid_to_world(Vector2i.ZERO).y - half.y - BackWallScript.HEIGHT
+	var bottom: float = _character.grid_to_world(last).y + half.y
+	var left: float = _character.grid_to_world(Vector2i(0, last.y)).x - half.x
+	var right: float = _character.grid_to_world(Vector2i(last.x, 0)).x + half.x
+	return Rect2(left, top, right - left, bottom - top)
+
+func _camera_target() -> Vector2:
+	var zoom := _camera.zoom
+	var screen := get_viewport_rect().size
+	var window := Vector2(screen.x, screen.y - WINDOW_TOP - WINDOW_BOTTOM)
+	var focus := CameraFramingScript.target(_character.position, _room_rect(), window / zoom)
+	# A janela livre fica acima do meio da tela: a câmera olha um pouco abaixo do foco.
+	return focus + Vector2(0.0, (WINDOW_BOTTOM - WINDOW_TOP) * 0.5 / zoom.y)
+
+## Acende o caminho e escurece o resto do piso.
+func _light_the_path(path: Array, chapter) -> void:
+	var lit := {}
+	for cell: Vector2i in path:
+		lit[cell] = true
+	var factor := CorridorLightScript.factor_for(chapter if chapter != null else 0)
+	var dim := Color(factor, factor, factor)
+	for node in _floor_node.get_children():
+		if node.has_meta("floor_cell"):
+			node.modulate = Color.WHITE if lit.has(node.get_meta("floor_cell")) else dim
+
 func _spawn_floor_tile(tile: Vector2i, theme, map_size: Vector2i = Vector2i.ZERO) -> void:
 	var center: Vector2 = _character.grid_to_world(tile)
-	var checker := (tile.x + tile.y) % 2 == 0
 	if _current_map_id == "quarto" or _current_map_id == "quarto_lullaby":
 		_ensure_pipeline_data()
 		var cell := PipelineAssets.floor_variant_for(tile.x, tile.y, _floor_wood_pools)
@@ -1017,22 +1058,28 @@ func _spawn_floor_tile(tile: Vector2i, theme, map_size: Vector2i = Vector2i.ZERO
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.position = center
 		sprite.z_index = -100
+		sprite.set_meta("floor_cell", tile)
 		_floor_node.add_child(sprite)
 	else:
+		var base: Color = SceneryLookScript.floor_color(_current_map_id, theme.floor_a)
+		# Um material só, com uma variação leve e fixa por casa (sem xadrez).
+		var grain := float(((tile.x * 73856093) ^ (tile.y * 19349663)) & 3)
 		var poly := Polygon2D.new()
 		poly.polygon = _diamond_polygon(TILE_WIDTH, TILE_HEIGHT)
-		poly.color = theme.floor_a if checker else theme.floor_b
+		poly.color = base.darkened(grain * 0.012)
 		poly.position = center
 		poly.z_index = -100
+		poly.set_meta("floor_cell", tile)
 		_floor_node.add_child(poly)
 		# Costura sutil de ladrilho para dar leitura de grade isométrica 2:1
 		var seam := Line2D.new()
 		var dpts := _diamond_polygon(TILE_WIDTH, TILE_HEIGHT)
 		seam.points = PackedVector2Array([dpts[0], dpts[1], dpts[2]])
 		seam.width = 1.0
-		seam.default_color = theme.floor_b.darkened(0.14)
+		seam.default_color = base.darkened(0.14)
 		seam.position = center
 		seam.z_index = -99
+		seam.set_meta("floor_cell", tile)
 		_floor_node.add_child(seam)
 
 	# Espessura 3D de laje (diorama) nas bordas frontais externas da sala
@@ -1169,7 +1216,24 @@ func _spawn_sala_furniture() -> void:
 	# Tapete com ponta dobrada (obstáculo de tropeço) em (5, 7)
 	_spawn_rug(Vector2i(5, 7))
 
+func _spawn_back_wall(tile: Vector2i, theme) -> void:
+	var colors: Array = SceneryLookScript.wall_colors(_current_map_id, theme)
+	var opening: String = SceneryLookScript.opening(_current_map_id, tile)
+	var node := Node2D.new()
+	node.position = _character.grid_to_world(tile)
+	node.z_index = int(node.position.y)
+	node.set_meta("wall_cell", tile)
+	node.set_meta("wall_height", BackWallScript.HEIGHT)
+	BackWallScript.draw(node, "y" if tile.y == 0 else "x", colors, opening)
+	_walls_node.add_child(node)
+
 func _spawn_wall_visual(tile: Vector2i, theme) -> void:
+	# As paredes do fundo se encontram no vértice do canto: a casa (0, 0) fica de fora.
+	if tile == Vector2i.ZERO:
+		return
+	if tile.x == 0 or tile.y == 0:
+		_spawn_back_wall(tile, theme)
+		return
 	if _current_map_id == "quarto_lullaby":
 		if tile in [Vector2i(2, 7), Vector2i(3, 7), Vector2i(2, 6)]:
 			return
@@ -1217,6 +1281,8 @@ func _spawn_wall_visual(tile: Vector2i, theme) -> void:
 	var node := Node2D.new()
 	node.position = center
 	node.z_index = int(center.y)
+	node.set_meta("wall_cell", tile)
+	node.set_meta("wall_height", WALL_HEIGHT)
 	var hw := TILE_WIDTH * 0.5
 	var hh := TILE_HEIGHT * 0.5
 	var skirt_h := 5.0
@@ -1556,7 +1622,7 @@ func _diamond_polygon(w: int, h: int) -> PackedVector2Array:
 func _process(delta: float) -> void:
 	_update_clock_label()
 	var alpha := 1.0 - pow(0.9, delta * 60.0)
-	var target_cam_pos := _character.position + Vector2(0.0, CAMERA_VIEWPORT_OFFSET_Y)
+	var target_cam_pos := _camera_target()
 	_camera.position = _camera.position.lerp(target_cam_pos, alpha)
 	if _vision_overlay != null and is_instance_valid(_vision_overlay):
 		var screen_pos: Vector2 = _character.get_global_transform_with_canvas().origin

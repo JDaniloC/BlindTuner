@@ -94,9 +94,9 @@ void fragment() {
 
 		// Cone frontal: fora do recorte à frente não se vê nada, salvo o próprio corpo.
 		if (cone_enabled) {
-			// O pivô de Arthur são os pés; o corpo está um pouco acima.
-			vec2 body = dist_uv + vec2(0.0, 0.03);
-			float near = 1.0 - smoothstep(0.055, 0.075, length(body));
+			// O pivô de Arthur são os pés; o corpo está um pouco acima. Medidas para a câmera em 2x.
+			vec2 body = dist_uv + vec2(0.0, 0.0375);
+			float near = 1.0 - smoothstep(0.069, 0.094, length(body));
 			float angle = acos(clamp(dot(normalize(dist_uv + vec2(0.00001)), facing), -1.0, 1.0));
 			float half_angle = cone_half_angle + cone_motion_boost * motion_clarity;
 			float in_cone = 1.0 - smoothstep(half_angle, half_angle + cone_softness, angle);
