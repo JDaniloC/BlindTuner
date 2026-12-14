@@ -127,6 +127,64 @@ func test_level_select_screen_instantiation():
 	assert_not_null(select_screen._cards_container)
 	assert_gt(select_screen._cards_container.get_child_count(), 0)
 
+## Todos os textos de uma subárvore, fora os de nós já descartados.
+func _texts(node: Node) -> Array:
+	var found: Array = []
+	if node.is_queued_for_deletion():
+		return found
+	if node is Label or node is Button:
+		found.append(node.text)
+	for child in node.get_children():
+		found.append_array(_texts(child))
+	return found
+
+## O Diário no tamanho do celular, aberto em cada item do seletor.
+func _diary_on_a_phone() -> Node:
+	var phone := SubViewport.new()
+	phone.size = Vector2i(720, 1280)
+	add_child_autofree(phone)
+	var diary = LevelSelectScene.instantiate()
+	phone.add_child(diary)
+	return diary
+
+func _open_chapter(diary, index: int) -> void:
+	diary._chapter_opt.select(index)
+	diary._on_chapter_selected(index)
+	await wait_frames(3)
+
+func test_no_chapter_of_the_diary_scrolls_sideways():
+	var diary = _diary_on_a_phone()
+	for i in diary._chapter_opt.item_count:
+		await _open_chapter(diary, i)
+		var chapter: String = diary._chapter_opt.get_item_text(i)
+		assert_lte(diary._cards_container.get_combined_minimum_size().x, diary._scroll.size.x,
+			"%s: os cartões cabem na lista" % chapter)
+		assert_false(diary._scroll.get_h_scroll_bar().visible, "%s: sem barra lateral" % chapter)
+		assert_lte(diary._scroll.get_global_rect().end.x, 720.0, "%s: a lista cabe na tela" % chapter)
+	assert_eq(diary._scroll.horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED,
+		"o dedo não arrasta a lista para os lados")
+
+func test_the_notebooks_show_display_names_and_never_map_ids():
+	var diary = _diary_on_a_phone()
+	for i in diary._chapter_opt.item_count:
+		var chapter := int(diary._chapter_opt.get_item_metadata(i))
+		if chapter < 100:
+			continue
+		await _open_chapter(diary, i)
+		var texts := _texts(diary._cards_container)
+		for text: String in texts:
+			assert_false(text.contains("Arcade"), "nome interno no cartão: %s" % text)
+		for lvl in LevelCatalog.by_chapter(chapter):
+			var place: String = diary._format_scenario_name(lvl.map_id)
+			var details: Array = texts.filter(
+				func(t: String): return t.contains(lvl.song_title) and t.contains("notas"))
+			assert_eq(details.size(), 1, "%s: uma linha de detalhes" % lvl.id)
+			if details.size() != 1:
+				continue
+			assert_false(details[0].contains(lvl.title), "%s: o título não se repete" % lvl.id)
+			if place != lvl.title:
+				assert_string_contains(details[0], "• %s •" % place)
+
 func test_pause_modal_instantiation():
 	var pause = PauseModalScene.instantiate()
 	add_child_autofree(pause)

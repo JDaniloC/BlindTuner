@@ -80,6 +80,7 @@ func _ready() -> void:
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.follow_focus = true # F6: Rolagem acompanha o foco automaticamente
 	_scroll.scroll_deadzone = SCROLL_DEADZONE
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.scroll_started.connect(func(): _list_moving = true)
 	_scroll.scroll_ended.connect(func():
 		_list_moving = false
@@ -218,7 +219,9 @@ func _format_scenario_name(map_id: String) -> String:
 		"estacao_plataforma": return "Plataforma da Estação"
 		"estudio_conservatorio": return "Estúdio do Conservatório"
 		"teatro_palco": return "Palco do Grande Teatro"
-		_: return map_id.replace("_", " ").capitalize()
+		_:
+			var map = MapPresets.by_id(map_id)
+			return map.label if map != null else ""
 
 func _format_beacon_name(beacon_id: String) -> String:
 	match beacon_id:
@@ -312,6 +315,7 @@ func _create_level_card(lvl) -> Button:
 	var title_lbl := Label.new()
 	title_lbl.text = "%s %s" % [num_str, lvl.title]
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_lbl.add_theme_font_size_override("font_size", 20)
 	title_lbl.add_theme_color_override("font_color", Color(0.14, 0.11, 0.08))
 	top_row.add_child(title_lbl)
@@ -330,8 +334,12 @@ func _create_level_card(lvl) -> Button:
 	var inst_name: String = "Piano" if lvl.instrument == "piano" else "Cello"
 	# Os mapas da campanha ainda são provisórios: o nome deles contradiria a cena.
 	var in_story: bool = lvl.chapter < 100
-	var scenario_info: String = "" if in_story else "%s • " % _format_scenario_name(lvl.map_id)
-	var scenario_speech: String = "" if in_story else "Cenário %s, " % _format_scenario_name(lvl.map_id)
+	# Vários cômodos do caderno se chamam como a própria fase: não repete o título.
+	var place := "" if in_story else _format_scenario_name(lvl.map_id)
+	if place == lvl.title:
+		place = ""
+	var scenario_info: String = "" if place.is_empty() else "%s • " % place
+	var scenario_speech: String = "" if place.is_empty() else "Cenário %s, " % place
 	var beacon_desc: String = _format_beacon_name(lvl.beacon_sound_id)
 	var song_info: String = ("🎵 %s • " % lvl.song_title) if not lvl.song_title.is_empty() else ""
 	details_lbl.text = "%s%s • %s%s • %d notas" % [song_info, beacon_desc, scenario_info, inst_name, lvl.total_steps()]
@@ -353,6 +361,7 @@ func _create_level_card(lvl) -> Button:
 	# Linha 4: Botão de Ação Acessível
 	var play_level_btn := Button.new()
 	play_level_btn.custom_minimum_size = Vector2(0, 48)
+	play_level_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card_vbox.add_child(play_level_btn)
 
 	var stars_desc := _stars_taxonomy_text(stars)
@@ -403,6 +412,7 @@ func _create_teaser_card(t: Dictionary) -> Button:
 	var title_lbl := Label.new()
 	title_lbl.text = "%s %s" % [t.get("num", ""), t.get("title", "")]
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top_row.add_child(title_lbl)
 
 	var badge_lbl := Label.new()
@@ -423,6 +433,7 @@ func _create_teaser_card(t: Dictionary) -> Button:
 	# Linha 4: Botão de Foco Acessível
 	var teaser_btn := Button.new()
 	teaser_btn.custom_minimum_size = Vector2(0, 48)
+	teaser_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card_vbox.add_child(teaser_btn)
 
 	var num_str: String = str(t.get("num", ""))

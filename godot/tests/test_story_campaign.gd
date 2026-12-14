@@ -244,8 +244,10 @@ func test_diary_does_not_name_the_provisional_maps_of_the_story():
 	screen._first_focusable.focus_entered.emit()
 	assert_false(AccessibleAnnouncer._last_announced_text.contains("Cenário"), "nem o leitor de tela")
 	screen._populate_levels_for_chapter(101)
-	var suzuki = LevelCatalog.by_chapter(101)[0]
-	assert_string_contains(_diary_text(screen), "• %s •" % screen._format_scenario_name(suzuki.map_id))
+	# A 1.3 tem nome de cômodo próprio; na 1.1 o rótulo do mapa é o título e não se repete.
+	var suzuki = LevelCatalog.by_id("arcade_suzuki_1_3")
+	assert_eq(screen._format_scenario_name(suzuki.map_id), "Sala da Veneziana")
+	assert_string_contains(_diary_text(screen), "• Sala da Veneziana •")
 
 func test_chapters_carry_the_names_of_the_acts():
 	var names := ["A Casa Pesada", "O Bairro", "A Estação de Trem"]
