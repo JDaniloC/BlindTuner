@@ -266,60 +266,51 @@ func test_pause_modal_initial_focus_and_focus_trap():
 	var modal: Control = PauseModalScene.instantiate()
 	_screen.add_child(modal)
 	await wait_frames(2)
-	
-	assert_true(modal._resume_btn.has_focus(), "Botão Continuar deve receber o foco inicial")
-	
+
+	assert_true(modal._resume_btn.has_focus(), "Voltar a tocar recebe o foco inicial")
+
 	# Focus trap circular: primeiro aponta pro último, último pro primeiro
 	assert_eq(modal._resume_btn.focus_neighbor_top, modal._menu_btn.get_path(),
-		"O topo do botão Continuar deve fechar o ciclo no botão Sair para o Diário")
+		"O topo de Voltar a tocar deve fechar o ciclo no botão Sair para o diário")
 	assert_eq(modal._menu_btn.focus_neighbor_bottom, modal._resume_btn.get_path(),
-		"A base do botão Sair deve fechar o ciclo no botão Continuar")
+		"A base do botão Sair deve fechar o ciclo no botão Voltar a tocar")
 	assert_eq(modal._resume_btn.focus_neighbor_bottom, modal._restart_btn.get_path(),
 		"Navegação vertical deve ser encadeada")
 	assert_eq(modal._cues_toggle.focus_neighbor_bottom, modal._talkback_toggle.get_path(),
 		"Abaixo de pistas deve vir o toggle de narrador/talkback")
-	assert_eq(modal._talkback_toggle.focus_neighbor_bottom, modal._colors_btn.get_path(),
-		"Abaixo de talkback deve vir cores das notas")
+	assert_eq(modal._talkback_toggle.focus_neighbor_bottom, modal._settings_btn.get_path(),
+		"Abaixo de talkback vêm os Ajustes")
+
+## O estado da chave vem escrito, sempre no singular e sem marca de certo ou errado.
+func _assert_says_its_state(toggle: Button) -> void:
+	assert_eq(toggle.estado_lbl.text, "Ligada" if toggle.button_pressed else "Desligada")
+	for label: Label in toggle.find_children("*", "Label", true, false):
+		assert_false(label.text.contains("✓") or label.text.contains("✕"), label.text)
 
 func test_pause_modal_cues_toggle_exposes_state():
 	var modal: Control = PauseModalScene.instantiate()
 	_screen.add_child(modal)
 	await wait_frames(2)
-	
-	var initial_state: bool = modal._cues_toggle.button_pressed
-	var initial_text: String = modal._cues_toggle.text
-	if initial_state:
-		assert_true(initial_text.contains("Ligadas") and initial_text.contains("✓"),
-			"Toggle ligado deve conter 'Ligadas' e glifo de alto contraste [✓]")
-	else:
-		assert_true(initial_text.contains("Desligadas") and initial_text.contains("✕"),
-			"Toggle desligado deve conter 'Desligadas' e glifo [✕]")
-	
-	# Simula alternância
-	modal._cues_toggle.button_pressed = not initial_state
-	var toggled_text: String = modal._cues_toggle.text
-	if not initial_state:
-		assert_true(toggled_text.contains("Ligadas") and toggled_text.contains("✓"))
-	else:
-		assert_true(toggled_text.contains("Desligadas") and toggled_text.contains("✕"))
+
+	_assert_says_its_state(modal._cues_toggle)
+	var before: String = modal._cues_toggle.estado_lbl.text
+	modal._cues_toggle.button_pressed = not modal._cues_toggle.button_pressed
+	assert_ne(modal._cues_toggle.estado_lbl.text, before, "a palavra acompanha")
+	_assert_says_its_state(modal._cues_toggle)
 
 func test_pause_modal_talkback_toggle_optional():
 	var modal: Control = PauseModalScene.instantiate()
 	_screen.add_child(modal)
 	await wait_frames(2)
-	
+
 	assert_not_null(modal._talkback_toggle, "Botão de alternar voz do narrador/talkback deve existir no menu de pausa")
 	var initial: bool = modal._talkback_toggle.button_pressed
-	
+
 	# Alterna para o estado inverso
 	modal._talkback_toggle.button_pressed = not initial
 	assert_eq(AccessibleAnnouncer.is_tts_enabled(), not initial, "AccessibleAnnouncer deve refletir a alternância do talkback")
-	var txt: String = modal._talkback_toggle.text
-	if not initial:
-		assert_true(txt.contains("Ligada") and txt.contains("✓"), "Deve indicar ligado com [✓]")
-	else:
-		assert_true(txt.contains("Desligada") and txt.contains("✕"), "Deve indicar desligado com [✕]")
-	
+	_assert_says_its_state(modal._talkback_toggle)
+
 	# Restaura
 	modal._talkback_toggle.button_pressed = initial
 
@@ -327,16 +318,73 @@ func test_pause_modal_submodal_restores_focus():
 	var modal: Control = PauseModalScene.instantiate()
 	_screen.add_child(modal)
 	await wait_frames(2)
-	
-	modal._on_colors_pressed()
+
+	modal._on_settings_pressed()
 	await wait_frames(2)
-	assert_not_null(modal._sub_modal, "Submodal de cores deve ser instanciado")
-	
+	assert_not_null(modal._sub_modal, "Os Ajustes devem ser instanciados")
+
 	# Fecha submodal
 	modal._close_sub_modal()
 	await wait_frames(2)
-	assert_null(modal._sub_modal, "Submodal deve ser liberado")
-	assert_true(modal._colors_btn.has_focus(), "Foco deve retornar imediatamente para o botão Cores das Notas")
+	assert_null(modal._sub_modal, "Os Ajustes devem ser liberados")
+	assert_true(modal._settings_btn.has_focus(), "Foco deve voltar para o botão Ajustes e cores")
+
+## O subtítulo diz onde a pausa pegou: a cena e, depois da primeira nota pedida, a nota.
+func test_the_pause_says_where_the_match_stopped():
+	var level_before = LevelManager.current_level
+	var sandbox_before := LevelManager.is_sandbox
+	LevelManager.is_sandbox = false
+	LevelManager.select_level("ch1_tempo_partitura")
+	var lvl = LevelManager.get_current_level()
+	var scene := "1.1 %s" % lvl.title
+	var p = PlaygroundScene.instantiate()
+	_screen.add_child(p)
+	await wait_frames(2)
+
+	var ask := func() -> String:
+		p._on_pause_requested()
+		var said: String = p._pause_modal._subtitulo_lbl.text
+		assert_true(p._pause_modal._subtitulo_lbl.visible)
+		p._on_resume_from_pause()
+		return said
+	assert_eq(ask.call(), scene, "no bilhete ainda não há nota")
+
+	p._story_intro_modal._on_start_pressed()
+	if p._story_intro_modal != null and p._story_intro_modal.dialogue != null:
+		assert_eq(ask.call(), scene, "nas falas não há nota")
+		p._story_intro_modal.dialogue.skip()
+	var c = p._conductor
+	assert_eq(c.phase, c.Phase.PREVIEW)
+	c._advance()
+	assert_eq(ask.call(), scene, "ouvindo, antes da primeira nota")
+	while c.phase == c.Phase.PREVIEW:
+		c._advance()
+	var total: int = c._preset.notes.size()
+	assert_eq(ask.call(), "%s · nota 1 de %d" % [scene, total])
+	p._on_note_triggered(c._preset.notes[0])
+	assert_eq(ask.call(), "%s · nota 2 de %d" % [scene, total])
+
+	for note in c._preset.notes.slice(1):
+		p._on_note_triggered(note)
+	while c.phase == c.Phase.REPLAY:
+		c._advance()
+	if p._dialogue_modal != null:
+		assert_eq(ask.call(), scene, "nas falas de depois não há nota")
+
+	LevelManager.current_level = level_before
+	LevelManager.is_sandbox = sandbox_before
+	CueSettings.set_level(0)
+
+func test_the_pause_of_free_practice_says_so():
+	var sandbox_before := LevelManager.is_sandbox
+	LevelManager.is_sandbox = true
+	var p = PlaygroundScene.instantiate()
+	_screen.add_child(p)
+	await wait_frames(2)
+	p._on_pause_requested()
+	assert_eq(p._pause_modal._subtitulo_lbl.text, "Prática livre")
+	p._on_resume_from_pause()
+	LevelManager.is_sandbox = sandbox_before
 
 func test_level_select_chapter_switch_shows_teasers():
 	var orig_path: String = SaveManager.save_file_path

@@ -596,10 +596,26 @@ func test_dialogue_modal_contrast():
 	assert_eq(falhas.size(), 0, _relato(falhas))
 
 func test_pause_modal_contrast():
+	var effects := CueSettings.vision_effects_enabled
+	CueSettings.vision_effects_enabled = false
 	var s := _mount(PauseModalScene)
+	await wait_frames(2)
+	# Com o subtítulo e a faixa da pausa automática, que numa pausa comum não aparecem.
+	s._subtitulo_lbl.text = "1.3 O Cancelamento · nota 5 de 14"
+	s._subtitulo_lbl.visible = true
+	s._aviso.visible = true
+	await wait_frames(3)
+	# Uma chave ligada e outra desligada: os dois trilhos e os dois pinos.
+	s._cues_toggle.set_pressed_no_signal(true)
+	s._talkback_toggle.set_pressed_no_signal(false)
 	await wait_frames(2)
 	var falhas := _sweep(s)
 	assert_eq(falhas.size(), 0, _relato(falhas))
+	s._on_menu_pressed()
+	await wait_frames(3)
+	falhas = _sweep(s)
+	assert_eq(falhas.size(), 0, "pergunta\n%s" % _relato(falhas))
+	CueSettings.vision_effects_enabled = effects
 
 ## A Capa e a pergunta antes de sair, com progresso gravado num save de teste. Os ícones
 ## dos botões e a linha de apoio mudam de cor com o estado, e são medidos nos seis.

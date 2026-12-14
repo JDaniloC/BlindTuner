@@ -157,8 +157,11 @@ func test_escape_and_b_on_the_card_go_back_and_p_still_pauses():
 	_press("pause")
 	assert_not_null(p._pause_modal, "P e Start pausam")
 	_pad_b()
+	assert_null(p._pause_modal, "na pausa o B volta um passo, para a cena")
 	assert_signal_emit_count(SceneManager, "transition_started", count,
-		"com a pausa por cima, o B não tira do jogo")
+		"e não tira do jogo")
+	await wait_frames(1)  # a pausa fechada sai da árvore
+	_press("pause")
 	_gesture()
 	assert_null(p._pause_modal, "e o Voltar fecha a pausa antes de sair")
 	assert_signal_emit_count(SceneManager, "transition_started", count)
@@ -220,33 +223,43 @@ func test_in_the_pause_it_closes_one_panel_at_a_time():
 	assert_null(pause._confirm_dialog, "fecha a confirmação")
 	assert_eq(p._pause_modal, pause)
 
-	pause._colors_btn.pressed.emit()
-	var colors = pause._sub_modal
+	pause._settings_btn.pressed.emit()
+	var settings = pause._sub_modal
+	settings._colors_btn.pressed.emit()
+	var colors = settings._sub_modal
 	colors._on_edit_pressed(0)
 	_gesture()
 	assert_false(colors._modal.visible, "fecha a edição da cor")
-	assert_eq(pause._sub_modal, colors)
+	assert_eq(settings._sub_modal, colors)
 	colors._on_reset_pressed()
 	_gesture()
 	assert_false(colors._confirm_panel.visible, "fecha a confirmação das cores")
-	assert_eq(pause._sub_modal, colors)
+	assert_eq(settings._sub_modal, colors)
 	_gesture()
-	assert_null(pause._sub_modal, "fecha as cores")
+	assert_null(settings._sub_modal, "fecha as cores")
+	assert_eq(pause._sub_modal, settings)
+	_gesture()
+	assert_null(pause._sub_modal, "fecha os Ajustes")
 	assert_eq(p._pause_modal, pause)
 	_gesture()
 	assert_null(p._pause_modal, "volta ao jogo")
 
 ## Na Prática Livre as cores também saem da Pausa (o HUD não tem mais o botão "Cores"):
-## o primeiro gesto fecha as cores e o jogo continua pausado.
+## um gesto fecha as cores, outro os Ajustes, e o jogo continua pausado.
 func test_the_colors_of_free_practice_close_before_the_pause():
 	LevelManager.is_sandbox = true
 	var p = _screen(PlaygroundScene)
 	p._hud._pause_btn.pressed.emit()
 	var pause = p._pause_modal
-	pause._colors_btn.pressed.emit()
-	var colors = pause._sub_modal
+	pause._settings_btn.pressed.emit()
+	var settings = pause._sub_modal
+	settings._colors_btn.pressed.emit()
+	var colors = settings._sub_modal
 	_gesture()
 	assert_true(colors.is_queued_for_deletion())
+	assert_eq(pause._sub_modal, settings)
+	_gesture()
+	assert_true(settings.is_queued_for_deletion())
 	assert_eq(p._pause_modal, pause)
 	_gesture()
 	assert_null(p._pause_modal)

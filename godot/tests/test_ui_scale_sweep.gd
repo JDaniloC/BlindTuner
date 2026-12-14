@@ -172,8 +172,18 @@ func test_every_spoken_line() -> void:
 		_measure(talk, "Fala %d" % i)
 	_assert_measured(lines.size() * 6)
 
+## A folha da Pausa cabe inteira em 1280, até com o subtítulo comprido e a faixa da pausa
+## automática.
 func test_pause_and_its_questions() -> void:
-	var pause := await _open("res://scenes/PauseModal.tscn")
+	var pause: Control = load("res://scenes/PauseModal.tscn").instantiate()
+	pause.subtitulo = "3.3 Saguão de Embarque · nota 12 de 12"
+	pause.automatica = true
+	_phone.add_child(pause)
+	await wait_frames(4)
+	var folha = pause._folha
+	assert_lte(folha.rolagem.get_v_scroll_bar().max_value, folha.rolagem.size.y + 0.5,
+		"a Pausa precisa caber sem rolar")
+	assert_gte(folha.painel.get_global_rect().position.y, 48.0)
 	for on in [true, false]:
 		pause._cues_toggle.button_pressed = on
 		await wait_frames(2)
@@ -184,7 +194,7 @@ func test_pause_and_its_questions() -> void:
 		_measure(pause, "Pausa, pergunta")
 		pause._close_confirm_dialog()
 		await wait_frames(2)
-	_assert_measured(18)
+	_assert_measured(22)
 
 func test_victory_of_every_campaign_scene() -> void:
 	var victory := await _open("res://scenes/VictoryModal.tscn")

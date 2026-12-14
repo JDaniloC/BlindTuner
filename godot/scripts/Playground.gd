@@ -775,7 +775,7 @@ func handle_go_back() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		if _is_something_running():
-			_on_pause_requested()
+			_on_pause_requested(true)
 
 func _is_something_running() -> bool:
 	if _conductor == null:
@@ -783,7 +783,19 @@ func _is_something_running() -> bool:
 	var phases := [_conductor.Phase.PREVIEW, _conductor.Phase.CALL, _conductor.Phase.REPLAY]
 	return _conductor.phase in phases or (_time_up_restart != null and _time_up_restart.is_valid())
 
-func _on_pause_requested() -> void:
+## Onde a pausa pegou. A nota só entra depois da primeira pedida, e não nas falas.
+func _pause_subtitle() -> String:
+	var lvl = LevelManager.get_current_level()
+	if LevelManager.is_sandbox or lvl == null:
+		return "Prática livre"
+	var before_the_scene := _story_intro_modal != null and is_instance_valid(_story_intro_modal)
+	if before_the_scene or _dialogue_modal != null or _note_panel.note_index <= 0:
+		return lvl.numbered_title()
+	return "%s · nota %d de %d" % [lvl.numbered_title(), _note_panel.note_index,
+		_conductor._preset.notes.size()]
+
+## `automatica`: o jogo saiu da tela, e a Pausa diz que foi por isso.
+func _on_pause_requested(automatica := false) -> void:
 	if _pause_modal != null and is_instance_valid(_pause_modal):
 		return
 	if _goal_beacon != null and is_instance_valid(_goal_beacon):
@@ -800,6 +812,8 @@ func _on_pause_requested() -> void:
 		dialogue.paused = true
 	_pause_modal = PAUSE_MODAL_SCENE.instantiate()
 	_pause_modal.progress_saved = _dialogue_modal != null
+	_pause_modal.subtitulo = _pause_subtitle()
+	_pause_modal.automatica = automatica
 	$UI.add_child(_pause_modal)
 	_pause_modal.resume_requested.connect(_on_resume_from_pause)
 	_pause_modal.restart_requested.connect(_on_restart_from_pause)

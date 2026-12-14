@@ -265,6 +265,22 @@ func test_the_story_note_pieces():
 	assert_eq(t.get_type_variation_base("Fio"), &"Panel")
 	assert_eq(_flat("panel", "Fio").bg_color, Color("#d8cfc0"))
 
+## A faixa da pausa automática: papel apertado, contorno fino e letra forte de 26.
+func test_the_banner_of_the_automatic_pause():
+	var box := _flat("panel", "FaixaAviso")
+	assert_eq(t.get_type_variation_base("FaixaAviso"), &"PanelContainer")
+	assert_eq(box.bg_color, PAPER_PRESSED)
+	assert_eq([box.border_width_left, box.corner_radius_top_left], [2, 12])
+	assert_eq(box.border_color, INK)
+	assert_eq([box.content_margin_left, box.content_margin_top], [16.0, 10.0])
+	assert_eq(t.get_type_variation_base("AvisoForte"), &"Label")
+	assert_eq(t.get_font_size("font_size", "AvisoForte"), 26)
+	assert_eq(_cor("font_color", "AvisoForte"), INK)
+	var font := t.get_font("font", "AvisoForte") as FontVariation
+	assert_not_null(font)
+	if font != null:
+		assert_gt(font.variation_embolden, 0.0)
+
 func test_popup_list_is_readable_on_paper():
 	var hover := _flat("hover", "PopupMenu")
 	assert_gte(ColorDistance.contrast_ratio(t.get_color("font_hover_color", "PopupMenu"), hover.bg_color), 7.0)

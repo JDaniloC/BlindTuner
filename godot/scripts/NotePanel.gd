@@ -118,8 +118,12 @@ func display_note(note_key: String) -> void:
 		_chip_tween.tween_property(_chip_frame, "scale", Vector2(1.14, 1.14), 0.05).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_chip_tween.tween_property(_chip_frame, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_SINE)
 
+## O número da nota da vez, o mesmo que o contador mostra; 0 antes da primeira.
+var note_index := 0
+
 ## `index`: o número da nota da vez, de 1 a `total`; 0 antes da primeira.
 func set_progress(index: int, total: int) -> void:
+	note_index = index
 	_total = total
 	if index <= 0:
 		_counter.text = "%d nota%s" % [total, "" if total == 1 else "s"]

@@ -241,6 +241,8 @@ func _build_labels() -> void:
 	_label("Apoio", 32, INK_2)
 	_label("Legenda", 26, INK_2, _comum)
 	_label("LegendaForte", 26, INK_2)
+	# O porquê da pausa automática, dentro da faixa dele.
+	_label("AvisoForte", 26)
 	# A linha de capítulo do Bilhete: maiúsculas em negrito, um pouco espaçadas.
 	var spaced := _forte.duplicate() as FontVariation
 	spaced.spacing_glyph = 1
@@ -273,6 +275,7 @@ func _build_panels() -> void:
 	_panel("CaixaFarol", _box(PAPER_PRESSED, INK, 2, RADIUS, Vector2(18, 14), false),
 		"PanelContainer")
 	_panel("Fio", _box(STAFF, STAFF, 0, 0, Vector2.ZERO, false), "Panel")
+	_panel("FaixaAviso", _box(PAPER_PRESSED, INK, 2, 12, Vector2(16, 10), false), "PanelContainer")
 	_panel("Cartao", _box(PAPER, INK, OUTLINE, RADIUS, Vector2(16, 12), true), "PanelContainer")
 	_panel("CartaoApagado", _box(OFF_BG, OFF_BORDER, OUTLINE, RADIUS, Vector2(16, 12), false),
 		"PanelContainer")

@@ -348,13 +348,30 @@ func test_full_screen_backgrounds_are_flat_paper():
 				found += 1
 		assert_eq(found, 1, "%s: um fundo de tela" % path)
 
-## Ligado é o negativo do desligado em toda chave, não um papel mais escuro.
+## Ligado é o negativo do desligado em toda chave, não um papel mais escuro. Nos Ajustes o
+## botão inteiro inverte; na Pausa o cartão fica em papel e quem inverte é o trilho.
 func test_every_switch_inverts_when_on():
 	# As chaves gravam ao mudar: nunca no save nem nas cores de quem joga.
 	SaveManager.save_file_path = RESET_SAVE_PATH  # after_each devolve
 	SaveManager.load_data()
 	ColorSchemeSettings.config_path = "user://test_menus_cues.cfg"
-	for path in ["SettingsScreen", "PauseModal"]:
+	var pause = load("res://scenes/PauseModal.tscn").instantiate()
+	add_child_autofree(pause)
+	await wait_frames(2)
+	for toggle: Button in [pause._cues_toggle, pause._talkback_toggle]:
+		var shown := {}
+		for on in [toggle.button_pressed, not toggle.button_pressed, toggle.button_pressed]:
+			toggle.button_pressed = on
+			await wait_frames(1)
+			var track := toggle.trilho.get_theme_stylebox("panel") as StyleBoxFlat
+			if on:
+				assert_lt(track.bg_color.get_luminance(), 0.2, "%s: ligada, trilho em tinta" % toggle.name)
+			else:
+				assert_gt(track.bg_color.get_luminance(), 0.8, "%s: desligada, trilho em papel" % toggle.name)
+			assert_eq(toggle.estado_lbl.text, "Ligada" if on else "Desligada", "o estado vem escrito")
+			shown[on] = toggle.estado_lbl.text
+		assert_eq(shown.size(), 2)
+	for path in ["SettingsScreen"]:
 		var screen = load("res://scenes/%s.tscn" % path).instantiate()
 		add_child_autofree(screen)
 		var switches: Array = screen.find_children("*", "Button", true, false).filter(

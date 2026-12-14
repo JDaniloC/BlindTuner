@@ -62,6 +62,27 @@ func test_losing_focus_also_pauses_and_coming_back_does_not_resume():
 	assert_not_null(p._pause_modal, "só o jogador retoma")
 	assert_true(p._conductor._timer.paused)
 
+## Só a pausa que o jogador não pediu explica por que parou.
+func test_only_the_automatic_pause_carries_the_banner():
+	var p = _campaign()
+	_start_melody(p)
+
+	p._on_pause_requested()
+	assert_false(p._pause_modal._aviso.visible, "pedida pelo jogador, sem faixa")
+	p._on_resume_from_pause()
+	await wait_frames(1)
+
+	p._hud._pause_btn.pressed.emit()
+	assert_false(p._pause_modal._aviso.visible, "pelo botão, sem faixa")
+	p._on_resume_from_pause()
+	await wait_frames(1)
+
+	p.notification(NOTIFICATION_APPLICATION_PAUSED)
+	await wait_frames(1)
+	assert_true(p._pause_modal._aviso.visible, "o jogo saiu da tela")
+	assert_true(AccessibleAnnouncer._last_announced_text.begins_with("Pausado"),
+		AccessibleAnnouncer._last_announced_text)
+
 func test_nothing_to_pause_on_the_card():
 	var p = _campaign()
 

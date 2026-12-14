@@ -67,6 +67,12 @@ func is_valid() -> bool:
 func total_steps() -> int:
 	return notes.size()
 
+## Como a cena aparece nos menus: "1.3 O Cancelamento"; nos cadernos, "S1.3 ...".
+func numbered_title() -> String:
+	if chapter >= 100:
+		return "S%d.%d %s" % [chapter - 100, level_number, title]
+	return "%d.%d %s" % [chapter, level_number, title]
+
 func get_note_duration_beats(idx: int) -> float:
 	if idx >= 0 and idx < note_durations.size():
 		return note_durations[idx]

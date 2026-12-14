@@ -212,8 +212,8 @@ func test_color_screen_rows_fit_the_design_width():
 			"a linha da nota %d começa antes da borda esquerda" % i)
 
 func test_opening_from_playground_adds_exactly_one_screen():
-	# Na partida, "Cores" mora na Pausa: só um teste que instancia a cena de jogo de
-	# verdade prova que o caminho Pausa -> Cores existe.
+	# Na partida, as cores moram em Pausa -> Ajustes e cores: só um teste que instancia a
+	# cena de jogo de verdade prova que o caminho existe.
 	#
 	# O toque vai nos BOTÕES, não nos handlers: chamando o handler direto, o teste
 	# passaria com a ligação do sinal apagada -- o jogador apertaria e nada abriria.
@@ -225,14 +225,22 @@ func test_opening_from_playground_adds_exactly_one_screen():
 	await wait_frames(2)
 	p._hud._pause_btn.pressed.emit()
 	await wait_frames(2)
-	p._pause_modal._colors_btn.pressed.emit()
-	p._pause_modal._colors_btn.pressed.emit()  # segunda vez não pode abrir outra
+	p._pause_modal._settings_btn.pressed.emit()
+	p._pause_modal._settings_btn.pressed.emit()  # segunda vez não pode abrir outra
 	await wait_frames(2)
-	var abertas := 0
-	for child in p._pause_modal.get_children():
-		if child.get_script() != null and child.get_script().resource_path.ends_with("ColorSchemeScreen.gd"):
-			abertas += 1
-	assert_eq(abertas, 1, "deveria haver exatamente uma tela de cores aberta")
+	var ajustes: Array = p._pause_modal.get_children().filter(func(child: Node):
+		return child.get_script() != null \
+			and child.get_script().resource_path.ends_with("SettingsScreen.gd"))
+	assert_eq(ajustes.size(), 1, "deveria haver exatamente uma tela de Ajustes aberta")
+	if ajustes.is_empty():
+		return
+	ajustes[0]._colors_btn.pressed.emit()
+	ajustes[0]._colors_btn.pressed.emit()
+	await wait_frames(2)
+	var cores: Array = ajustes[0].get_children().filter(func(child: Node):
+		return child.get_script() != null \
+			and child.get_script().resource_path.ends_with("ColorSchemeScreen.gd"))
+	assert_eq(cores.size(), 1, "e exatamente uma tela de cores dentro dela")
 
 func test_action_buttons_stay_on_screen_with_all_twelve_rows():
 	# A lista de 12 linhas fica num ScrollContainer justamente pra não empurrar
