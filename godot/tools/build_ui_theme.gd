@@ -237,6 +237,9 @@ func _build_labels() -> void:
 	_label("Fala", 40)
 	_label("Apoio", 32, INK_2)
 	_label("Legenda", 26, INK_2, _comum)
+	# A linha de apoio dentro de um botão de menu, na tinta do corpo dele.
+	_label("ApoioBotao", 32, INK, _comum)
+	_label("ApoioSobreTinta", 32, PAPER, _comum)
 	_label("TextoPartida", 16, INK, _comum)
 	_label("TextoNoturnoPartida", 16, PAPER, _comum)
 	_label("NotaPartida", 24, INK, _comum)
@@ -257,10 +260,7 @@ func _build_panels() -> void:
 		_panel(type, _box(PAPER, INK, OUTLINE, RADIUS, pad, true))
 	# Fundo de tela cheia: papel até a borda.
 	_panel("Tela", _box(PAPER, PAPER, 0, 0, pad, false), "PanelContainer")
-	var folha := _box(PAPER, INK, OUTLINE, 32, pad, true)
-	folha.corner_radius_bottom_left = 0
-	folha.corner_radius_bottom_right = 0
-	_panel("Folha", folha, "PanelContainer")
+	_panel("Folha", _sheet_box(), "PanelContainer")
 	_panel("Cartao", _box(PAPER, INK, OUTLINE, RADIUS, Vector2(16, 12), true), "PanelContainer")
 	_panel("CartaoApagado", _box(OFF_BG, OFF_BORDER, OUTLINE, RADIUS, Vector2(16, 12), false),
 		"PanelContainer")
@@ -280,6 +280,19 @@ func _build_panels() -> void:
 
 	_theme.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())
 	_theme.set_stylebox("focus", "ScrollContainer", StyleBoxEmpty.new())
+
+## A folha que sobe nos menus: encostada embaixo, com contorno e sombra só em cima. A
+## folga de baixo são os 32 do desenho e os 48 do gesto do Android.
+func _sheet_box() -> StyleBoxFlat:
+	var sb := _box(PAPER, INK, 0, 32, Vector2(48, 28), false)
+	sb.border_width_top = OUTLINE
+	sb.corner_radius_bottom_left = 0
+	sb.corner_radius_bottom_right = 0
+	sb.content_margin_bottom = 80
+	sb.shadow_color = Color(INK, 0.35)
+	sb.shadow_size = 1
+	sb.shadow_offset = Vector2(0, -6)
+	return sb
 
 # --- Lista do OptionButton ---------------------------------------------------
 

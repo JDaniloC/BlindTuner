@@ -181,6 +181,34 @@ func test_panels_are_paper_boxes():
 		_flat("panel", tipo)
 		assert_eq(t.get_type_variation_base(tipo), &"PanelContainer", tipo)
 
+## A folha que sobe nos menus: contorno só em cima, cantos de 32, sombra para cima e as
+## folgas do desenho (48 livres para o gesto de baixo somados aos 32).
+func test_the_bottom_sheet_box():
+	var sb := _flat("panel", "Folha")
+	assert_eq(sb.bg_color, PAPER)
+	assert_eq([sb.border_width_left, sb.border_width_top, sb.border_width_right,
+		sb.border_width_bottom], [0, 3, 0, 0])
+	assert_eq(sb.border_color, INK)
+	assert_eq([sb.corner_radius_top_left, sb.corner_radius_top_right,
+		sb.corner_radius_bottom_right, sb.corner_radius_bottom_left], [32, 32, 0, 0])
+	assert_gt(sb.shadow_size, 0)
+	assert_lt(sb.shadow_offset.y, 0.0, "a sombra sobe")
+	assert_eq([sb.content_margin_left, sb.content_margin_top, sb.content_margin_right,
+		sb.content_margin_bottom], [48.0, 28.0, 48.0, 80.0])
+
+## A linha de apoio dos botões de menu: 32 regular, na tinta do corpo em que se apoia.
+func test_the_support_line_variations():
+	for par in [["ApoioBotao", "BotaoSecundario"], ["ApoioSobreTinta", "BotaoPrincipal"]]:
+		assert_eq(t.get_type_variation_base(par[0]), &"Label", par[0])
+		assert_eq(t.get_font_size("font_size", par[0]), 32, par[0])
+		assert_eq(_cor("font_color", par[0]), _cor("font_color", par[1]), par[0])
+		var fonte := t.get_font("font", par[0]) as FontVariation
+		assert_not_null(fonte, "%s/font" % par[0])
+		if fonte != null:
+			assert_eq(fonte.variation_embolden, 0.0, "%s: regular" % par[0])
+		assert_gte(ColorDistance.contrast_ratio(_cor("font_color", par[0]),
+			_flat("normal", par[1]).bg_color), 7.0, par[0])
+
 func test_popup_list_is_readable_on_paper():
 	var hover := _flat("hover", "PopupMenu")
 	assert_gte(ColorDistance.contrast_ratio(t.get_color("font_hover_color", "PopupMenu"), hover.bg_color), 7.0)
