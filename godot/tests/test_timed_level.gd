@@ -86,9 +86,11 @@ func test_running_out_of_time_restarts_the_scene():
 	_to_call(p._conductor)
 	p._conductor.tick_clock(_station_limit() + 1.0)
 	assert_eq(p._clock_label.text, "O trem partiu")
-	assert_eq(p._hud._phase_label.text, "", "perder o trem não é concluir a cena")
+	assert_eq(p._hud._phase_label.text, "Tempo esgotado", "perder o trem não é concluir a cena")
+	assert_string_contains(AccessibleAnnouncer._last_announced_text, "Tempo esgotado")
 	await get_tree().create_timer(p.TIME_UP_RESTART_SEC + 0.1).timeout
 	assert_eq(p._conductor.phase, p._conductor.Phase.PREVIEW)
+	assert_string_contains(p._hud._phase_label.text, "Ouça", "o aviso sai no recomeço")
 	assert_eq(p._conductor.time_left_sec, _station_limit())
 
 func test_restarting_by_hand_cancels_the_automatic_restart():

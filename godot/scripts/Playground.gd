@@ -411,10 +411,10 @@ func _update_clock_label() -> void:
 
 func _on_time_expired() -> void:
 	# O Conductor encerra a rodada em DONE, mas a cena não foi concluída.
-	_hud.set_phase(_conductor.Phase.IDLE)
+	_hud.show_time_up()
 	_update_clock_label()
 	_flash_screen()
-	AccessibleAnnouncer.announce("focus", "O trem partiu. A cena vai recomeçar.")
+	AccessibleAnnouncer.announce("focus", "Tempo esgotado. O trem partiu. A cena vai recomeçar.")
 	_time_up_restart = create_tween()
 	_time_up_restart.tween_interval(TIME_UP_RESTART_SEC)
 	_time_up_restart.tween_callback(_on_restart_requested)

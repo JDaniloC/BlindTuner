@@ -203,6 +203,10 @@ func set_phase(phase: int) -> void:
 		_:
 			_phase_label.text = ""
 
+## O relógio zerou: a rodada acabou sem a cena ser concluída.
+func show_time_up() -> void:
+	_phase_label.text = "Tempo esgotado"
+
 func show_stats(stats: Dictionary) -> void:
 	if stats.has("pitch_misses") and stats.has("wall_bumps") and (stats.pitch_misses > 0 or stats.wall_bumps > 0):
 		_stats_label.text = "Acertos de 1ª: %d\nErros: %d (Tom: %d | Parede: %d)\nTempo: %.1f s" % [
