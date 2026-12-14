@@ -64,3 +64,82 @@ func test_pulse_spawns_2d_harmonic_waves_and_motes():
 	assert_gt(_beacon._pulse_waves.size(), 0, "Pulso deve gerar anéis harmônicos 2D")
 	assert_gt(_beacon._motes.size(), 0, "Pulso deve gerar partículas acústicas 2D")
 
+# --- A regra dos bichos: o objetivo só se faz ouvir quando Arthur chega perto ---
+
+func _beacon_at(goal: Vector2i) -> void:
+	_beacon.goal_grid = goal
+	_beacon.setup("radio", 2.5)
+	_beacon.start()
+
+func test_start_marks_the_goal_without_sound():
+	_beacon.stop()
+	_beacon._pulse_waves.clear()
+	_beacon.setup("radio", 2.5)
+	watch_signals(_beacon)
+	_beacon.start()
+	assert_signal_not_emitted(_beacon, "pulsed")
+	assert_false(_beacon._player.playing, "a fase começar não toca nada")
+	assert_gt(_beacon._pulse_waves.size(), 0, "o halo continua marcando o objetivo")
+
+func test_timer_only_draws():
+	_beacon_at(Vector2i(5, 5))
+	_beacon._pulse_waves.clear()
+	watch_signals(_beacon)
+	_beacon._timer.timeout.emit()
+	assert_signal_not_emitted(_beacon, "pulsed")
+	assert_false(_beacon._player.playing)
+	assert_gt(_beacon._pulse_waves.size(), 0)
+
+func test_sounds_once_when_arthur_gets_near():
+	_beacon_at(Vector2i(5, 5))
+	watch_signals(_beacon)
+	_beacon.on_player_moved(Vector2i(5, 9))
+	assert_signal_emit_count(_beacon, "pulsed", 0, "longe não soa")
+	_beacon.on_player_moved(Vector2i(5, 7))
+	assert_signal_emit_count(_beacon, "pulsed", 1, "a duas casas soa")
+	for cell in [Vector2i(5, 6), Vector2i(5, 8), Vector2i(5, 7)]:
+		_beacon.on_player_moved(cell)
+	assert_signal_emit_count(_beacon, "pulsed", 1, "não repete enquanto ele ronda")
+	_beacon.on_player_moved(Vector2i(5, 9))
+	_beacon.on_player_moved(Vector2i(5, 7))
+	assert_signal_emit_count(_beacon, "pulsed", 2, "depois de se afastar, soa de novo")
+
+func test_restart_arms_the_sound_again():
+	_beacon_at(Vector2i(5, 5))
+	_beacon.on_player_moved(Vector2i(5, 6))
+	_beacon.start()
+	watch_signals(_beacon)
+	_beacon.on_player_moved(Vector2i(5, 6))
+	assert_signal_emit_count(_beacon, "pulsed", 1)
+
+func test_muted_or_stopped_stays_quiet():
+	_beacon_at(Vector2i(5, 5))
+	watch_signals(_beacon)
+	_beacon.muted = true
+	_beacon.on_player_moved(Vector2i(5, 6))
+	assert_signal_emit_count(_beacon, "pulsed", 0, "com a melodia tocando, silêncio")
+	_beacon.muted = false
+	_beacon.on_player_moved(Vector2i(5, 6))
+	assert_signal_emit_count(_beacon, "pulsed", 1, "o silêncio não gasta a vez")
+	_beacon.stop()
+	_beacon.on_player_moved(Vector2i(5, 9))
+	_beacon.on_player_moved(Vector2i(5, 6))
+	assert_signal_emit_count(_beacon, "pulsed", 1, "parado não soa")
+
+func test_playground_goal_follows_the_mob_rule():
+	var pg = load("res://scenes/Playground.tscn").instantiate()
+	add_child_autofree(pg)
+	pg._begin_preset("curto", 0, InputModeSettings.Mode.JOYSTICK, false)
+	var goal: Vector2i = MapPresets.by_id(pg._current_map_id).goal_grid
+	var beacon = pg._goal_beacon
+	assert_false(beacon._player.playing, "a fase abre em silêncio")
+	watch_signals(beacon)
+	pg._character.moved.emit(goal + Vector2i(0, 5))
+	assert_signal_not_emitted(beacon, "pulsed", "longe não soa")
+	pg._character.moved.emit(goal + Vector2i(0, 2))
+	assert_signal_emitted(beacon, "pulsed", "perto soa")
+	pg._on_phase_changed(pg._conductor.Phase.REPLAY)
+	assert_true(beacon.muted, "na repetição ninguém fala por cima")
+	pg._on_phase_changed(pg._conductor.Phase.CALL)
+	assert_false(beacon.muted)
+

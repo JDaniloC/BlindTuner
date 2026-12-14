@@ -521,10 +521,12 @@ func _on_phase_changed(phase: int) -> void:
 	if _goal_beacon != null and is_instance_valid(_goal_beacon):
 		var is_ducked: bool = (phase == _conductor.Phase.PREVIEW or phase == _conductor.Phase.CALL)
 		_goal_beacon.set_ducking(is_ducked)
-	# Na repetição a melodia toca sozinha: bicho e gente não falam por cima.
+	# Na repetição a melodia toca sozinha: bicho, gente e objetivo não falam por cima.
 	for mob in _mobs:
 		if mob != null and is_instance_valid(mob):
 			mob.muted = phase == _conductor.Phase.REPLAY
+	if _goal_beacon != null and is_instance_valid(_goal_beacon):
+		_goal_beacon.muted = phase == _conductor.Phase.REPLAY
 	# Ao entrar no REPLAY, reposiciona o personagem no início do preset.
 	if phase == _conductor.Phase.REPLAY:
 		var preset = _conductor._preset
@@ -1383,6 +1385,7 @@ func _spawn_goal_marker(tile: Vector2i, theme) -> void:
 	tw.tween_property(poly, "modulate:a", 1.0, 1.0)
 	_spawn_goal_prop(center)
 	_spawn_goal_audio_beacon(center)
+	_goal_beacon.goal_grid = tile
 
 func _load_prop_texture(path: String) -> Texture2D:
 	if ResourceLoader.exists(path):
@@ -1705,6 +1708,8 @@ func _on_cane_tapped(world_pos: Vector2, note_key: String) -> void:
 			mob.on_cane_tap(world_pos, note_key)
 
 func _on_character_moved(new_grid_pos: Vector2i) -> void:
+	if _goal_beacon != null and is_instance_valid(_goal_beacon):
+		_goal_beacon.on_player_moved(new_grid_pos)
 	for mob in _mobs:
 		if mob != null and is_instance_valid(mob):
 			mob.on_player_moved(new_grid_pos)
