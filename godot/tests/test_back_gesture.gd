@@ -434,7 +434,7 @@ func test_on_the_victory_screen_it_keeps_the_progress_and_goes_to_the_diary():
 	assert_gt(SaveManager.get_level_stars(HOUSE), 0)
 	await _finish_transition()
 
-func test_on_the_main_menu_it_closes_the_panels_and_only_then_leaves_the_app():
+func test_on_the_main_menu_it_closes_the_panels_and_only_then_asks_to_leave():
 	var menu = _screen(MainMenuScene)
 	menu._on_settings_pressed()
 	var settings = menu._sub_screen
@@ -444,12 +444,95 @@ func test_on_the_main_menu_it_closes_the_panels_and_only_then_leaves_the_app():
 	assert_eq(menu._sub_screen, settings)
 	_gesture()
 	assert_null(menu._sub_screen, "fecha os ajustes")
-	menu._on_colors_pressed()
+	assert_null(menu.get("_exit_sheet"), "um gesto, um efeito")
 	_gesture()
-	assert_null(menu._sub_screen, "fecha as cores")
+	assert_not_null(menu.get("_exit_sheet"), "na Capa: pergunta antes de sair")
 	assert_eq(_quits, 0)
+
+## A Capa numa camada acima da interface do GUT: o toque passa pelo caminho real.
+func _cover_on_top() -> Node:
+	var layer := CanvasLayer.new()
+	layer.layer = 200
+	add_child_autofree(layer)
+	var menu = MainMenuScene.instantiate()
+	layer.add_child(menu)
+	return menu
+
+func _sheet_texts(sheet: Node) -> Array:
+	return sheet.find_children("*", "Control", true, false).filter(func(n: Node):
+		return (n is Label or n is Button) and n.text != "" and n.is_visible_in_tree()
+		).map(func(n): return n.text)
+
+func test_on_the_cover_it_asks_before_leaving():
+	var menu = _cover_on_top()
+	await wait_frames(3)
 	_gesture()
-	assert_eq(_quits, 1, "no menu inicial: sai")
+	assert_eq(_quits, 0, "o Voltar não sai direto")
+	var sheet = menu.get("_exit_sheet")
+	assert_not_null(sheet, "abre a folha")
+	if sheet == null:
+		return
+	assert_eq(_sheet_texts(sheet), ["Sair do jogo?", "Ficar", "Sair"])
+	assert_true(menu._stay_btn.has_focus(), "o foco fica em Ficar")
+	await wait_frames(2)
+	assert_eq(menu._stay_btn.size, Vector2(624, 120))
+	assert_eq(menu._quit_btn.size, Vector2(624, 96))
+	assert_eq(menu._quit_btn.theme_type_variation, &"BotaoPerigo")
+
+	_gesture()
+	assert_null(menu.get("_exit_sheet"), "o segundo Voltar fecha a folha")
+	assert_true(menu._play_btn.has_focus(), "o foco volta para onde estava")
+	assert_eq(_quits, 0)
+
+	_gesture()
+	await wait_frames(3)
+	_tap(menu._quit_btn.get_global_rect().get_center())
+	assert_eq(_quits, 0, "o toque logo em seguida não sai do jogo")
+	await wait_seconds(0.5)
+	_tap(menu._quit_btn.get_global_rect().get_center())
+	assert_eq(_quits, 1, "Sair sai")
+
+func test_staying_closes_the_sheet():
+	var menu = _cover_on_top()
+	await wait_frames(3)
+	_gesture()
+	await wait_seconds(0.5)
+	var stay = menu.get("_stay_btn")
+	assert_not_null(stay)
+	if stay == null:
+		return
+	_tap(stay.get_global_rect().get_center())
+	assert_null(menu.get("_exit_sheet"))
+	assert_eq(_quits, 0)
+
+func _key(keycode: Key) -> void:
+	for down in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = keycode
+		key.physical_keycode = keycode
+		key.pressed = down
+		get_tree().root.push_input(key)
+
+func _pad_b() -> void:
+	for down in [true, false]:
+		var button := InputEventJoypadButton.new()
+		button.button_index = JOY_BUTTON_B
+		button.pressed = down
+		get_tree().root.push_input(button)
+
+func test_escape_and_the_b_button_ask_before_leaving_too():
+	var menu = _cover_on_top()
+	await wait_frames(3)
+	for back: Callable in [func(): _key(KEY_ESCAPE), _pad_b]:
+		back.call()
+		assert_not_null(menu.get("_exit_sheet"), "pergunta")
+		back.call()
+		assert_null(menu.get("_exit_sheet"), "e fecha")
+	menu._on_settings_pressed()
+	_key(KEY_ESCAPE)
+	assert_null(menu._sub_screen, "com os Ajustes abertos, fecha os Ajustes")
+	assert_null(menu.get("_exit_sheet"))
+	assert_eq(_quits, 0)
 
 func test_an_open_list_closes_before_the_screen_under_it():
 	var diary = _screen(LevelSelectScene)
@@ -482,5 +565,6 @@ func test_from_the_diary_to_the_menu_and_nothing_else_while_the_scene_changes():
 	assert_eq(_quits, 0, "o gesto durante a troca não fecha o app")
 	await wait_for_signal(SceneManager.transition_finished, 3.0)
 	_gesture()
-	assert_eq(_quits, 1)
+	assert_eq(_quits, 0, "na Capa o Voltar pergunta antes de sair")
+	assert_not_null(get_tree().current_scene.get("_exit_sheet"))
 	get_tree().unload_current_scene()

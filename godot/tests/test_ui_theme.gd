@@ -209,6 +209,17 @@ func test_the_support_line_variations():
 		assert_gte(ColorDistance.contrast_ratio(_cor("font_color", par[0]),
 			_flat("normal", par[1]).bg_color), 7.0, par[0])
 
+## A sobrelinha e as pistas dos menus: a legenda de 26, em negrito.
+func test_the_strong_caption():
+	assert_eq(t.get_type_variation_base("LegendaForte"), &"Label")
+	assert_eq(t.get_font_size("font_size", "LegendaForte"), 26)
+	assert_eq(_cor("font_color", "LegendaForte"), _cor("font_color", "Legenda"))
+	var fonte := t.get_font("font", "LegendaForte") as FontVariation
+	assert_not_null(fonte)
+	if fonte != null:
+		assert_gt(fonte.variation_embolden, 0.0)
+	assert_gte(ColorDistance.contrast_ratio(_cor("font_color", "LegendaForte"), PAPER), 7.0)
+
 func test_popup_list_is_readable_on_paper():
 	var hover := _flat("hover", "PopupMenu")
 	assert_gte(ColorDistance.contrast_ratio(t.get_color("font_hover_color", "PopupMenu"), hover.bg_color), 7.0)

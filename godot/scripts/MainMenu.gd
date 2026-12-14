@@ -1,168 +1,229 @@
 extends Control
-## Menu Principal do BlindTuner.
-## Oferece acesso à campanha ("Continuar" e "Diário de Memórias"), configurações e cores.
+## A Capa: o rádio, o quanto já foi lembrado e quatro botões (continuar a história, o
+## Diário, a Prática livre e os Ajustes). O Voltar pergunta antes de sair do jogo.
+##
+## As medidas são as da maquete de 720x1280. Num telefone mais comprido o cabeçalho fica
+## preso em cima, os botões embaixo e o rádio e o progresso no meio do que sobra.
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const RADIO_ICON := preload("res://assets/sprites/props/radio_vintage_48x48.png")
-const COLOR_SCREEN_SCENE := preload("res://scenes/ColorSchemeScreen.tscn")
 const SETTINGS_SCENE := preload("res://scenes/SettingsScreen.tscn")
+const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
+const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
+const UiIcon := preload("res://scripts/UiIcon.gd")
 
-var _play_btn: Button
-var _select_btn: Button
-var _settings_btn: Button
-var _colors_btn: Button
+const LARGURA := 720.0
+const ALTURA := 1280.0
+const PAUTA := Color("#d8cfc0")
+## Quanto o desenho deixa livre em cima do primeiro texto e embaixo do último botão.
+const FOLGA_DE_CIMA := 92.0
+const FOLGA_DE_BAIXO := 168.0
+## A quem a peça se prende quando a tela é mais alta que o desenho.
+const EM_CIMA := 0.0
+const NO_MEIO := 0.5
+const EMBAIXO := 1.0
+
+var _play_btn: BotaoLinha
+var _select_btn: BotaoLinha
+var _sandbox_btn: BotaoLinha
+var _settings_btn: BotaoLinha
+var _radio: TextureRect
 var _stars_label: Label
+var _star: Control
+var _stars_count: Label
 var _sub_screen: Control = null
+
+## A pergunta antes de sair, enquanto está na tela.
+var _exit_sheet: FolhaInferior
+var _stay_btn: BotaoLinha
+var _quit_btn: BotaoLinha
+var _focus_before_exit: Control
+
+var _coluna: Control
 
 func _ready() -> void:
 	add_to_group(SceneManager.BACK_GROUP)
 	theme = UI_THEME
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_montar_fundo()
+	_montar_cabecalho()
+	_montar_progresso()
+	_montar_botoes()
+	_update_stars_display()
+	_apresentar.call_deferred()
 
+# --- Montagem ----------------------------------------------------------------
+
+## Papel até a borda, as pautas de enfeite e a coluna de 720 no meio.
+func _montar_fundo() -> void:
 	var bg := PanelContainer.new()
 	bg.theme_type_variation = &"Tela"
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	# A coluna mede a partir da borda da tela, sem a margem de conteúdo do painel.
+	var paper := bg.get_theme_stylebox("panel").duplicate() as StyleBox
+	paper.set_content_margin_all(0)
+	bg.add_theme_stylebox_override("panel", paper)
 
-	var margin := MarginContainer.new()
-	for side in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
-		margin.add_theme_constant_override(side, 24)
-	bg.add_child(margin)
+	var sheet := Control.new()
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.draw.connect(_desenhar_pautas.bind(sheet))
+	bg.add_child(sheet)
 
-	var col := VBoxContainer.new()
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 24)
-	margin.add_child(col)
+	var insets := FolhaInferior.recuos(get_viewport_rect().size)
+	_coluna = Control.new()
+	_coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_coluna.anchor_left = 0.5
+	_coluna.anchor_right = 0.5
+	_coluna.anchor_bottom = 1.0
+	_coluna.offset_left = -LARGURA / 2.0
+	_coluna.offset_right = LARGURA / 2.0
+	_coluna.offset_top = maxf(0.0, insets.x - FOLGA_DE_CIMA)
+	_coluna.offset_bottom = -maxf(0.0, insets.y - FOLGA_DE_BAIXO)
+	sheet.add_child(_coluna)
 
-	# --- Cabeçalho ---
-	var header_box := VBoxContainer.new()
-	header_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	header_box.add_theme_constant_override("separation", 8)
-	col.add_child(header_box)
+## Quatro pautas de cinco linhas finas. São enfeite: desenhadas, para não contarem como cor
+## que informa.
+func _desenhar_pautas(sheet: Control) -> void:
+	var extra := maxf(0.0, sheet.size.y - ALTURA)
+	for top: float in [36.0, 360.0 + extra / 2.0, 600.0 + extra / 2.0, 1196.0 + extra]:
+		for line in 5:
+			sheet.draw_rect(Rect2(0, top + line * 12.0, sheet.size.x, 1), PAUTA)
 
-	var title := Label.new()
-	title.text = "BlindTuner"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.theme_type_variation = &"Display"
-	header_box.add_child(title)
+## Põe `node` na coluna. `rect` é o da maquete de 1280 de altura; `ancora` diz a quem ele
+## se prende quando a tela é mais alta.
+func _por(node: Control, rect: Rect2, ancora: float) -> void:
+	node.anchor_top = ancora
+	node.anchor_bottom = ancora
+	node.offset_left = rect.position.x
+	node.offset_right = rect.end.x
+	node.offset_top = rect.position.y - ALTURA * ancora
+	node.offset_bottom = node.offset_top + rect.size.y
+	_coluna.add_child(node)
 
-	var subtitle := Label.new()
-	subtitle.text = "Onde a visão descansa e a música lembra"
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.theme_type_variation = &"Apoio"
-	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	header_box.add_child(subtitle)
+func _texto(text: String, variation: StringName) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = variation
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return label
 
-	# --- Ilustração Central com Palco Acústico 2D ---
-	var center_box := CenterContainer.new()
-	col.add_child(center_box)
+func _montar_cabecalho() -> void:
+	_por(_texto("Uma partitura em três atos", &"LegendaForte"), Rect2(0, 92, 720, 36), EM_CIMA)
+	_por(_texto("BlindTuner", &"Display"), Rect2(0, 128, 720, 110), EM_CIMA)
+	var subtitle := _texto("Onde a visão descansa\ne a música lembra", &"Apoio")
+	subtitle.add_theme_constant_override("line_spacing", 0)
+	_por(subtitle, Rect2(0, 236, 720, 90), EM_CIMA)
 
-	var stage := RadioStage2D.new()
-	stage.custom_minimum_size = Vector2(240, 120)
-	center_box.add_child(stage)
+	_radio = TextureRect.new()
+	_radio.texture = RADIO_ICON
+	_radio.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_radio.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_radio.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_por(_radio, Rect2(264, 330, 192, 192), NO_MEIO)
 
-	var radio_tex := TextureRect.new()
-	radio_tex.texture = RADIO_ICON
-	radio_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	radio_tex.custom_minimum_size = Vector2(96, 96)
-	radio_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	radio_tex.pivot_offset = Vector2(48, 48)
-	center_box.add_child(radio_tex)
+## "2 de 10 lembranças · (estrela) 5 estrelas"
+func _montar_progresso() -> void:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stars_label = _texto("", &"Label")
+	row.add_child(_stars_label)
+	_star = UiIcon.new(&"estrela", 30.0)
+	_star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_star)
+	_stars_count = _texto("", &"Label")
+	row.add_child(_stars_count)
+	_por(row, Rect2(0, 540, 720, 45), NO_MEIO)
 
-	# Pulso harmônico suave no rádio simulando calor das válvulas e som
-	var r_tw := create_tween().set_loops()
-	r_tw.tween_property(radio_tex, "scale", Vector2(1.05, 1.05), 1.5).set_trans(Tween.TRANS_SINE)
-	r_tw.tween_property(radio_tex, "scale", Vector2(0.98, 0.98), 1.5).set_trans(Tween.TRANS_SINE)
-
-	# --- Contador de Estrelas ---
-	_stars_label = Label.new()
-	_stars_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stars_label.theme_type_variation = &"Apoio"
-	_stars_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(_stars_label)
-
-	# --- Lista de Botões ---
-	var btn_box := VBoxContainer.new()
-	btn_box.add_theme_constant_override("separation", 16)
-	col.add_child(btn_box)
-
-	_play_btn = Button.new()
-	_play_btn.theme_type_variation = &"BotaoPrincipal"
-	_play_btn.text = "Começar a Lembrar"
+func _montar_botoes() -> void:
+	_play_btn = BotaoLinha.new("Começar", 120.0, &"BotaoPrincipal")
+	_play_btn.icone = &"play"
 	_play_btn.pressed.connect(_on_play_pressed)
-	_play_btn.focus_entered.connect(func():
-		var total: int = SaveManager.get_total_stars()
-		var action_text := "Retomar o caminho da memória atual" if total > 0 else "Começar a lembrar. Inicia a primeira memória"
-		AccessibleAnnouncer.announce("focus", "%s. Botão 1 de 5." % action_text)
-	)
-	btn_box.add_child(_play_btn)
+	_por(_play_btn, Rect2(48, 656, 624, 120), EMBAIXO)
+	_falar_no_foco(_play_btn, 1, func(): return "%s: %s." % [_play_btn.text, _nome_da_proxima()])
 
-	_select_btn = Button.new()
-	_select_btn.text = "Diário de Memórias"
+	_select_btn = _botao_secundario("Diário de memórias", 792)
 	_select_btn.pressed.connect(_on_select_pressed)
-	_select_btn.focus_entered.connect(func():
-		AccessibleAnnouncer.announce("focus", "Diário de Memórias. Folheie os capítulos e memórias gravadas. Botão 2 de 5.")
-	)
-	btn_box.add_child(_select_btn)
+	_falar_no_foco(_select_btn, 2, func():
+		return "Diário de memórias. Folheie os capítulos e memórias gravadas.")
 
-	var sandbox_btn := Button.new()
-	sandbox_btn.text = "Prática Livre"
-	sandbox_btn.pressed.connect(func(): SceneManager.start_sandbox())
-	sandbox_btn.focus_entered.connect(func():
-		AccessibleAnnouncer.announce("focus", "Prática Livre. Dedilhe notas e explore passos sem objetivos ou tempo. Botão 3 de 5.")
-	)
-	btn_box.add_child(sandbox_btn)
+	_sandbox_btn = _botao_secundario("Prática livre", 904)
+	_sandbox_btn.pressed.connect(func(): SceneManager.start_sandbox())
+	_falar_no_foco(_sandbox_btn, 3, func():
+		return "Prática livre. Dedilhe notas e explore passos sem objetivos ou tempo.")
 
-	_settings_btn = Button.new()
-	_settings_btn.text = "Ajustes e Acessibilidade"
+	_settings_btn = _botao_secundario("Ajustes", 1016)
 	_settings_btn.pressed.connect(_on_settings_pressed)
-	_settings_btn.focus_entered.connect(func():
-		AccessibleAnnouncer.announce("focus", "Ajustes e Acessibilidade. Configure volume, voz do narrador e contraste. Botão 4 de 5.")
-	)
-	btn_box.add_child(_settings_btn)
+	_falar_no_foco(_settings_btn, 4, func():
+		return "Ajustes. Configure volume, voz do narrador e contraste.")
 
-	_colors_btn = Button.new()
-	_colors_btn.text = "Cores e Contrastes"
-	_colors_btn.pressed.connect(_on_colors_pressed)
-	_colors_btn.focus_entered.connect(func():
-		AccessibleAnnouncer.announce("focus", "Cores e Contrastes. Personalize a paleta visual das doze notas. Botão 5 de 5.")
-	)
-	btn_box.add_child(_colors_btn)
+func _botao_secundario(title: String, top: float) -> BotaoLinha:
+	var button := BotaoLinha.new(title, 96.0, &"BotaoSecundario")
+	button.seta = true
+	_por(button, Rect2(48, top, 624, 96), EMBAIXO)
+	return button
 
-	# --- Rodapé ---
-	var footer := Label.new()
-	footer.text = "BlindTuner • Uma jornada de afeto e som"
-	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.theme_type_variation = &"Legenda"
-	footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(footer)
+func _falar_no_foco(button: Button, place: int, what: Callable) -> void:
+	button.focus_entered.connect(func():
+		AccessibleAnnouncer.announce("focus", "%s Botão %d de 4." % [what.call(), place]))
 
-	_update_stars_display()
+## Ao abrir: o foco vai para continuar, e a tela se apresenta por cima do aviso do foco.
+func _apresentar() -> void:
+	_play_btn.grab_focus()
+	AccessibleAnnouncer.announce("focus",
+		"Menu. %s: %s. 4 opções." % [_play_btn.text, _nome_da_proxima()])
 
+# --- Progresso ---------------------------------------------------------------
+
+func _campanha() -> Array:
+	return LevelCatalog.ALL.filter(func(l): return l.chapter <= 3)
+
+## A primeira cena da campanha liberada e ainda não concluída, ou null. Vale o save: o app
+## reaberto não lembra a cena atual.
+func _proxima_cena() -> LevelData:
+	for lvl in _campanha():
+		if SaveManager.is_level_unlocked(lvl.id) and SaveManager.get_level_stars(lvl.id) == 0:
+			return lvl
+	return null
+
+func _nome_da_proxima() -> String:
+	var next := _proxima_cena()
+	return "Diário de memórias" if next == null else next.title
+
+## Só a campanha conta: os cadernos do Diário não são lembranças da história.
 func _update_stars_display() -> void:
-	var total: int = SaveManager.get_total_stars()
-	if total > 0:
-		_stars_label.text = "✨ %d lembranças afinadas no diário" % total
-		_play_btn.text = "Retomar o Caminho"
-	else:
-		_stars_label.text = "Abra os ouvidos para o primeiro acorde"
-		_play_btn.text = "Começar a Lembrar"
+	var campaign := _campanha()
+	var done := 0
+	var stars := 0
+	for lvl in campaign:
+		var earned: int = SaveManager.get_level_stars(lvl.id)
+		stars += earned
+		done += 1 if earned > 0 else 0
+	_stars_label.text = "Abra os ouvidos para o primeiro acorde" if done == 0 \
+		else "%d de %d lembranças ·" % [done, campaign.size()]
+	_star.visible = done > 0
+	_stars_count.visible = done > 0
+	_stars_count.text = "%d %s" % [stars, "estrela" if stars == 1 else "estrelas"]
+	var next := _proxima_cena()
+	_play_btn.text = "Começar" if done == 0 else "Continuar"
+	_play_btn.apoio = "Diário de memórias" if next == null \
+		else "%d.%d %s" % [next.chapter, next.level_number, next.title]
 
-## Abre a primeira cena da campanha liberada e ainda não concluída; com todas
-## concluídas, o Diário. Vale o save: o app reaberto não lembra a cena atual.
+# --- Ações -------------------------------------------------------------------
+
+## Abre a próxima cena; com todas concluídas, o Diário.
 func _on_play_pressed() -> void:
-	for lvl in LevelCatalog.ALL:
-		if lvl.chapter <= 3 and SaveManager.is_level_unlocked(lvl.id) and SaveManager.get_level_stars(lvl.id) == 0:
-			SceneManager.start_level(lvl.id)
-			return
-	SceneManager.go_to_level_select()
+	var next := _proxima_cena()
+	if next == null:
+		SceneManager.go_to_level_select()
+	else:
+		SceneManager.start_level(next.id)
 
 func _on_select_pressed() -> void:
 	SceneManager.go_to_level_select()
-
-## Daqui não há para onde voltar: sai do app.
-func handle_go_back() -> void:
-	SceneManager.quit_app.call()
 
 func _on_settings_pressed() -> void:
 	if _sub_screen != null:
@@ -174,62 +235,54 @@ func _on_settings_pressed() -> void:
 		_sub_screen.queue_free()
 		_sub_screen = null
 		_update_stars_display()
+		_settings_btn.grab_focus()
 	)
 
-func _on_colors_pressed() -> void:
-	if _sub_screen != null:
-		return
-	var screen = COLOR_SCREEN_SCENE.instantiate()
-	_sub_screen = screen
-	add_child(screen)
-	screen.closed.connect(func():
-		_sub_screen.queue_free()
-		_sub_screen = null
-	)
+# --- Voltar e sair -----------------------------------------------------------
 
-class RadioStage2D extends Control:
-	var _time: float = 0.0
+## Esc e o B do controle fazem o mesmo que o Voltar do Android.
+func _unhandled_input(event: InputEvent) -> void:
+	if FolhaInferior.pede_voltar(event) and is_visible_in_tree():
+		get_viewport().set_input_as_handled()
+		handle_go_back()
 
-	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
+## Com os Ajustes abertos, o Voltar é deles; na Capa, pergunta antes de sair.
+func handle_go_back() -> void:
+	if _exit_sheet != null:
+		_fechar_pergunta()
+	elif _sub_screen != null:
+		_sub_screen.handle_go_back()
+	else:
+		_perguntar_se_sai()
 
-	func _process(delta: float) -> void:
-		_time += delta
-		queue_redraw()
+func _perguntar_se_sai() -> void:
+	_focus_before_exit = get_viewport().gui_get_focus_owner()
+	_exit_sheet = FolhaInferior.new()
+	# O segundo toque de um toque duplo não sai do jogo.
+	_exit_sheet.guarda_toque = true
+	var question := _texto("Sair do jogo?", &"TituloFolha")
+	_exit_sheet.corpo.add_child(question)
+	_stay_btn = BotaoLinha.new("Ficar", 120.0, &"BotaoPrincipal")
+	_stay_btn.centralizado = true
+	_stay_btn.pressed.connect(_fechar_pergunta)
+	_exit_sheet.rodape.add_child(_stay_btn)
+	_quit_btn = BotaoLinha.new("Sair", 96.0, &"BotaoPerigo")
+	_quit_btn.centralizado = true
+	_quit_btn.pressed.connect(func(): SceneManager.quit_app.call())
+	_exit_sheet.rodape.add_child(_quit_btn)
+	add_child(_exit_sheet)
+	_stay_btn.grab_focus()
+	_stay_btn.focus_entered.connect(func():
+		AccessibleAnnouncer.announce("focus", "Ficar. Botão 1 de 2."))
+	_quit_btn.focus_entered.connect(func():
+		AccessibleAnnouncer.announce("focus", "Sair. Botão 2 de 2."))
+	AccessibleAnnouncer.announce("focus", "Sair do jogo? Ficar. Botão 1 de 2.")
 
-	func _draw() -> void:
-		var center := size * 0.5 + Vector2(0, 16)
-		# 1. Base isométrica 2:1 de nogueira sob o rádio
-		var w := 70.0
-		var h := 35.0
-		var poly := PackedVector2Array([
-			center + Vector2(0, -h),
-			center + Vector2(w, 0),
-			center + Vector2(0, h),
-			center + Vector2(-w, 0)
-		])
-		draw_colored_polygon(poly, Color(0.24, 0.16, 0.11, 0.95))
-		draw_polyline(PackedVector2Array([poly[0], poly[1], poly[2], poly[3], poly[0]]), Color(0.14, 0.09, 0.06), 2.0)
-		draw_polyline(PackedVector2Array([poly[3], poly[2], poly[1]]), Color(0.38, 0.26, 0.17), 1.5)
-
-		# 2. Anéis acústicos harmônicos 2:1 em expansão contínua
-		for i in range(3):
-			var phase := fmod(_time * 0.45 + float(i) * 0.33, 1.0)
-			var cur_w := 24.0 + phase * 85.0
-			var cur_h := cur_w * 0.5
-			var alpha := (1.0 - phase) * 0.65
-			var ring_color := Color(0.88, 0.72, 0.35, alpha)
-			var pts: Array[Vector2] = []
-			for s in range(25):
-				var a := TAU * float(s) / 24.0
-				pts.append(center + Vector2(cos(a) * cur_w, sin(a) * cur_h))
-			draw_polyline(PackedVector2Array(pts), ring_color, 1.8)
-
-		# 3. Partículas de poeira luminosa subindo
-		for m in range(5):
-			var m_phase := fmod(_time * 0.25 + float(m) * 0.2, 1.0)
-			var mx := center.x + sin(float(m) * 2.3 + _time) * 45.0
-			var my := center.y - m_phase * 50.0 - 5.0
-			var m_alpha := sin(m_phase * PI) * 0.75
-			var mote_color := Color(1.0, 0.92, 0.65, m_alpha)
-			draw_rect(Rect2(Vector2(mx - 1.5, my - 1.5), Vector2(3.0, 3.0)), mote_color)
+func _fechar_pergunta() -> void:
+	_exit_sheet.hide()
+	_exit_sheet.queue_free()
+	_exit_sheet = null
+	if is_instance_valid(_focus_before_exit):
+		_focus_before_exit.grab_focus()
+	else:
+		_play_btn.grab_focus()

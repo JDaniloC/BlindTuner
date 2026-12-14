@@ -80,6 +80,12 @@ func _init(alfa_veu := 0.80, vao_px := 16) -> void:
 	rodape = _coluna()
 	_pilha.add_child(rodape)
 
+## Esc ou o B do controle: o "Voltar" de quem não tem o do Android. O `ui_cancel` do
+## projeto só traz o Esc.
+static func pede_voltar(event: InputEvent) -> bool:
+	return event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton
+		and event.pressed and event.button_index == JOY_BUTTON_B)
+
 static func recuos(viewport_size: Vector2) -> Vector2:
 	if not OS.has_feature("mobile"):
 		return Vector2.ZERO
@@ -157,10 +163,8 @@ func guardar_toques() -> void:
 	_guarda.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_guarda.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_guarda)
-	var mine := _guarda
-	get_tree().create_timer(GUARDA_SEC).timeout.connect(func():
-		if is_instance_valid(mine):
-			mine.queue_free())
+	# Ligado direto ao método: se a folha sair antes do prazo, a ligação some com ela.
+	get_tree().create_timer(GUARDA_SEC).timeout.connect(_guarda.queue_free)
 
 ## Teclado e controle: o foco anda em laço pelos controles da folha e não sai dela.
 func _input(event: InputEvent) -> void:

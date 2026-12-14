@@ -90,7 +90,13 @@ func test_main_menu() -> void:
 	menu._update_stars_display()
 	await wait_frames(2)
 	_measure(menu, "Capa com estrelas")
-	_assert_measured(14)
+	menu.handle_go_back()
+	await wait_seconds(0.3)  # a folha termina de subir
+	assert_not_null(menu.get("_exit_sheet"), "a pergunta antes de sair")
+	if menu.get("_exit_sheet") != null:
+		_measure(menu._exit_sheet, "Capa, sair do jogo")
+	# 9 textos na Capa vazia, 10 com progresso (a contagem de estrelas) e 3 na pergunta.
+	_assert_measured(22)
 
 func test_settings_and_the_armed_reset() -> void:
 	var screen := await _open("res://scenes/SettingsScreen.tscn")

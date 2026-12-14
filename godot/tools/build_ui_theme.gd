@@ -237,6 +237,7 @@ func _build_labels() -> void:
 	_label("Fala", 40)
 	_label("Apoio", 32, INK_2)
 	_label("Legenda", 26, INK_2, _comum)
+	_label("LegendaForte", 26, INK_2)
 	# A linha de apoio dentro de um botão de menu, na tinta do corpo dele.
 	_label("ApoioBotao", 32, INK, _comum)
 	_label("ApoioSobreTinta", 32, PAPER, _comum)

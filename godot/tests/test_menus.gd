@@ -43,6 +43,117 @@ func test_main_menu_instantiation():
 	assert_not_null(menu._play_btn)
 	assert_not_null(menu._select_btn)
 	assert_not_null(menu._settings_btn)
+	assert_null(menu.get("_colors_btn"), "as cores ficam só nos Ajustes")
+	var texts := _texts(menu)
+	for gone in ["Cores e Contrastes", "BlindTuner • Uma jornada de afeto e som"]:
+		assert_does_not_have(texts, gone)
+
+# --- A Capa ---
+
+## Um save de teste vazio; o after_each devolve o de quem joga.
+func _fresh_save() -> void:
+	SaveManager.save_file_path = RESET_SAVE_PATH
+	if FileAccess.file_exists(RESET_SAVE_PATH):
+		DirAccess.remove_absolute(RESET_SAVE_PATH)
+	SaveManager.load_data()
+
+## Concluir uma cena da campanha libera a seguinte, como no jogo.
+func _finish(level_id: String, stars := 2) -> void:
+	SaveManager.record_level_completion(level_id, stars, 10.0, 0, 4)
+	var campaign: Array = LevelCatalog.ALL.filter(func(l): return l.chapter <= 3).map(
+		func(l): return l.id)
+	var at := campaign.find(level_id)
+	if at >= 0 and at + 1 < campaign.size():
+		SaveManager.unlock_level(campaign[at + 1])
+
+## A Capa num telefone de 720 de largura.
+func _cover(height := 1280) -> Node:
+	var phone := SubViewport.new()
+	phone.size = Vector2i(720, height)
+	add_child_autofree(phone)
+	var menu = MainMenuScene.instantiate()
+	phone.add_child(menu)
+	return menu
+
+func test_the_cover_offers_to_start_until_a_scene_is_done():
+	_fresh_save()
+	var menu = _cover()
+	assert_eq(menu._play_btn.text, "Começar")
+	assert_eq(menu._play_btn.get("apoio"), "1.1 O Tempo da Partitura")
+	assert_eq(menu._stars_label.text, "Abra os ouvidos para o primeiro acorde")
+	_finish("ch1_tempo_partitura", 3)
+	menu._update_stars_display()
+	await wait_frames(2)
+	assert_eq(menu._play_btn.text, "Continuar")
+	assert_eq(menu._play_btn.get("apoio"), "1.2 A Gaveta Trancada")
+	assert_eq(menu._stars_label.text, "1 de 10 lembranças ·")
+	assert_eq(menu._stars_count.text, "3 estrelas")
+	assert_true(menu._star.is_visible_in_tree(), "a estrela é desenhada entre os dois")
+
+func test_only_the_campaign_counts_on_the_cover():
+	_fresh_save()
+	var menu = _cover()
+	_finish("arcade_suzuki_1_1", 3)
+	menu._update_stars_display()
+	assert_eq(menu._play_btn.text, "Começar", "um caderno não começa a história")
+	assert_eq(menu._stars_label.text, "Abra os ouvidos para o primeiro acorde")
+	assert_false(menu._stars_count.visible)
+	assert_false(menu._star.visible)
+	_finish("ch1_tempo_partitura", 1)
+	menu._update_stars_display()
+	assert_eq(menu._stars_label.text, "1 de 10 lembranças ·")
+	assert_eq(menu._stars_count.text, "1 estrela", "só a estrela da campanha")
+
+func test_with_every_scene_done_the_cover_points_to_the_diary():
+	_fresh_save()
+	for level in LevelCatalog.ALL.filter(func(l): return l.chapter <= 3):
+		_finish(level.id, 3)
+	var menu = _cover()
+	assert_eq(menu._play_btn.text, "Continuar")
+	assert_eq(menu._play_btn.get("apoio"), "Diário de memórias")
+	assert_eq(menu._stars_label.text, "10 de 10 lembranças ·")
+	assert_eq(menu._stars_count.text, "30 estrelas")
+
+## Os quatro botões do desenho, presos embaixo; o cabeçalho preso em cima; o rádio no
+## meio do vão que sobra num telefone comprido.
+func test_the_cover_follows_the_drawing_on_short_and_tall_phones():
+	_fresh_save()
+	for height in [1280, 1600]:
+		var menu = _cover(height)
+		await wait_frames(3)
+		var extra: float = height - 1280
+		var buttons: Array = [menu._play_btn, menu._select_btn, menu._sandbox_btn, menu._settings_btn]
+		assert_eq(buttons.map(func(b): return b.text),
+			["Começar", "Diário de memórias", "Prática livre", "Ajustes"])
+		var places := [Rect2(48, 656, 624, 120), Rect2(48, 792, 624, 96),
+			Rect2(48, 904, 624, 96), Rect2(48, 1016, 624, 96)]
+		for i in 4:
+			assert_eq(buttons[i].get_global_rect(),
+				Rect2(places[i].position + Vector2(0, extra), places[i].size),
+				"%d: %s" % [height, buttons[i].text])
+		var title: Label = menu.find_children("*", "Label", true, false).filter(
+			func(l: Label): return l.text == "BlindTuner")[0]
+		assert_eq(title.get_global_rect().position.y, 128.0, "%d: título preso em cima" % height)
+		assert_eq(menu._radio.get_global_rect(), Rect2(264, 330 + extra / 2.0, 192, 192),
+			"%d: rádio no meio do vão" % height)
+		assert_eq(menu._stars_label.get_parent().get_global_rect().position.y, 540 + extra / 2.0)
+
+func test_the_cover_opens_with_the_focus_on_continue_and_says_so():
+	_fresh_save()
+	var menu = _cover()
+	await wait_frames(3)
+	assert_true(menu._play_btn.has_focus())
+	assert_eq(AccessibleAnnouncer._last_announced_text,
+		"Menu. Começar: O Tempo da Partitura. 4 opções.")
+	menu._select_btn.grab_focus()
+	assert_string_ends_with(AccessibleAnnouncer._last_announced_text, "Botão 2 de 4.")
+	menu._sandbox_btn.grab_focus()
+	assert_string_ends_with(AccessibleAnnouncer._last_announced_text, "Botão 3 de 4.")
+	menu._settings_btn.grab_focus()
+	assert_string_ends_with(AccessibleAnnouncer._last_announced_text, "Botão 4 de 4.")
+	menu._play_btn.grab_focus()
+	assert_eq(AccessibleAnnouncer._last_announced_text,
+		"Começar: O Tempo da Partitura. Botão 1 de 4.")
 
 func test_settings_screen_instantiation():
 	var settings = SettingsScene.instantiate()

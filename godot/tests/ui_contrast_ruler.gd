@@ -84,6 +84,8 @@ const POPUP_DRAW_STATES := [
 ## A alternativa seria a régua adivinhar geometria e ordem de z; esta aqui deixa
 ## o conhecimento no controle, que é quem realmente sabe o que pintou.
 const BACKDROP_HOOK := "contrast_backdrop_for"
+## Um botão que troca a cor de um filho a cada estado declara qual é em cada um.
+const INK_HOOK := "contrast_ink_for"
 
 ## Leituras de pixel de textura, uma entrada por TEXTURA -- não por RID.
 ##

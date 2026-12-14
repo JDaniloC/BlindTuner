@@ -51,6 +51,8 @@ const ColorSchemeScreenScene := preload("res://scenes/ColorSchemeScreen.tscn")
 const LevelSelectScreenScene := preload("res://scenes/LevelSelectScreen.tscn")
 const PauseModalScene := preload("res://scenes/PauseModal.tscn")
 const DialogueModalScene := preload("res://scenes/DialogueModal.tscn")
+const MainMenuScene := preload("res://scenes/MainMenu.tscn")
+const UiIconScript := preload("res://scripts/UiIcon.gd")
 
 var _screen: SubViewport
 var _saved_scheme: String
@@ -246,10 +248,16 @@ func _medir(node: CanvasItem, st: Dictionary, bg: Color, tint: Color, falhas: Ar
 		if node.text == "":
 			return
 		_conta(node, "texto")
-		var ink: Color = node.get_theme_color("font_color") * tint
+		var ink: Color = _tinta_da_label(node, st) * tint
 		var r := _worst(ink, bg, _outline_color(node, tint), _outline_px(node), true)
 		if r.ratio < Ruler.TEXT_MIN:
 			falhas.append(_falha(node, st.state, "texto", ink, r, Ruler.TEXT_MIN))
+	elif node.get_script() == UiIconScript:
+		_conta(node, "glifo")
+		var ink: Color = node.cor_no_estado(st.state) * tint
+		var r := _worst(ink, bg, Color(0, 0, 0, 0), 0, false)
+		if r.ratio < Ruler.GLYPH_MIN:
+			falhas.append(_falha(node, st.state, "glifo", ink, r, Ruler.GLYPH_MIN))
 	elif node.get_script() == ActionIconScript:
 		if node._texture == null:
 			return
@@ -260,6 +268,16 @@ func _medir(node: CanvasItem, st: Dictionary, bg: Color, tint: Color, falhas: Ar
 			falhas.append(_falha(node, st.state, "glifo", ink, r, Ruler.GLYPH_MIN))
 	elif node is ColorRect or node is Polygon2D:
 		_medir_superficie(node, st, falhas)
+
+## A tinta de uma Label. Dentro de um botão que troca a cor dela a cada estado (a linha
+## de apoio do BotaoLinha), vale a do estado que está sendo medido, que o botão informa.
+func _tinta_da_label(label: Label, st: Dictionary) -> Color:
+	var button := Ruler.owning_button(label)
+	if button != null and button.has_method(Ruler.INK_HOOK):
+		var declared: Variant = button.call(Ruler.INK_HOOK, label, st.state)
+		if declared is Color:
+			return declared
+	return label.get_theme_color("font_color")
 
 ## Superfície que informa pela PRÓPRIA COR (WCAG 1.4.11, mesmo piso do glifo): o
 ## chip da nota no HUD, o swatch da tela de esquemas, o preview do modal.
@@ -581,6 +599,31 @@ func test_pause_modal_contrast():
 	await wait_frames(2)
 	var falhas := _sweep(s)
 	assert_eq(falhas.size(), 0, _relato(falhas))
+
+## A Capa e a pergunta antes de sair, com progresso gravado num save de teste. Os ícones
+## dos botões e a linha de apoio mudam de cor com o estado, e são medidos nos seis.
+func test_the_cover_and_its_exit_sheet_contrast():
+	SaveManager.save_file_path = "user://test_contrast_save.json"
+	SaveManager.load_data()
+	SaveManager.record_level_completion("ch1_tempo_partitura", 3, 42.0, 0, 5)
+	var menu := _mount(MainMenuScene)
+	await wait_frames(4)
+	var falhas := _sweep(menu)
+	assert_eq(falhas.size(), 0, "Capa\n%s" % _relato(falhas))
+	# Play e três setas em seis estados, mais a estrela do progresso.
+	assert_gte(int(_censo_tipo.get("glifo", 0)), 25, "ícones mal varridos: %s" % _censo_tipo)
+	# Quatro títulos e a linha de apoio em seis estados.
+	assert_gte(int(_censo_tipo.get("texto", 0)), 30, "textos mal varridos: %s" % _censo_tipo)
+	menu.handle_go_back()
+	await wait_frames(4)
+	assert_not_null(menu.get("_exit_sheet"))
+	if menu.get("_exit_sheet") != null:
+		falhas = _sweep(menu._exit_sheet)
+		assert_eq(falhas.size(), 0, "Sair do jogo\n%s" % _relato(falhas))
+		assert_gte(int(_censo_tipo.get("texto", 0)), 13, "a pergunta e os dois botões")
+	DirAccess.remove_absolute(SaveManager.save_file_path)
+	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
+	SaveManager.load_data()
 
 ## Uma varredura que não alcança nada passa com folga -- e passaria também com o
 ## defeito de volta. Este teste é a prova de que a régua está apontada pra alguma
