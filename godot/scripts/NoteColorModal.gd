@@ -169,6 +169,9 @@ func _make_hue_track() -> StyleBoxTexture:
 	tex.fill_to = Vector2(1, 0)
 	var sb := StyleBoxTexture.new()
 	sb.texture = tex
+	# O HSlider desenha o trilho com a altura mínima da stylebox, que sem margem é 0.
+	sb.content_margin_top = SLIDER_TRACK_H * 0.5
+	sb.content_margin_bottom = SLIDER_TRACK_H * 0.5
 	return sb
 
 ## Pegador circular grande, gerado em código (o projeto não usa asset de imagem

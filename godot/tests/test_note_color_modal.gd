@@ -49,6 +49,15 @@ func test_hue_slider_is_a_large_touch_target():
 	var m = _make()
 	assert_gte(m._hue.custom_minimum_size.y, 44.0)
 
+## O HSlider desenha o trilho com a altura mínima da stylebox, não com a do
+## controle: sem margem de conteúdo ela é 0 e o espectro não aparece.
+func test_the_hue_track_has_a_visible_height():
+	var m = _make()
+	var track: StyleBox = m._hue.get_theme_stylebox("slider")
+	assert_eq(track.get_minimum_size().y, float(m.SLIDER_TRACK_H))
+	assert_lte(track.get_minimum_size().y, m._hue.custom_minimum_size.y,
+		"o trilho cabe na altura do slider")
+
 func test_changing_hue_updates_the_preview():
 	var m = _make()
 	m.open_for(0)
