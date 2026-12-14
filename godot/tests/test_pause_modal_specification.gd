@@ -70,6 +70,47 @@ func test_destructive_actions_require_confirmation_with_safe_focus():
 	assert_null(_modal._confirm_dialog, "Diálogo deve ser liberado após cancelar")
 	assert_true(_modal._resume_btn.has_focus(), "Foco deve retornar para o botão Retomar")
 
+## A confirmação troca o conteúdo do próprio painel: nada de caixa solta no canto.
+func test_confirmation_replaces_the_menu_inside_the_same_panel():
+	var panel: PanelContainer = _modal.find_children("*", "PanelContainer", true, false)[0]
+	var panel_rect := panel.get_global_rect()
+	for ask: Callable in [_modal._on_restart_pressed, _modal._on_menu_pressed]:
+		ask.call()
+		await wait_frames(2)
+		var confirm: Control = _modal._confirm_dialog
+		assert_true(panel.is_ancestor_of(confirm), "a confirmação fica dentro do painel da pausa")
+		assert_false(_modal._resume_btn.is_visible_in_tree(), "o menu dá lugar à pergunta")
+		assert_eq(panel.get_global_rect(), panel_rect, "o painel não pula nem muda de tamanho")
+
+		var cancel: Button = confirm.find_child("CancelBtn", true, false)
+		var accept: Button = confirm.find_child("ConfirmBtn", true, false)
+		for button: Button in [cancel, accept]:
+			assert_true(panel_rect.encloses(button.get_global_rect()), "fora do painel: " + button.text)
+			assert_almost_eq(button.get_global_rect().get_center().x, 360.0, 1.0, "no meio: " + button.text)
+			assert_gte(button.size.y, 48.0, button.text)
+			# Foco preso: seta ou Tab, de qualquer lado, só alcança os dois botões.
+			for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+				assert_has([cancel, accept], button.find_valid_focus_neighbor(side),
+					"%s, lado %d" % [button.text, side])
+			assert_has([cancel, accept], button.find_next_valid_focus(), "Tab em " + button.text)
+			assert_has([cancel, accept], button.find_prev_valid_focus(), "Shift+Tab em " + button.text)
+		assert_eq(cancel.find_valid_focus_neighbor(SIDE_BOTTOM), accept, "a seta leva à outra resposta")
+
+		_modal.handle_go_back()
+		await wait_frames(2)
+		assert_null(_modal._confirm_dialog)
+		assert_true(_modal._resume_btn.is_visible_in_tree(), "o menu volta")
+		assert_true(_modal._resume_btn.has_focus())
+		assert_eq(panel.get_global_rect(), panel_rect)
+
+func test_confirming_does_not_announce_a_cancel():
+	watch_signals(_modal)
+	_modal._on_restart_pressed()
+	_modal._confirm_dialog.find_child("ConfirmBtn", true, false).pressed.emit()
+	assert_signal_emitted(_modal, "restart_requested")
+	assert_false(AccessibleAnnouncer._last_announced_text.contains("Cancelado"),
+		AccessibleAnnouncer._last_announced_text)
+
 ## -------------------------------------------------------------------------
 ## Cenário 4: Submodal de Cores Restaura o Foco de Origem
 ## -------------------------------------------------------------------------

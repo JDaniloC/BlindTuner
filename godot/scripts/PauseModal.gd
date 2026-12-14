@@ -10,6 +10,7 @@ signal level_select_requested
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const COLOR_SCREEN_SCENE := preload("res://scenes/ColorSchemeScreen.tscn")
 
+var _menu_col: VBoxContainer
 var _resume_btn: Button
 var _restart_btn: Button
 var _menu_btn: Button
@@ -18,7 +19,7 @@ var _cues_toggle: Button
 var _talkback_toggle: Button
 var _sub_modal: Control = null
 var _previous_focus: Control = null
-var _confirm_dialog: PanelContainer = null
+var _confirm_dialog: VBoxContainer = null
 ## Pausa depois da cena concluída (falas de fechamento): sair não desfaz nada.
 var progress_saved: bool = false
 
@@ -52,6 +53,7 @@ func _ready() -> void:
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 14)
 	margin.add_child(col)
+	_menu_col = col
 
 	var title := Label.new()
 	title.text = "Um Instante de Silêncio"
@@ -227,66 +229,69 @@ func _on_menu_pressed() -> void:
 		"Fechar Página"
 	)
 
+## A pergunta toma o lugar do menu, dentro do mesmo painel.
 func _show_confirmation(message: String, on_confirm: Callable, cancel_text: String = "Cancelar", confirm_text: String = "Confirmar") -> void:
-	if _confirm_dialog != null and is_instance_valid(_confirm_dialog):
-		_close_confirm_dialog()
-	
-	_confirm_dialog = PanelContainer.new()
-	_confirm_dialog.custom_minimum_size = Vector2(360, 180)
-	add_child(_confirm_dialog)
-	_confirm_dialog.set_anchors_preset(Control.PRESET_CENTER)
-	
-	var m := MarginContainer.new()
-	for s in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
-		m.add_theme_constant_override(s, 16)
-	_confirm_dialog.add_child(m)
-	
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 12)
-	m.add_child(vbox)
-	
+	_drop_confirmation()
+
+	_confirm_dialog = VBoxContainer.new()
+	_confirm_dialog.alignment = BoxContainer.ALIGNMENT_CENTER
+	_confirm_dialog.add_theme_constant_override("separation", 14)
+	# Do tamanho do menu que sai, para o painel não pular.
+	_confirm_dialog.custom_minimum_size = _menu_col.get_combined_minimum_size()
+	_menu_col.hide()
+	_menu_col.add_sibling(_confirm_dialog)
+
 	var lbl := Label.new()
 	lbl.text = message
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vbox.add_child(lbl)
-	
-	var hbox := HBoxContainer.new()
-	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	hbox.add_theme_constant_override("separation", 12)
-	vbox.add_child(hbox)
-	
+	_confirm_dialog.add_child(lbl)
+
 	var cancel_btn := Button.new()
 	cancel_btn.name = "CancelBtn"
-	cancel_btn.custom_minimum_size = Vector2(130, 44)
+	cancel_btn.custom_minimum_size = Vector2(0, 50)
 	cancel_btn.text = cancel_text
 	cancel_btn.pressed.connect(_close_confirm_dialog)
-	hbox.add_child(cancel_btn)
-	
+	_confirm_dialog.add_child(cancel_btn)
+
 	var confirm_btn := Button.new()
 	confirm_btn.name = "ConfirmBtn"
-	confirm_btn.custom_minimum_size = Vector2(130, 44)
+	confirm_btn.custom_minimum_size = Vector2(0, 50)
 	confirm_btn.text = confirm_text
 	confirm_btn.pressed.connect(func():
-		_close_confirm_dialog()
+		_drop_confirmation()
 		on_confirm.call()
 	)
-	hbox.add_child(confirm_btn)
-	
-	cancel_btn.focus_neighbor_right = confirm_btn.get_path()
-	confirm_btn.focus_neighbor_left = cancel_btn.get_path()
-	
+	_confirm_dialog.add_child(confirm_btn)
+
+	# Foco preso: cima, baixo e Tab trocam de resposta; os lados não saem do lugar.
+	for pair: Array in [[cancel_btn, confirm_btn], [confirm_btn, cancel_btn]]:
+		var from: Button = pair[0]
+		var other: NodePath = pair[1].get_path()
+		from.focus_neighbor_top = other
+		from.focus_neighbor_bottom = other
+		from.focus_next = other
+		from.focus_previous = other
+		from.focus_neighbor_left = from.get_path()
+		from.focus_neighbor_right = from.get_path()
+
 	# Foco padrão no Cancelar por segurança
 	cancel_btn.call_deferred("grab_focus")
 	AccessibleAnnouncer.announce("focus", "%s Foco em %s." % [message, cancel_text])
 
 func _close_confirm_dialog() -> void:
-	if _confirm_dialog != null and is_instance_valid(_confirm_dialog):
-		_confirm_dialog.queue_free()
-		_confirm_dialog = null
+	_drop_confirmation()
 	if _resume_btn != null and is_instance_valid(_resume_btn):
 		_resume_btn.grab_focus()
 	AccessibleAnnouncer.announce("cancel", "Cancelado. De volta ao menu de pausa.")
+
+## Devolve o menu sem falar nada: quem confirmou não cancelou.
+func _drop_confirmation() -> void:
+	if _confirm_dialog != null and is_instance_valid(_confirm_dialog):
+		_confirm_dialog.hide()
+		_confirm_dialog.queue_free()
+	_confirm_dialog = null
+	_menu_col.show()
 
 func _on_colors_pressed() -> void:
 	if _sub_modal != null:
