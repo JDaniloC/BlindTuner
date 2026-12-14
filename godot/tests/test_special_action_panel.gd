@@ -155,11 +155,38 @@ func test_a_real_touch_on_each_circle_plays_its_note_and_the_gaps_play_nothing()
 		_push(p.get_viewport(), at, false)
 		assert_signal_emit_count(p, "note_triggered", i + 1, "ação %d" % i)
 		assert_signal_emitted_with_parameters(p, "note_triggered", [p._button_notes[i]])
-	# Entre as colunas, entre as linhas e no meio dos quatro.
-	for gap: Vector2 in [Vector2(128, 60), Vector2(60, 134), Vector2(128, 134)]:
+	# Entre as colunas, entre as linhas (ao lado do adesivo) e no meio dos quatro.
+	for gap: Vector2 in [Vector2(128, 60), Vector2(10, 134), Vector2(128, 134)]:
 		_push(p.get_viewport(), p.global_position + gap, true)
 		_push(p.get_viewport(), p.global_position + gap, false)
 	assert_signal_emit_count(p, "note_triggered", 4, "vão não toca nada")
+
+## Um toque no alto do adesivo, que passa do topo do botão.
+func _tap_sticker(p: Node, i: int) -> void:
+	var sticker: Rect2 = p._stickers[i].get_global_rect()
+	var at := Vector2(sticker.get_center().x, sticker.position.y + 2.0)
+	assert_lt(at.y, p._buttons[i].global_position.y, "pré-condição: acima do botão")
+	_push(p.get_viewport(), at, true)
+	_push(p.get_viewport(), at, false)
+
+## O adesivo é parte do botão que o jogador vê: tocar nele toca a nota.
+func test_a_touch_on_the_sticker_plays_its_note():
+	var p = _on_screen()
+	await wait_frames(2)
+	watch_signals(p)
+	for i in range(4):
+		_tap_sticker(p, i)
+		assert_signal_emit_count(p, "note_triggered", i + 1, "ação %d" % i)
+		assert_signal_emitted_with_parameters(p, "note_triggered", [p._button_notes[i]])
+
+func test_without_the_sticker_the_space_above_the_ring_plays_nothing():
+	ColorSchemeSettings.set_control_cues(false)
+	var p = _on_screen()
+	await wait_frames(2)
+	watch_signals(p)
+	for i in range(4):
+		_tap_sticker(p, i)
+	assert_signal_not_emitted(p, "note_triggered")
 
 func test_a_finger_down_sinks_the_face_and_darkens_the_core():
 	var p = _on_screen()

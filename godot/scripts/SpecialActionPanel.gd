@@ -31,6 +31,15 @@ const STICKER_RECT := Rect2(22, -18, 76, 30)
 ## Quanto o botão afunda com o dedo em cima.
 const PRESS_SINK := 4.0
 
+## O botão redondo. O alvo de toque pega também o adesivo, que passa do topo do aro e é
+## parte do botão que o jogador vê.
+class ActionButton extends Button:
+	var sticker: Control
+
+	func _has_point(point: Vector2) -> bool:
+		return Rect2(Vector2.ZERO, size).has_point(point) \
+				or (sticker != null and sticker.visible and STICKER_RECT.has_point(point))
+
 var _buttons: Array[Button] = []
 var _button_notes: Array[String] = []
 # Paralelos a _buttons. A face (miolo e adesivo) é o que desce no toque.
@@ -66,7 +75,7 @@ func _ready() -> void:
 
 func _build_button(note_key: String, corner: Vector2) -> void:
 	var index := _buttons.size()
-	var btn := Button.new()
+	var btn := ActionButton.new()
 	btn.position = corner
 	btn.size = BUTTON_SIZE
 	btn.pivot_offset = BUTTON_SIZE * 0.5
@@ -85,6 +94,7 @@ func _build_button(note_key: String, corner: Vector2) -> void:
 		Rect2(WORD_RECT.position - CORE_RECT.position, WORD_RECT.size)) as Label
 
 	var sticker := _passive(Panel.new(), face, STICKER_RECT) as Panel
+	btn.sticker = sticker
 	sticker.add_theme_stylebox_override("panel", _flat(HudPalette.PAPER, HudPalette.INK, 2, 15))
 	var note_name := _passive(_centered_label(), sticker, Rect2()) as Label
 	# Mais alto que o adesivo: cresce por igual para cima e para baixo.
