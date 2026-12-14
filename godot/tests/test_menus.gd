@@ -332,6 +332,25 @@ func test_the_focus_ring_has_room_inside_the_scrolling_lists():
 				measured += 1
 		assert_gte(measured, 5, "%s: controles na lista" % path)
 
+## A folga do anel não pode entortar o alinhamento: lista, título e rodapé na mesma margem.
+func test_the_scrolling_lists_stay_aligned_with_the_title_and_footer():
+	for path in ["SettingsScreen", "ColorSchemeScreen"]:
+		var phone := SubViewport.new()
+		phone.size = Vector2i(720, 1280)
+		add_child_autofree(phone)
+		var screen = load("res://scenes/%s.tscn" % path).instantiate()
+		phone.add_child(screen)
+		await wait_frames(3)
+		for scroll: ScrollContainer in screen.find_children("*", "ScrollContainer", true, false):
+			if scroll.get_child_count() == 0:
+				continue
+			var list: Control = scroll.get_child(0).get_child(0)
+			var reset: Control = screen._reset_btn
+			assert_almost_eq(list.get_global_rect().position.x, reset.get_global_rect().position.x, 1.0,
+				"%s: a lista começa onde o rodapé começa" % path)
+			assert_almost_eq(list.get_global_rect().end.x, reset.get_global_rect().end.x, 1.0,
+				"%s: e termina onde ele termina" % path)
+
 func test_pause_modal_instantiation():
 	var pause = PauseModalScene.instantiate()
 	add_child_autofree(pause)

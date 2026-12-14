@@ -209,7 +209,7 @@ func set_phase(phase: int) -> void:
 			_phase_label.text = "👂 Ouça"
 			AccessibleAnnouncer.announce("focus", "Fase de escuta. Ouça a memória com atenção.")
 		2:
-			_phase_label.text = "🎵 Sua Vez"
+			_phase_label.text = "Sua Vez"
 			AccessibleAnnouncer.announce("confirm", "Sua vez de tocar. Repita as notas.")
 		3:
 			_phase_label.text = "🚶 Passos"
@@ -237,7 +237,7 @@ func hide_stats() -> void:
 
 func set_campaign_mode(title_text: String) -> void:
 	_row1.visible = false
-	_title_label.text = "🎵 %s" % title_text
+	_title_label.text = title_text
 	_title_label.visible = true
 	_color_btn.visible = false
 	top_bar_resized.emit()

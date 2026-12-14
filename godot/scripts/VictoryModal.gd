@@ -11,6 +11,7 @@ signal restart_requested
 signal level_select_requested
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
+const PadScroll := preload("res://scripts/PadScroll.gd")
 const PORTRAIT_SCENE := preload("res://scenes/CharacterPortrait.tscn")
 # Tintas dos selos sobre os cartões de papel.
 const INK := Color("#1a120c")
@@ -19,9 +20,6 @@ const EARNED := Color("#1f5a2a")
 const MISSED := Color("#8e1b2c")
 ## Folga entre o cartão e a borda de cima e de baixo da tela.
 const SCREEN_MARGIN := 24
-## Analógico direito: quanto precisa sair do centro e a velocidade no fundo, em px/s.
-const STICK_DEADZONE := 0.3
-const STICK_SPEED := 1200.0
 
 var _title_lbl: Label
 var _song_lbl: Label
@@ -39,7 +37,6 @@ var _layout: VBoxContainer
 var _scroll: ScrollContainer
 var _content: MarginContainer
 var _footer: MarginContainer
-var _stick := 0.0
 
 func _ready() -> void:
 	add_to_group(SceneManager.BACK_GROUP)
@@ -75,6 +72,7 @@ func _ready() -> void:
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_scroll.custom_minimum_size = Vector2(640, 0)
 	_layout.add_child(_scroll)
+	_scroll.add_child(PadScroll.new(), false, Node.INTERNAL_MODE_BACK)
 
 	var margin := MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -390,24 +388,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		handle_go_back()
-		return
-	# Sem toque, é assim que se lê o que ficou abaixo: o foco segue nos botões.
-	var page := 0
-	if event.is_action_pressed("ui_page_down", true):
-		page = 1
-	elif event.is_action_pressed("ui_page_up", true):
-		page = -1
-	if page != 0:
-		get_viewport().set_input_as_handled()
-		_scroll.scroll_vertical += page * int(_scroll.size.y * 0.8)
-
-func _input(event: InputEvent) -> void:
-	if event is InputEventJoypadMotion and event.axis == JOY_AXIS_RIGHT_Y:
-		_stick = event.axis_value if absf(event.axis_value) > STICK_DEADZONE else 0.0
-
-func _process(delta: float) -> void:
-	if _stick != 0.0 and visible:
-		_scroll.scroll_vertical += roundi(_stick * STICK_SPEED * delta)
 
 ## A cena já foi gravada: voltar leva ao Diário.
 func handle_go_back() -> void:

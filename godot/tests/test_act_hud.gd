@@ -173,6 +173,29 @@ func test_turning_the_vision_effects_off_brings_the_light_paper_back():
 	CueSettings.set_vision_effects_enabled(true)
 	_assert_hud_paper(p, true, "efeitos religados")
 
+## O retrato faz parte do HUD: fica no escuro junto, sem perder a cor do estado.
+func test_the_portrait_card_darkens_with_the_bar():
+	var p = _playground()
+	var portrait: CharacterPortrait = p._character_portrait
+	_load(p, "ch3_rumo_estacao")
+	for state in CharacterPortrait.State.values():
+		portrait.set_state(state)
+		assert_lt(_body(portrait).get_luminance(), 0.3, "estado %d à noite" % state)
+		var border: Color = (portrait.get_theme_stylebox("panel") as StyleBoxFlat).border_color
+		assert_gte(ColorDistance.contrast_ratio(border, Color.BLACK), 3.0, "a moldura %d se vê no apagão" % state)
+	_load(p, "ch1_tempo_partitura")
+	portrait.set_state(CharacterPortrait.State.IDLE)
+	assert_gt(_body(portrait).get_luminance(), 0.7, "de dia o cartão volta a ser claro")
+
+## O emoji de nota sai escuro sobre o papel noturno: a barra fica só no texto.
+func test_the_bar_has_no_note_emoji():
+	var p = _playground()
+	_load(p, "ch2_sem_baba")
+	p._hud.set_phase(2)
+	assert_eq(p._hud._phase_label.text, "Sua Vez")
+	p._hud.set_campaign_mode("Sem Babá")
+	assert_eq(p._hud._title_label.text, "Sem Babá")
+
 # --------------------------------------------------------------------------
 # Ouvir de novo no escuro
 # --------------------------------------------------------------------------

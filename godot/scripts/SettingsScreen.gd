@@ -50,7 +50,13 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	# Rótulos compridos quebram a linha; a lista não anda para os lados.
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scroll)
+	# A folga do anel sai pelos lados da coluna: a lista alinha com o título e o rodapé.
+	var bleed := MarginContainer.new()
+	bleed.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for side in ["margin_left", "margin_right"]:
+		bleed.add_theme_constant_override(side, -FocusRing.OUTSET)
+	col.add_child(bleed)
+	bleed.add_child(scroll)
 
 	# O anel de foco é desenhado 8 px por fora do controle, e a rolagem corta o que passa.
 	var room := MarginContainer.new()

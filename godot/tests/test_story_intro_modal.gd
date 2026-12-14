@@ -160,6 +160,8 @@ func test_a_tap_with_a_trembling_finger_still_starts():
 
 func test_the_tap_that_stops_the_gliding_note_does_not_start():
 	var emulating := Input.is_emulating_touch_from_mouse()
+	var max_fps := Engine.max_fps
+	Engine.max_fps = 60  # ritmo de aparelho: sem tela a velocidade do dedo sai enorme
 	Input.set_emulate_touch_from_mouse(true)
 	var modal := _on_phone(_long_story().repeat(4))
 	await wait_frames(3)
@@ -167,16 +169,17 @@ func test_the_tap_that_stops_the_gliding_note_does_not_start():
 	var scroll := _scroll_of(modal)
 	var screen := modal.get_viewport()
 	var at: Vector2 = scroll.get_global_rect().get_center()
+	await get_tree().process_frame
 	screen.push_input(_finger(at, true))
 	for i in 4:
 		screen.push_input(_moved(at, Vector2(0, -40)))
 		at.y -= 40
-		for frame in 2:
-			await get_tree().physics_frame
+		# A velocidade do dedo é medida nos quadros de desenho, não nos de física.
+		await get_tree().process_frame
 	screen.push_input(_finger(at, false))
 	var released_at := scroll.scroll_vertical
 	for frame in 4:
-		await get_tree().physics_frame
+		await get_tree().process_frame
 	assert_gt(scroll.scroll_vertical, released_at, "pré-condição: o bilhete segue no embalo")
 	_touch(modal, at)
 	assert_signal_not_emitted(modal, "started", "o toque só parou a rolagem")
@@ -184,3 +187,4 @@ func test_the_tap_that_stops_the_gliding_note_does_not_start():
 	_touch(modal, at)
 	assert_signal_emitted(modal, "started", "parado, o toque começa")
 	Input.set_emulate_touch_from_mouse(emulating)
+	Engine.max_fps = max_fps

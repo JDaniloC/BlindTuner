@@ -377,6 +377,8 @@ func _apply_level_visual_cues(preset: Resource) -> void:
 			and CueSettings.vision_effects_enabled
 	_hud.set_night(night)
 	_note_panel.set_night(night)
+	if _character_portrait != null:
+		_character_portrait.set_night(night)
 	var dark := _is_blackout()
 	for node: CanvasItem in [_walls_node, _goal_node, _character]:
 		node.visible = not dark

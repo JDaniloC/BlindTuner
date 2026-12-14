@@ -12,8 +12,10 @@ const TEST_COLORS_PATH := "user://test_accessibility_color_scheme.cfg"
 
 var _screen: SubViewport
 var _cues_before: bool
+var _max_fps_before: int
 
 func before_each() -> void:
+	_max_fps_before = Engine.max_fps
 	SaveManager.save_file_path = TEST_SAVE_PATH
 	SaveManager.load_data()
 	ColorSchemeSettings.config_path = TEST_COLORS_PATH
@@ -25,6 +27,7 @@ func before_each() -> void:
 	add_child_autofree(_screen)
 
 func after_each() -> void:
+	Engine.max_fps = _max_fps_before
 	Input.emulate_touch_from_mouse = false
 	ColorSchemeSettings.set_control_cues(_cues_before)
 	ColorSchemeSettings.config_path = ColorSchemeSettings.CONFIG_PATH
@@ -148,9 +151,12 @@ func test_a_tap_with_a_trembling_finger_still_opens_the_card():
 	assert_signal_emitted(button, "pressed")
 	assert_eq(screen._scroll.scroll_vertical, before, "tocar não mexe a lista")
 
-## Arrasto rápido, um passo a cada quadro de física: ao levantar o dedo, a lista
-## segue no embalo. Devolve o diário de um caderno longo, já em movimento.
+## Arrasto rápido, um passo a cada quadro de desenho (é neles que o ScrollContainer
+## mede a velocidade do dedo): ao levantar o dedo, a lista segue no embalo. Devolve o diário de um caderno longo, já em movimento.
 func _diary_gliding_after_a_flick() -> Control:
+	# Sem tela os quadros saem em menos de 1 ms, a velocidade do dedo fica enorme e a
+	# lista chega ao fim antes de se olhar para ela: roda no ritmo de um aparelho.
+	Engine.max_fps = 60
 	var screen: Control = await _diary_on_a_touch_screen()
 	screen._populate_levels_for_chapter(101)
 	await wait_frames(3)
@@ -159,6 +165,7 @@ func _diary_gliding_after_a_flick() -> Control:
 			button.pressed.disconnect(connection.callable)
 	screen._scroll.scroll_vertical = 0
 	var at: Vector2 = screen._scroll.get_global_rect().get_center()
+	await get_tree().process_frame
 	_screen.push_input(_finger(at, true))
 	for i in 4:
 		at.y -= 40
@@ -168,10 +175,10 @@ func _diary_gliding_after_a_flick() -> Control:
 		motion.global_position = at
 		motion.relative = Vector2(0, -40)
 		_screen.push_input(motion)
-		await _physics_frames(2)
+		await get_tree().process_frame
 	_screen.push_input(_finger(at, false))
 	var released_at: int = screen._scroll.scroll_vertical
-	await _physics_frames(4)
+	await _process_frames(4)
 	assert_gt(screen._scroll.scroll_vertical, released_at, "a lista segue no embalo")
 	# Os cartões são mais altos que a lista: espera o embalo trazer um botão à vista.
 	for i in 60:
@@ -184,6 +191,10 @@ func _diary_gliding_after_a_flick() -> Control:
 func _physics_frames(count: int) -> void:
 	for i in count:
 		await get_tree().physics_frame
+
+func _process_frames(count: int) -> void:
+	for i in count:
+		await get_tree().process_frame
 
 func _card_buttons(screen: Control) -> Array:
 	return screen._cards_container.find_children("*", "Button", true, false)
@@ -223,22 +234,20 @@ func _assert_the_tap_only_stops(screen: Control, button: Button) -> void:
 	_tap(button)
 	assert_signal_not_emitted(button, "pressed", "parar a lista não abre a cena")
 	var stopped_at: int = screen._scroll.scroll_vertical
-	await _physics_frames(4)
+	await _process_frames(4)
 	assert_eq(screen._scroll.scroll_vertical, stopped_at, "o toque parou a lista")
 	_tap(button)
 	assert_signal_emit_count(button, "pressed", 1, "com a lista parada, o toque abre")
 
 func test_after_the_diary_stops_by_itself_the_first_tap_opens():
 	var screen: Control = await _diary_gliding_after_a_flick()
-	var last := -1
-	# Sai assim que a lista para; a folga é para um caderno longo, onde o embalo não
-	# esbarra no fim e dura o que a velocidade do dedo mandar.
-	for i in 120:
-		if screen._scroll.scroll_vertical == last:
-			break
-		last = screen._scroll.scroll_vertical
-		await _physics_frames(6)
-	assert_eq(screen._scroll.scroll_vertical, last, "o embalo acaba")
+	# A folga é para um caderno longo, onde o embalo não esbarra no fim e dura o que a
+	# velocidade do dedo mandar.
+	var give_up := Time.get_ticks_msec() + 15000
+	while screen._list_moving and Time.get_ticks_msec() < give_up:
+		await get_tree().process_frame
+	assert_false(screen._list_moving, "o embalo acaba")
+	await _physics_frames(2)  # o toque que parou a lista e o que abre não são o mesmo quadro
 	var button := _button_in_view(screen)
 	if button == null:  # parou entre dois botões: rola até o próximo
 		var view: Rect2 = screen._scroll.get_global_rect()
@@ -353,3 +362,64 @@ func test_level_select_chapter_switch_shows_teasers():
 	SaveManager.save_file_path = orig_path
 	SaveManager._data = orig_data
 
+## Teclado e controle: sem o dedo, o que não vier para a tela com o foco não se lê.
+func _key(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = pressed
+		_screen.push_input(event)
+
+func _card_of(screen: Control, button: Button) -> Control:
+	var node: Node = button
+	while node.get_parent() != screen._cards_container:
+		node = node.get_parent()
+	return node
+
+func _diary_of_the_first_notebook() -> Control:
+	var screen: Control = LevelSelectScene.instantiate()
+	_screen.add_child(screen)
+	await wait_frames(2)
+	screen._populate_levels_for_chapter(101)
+	await wait_frames(2)
+	screen._focus_initial_element()
+	await wait_frames(2)
+	return screen
+
+func test_moving_down_by_keyboard_brings_the_whole_card_into_view():
+	var screen: Control = await _diary_of_the_first_notebook()
+	var buttons := _card_buttons(screen).filter(func(b: Button): return not b.is_queued_for_deletion())
+	assert_eq(screen._scroll.scroll_vertical, 0, "o caderno abre no alto")
+	for i in range(1, buttons.size()):
+		_key(KEY_DOWN)
+		await wait_frames(2)
+		var button: Button = buttons[i]
+		assert_true(button.has_focus(), "seta para baixo vai ao cartão %d" % i)
+		var view: Rect2 = screen._scroll.get_global_rect()
+		var card: Rect2 = _card_of(screen, button).get_global_rect()
+		if card.size.y <= view.size.y:
+			assert_true(view.grow(1.0).encloses(card), "cartão %d inteiro: %s em %s" % [i, card, view])
+		else:
+			assert_almost_eq(card.position.y, view.position.y, 1.0, "cartão %d alto demais: começa no topo" % i)
+
+func test_page_keys_and_the_right_stick_scroll_the_diary_keeping_the_focus():
+	var screen: Control = await _diary_of_the_first_notebook()
+	var focused := _screen.gui_get_focus_owner()
+	_key(KEY_PAGEDOWN)
+	await wait_frames(1)
+	var paged: int = screen._scroll.scroll_vertical
+	assert_gt(paged, 0, "PageDown rola")
+	_key(KEY_PAGEUP)
+	await wait_frames(1)
+	assert_lt(screen._scroll.scroll_vertical, paged, "PageUp volta")
+	var stick := InputEventJoypadMotion.new()
+	stick.axis = JOY_AXIS_RIGHT_Y
+	stick.axis_value = 1.0
+	var before: int = screen._scroll.scroll_vertical
+	_screen.push_input(stick)
+	await wait_seconds(0.2)
+	assert_gt(screen._scroll.scroll_vertical, before, "o analógico direito rola")
+	stick.axis_value = 0.0
+	_screen.push_input(stick)
+	assert_eq(_screen.gui_get_focus_owner(), focused, "o foco não sai do botão")

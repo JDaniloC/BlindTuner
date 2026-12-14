@@ -22,6 +22,10 @@ const TEXTURES: Dictionary = {
 
 const SHAKE_OFFSET := 3.0
 const SHAKE_DURATION := 0.2
+# No escuro o cartão vai quase todo para o papel noturno e a moldura clareia; um resto
+# da cor do estado continua nos dois.
+const NIGHT := Color("#241c16")
+const PAPER := Color("#f5efe4")
 
 var current_state: State = State.IDLE
 var persistent_state: State = State.IDLE
@@ -31,11 +35,17 @@ var _shake_tween: Tween
 var _acoustic_tween: Tween
 var _border_tween: Tween
 var _happy_priority_until_ms: int = 0
+var _night := false
 
 @onready var _texture_rect: TextureRect = $Margin/TextureRect
 
 func _ready() -> void:
 	_apply_state(current_state)
+
+## Atos II e III: o retrato escurece junto com o resto do HUD.
+func set_night(night: bool) -> void:
+	_night = night
+	_update_frame_style(current_state)
 
 ## Define o estado de forma direta. Cancela reações temporárias ativas.
 func set_state(state: State) -> void:
@@ -162,10 +172,16 @@ func _update_frame_style(state: State) -> void:
 			sb.bg_color = Color(0.95, 0.91, 0.84, 1.0)
 		_:
 			sb.bg_color = Color(0.933, 0.902, 0.843, 1.0)
+	if _night:
+		sb.bg_color = sb.bg_color.lerp(NIGHT, 0.85)
 	sb.border_color = _get_target_border_color(state)
 	add_theme_stylebox_override("panel", sb)
 
 func _get_target_border_color(state: State) -> Color:
+	var color := _day_border_color(state)
+	return color.lerp(PAPER, 0.5) if _night else color
+
+func _day_border_color(state: State) -> Color:
 	match state:
 		State.LISTENING:
 			return Color(0.12, 0.38, 0.58, 1.0)

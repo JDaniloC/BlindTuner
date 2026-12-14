@@ -6,6 +6,7 @@ extends Control
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const BeaconArt := preload("res://scripts/BeaconArt.gd")
+const PadScroll := preload("res://scripts/PadScroll.gd")
 ## Folga, em unidades da tela de 720, para o dedo tremer num toque sem virar arrasto.
 const SCROLL_DEADZONE := 24
 
@@ -92,6 +93,7 @@ func _ready() -> void:
 		_list_stopped_at = Engine.get_physics_frames()
 	)
 	col.add_child(_scroll)
+	_scroll.add_child(PadScroll.new(), false, Node.INTERNAL_MODE_BACK)
 
 	_cards_container = VBoxContainer.new()
 	_cards_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -181,6 +183,21 @@ func _let_drag_reach_the_list(node: Node) -> void:
 func _on_card_button_down(button: BaseButton) -> void:
 	if _list_moving or _list_stopped_at == Engine.get_physics_frames():
 		button.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+
+## Teclado e controle: vem o cartão inteiro, não só o botão, porque os detalhes e a
+## história ficam abaixo dele. O toque (foco sem anel) não mexe na lista, nem o foco
+## inicial, que chega com follow_focus desligado.
+func _on_card_focused(card: Control, button: Button) -> void:
+	if _scroll.follow_focus and button.has_focus(true):
+		_reveal_card.call_deferred(card)
+
+## Cartão mais alto que a lista: fica o alto dele, e o resto se lê rolando.
+func _reveal_card(card: Control) -> void:
+	if not is_instance_valid(card) or card.is_queued_for_deletion():
+		return
+	var top := int(card.position.y)
+	var bottom := int(card.position.y + card.size.y)
+	_scroll.scroll_vertical = clampi(_scroll.scroll_vertical, mini(top, bottom - int(_scroll.size.y)), top)
 
 func _build_cards(chapter_num: int, ch_info: Dictionary) -> void:
 	var levels := LevelCatalog.by_chapter(chapter_num)
@@ -391,6 +408,7 @@ func _create_level_card(lvl) -> Button:
 
 	play_level_btn.focus_entered.connect(func():
 		AccessibleAnnouncer.announce("focus" if is_unlocked else "locked", speech_text)
+		_on_card_focused(card_panel, play_level_btn)
 	)
 
 	return play_level_btn
@@ -455,6 +473,7 @@ func _create_teaser_card(t: Dictionary) -> Button:
 	)
 	teaser_btn.focus_entered.connect(func():
 		AccessibleAnnouncer.announce("locked", speech_text)
+		_on_card_focused(card_panel, teaser_btn)
 	)
 
 	return teaser_btn
