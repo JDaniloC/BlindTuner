@@ -173,6 +173,12 @@ func _diary_gliding_after_a_flick() -> Control:
 	var released_at: int = screen._scroll.scroll_vertical
 	await _physics_frames(4)
 	assert_gt(screen._scroll.scroll_vertical, released_at, "a lista segue no embalo")
+	# Os cartões são mais altos que a lista: espera o embalo trazer um botão à vista.
+	for i in 60:
+		if _button_in_view(screen) != null:
+			break
+		await _physics_frames(1)
+	assert_true(screen._list_moving, "a lista segue no embalo")
 	return screen
 
 func _physics_frames(count: int) -> void:
@@ -234,6 +240,14 @@ func test_after_the_diary_stops_by_itself_the_first_tap_opens():
 		await _physics_frames(6)
 	assert_eq(screen._scroll.scroll_vertical, last, "o embalo acaba")
 	var button := _button_in_view(screen)
+	if button == null:  # parou entre dois botões: rola até o próximo
+		var view: Rect2 = screen._scroll.get_global_rect()
+		for below: Button in _card_buttons(screen):
+			if below.get_global_rect().end.y > view.end.y:
+				screen._scroll.ensure_control_visible(below)
+				break
+		await wait_frames(2)
+		button = _button_in_view(screen)
 	assert_not_null(button, "há um botão à vista")
 	watch_signals(button)
 	_tap(button)

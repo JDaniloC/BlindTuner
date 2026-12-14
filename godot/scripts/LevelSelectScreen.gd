@@ -335,7 +335,13 @@ func _create_level_card(lvl) -> Button:
 	stars_lbl.text = "%s (%d/3)" % [stars_text, stars]
 	top_row.add_child(stars_lbl)
 
-	# Linha 2: Resumo / Detalhes da música e farol sonoro
+	# Linha 2: Botão de Ação Acessível. Antes dos textos compridos: abrir um caderno já
+	# mostra o botão da primeira lembrança, sem rolar.
+	var play_level_btn := Button.new()
+	play_level_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	card_vbox.add_child(play_level_btn)
+
+	# Linha 3: Resumo / Detalhes da música e farol sonoro
 	var details_lbl := Label.new()
 	var inst_name: String = "Piano" if lvl.instrument == "piano" else "Cello"
 	# Os mapas da campanha ainda são provisórios: o nome deles contradiria a cena.
@@ -353,18 +359,13 @@ func _create_level_card(lvl) -> Button:
 	details_lbl.theme_type_variation = &"Apoio"
 	card_vbox.add_child(details_lbl)
 
-	# Linha 3: Texto de história. Na campanha o bilhete só aparece com a cena
+	# Linha 4: Texto de história. Na campanha o bilhete só aparece com a cena
 	# liberada; antes disso ele entrega o que vem adiante.
 	if is_unlocked or not in_story:
 		var story_lbl := Label.new()
 		story_lbl.text = "\"%s\"" % lvl.story_intro
 		story_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		card_vbox.add_child(story_lbl)
-
-	# Linha 4: Botão de Ação Acessível
-	var play_level_btn := Button.new()
-	play_level_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	card_vbox.add_child(play_level_btn)
 
 	var stars_desc := _stars_taxonomy_text(stars)
 	var song_speech: String = (" Música: %s de %s." % [lvl.song_title, lvl.composer]) if not lvl.song_title.is_empty() else ""

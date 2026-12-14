@@ -180,6 +180,24 @@ func test_the_diary_opens_showing_the_first_memory():
 	assert_true(diary._scroll.get_global_rect().encloses(first.get_global_rect()),
 		"botão %s fora da lista %s" % [first.get_global_rect(), diary._scroll.get_global_rect()])
 
+## O botão vem logo abaixo do título: abrir um caderno já o mostra inteiro, sem rolar.
+func test_opening_a_notebook_shows_its_first_button_with_the_focus():
+	var diary = _diary_on_a_phone()
+	var notebooks := 0
+	for i in diary._chapter_opt.item_count:
+		if int(diary._chapter_opt.get_item_metadata(i)) < 100:
+			continue
+		await _open_chapter(diary, i)
+		var notebook: String = diary._chapter_opt.get_item_text(i)
+		var first: Button = diary._first_focusable
+		var view: Rect2 = diary._scroll.get_global_rect().intersection(Rect2(0, 0, 720, 1280))
+		assert_true(view.encloses(first.get_global_rect()),
+			"%s: botão %s fora da lista %s" % [notebook, first.get_global_rect(), view])
+		assert_true(first.has_focus(), "%s: foco no primeiro botão" % notebook)
+		assert_eq(diary._scroll.scroll_vertical, 0, "%s: sem rolar" % notebook)
+		notebooks += 1
+	assert_eq(notebooks, 6)
+
 func test_the_notebooks_show_display_names_and_never_map_ids():
 	var diary = _diary_on_a_phone()
 	for i in diary._chapter_opt.item_count:
