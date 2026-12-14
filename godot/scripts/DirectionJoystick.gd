@@ -101,6 +101,11 @@ const BACKDROP_DISC := Color(0.12, 0.10, 0.09)
 ## nome.
 const SLICE_ALPHA_IDLE := 0.35
 const SLICE_ALPHA_ACTIVE := 0.85
+## No disco noturno (Ato III) a fatia é opaca, e a que está sob o dedo clareia isto rumo ao
+## papel: 3:1 contra as vizinhas.
+const NIGHT_ACTIVE_LIFT := 0.4
+const SPOKE_COLOR := Color(0.12, 0.10, 0.09, 0.60)
+const NIGHT_SPOKE_ALPHA := 0.5
 ## O aro da vez vai da borda das fatias (RADIUS) para fora, por cima do aro do disco.
 const TURN_RING_PX := 18.0
 const TURN_SEGMENTS := 128
@@ -113,6 +118,7 @@ var _slice_polygons: Array[Polygon2D] = []
 var _slice_note_keys: Array[String] = []  # paralelo a _slice_polygons (8 entradas)
 var _slice_icons: Array[Control] = []     # paralelo a _slice_note_keys (8 entradas)
 var _slice_labels: Array[Label] = []      # paralelo a _slice_note_keys (8 entradas)
+var _spokes: Array[Line2D] = []
 var _active_slice_index: int = -1         # 0..7 (índice da fatia em _slice_polygons), ou -1
 var _flash_tween: Tween
 var _backdrop_disc: Polygon2D
@@ -227,8 +233,9 @@ func _build_slice_dividers() -> void:
 		var spoke := Line2D.new()
 		spoke.points = PackedVector2Array([dir * DEAD_ZONE, dir * RADIUS])
 		spoke.width = 1.5
-		spoke.default_color = Color(0.12, 0.10, 0.09, 0.60)
+		spoke.default_color = SPOKE_COLOR
 		_slices_root.add_child(spoke)
+		_spokes.append(spoke)
 	var dz_pts: Array[Vector2] = []
 	var outer_pts: Array[Vector2] = []
 	for v in range(BACKDROP_SEGMENTS + 1):
@@ -282,10 +289,15 @@ func set_turn(phase: int) -> void:
 	_turn = phase
 	_apply_turn()
 
-## Atos II e III: o miolo escurece junto com o resto do HUD.
+## Atos II e III: o miolo escurece junto com o resto do HUD; no III, o disco também.
 func set_night(night: bool) -> void:
 	_night = night
 	_apply_turn()
+	_apply_cue()
+
+## Noite sem as cores da cena (Ato III): o disco inteiro é o papel noturno.
+func _is_night_disc() -> bool:
+	return _night and not _level_cues_allowed
 
 func _apply_turn() -> void:
 	var calling := _turn == Conductor.Phase.CALL
@@ -405,7 +417,15 @@ func shows_names() -> bool:
 func slice_display_color(note_key: String) -> Color:
 	if _effective_show_cues():
 		return NoteMapping.color_for(note_key)
-	return NEUTRAL_SLICE
+	return HudPalette.NIGHT if _is_night_disc() else NEUTRAL_SLICE
+
+## O que a fatia `i` pinta, em repouso ou sob o dedo.
+func _slice_fill(i: int, active: bool) -> Color:
+	var color := slice_display_color(_slice_note_keys[i])
+	if _is_night_disc():
+		return color.lerp(HudPalette.PAPER, NIGHT_ACTIVE_LIFT) if active else color
+	color.a = SLICE_ALPHA_ACTIVE if active else SLICE_ALPHA_IDLE
+	return color
 
 func _on_scheme_changed(_id: String) -> void:
 	_apply_cue()
@@ -420,14 +440,13 @@ func _on_control_cues_changed(_enabled: bool) -> void:
 func _apply_cue() -> void:
 	var show_names := _effective_show_names()
 	for i in range(_slice_polygons.size()):
-		var c := slice_display_color(_slice_note_keys[i])
-		c.a = _slice_polygons[i].color.a  # preserva alpha atual (gerido por _refresh_slice_alphas)
-		_slice_polygons[i].color = c
 		_slice_labels[i].text = NoteMapping.label_for(_slice_note_keys[i]) if show_names else ""
 		# Depois do texto: ele entra no mínimo do Label e pode mudar o tamanho.
 		_place_label(i)
-	# A cor da fatia mudou, logo o fundo da seta mudou junto.
-	_retint_slice_icons()
+	for spoke in _spokes:
+		spoke.default_color = Color(HudPalette.SOFT_PAPER, NIGHT_SPOKE_ALPHA) \
+				if _is_night_disc() else SPOKE_COLOR
+	_refresh_slice_alphas()
 
 func _build_slice_polygon(slice_index: int) -> PackedVector2Array:
 	var points: Array[Vector2] = [Vector2.ZERO]
@@ -519,12 +538,10 @@ func _notification(what: int) -> void:
 		_dragging = false
 		_reset_thumb()
 
+## Cor e alfa de cada fatia e, atrás delas, a tinta de cada seta.
 func _refresh_slice_alphas() -> void:
 	for i in range(_slice_polygons.size()):
-		var slice := _slice_polygons[i]
-		var base := slice.color
-		base.a = SLICE_ALPHA_ACTIVE if i == _active_slice_index else SLICE_ALPHA_IDLE
-		slice.color = base
+		_slice_polygons[i].color = _slice_fill(i, i == _active_slice_index)
 	_retint_slice_icons()
 
 ## Cor REALMENTE pintada atrás da seta da fatia `i`: a fatia translúcida composta
@@ -543,7 +560,11 @@ func _slice_backdrop(i: int) -> Color:
 ## cairia pra 1,6:1 justamente na fatia que o jogador escolheu.
 func _retint_slice_icons() -> void:
 	for i in range(_slice_icons.size()):
-		_slice_icons[i].set_tint(ColorDistance.icon_tint_for(_slice_backdrop(i)))
+		var tint: Color = ColorDistance.icon_tint_for(_slice_backdrop(i))
+		# No disco noturno as setas em repouso são de papel suave; sob o dedo vale a régua.
+		if _is_night_disc() and i != _active_slice_index:
+			tint = HudPalette.SOFT_PAPER
+		_slice_icons[i].set_tint(tint)
 
 ## A régua de contraste dos testes pergunta aqui o que este controle pinta atrás
 ## de cada filho: as fatias são IRMÃS das setas e dos nomes num Node2D, então
@@ -569,16 +590,15 @@ func _flash_active_slice() -> void:
 	if _flash_tween:
 		_flash_tween.kill()
 	var slice := _slice_polygons[_active_slice_index]
-	var bright := slice.color
+	var bright := _slice_fill(_active_slice_index, true)
 	bright.a = 1.0
-	var dim := slice.color
-	dim.a = SLICE_ALPHA_IDLE
+	var dim := _slice_fill(_active_slice_index, false)
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(slice, "color", bright, 0.06)
 	_flash_tween.tween_property(slice, "color", dim, 0.16)
 	# O tween escreve slice.color direto, por fora de _refresh_slice_alphas():
 	# sem isto a seta terminava o flash com a tinta calculada pra fatia ACESA.
-	_flash_tween.tween_callback(_retint_slice_icons)
+	_flash_tween.tween_callback(_refresh_slice_alphas)
 
 ## Converte um vetor 2D (relativo ao centro) em uma chave de nota.
 ## Só retorna notas de movimento (snap em layout direcional 8x45°).

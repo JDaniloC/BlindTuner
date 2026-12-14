@@ -6,6 +6,7 @@ extends GutTest
 
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
+const HudPalette := preload("res://scripts/HudPalette.gd")
 
 const ACT_TWO := ["ch2_sem_baba", "ch2_gravacao_esquecida", "ch2_treino_bairro", "ch2_ligacao_maestro"]
 const ACT_THREE := ["ch3_rumo_estacao", "ch3_saguao_embarque", "ch3_porta_vagao"]
@@ -86,7 +87,8 @@ func test_act_three_controls_have_neither_color_nor_name():
 	for id in ACT_THREE:
 		_load(p, id)
 		assert_eq(_control_names(p), [], id)
-		assert_eq(p._joystick._slice_polygons[0].color.r, p._joystick.NEUTRAL_SLICE.r, id)
+		# Papel noturno, como o resto do HUD: nenhuma cor de nota.
+		assert_eq(p._joystick._slice_polygons[0].color, HudPalette.NIGHT, id)
 		assert_eq(p._pitch_scroll_input._tapes(), [], id)
 
 func test_names_come_back_in_act_one_the_notebooks_and_free_play():

@@ -609,3 +609,59 @@ func test_joystick_has_2d_tactile_thumb_details_and_drag_line():
 	assert_true(j._drag_line.visible, "Linha de arrasto fica visível fora da zona morta")
 	j._reset_thumb()
 	assert_false(j._drag_line.visible, "Linha de arrasto some ao soltar o thumb")
+
+# --- Ato III: o disco é o papel noturno ---------------------------------------------
+
+## Noite sem as cores da cena, na ordem que o Playground usa ou na contrária.
+func _night_disc(night_first: bool) -> Control:
+	var j = _make_joystick()
+	if night_first:
+		j.set_night(true)
+		j.set_level_cues_allowed(false)
+	else:
+		j.set_level_cues_allowed(false)
+		j.set_night(true)
+	return j
+
+func test_the_colorless_night_wheel_is_night_paper_in_any_order():
+	for night_first in [false, true]:
+		var j = _night_disc(night_first)
+		for i in range(j._slice_polygons.size()):
+			assert_eq(j._slice_polygons[i].color, HudPalette.NIGHT, "fatia %d" % i)
+			assert_eq(j._slice_icons[i]._tint, HudPalette.SOFT_PAPER, "seta %d" % i)
+		assert_eq(j._spokes.size(), 8)
+		for spoke in j._spokes:
+			assert_eq(Color(spoke.default_color, 1.0), HudPalette.SOFT_PAPER, "raio")
+
+func test_the_slice_under_the_finger_still_shows_in_the_night_wheel():
+	var j = _night_disc(false)
+	j._update_thumb(Vector2(0, -90))
+	var i: int = j._active_slice_index
+	var lit: Color = j._slice_backdrop(i)
+	assert_gte(ColorDistance.contrast_ratio(lit, HudPalette.NIGHT), 3.0, "a fatia sob o dedo")
+	assert_gte(ColorDistance.contrast_ratio(j._slice_icons[i]._tint, lit), 3.0, "a seta dela")
+	j._reset_thumb()
+	assert_eq(j._slice_polygons[i].color, HudPalette.NIGHT, "solta, volta ao papel")
+
+## O clarão da escolha escreve a cor por fora: tem de terminar no papel, não numa fatia
+## clara deixada translúcida.
+func test_after_the_flash_the_night_slice_is_paper_again():
+	var j = _night_disc(false)
+	j._update_thumb(Vector2(0, -90))
+	var i: int = j._active_slice_index
+	j._emit_for_offset(j._thumb_offset)
+	j._reset_thumb()
+	await get_tree().create_timer(0.4).timeout
+	assert_eq(j._slice_polygons[i].color, HudPalette.NIGHT)
+	assert_eq(j._slice_icons[i]._tint, HudPalette.SOFT_PAPER)
+
+func test_the_wheel_gets_its_colors_and_spokes_back_after_the_night():
+	var day = _make_joystick()
+	var spoke_color: Color = day._spokes[0].default_color
+	var j = _night_disc(false)
+	j.set_level_cues_allowed(true)
+	for i in range(j._slice_polygons.size()):
+		var expected: Color = NoteMapping.color_for(j._slice_note_keys[i])
+		expected.a = j.SLICE_ALPHA_IDLE
+		assert_eq(j._slice_polygons[i].color, expected, "fatia %d" % i)
+	assert_eq(j._spokes[0].default_color, spoke_color)
