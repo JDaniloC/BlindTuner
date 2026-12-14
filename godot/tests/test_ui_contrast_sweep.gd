@@ -508,6 +508,10 @@ func test_playground_contrast_on_night_paper():
 	# [cena, pista]: com todos os textos da pílula e no "só som", em que ela fica sem pistas.
 	for caso in [["ch2_sem_baba", 0], ["ch3_rumo_estacao", 3]]:
 		p._begin_preset(caso[0], caso[1])
+		# Na vez do jogador: fora dela o Ouvir esmaece junto com os controles.
+		var conductor = p._conductor
+		while conductor.phase == conductor.Phase.PREVIEW:
+			conductor._advance()
 		_populate(p)
 		p._note_panel.display_miss("D4", "G4")
 		await wait_frames(1)

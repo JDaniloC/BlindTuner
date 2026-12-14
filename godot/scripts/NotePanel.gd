@@ -8,6 +8,7 @@ extends PanelContainer
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
 const NoteHeadsScript := preload("res://scripts/NoteHeads.gd")
 const ActionIconScript := preload("res://scripts/ActionIcon.gd")
+const SpeakerGlyph := preload("res://scripts/SpeakerGlyph.gd")
 
 ## Quanto o título da cena e o aviso de erro ficam na pílula.
 const TITLE_SEC := 2.5
@@ -387,24 +388,9 @@ func _draw_staff() -> void:
 		var inset := INNER_RADIUS - sqrt(maxf(0.0, INNER_RADIUS * INNER_RADIUS - rise * rise))
 		_body.draw_rect(Rect2(inset, y, _body.size.x - 2.0 * inset, 1.0), color)
 
-## Alto-falante do selo OUÇA, em coordenadas de um quadro de 48.
+## Alto-falante do selo OUÇA.
 func _draw_speaker() -> void:
-	var color: Color = INK[1 if _night else 0]
-	var scale_to := _badge_speaker.size.y / 48.0
-	var horn := PackedVector2Array([Vector2(5, 18), Vector2(14, 18), Vector2(25, 9),
-		Vector2(25, 39), Vector2(14, 30), Vector2(5, 30)])
-	for i in horn.size():
-		horn[i] *= scale_to
-	_badge_speaker.draw_colored_polygon(horn, color)
-	for wave: Array in [[Vector2(31, 17), Vector2(37, 24), Vector2(31, 31)],
-			[Vector2(36, 11), Vector2(47, 24), Vector2(36, 37)]]:
-		var points := PackedVector2Array()
-		for k in range(9):
-			var t := k / 8.0
-			var a: Vector2 = wave[0].lerp(wave[1], t)
-			var b: Vector2 = wave[1].lerp(wave[2], t)
-			points.append(a.lerp(b, t) * scale_to)
-		_badge_speaker.draw_polyline(points, color, 4.2 * scale_to, true)
+	SpeakerGlyph.draw(_badge_speaker, Rect2(Vector2.ZERO, _badge_speaker.size), INK[1 if _night else 0])
 
 # --- Chip -------------------------------------------------------------------------
 

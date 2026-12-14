@@ -245,7 +245,7 @@ func test_the_station_keeps_a_listen_button_clear_of_the_clock_and_controls():
 		p._apply_input_mode()
 		await wait_frames(1)
 		var area := button.get_global_rect()
-		assert_gte(area.size.y, 88.0, "modo %d: baixo demais para achar no escuro" % mode)
+		assert_gte(area.size.y, 96.0, "modo %d: baixo demais para achar no escuro" % mode)
 		assert_true(p.get_viewport().get_visible_rect().encloses(area), "modo %d: fora da tela" % mode)
 		for other: Control in [p._clock_label, p._note_panel, p._hud._pause_btn, p._character_portrait,
 				p._joystick, p._special_actions, p._piano_input, p._pitch_scroll_input]:

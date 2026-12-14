@@ -576,6 +576,8 @@ func _set_controls_alpha(alpha: float) -> void:
 		_piano_input.modulate.a = alpha
 	if _pitch_scroll_input != null:
 		_pitch_scroll_input.modulate.a = alpha
+	if _replay_button != null:
+		_replay_button.modulate.a = alpha
 
 ## Emite um pulso de ecolocalização musical e sinestesia no piso e ressoa nos móveis próximos.
 func trigger_synesthesia_acoustic_wave(center_world: Vector2, note_key: String) -> void:

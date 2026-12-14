@@ -44,6 +44,8 @@ const PAD := Vector2(24, 26)
 const PAD_PRINCIPAL := Vector2(24, 33)
 const PAD_PARTIDA := Vector2(8, 8)
 const PAD_OUVIR := Vector2(24, 24)
+const LISTEN_RADIUS := 24
+const LISTEN_GLYPH_ROOM := 50.0  # o alto-falante de 38 e o vão de 12 (ReplayButton)
 const PAD_OPCAO_PARTIDA := Vector2(12, 8)
 
 var _theme := Theme.new()
@@ -164,11 +166,8 @@ func _build_buttons() -> void:
 	# No escuro, ligado é o papel claro.
 	noturno.merge({"toggle": true, "pressed_body": PAPER, "pressed_ink": NIGHT}, true)
 	_button("ChaveNoturnaPartida", noturno)
-	# O "Ouvir de novo" tem a caixa de 96 exatos: com a margem de menu passaria a 97.
-	_button("BotaoOuvir", _paper({"pad": PAD_OUVIR}))
-	var ouvir_noturno := _paper(night)
-	ouvir_noturno.pad = PAD_OUVIR
-	_button("BotaoOuvirNoturno", ouvir_noturno)
+	_listen_button("BotaoOuvir", _paper())
+	_listen_button("BotaoOuvirNoturno", _paper(night))
 	_pause_button("BotaoPausa", _paper(), INK)
 	_pause_button("BotaoPausaNoturno", _paper({
 		"body": NIGHT, "ink": INK_2_NIGHT, "border": PAPER,
@@ -184,6 +183,20 @@ func _build_buttons() -> void:
 		"base": "OptionButton", "pad": PAD_OPCAO_PARTIDA, "size": 16, "font": _comum,
 	}))
 	_theme.set_constant("arrow_margin", "OpcaoPartida", 8)
+
+## O "Ouvir de novo": faixa de raio 24, com a caixa de 96 exatos (com a margem de menu
+## passaria a 97). O alto-falante é desenhado antes das palavras e pede o lugar dele na
+## margem esquerda. O anel de foco acompanha o canto.
+func _listen_button(type: String, p: Dictionary) -> void:
+	p.merge({"radius": LISTEN_RADIUS, "pad": PAD_OUVIR}, true)
+	_button(type, p)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var sb: StyleBoxFlat = _theme.get_stylebox(state, type)
+		sb.content_margin_left += LISTEN_GLYPH_ROOM
+		sb.corner_detail = 12
+	var ring := FocusRing.new()
+	ring.radius = LISTEN_RADIUS
+	_theme.set_stylebox("focus", type, ring)
 
 ## A Pausa redonda de 96: as barras são desenhadas em código na metade de cima (na cor
 ## "glyph_color") e a palavra fica embaixo, pelas margens. A soma delas com a letra dá os
