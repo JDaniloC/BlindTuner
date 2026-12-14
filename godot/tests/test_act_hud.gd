@@ -5,6 +5,7 @@ extends GutTest
 # da pista fica só com o botão de ouvir de novo.
 
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
+const ColorDistance := preload("res://scripts/ColorDistance.gd")
 
 const ACT_TWO := ["ch2_sem_baba", "ch2_gravacao_esquecida", "ch2_treino_bairro", "ch2_ligacao_maestro"]
 const ACT_THREE := ["ch3_rumo_estacao", "ch3_saguao_embarque", "ch3_porta_vagao"]
@@ -109,6 +110,68 @@ func test_the_switch_never_brings_names_back_where_the_scene_removes_them():
 	p._special_actions.on_armed_state_changed(true, true)
 	p._piano_input.on_armed_state_changed(true, true)
 	assert_eq(_control_names(p), [], "repintar não reescreve os nomes")
+
+# --------------------------------------------------------------------------
+# A barra e a faixa da nota escurecem junto com a visão do Arthur
+# --------------------------------------------------------------------------
+
+## O corpo pintado atrás de um texto: papel claro de dia, papel noturno à noite.
+func _body(control: Control, box := "panel") -> Color:
+	return (control.get_theme_stylebox(box) as StyleBoxFlat).bg_color
+
+func _assert_paper(control: Control, inks: Array, night: bool, what: String, box := "panel") -> void:
+	var body := _body(control, box)
+	if night:
+		assert_lt(body.get_luminance(), 0.2, "%s: papel noturno" % what)
+	else:
+		assert_gt(body.get_luminance(), 0.8, "%s: papel claro" % what)
+	for ink: Color in inks:
+		if night:
+			assert_gt(ink.get_luminance(), 0.6, "%s: texto claro (%s)" % [what, ink.to_html(false)])
+		assert_gte(ColorDistance.contrast_ratio(ink, body), 4.5,
+			"%s: texto %s sobre %s" % [what, ink.to_html(false), body.to_html(false)])
+
+func _assert_hud_paper(p: Node, night: bool, what: String) -> void:
+	var hud = p._hud
+	var inks: Array = [hud._title_label, hud._phase_label, hud._progress].map(
+		func(label: Label): return label.get_theme_color("font_color"))
+	_assert_paper(hud._top_panel, inks, night, what + ", barra")
+	for button: Button in [hud._pause_btn, hud._cues_btn]:
+		var on := button.button_pressed
+		_assert_paper(button, [button.get_theme_color("font_pressed_color" if on else "font_color")],
+			night != (on and button.toggle_mode), "%s, %s" % [what, button.text], "pressed" if on else "normal")
+	var note = p._note_panel
+	var listen: Button = note._replay_btn
+	_assert_paper(listen, [listen.get_theme_color("font_color")], night, what + ", ouvir", "normal")
+	# No "só som" a faixa não tem corpo: fica só o botão de ouvir.
+	if note.get_theme_stylebox("panel") is StyleBoxFlat:
+		_assert_paper(note, [note._label, note._freq, note._guide_lbl].map(
+			func(label: Label): return label.get_theme_color("font_color")), night, what + ", faixa")
+
+func test_the_bar_and_the_note_strip_are_night_paper_only_in_acts_two_and_three():
+	var p = _playground()
+	var seen := {true: 0, false: 0}
+	for lvl in LevelCatalog.ALL:
+		var night: bool = lvl.chapter == 2 or lvl.chapter == 3
+		# Vindo do escuro, a cena clara tem de voltar ao papel claro, e vice-versa.
+		_load(p, "ch1_tempo_partitura" if night else "ch2_sem_baba")
+		_load(p, lvl.id)
+		_assert_hud_paper(p, night, lvl.id)
+		seen[night] += 1
+	assert_eq(seen[true], ACT_TWO.size() + ACT_THREE.size(), "todas as cenas com cone ou apagão")
+	assert_gt(seen[false], 10, "Ato I e cadernos")
+	_load(p, "ch2_sem_baba")
+	_load(p, "curto")
+	_assert_hud_paper(p, false, "prática livre")
+
+## Sem os efeitos de visão o Arthur não escurece, e a barra também não.
+func test_turning_the_vision_effects_off_brings_the_light_paper_back():
+	var p = _playground()
+	_load(p, "ch2_sem_baba")
+	CueSettings.set_vision_effects_enabled(false)
+	_assert_hud_paper(p, false, "efeitos desligados")
+	CueSettings.set_vision_effects_enabled(true)
+	_assert_hud_paper(p, true, "efeitos religados")
 
 # --------------------------------------------------------------------------
 # Ouvir de novo no escuro

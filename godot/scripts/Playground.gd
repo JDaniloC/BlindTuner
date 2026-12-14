@@ -372,6 +372,11 @@ func _apply_level_visual_cues(preset: Resource) -> void:
 	_set_control_cues_level_allowed(not remove_colors)
 	var remove_names: bool = bool(preset.get("remove_control_names")) if preset.get("remove_control_names") != null else false
 	_set_control_names_level_allowed(not remove_names)
+	# Cone (Ato II) ou apagão (Ato III): a barra e a faixa da nota escurecem junto.
+	var night: bool = preset.get("vision_mode") in ["cone", "blackout"] \
+			and CueSettings.vision_effects_enabled
+	_hud.set_night(night)
+	_note_panel.set_night(night)
 	var dark := _is_blackout()
 	for node: CanvasItem in [_walls_node, _goal_node, _character]:
 		node.visible = not dark

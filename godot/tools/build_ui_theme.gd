@@ -8,6 +8,8 @@ extends SceneTree
 ## escurece o papel, perde a sombra e desce 4 px; ligado inverte papel e tinta.
 ## Os tipos terminados em "Partida" são o HUD de jogo, que guarda o tamanho e as
 ## margens de antes até a etapa 4 redesenhar a partida.
+## Os "Noturno" são o papel dos Atos II e III, em que a barra e a faixa da nota
+## escurecem junto com a visão do Arthur.
 
 const OUT := "res://assets/ui/blindtuner_theme.tres"
 const FocusRing := preload("res://scripts/FocusRing.gd")
@@ -141,16 +143,23 @@ func _build_buttons() -> void:
 		"pressed_body": WINE_PRESSED, "pressed_ink": PAPER, "pressed_border": WINE_PRESSED,
 	}))
 	_button("BotaoRedondo", _paper({"radius": 48, "pad": Vector2(26, 26)}))
-	_button("BotaoNoturno", _paper({
+	var night := {
 		"body": NIGHT, "ink": PAPER, "border": PAPER,
 		"pressed_body": NIGHT_PRESSED, "pressed_ink": PAPER, "pressed_border": PAPER,
 		"off_body": OFF_NIGHT_BG, "off_ink": OFF_NIGHT_TEXT, "off_border": OFF_NIGHT_TEXT,
-	}))
+	}
+	_button("BotaoNoturno", _paper(night))
 	_button("Chave", _paper(on))
 	var partida := _paper(match_hud)
 	_button("BotaoPartida", partida)
 	partida.merge(on, true)
 	_button("ChavePartida", partida)
+	var noturno := _paper(night)
+	noturno.merge(match_hud, true)
+	_button("BotaoNoturnoPartida", noturno)
+	# No escuro, ligado é o papel claro.
+	noturno.merge({"toggle": true, "pressed_body": PAPER, "pressed_ink": NIGHT}, true)
+	_button("ChaveNoturnaPartida", noturno)
 
 	# A seta é o ícone do pacote; a margem a afasta do contorno.
 	_button("OptionButton", _paper({"pad": Vector2(20, PAD.y), "base": "Button"}))
@@ -180,6 +189,7 @@ func _build_labels() -> void:
 	_label("Apoio", 32, INK_2)
 	_label("Legenda", 26, INK_2, _comum)
 	_label("TextoPartida", 16, INK, _comum)
+	_label("TextoNoturnoPartida", 16, PAPER, _comum)
 	_label("NotaPartida", 24, INK, _comum)
 	_label("LegendaPartida", 18, INK, _comum)
 	_label("TooltipLabel", 26)
@@ -206,6 +216,7 @@ func _build_panels() -> void:
 		"PanelContainer")
 	_panel("Pilula", _box(PAPER, INK, OUTLINE, 48, Vector2(24, 12), true), "PanelContainer")
 	_panel("PilulaNoturna", _box(NIGHT, PAPER, OUTLINE, 48, Vector2(24, 12), true), "PanelContainer")
+	_panel("PainelNoturno", _box(NIGHT, PAPER, OUTLINE, RADIUS, pad, true), "PanelContainer")
 
 	_theme.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())
 	_theme.set_stylebox("focus", "ScrollContainer", StyleBoxEmpty.new())

@@ -22,7 +22,7 @@ const ESTADOS := {
 const PISO := {"normal": 7.0, "hover": 7.0, "pressed": 6.5, "hover_pressed": 6.5, "disabled": 5.0}
 const BOTOES := ["Button", "OptionButton", "BotaoPrincipal", "BotaoSecundario", "BotaoPerigo",
 	"BotaoPerigoArmado", "BotaoRedondo", "BotaoNoturno", "Chave",
-	"BotaoPartida", "ChavePartida", "OpcaoPartida"]
+	"BotaoPartida", "ChavePartida", "OpcaoPartida", "BotaoNoturnoPartida", "ChaveNoturnaPartida"]
 const PAINEIS := ["PanelContainer", "Panel", "PopupPanel", "PopupMenu", "TooltipPanel"]
 
 var t: Theme
@@ -114,7 +114,7 @@ func test_pressed_sinks_and_loses_the_shadow():
 
 ## Ligado é o negativo do desligado, e não uma faixa de poucos pixels.
 func test_toggled_is_the_inverse_of_off():
-	for tipo in ["Chave", "ChavePartida"]:
+	for tipo in ["Chave", "ChavePartida", "ChaveNoturnaPartida"]:
 		var solto := _flat("normal", tipo)
 		var ligado := _flat("pressed", tipo)
 		assert_gte(ColorDistance.contrast_ratio(solto.bg_color, ligado.bg_color), 7.0,
@@ -154,7 +154,7 @@ func test_panels_are_paper_boxes():
 		var sb := _flat("panel", tipo)
 		assert_eq(sb.bg_color, PAPER, "%s é papel" % tipo)
 		assert_gte(sb.border_width_left, 3, "%s com contorno" % tipo)
-	for tipo in ["Tela", "Folha", "Cartao", "CartaoApagado", "Pilula", "PilulaNoturna"]:
+	for tipo in ["Tela", "Folha", "Cartao", "CartaoApagado", "Pilula", "PilulaNoturna", "PainelNoturno"]:
 		_flat("panel", tipo)
 		assert_eq(t.get_type_variation_base(tipo), &"PanelContainer", tipo)
 

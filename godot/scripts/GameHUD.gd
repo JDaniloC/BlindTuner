@@ -157,6 +157,16 @@ func _ready() -> void:
 	# vezes. Conectado por ÚLTIMO, depois de _cues_btn existir.
 	ColorSchemeSettings.control_cues_changed.connect(_on_control_cues_changed)
 
+## Atos II e III: a barra escurece junto com a visão do Arthur. A linha da Prática
+## Livre fica de fora: nenhuma cena dela tem cone ou apagão.
+func set_night(night: bool) -> void:
+	_top_panel.theme_type_variation = &"PainelNoturno" if night else &""
+	for label: Label in [_title_label, _phase_label, _progress]:
+		label.theme_type_variation = &"TextoNoturnoPartida" if night else &"TextoPartida"
+	for button: Button in [_color_btn, _pause_btn]:
+		button.theme_type_variation = &"BotaoNoturnoPartida" if night else &"BotaoPartida"
+	_cues_btn.theme_type_variation = &"ChaveNoturnaPartida" if night else &"ChavePartida"
+
 ## Altura ocupada pela barra do topo, medida (não estimada): é o que separa o
 ## HUD de quem desenha logo abaixo dele.
 func top_bar_height() -> float:

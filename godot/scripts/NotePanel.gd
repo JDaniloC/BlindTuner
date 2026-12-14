@@ -12,6 +12,10 @@ const ColorDistance := preload("res://scripts/ColorDistance.gd")
 ## livre.
 const SOUND_ONLY_HEIGHT := 88.0
 const MARGIN_SIDES: Array[String] = ["margin_left", "margin_top", "margin_right", "margin_bottom"]
+## Tinta de cada texto da faixa, [papel claro, papel noturno].
+const NAME_INK: Array[Color] = [Color(0.10, 0.08, 0.06), Color("#f5efe4")]
+const FREQ_INK: Array[Color] = [Color(0.06, 0.16, 0.26), Color("#b9d7f5")]
+const GUIDE_INK: Array[Color] = [Color(0.28, 0.08, 0.04), Color("#ffb3a6")]
 
 ## Medidas autoradas no .tscn, para devolver quando o "só som" acaba.
 var _authored_margins: Array[int] = []
@@ -70,12 +74,7 @@ var _chip_tween: Tween
 func _ready() -> void:
 	CueSettings.cue_level_changed.connect(_on_cue_changed)
 	ColorSchemeSettings.scheme_changed.connect(_on_scheme_changed)
-	if _label != null:
-		_label.add_theme_color_override("font_color", Color(0.10, 0.08, 0.06))
-	if _freq != null:
-		_freq.add_theme_color_override("font_color", Color(0.06, 0.16, 0.26))
-	if _guide_lbl != null:
-		_guide_lbl.add_theme_color_override("font_color", Color(0.28, 0.08, 0.04))
+	set_night(false)
 	if _replay_btn != null:
 		_replay_btn.pressed.connect(func(): replay_cue_requested.emit())
 		_replay_btn.focus_entered.connect(func():
@@ -89,6 +88,16 @@ func _ready() -> void:
 	_authored_replay_height = _replay_btn.custom_minimum_size.y
 	_paint_chip_frame()
 	_apply_cue()
+
+## Atos II e III: a faixa escurece junto com a visão do Arthur. A moldura do chip se
+## repinta sozinha com a troca de painel.
+func set_night(night: bool) -> void:
+	theme_type_variation = &"PainelNoturno" if night else &""
+	_replay_btn.theme_type_variation = &"BotaoNoturnoPartida" if night else &"BotaoPartida"
+	var paper := 1 if night else 0
+	_label.add_theme_color_override("font_color", NAME_INK[paper])
+	_freq.add_theme_color_override("font_color", FREQ_INK[paper])
+	_guide_lbl.add_theme_color_override("font_color", GUIDE_INK[paper])
 
 ## A moldura é decidida sobre o fundo do painel, então precisa ser refeita quando
 ## esse fundo muda -- não basta pintar uma vez no boot.

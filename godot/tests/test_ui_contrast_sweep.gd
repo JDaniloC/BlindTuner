@@ -497,6 +497,23 @@ func test_playground_contrast_with_the_worst_palette_a_player_can_build():
 	await wait_frames(1)
 	await _varre_montado(p, "paleta hostil %s" % [hostil])
 
+## Atos II e III: barra e faixa em papel noturno. A dica de afinação só tem texto
+## depois de um erro, e é a tinta mais escura do dia.
+func test_playground_contrast_on_night_paper():
+	var p := _mount(PlaygroundScene)
+	await wait_frames(2)
+	# [cena, pista]: com todos os textos da faixa e no "só som", em que só o botão fica.
+	for caso in [["ch2_sem_baba", 0], ["ch3_rumo_estacao", 3]]:
+		p._begin_preset(caso[0], caso[1])
+		_populate(p)
+		p._note_panel.display_miss("D4", "G4")
+		await wait_frames(1)
+		# Só a barra e a faixa, e só o que aparece: os controles não mudam à noite.
+		var falhas := _sweep(p._hud) + _sweep(p._note_panel)
+		falhas = falhas.filter(func(f): return (_screen.get_node(f.path) as CanvasItem).is_visible_in_tree())
+		assert_eq(falhas.size(), 0, "%s\n%s" % [caso[0], _relato(falhas)])
+		assert_gt(int(_censo.get("NotePanel", 0)), 0, "a faixa foi medida")
+
 func test_playground_popup_lists_contrast():
 	var p := _mount(PlaygroundScene)
 	await wait_frames(2)
