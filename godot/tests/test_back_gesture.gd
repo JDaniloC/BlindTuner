@@ -233,6 +233,7 @@ func test_the_edge_gesture_does_not_dismiss_the_card_nor_take_a_line():
 	var p = _campaign_on_top()
 	var c = p._conductor
 	await wait_frames(2)
+	p._story_intro_modal._shown_at_ms -= 1000  # já passou a guarda do toque que o abriu
 	_taken_touch(_left_edge())
 	_gesture()
 	assert_not_null(p._pause_modal, "bilhete: abre a pausa")

@@ -12,7 +12,16 @@ const DIALOGUE_SCENE := preload("res://scenes/DialogueModal.tscn")
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const PORTRAIT_SCENE := preload("res://scenes/CharacterPortrait.tscn")
+## Folga, em unidades da tela de 720, para o dedo tremer num toque sem virar arrasto.
+const TAP_SLOP := 24
+## O toque que abriu o bilhete, ou a segunda batida dele, não começa a cena.
+const TAP_GUARD_MS: int = preload("res://scripts/DialogueModal.gd").TAP_GUARD_MS
 
+var _scroll: ScrollContainer
+var _shown_at_ms: int = 0
+var _pressed_at := Vector2.INF  ## onde o dedo encostou; INF quando o toque não vale
+var _pressed_scroll: int = 0
+var _list_stopped_at := -1  ## quadro de física em que a rolagem parou
 var _chapter_tag_lbl: Label
 var _title_lbl: Label
 var _song_lbl: Label
@@ -46,6 +55,8 @@ func _ready() -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(672, 1184)
+	# O cartão ocupa a tela quase toda: com PASS o toque sobre ele chega à raiz.
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	center.add_child(panel)
 
 	var margin := MarginContainer.new()
@@ -61,7 +72,11 @@ func _ready() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	scroll.scroll_deadzone = TAP_SLOP
+	scroll.scroll_ended.connect(func(): _list_stopped_at = Engine.get_physics_frames())
 	layout.add_child(scroll)
+	_scroll = scroll
 
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -163,6 +178,7 @@ func _ready() -> void:
 	hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(hint_lbl)
 
+	_shown_at_ms = Time.get_ticks_msec()
 	if _level_data != null:
 		_apply_data(_level_data)
 
@@ -231,14 +247,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_start_pressed()
 		get_viewport().set_input_as_handled()
 
-## Vale ao levantar o dedo, não ao encostar: o gesto de voltar também começa com um toque, que
-## o sistema cancela (is_released() é falso nesse caso).
+## Vale ao levantar o dedo perto de onde encostou, sem o bilhete ter rolado: quem arrasta
+## está lendo. O gesto de voltar também começa com um toque, que o sistema cancela
+## (is_released() é falso nesse caso).
 func _gui_input(event: InputEvent) -> void:
-	if _is_closing:
+	if _is_closing or not (event is InputEventMouseButton) or event.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if event is InputEventMouseButton and event.is_released() and event.button_index == MOUSE_BUTTON_LEFT:
-		_on_start_pressed()
-		accept_event()
+	if event.pressed:
+		# O toque que parou o embalo da rolagem também não conta.
+		var counts := Time.get_ticks_msec() - _shown_at_ms >= TAP_GUARD_MS \
+				and _list_stopped_at != Engine.get_physics_frames()
+		_pressed_at = event.global_position if counts else Vector2.INF
+		_pressed_scroll = _scroll.scroll_vertical
+	elif event.is_released():
+		var tapped: bool = event.global_position.distance_to(_pressed_at) <= TAP_SLOP \
+				and _scroll.scroll_vertical == _pressed_scroll
+		_pressed_at = Vector2.INF
+		if tapped:
+			_on_start_pressed()
+			accept_event()
 
 func _on_start_pressed() -> void:
 	if _is_closing or dialogue != null:
