@@ -17,6 +17,11 @@ const INK := Color("#1a120c")
 const MUTED := Color("#5e5145")
 const EARNED := Color("#1f5a2a")
 const MISSED := Color("#8e1b2c")
+## Folga entre o cartão e a borda de cima e de baixo da tela.
+const SCREEN_MARGIN := 24
+## Analógico direito: quanto precisa sair do centro e a velocidade no fundo, em px/s.
+const STICK_DEADZONE := 0.3
+const STICK_SPEED := 1200.0
 
 var _title_lbl: Label
 var _song_lbl: Label
@@ -29,6 +34,12 @@ var _stats_lbl: Label
 var _next_btn: Button
 var _retry_btn: Button
 var _menu_btn: Button
+var _panel: PanelContainer
+var _layout: VBoxContainer
+var _scroll: ScrollContainer
+var _content: MarginContainer
+var _footer: MarginContainer
+var _stick := 0.0
 
 func _ready() -> void:
 	add_to_group(SceneManager.BACK_GROUP)
@@ -51,25 +62,26 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(672, 620)
-	center.add_child(panel)
+	_panel = PanelContainer.new()
+	_panel.custom_minimum_size = Vector2(672, 0)
+	center.add_child(_panel)
 
 	# O conteúdo rola; os botões ficam fora da rolagem, sempre à vista.
-	var layout := VBoxContainer.new()
-	panel.add_child(layout)
+	_layout = VBoxContainer.new()
+	_panel.add_child(_layout)
 
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	scroll.custom_minimum_size = Vector2(640, 860)
-	layout.add_child(scroll)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_scroll.custom_minimum_size = Vector2(640, 0)
+	_layout.add_child(_scroll)
 
 	var margin := MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for s in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
 		margin.add_theme_constant_override(s, 20)
-	scroll.add_child(margin)
+	_scroll.add_child(margin)
+	_content = margin
 
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -141,7 +153,8 @@ func _ready() -> void:
 	var footer := MarginContainer.new()
 	for s in ["margin_left", "margin_right", "margin_bottom"]:
 		footer.add_theme_constant_override(s, 20)
-	layout.add_child(footer)
+	_layout.add_child(footer)
+	_footer = footer
 
 	var actions := VBoxContainer.new()
 	actions.add_theme_constant_override("separation", 16)
@@ -179,6 +192,20 @@ func _ready() -> void:
 		AccessibleAnnouncer.announce("focus", "Folhear Diário. Retorna à lista de memórias e capítulos.")
 	)
 	row.add_child(_menu_btn)
+
+	# A altura da rolagem acompanha o conteúdo, o rodapé e o tamanho da tela.
+	resized.connect(_fit_scroll)
+	_content.minimum_size_changed.connect(_fit_scroll)
+	_footer.minimum_size_changed.connect(_fit_scroll)
+	_fit_scroll()
+
+## O menor entre o conteúdo e o que sobra da tela depois do rodapé e das margens.
+func _fit_scroll() -> void:
+	var around := _panel.get_theme_stylebox("panel").get_minimum_size().y \
+		+ _layout.get_theme_constant("separation") \
+		+ _footer.get_combined_minimum_size().y + 2.0 * SCREEN_MARGIN
+	_scroll.custom_minimum_size.y = maxf(0.0,
+		minf(_content.get_combined_minimum_size().y, size.y - around))
 
 func display_result(level_data, summary: Dictionary) -> void:
 	var stars: int = int(summary.get("stars", 1))
@@ -363,6 +390,24 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		handle_go_back()
+		return
+	# Sem toque, é assim que se lê o que ficou abaixo: o foco segue nos botões.
+	var page := 0
+	if event.is_action_pressed("ui_page_down", true):
+		page = 1
+	elif event.is_action_pressed("ui_page_up", true):
+		page = -1
+	if page != 0:
+		get_viewport().set_input_as_handled()
+		_scroll.scroll_vertical += page * int(_scroll.size.y * 0.8)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadMotion and event.axis == JOY_AXIS_RIGHT_Y:
+		_stick = event.axis_value if absf(event.axis_value) > STICK_DEADZONE else 0.0
+
+func _process(delta: float) -> void:
+	if _stick != 0.0 and visible:
+		_scroll.scroll_vertical += roundi(_stick * STICK_SPEED * delta)
 
 ## A cena já foi gravada: voltar leva ao Diário.
 func handle_go_back() -> void:

@@ -221,6 +221,83 @@ func test_the_action_buttons_are_always_on_screen_and_outside_the_scroll():
 				for scroll: ScrollContainer in scrolls:
 					assert_false(scroll.is_ancestor_of(button), "dentro da área que rola: " + where)
 
+func _scroll_of(modal: Control) -> ScrollContainer:
+	return modal.find_children("*", "ScrollContainer", true, false)[0]
+
+## A altura da rolagem é o que o conteúdo pede, até o que a tela deixa.
+func _assert_scroll_fits(modal: Control, height: int, what: String) -> void:
+	var scroll := _scroll_of(modal)
+	var content: Control = scroll.get_child(0)
+	var card: Control = modal.find_children("*", "PanelContainer", true, false)[0]
+	var view := Rect2(0, 0, 720, height)
+	assert_true(view.encloses(card.get_global_rect()), "%s: cartão fora da tela %s" % [what, card.get_global_rect()])
+	if content.size.y > scroll.size.y + 0.5:
+		assert_gte(card.size.y, height - 64.0, "%s: há tela sobrando e o conteúdo rola" % what)
+	else:
+		assert_almost_eq(scroll.size.y, content.size.y, 1.0, "%s: sem vazio embaixo do conteúdo" % what)
+
+func _second_badge_is_whole(modal: Control) -> bool:
+	var badge: Control = modal._badges_container.get_child(1)
+	return _scroll_of(modal).get_global_rect().encloses(badge.get_global_rect())
+
+func test_a_tall_screen_shows_the_second_badge_without_scrolling():
+	for level in LevelCatalog.ALL.filter(func(l): return l.chapter <= 3):
+		var modal := _on_phone(1600, level.id)
+		await wait_frames(4)
+		assert_true(_second_badge_is_whole(modal), "%s: 2º selo cortado" % level.id)
+		_assert_scroll_fits(modal, 1600, level.id)
+
+func test_the_scroll_height_follows_the_screen_size():
+	var modal := _on_phone(1280, "ch1_tempo_partitura")
+	var screen := modal.get_viewport() as SubViewport
+	await wait_frames(4)
+	for height in [1280, 1600, 2000, 1280]:
+		screen.size = Vector2i(720, height)
+		await wait_frames(4)
+		_assert_scroll_fits(modal, height, "720x%d" % height)
+
+func _press(screen: Viewport, code: Key) -> void:
+	for pressed in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = code
+		key.physical_keycode = code
+		key.pressed = pressed
+		screen.push_input(key)
+
+func _push_stick(screen: Viewport, value: float) -> void:
+	var motion := InputEventJoypadMotion.new()
+	motion.axis = JOY_AXIS_RIGHT_Y
+	motion.axis_value = value
+	screen.push_input(motion)
+
+func test_keyboard_and_controller_can_read_what_is_below():
+	var modal := _on_phone(1280, "ch1_tempo_partitura")
+	var screen := modal.get_viewport()
+	await wait_frames(4)
+	var scroll := _scroll_of(modal)
+	assert_gt(scroll.get_v_scroll_bar().max_value, scroll.size.y, "há o que rolar")
+	assert_true(modal._next_btn.has_focus(), "pré-condição: foco no botão principal")
+	var bottom := int(scroll.get_v_scroll_bar().max_value - scroll.size.y)
+	_press(screen, KEY_PAGEDOWN)
+	_press(screen, KEY_PAGEDOWN)
+	assert_eq(scroll.scroll_vertical, bottom, "PageDown chega ao fim")
+	_press(screen, KEY_PAGEUP)
+	_press(screen, KEY_PAGEUP)
+	assert_eq(scroll.scroll_vertical, 0, "PageUp volta ao começo")
+	_push_stick(screen, 0.1)
+	await wait_frames(5)
+	assert_eq(scroll.scroll_vertical, 0, "folga do analógico parado")
+	_push_stick(screen, 1.0)
+	await wait_seconds(0.2)
+	assert_gt(scroll.scroll_vertical, 0, "o analógico direito desce")
+	_push_stick(screen, -1.0)
+	await wait_seconds(0.5)
+	assert_eq(scroll.scroll_vertical, 0, "e sobe")
+	_push_stick(screen, 0.0)
+	assert_true(modal._next_btn.has_focus(), "rolar não mexe no foco")
+	_press(screen, KEY_DOWN)
+	assert_true(modal._retry_btn.has_focus(), "a navegação entre os botões continua")
+
 func test_a_finger_drag_anywhere_above_the_buttons_scrolls_the_content():
 	var emulating := Input.is_emulating_touch_from_mouse()
 	Input.set_emulate_touch_from_mouse(true)  # sem toque o ScrollContainer ignora o arrasto
