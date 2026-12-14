@@ -3,6 +3,9 @@ extends StyleBox
 ## por fora do âmbar, para aparecer sobre papel e sobre escuro. StyleBoxFlat tem
 ## uma cor de borda só, por isso o desenho é próprio.
 
+## Quanto o anel passa do controle (as duas camadas). Uma rolagem precisa reservar isto.
+const OUTSET := 8
+
 @export var ring_color := Color("#ffd27a")
 @export var ring_px := 6
 @export var filet_color := Color("#1a120c")

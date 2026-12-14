@@ -296,6 +296,39 @@ func test_the_settings_do_not_scroll_sideways():
 		assert_true(r.position.x >= screen.position.x and r.end.x <= screen.end.x,
 			"%s \"%s\" passa da tela: %s" % [node.get_class(), node.get("text"), r])
 
+## O anel é desenhado por fora do botão, e a rolagem corta o que passa dela.
+func test_the_focus_ring_has_room_inside_the_scrolling_lists():
+	var theme: Theme = load("res://assets/ui/blindtuner_theme.tres")
+	var outset := 0.0
+	for layer in theme.get_stylebox("focus", "Button").ring_layers():
+		outset += layer.px
+	assert_eq(outset, float(load("res://scripts/FocusRing.gd").OUTSET))
+	for path in ["SettingsScreen", "ColorSchemeScreen"]:
+		var phone := SubViewport.new()
+		phone.size = Vector2i(720, 1280)
+		add_child_autofree(phone)
+		var screen = load("res://scenes/%s.tscn" % path).instantiate()
+		phone.add_child(screen)
+		await wait_frames(3)
+		var measured := 0
+		for scroll: ScrollContainer in screen.find_children("*", "ScrollContainer", true, false):
+			if scroll.get_child_count() == 0:  # a lista interna de um OptionButton fechado
+				continue
+			var view := scroll.get_global_rect()
+			var content: Control = scroll.get_child(0)
+			var whole := content.get_global_rect()
+			for control: Control in content.find_children("*", "Control", true, false):
+				if control.focus_mode != Control.FOCUS_ALL or not control.is_visible_in_tree():
+					continue
+				var ring := control.get_global_rect().grow(outset)
+				var what := "%s, %s %s" % [path, control.get_class(), control.get("text")]
+				assert_true(ring.position.x >= view.position.x and ring.end.x <= view.end.x,
+					"%s: anel %s cortado pelos lados em %s" % [what, ring, view])
+				assert_true(ring.position.y >= whole.position.y and ring.end.y <= whole.end.y,
+					"%s: anel %s cortado no começo ou no fim da lista %s" % [what, ring, whole])
+				measured += 1
+		assert_gte(measured, 5, "%s: controles na lista" % path)
+
 func test_pause_modal_instantiation():
 	var pause = PauseModalScene.instantiate()
 	add_child_autofree(pause)

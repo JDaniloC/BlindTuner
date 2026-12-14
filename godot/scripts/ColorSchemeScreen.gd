@@ -9,6 +9,7 @@ extends Control
 signal closed
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
+const FocusRing := preload("res://scripts/FocusRing.gd")
 const ModalScript := preload("res://scripts/NoteColorModal.gd")
 
 const SWATCH_MIN := Vector2(56, 56)  # acima do mínimo de 44pt recomendado
@@ -70,13 +71,20 @@ func _ready() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
 
+	# O anel de foco é desenhado 8 px por fora do controle, e a rolagem corta o que passa.
+	var room := MarginContainer.new()
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
+		room.add_theme_constant_override(side, FocusRing.OUTSET)
+	scroll.add_child(room)
+
 	# Duas colunas: as doze cores à vista de uma vez, para comparar.
 	_note_list = GridContainer.new()
 	_note_list.columns = 2
 	_note_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_note_list.add_theme_constant_override("h_separation", 24)
 	_note_list.add_theme_constant_override("v_separation", 16)
-	scroll.add_child(_note_list)
+	room.add_child(_note_list)
 
 	# Confirmação antes de restaurar: o botão fica colado no "Fechar" e apagava
 	# as 12 cores personalizadas na hora, gravando em disco, sem volta. Trabalho

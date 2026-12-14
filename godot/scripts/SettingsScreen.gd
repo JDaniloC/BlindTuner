@@ -5,6 +5,7 @@ extends Control
 signal closed
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
+const FocusRing := preload("res://scripts/FocusRing.gd")
 const COLOR_SCREEN_SCENE := preload("res://scenes/ColorSchemeScreen.tscn")
 const RESET_LABEL := "Redefinir Progresso"
 const RESET_CONFIRM_LABEL := "Toque de novo para apagar"
@@ -51,10 +52,17 @@ func _ready() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
 
+	# O anel de foco é desenhado 8 px por fora do controle, e a rolagem corta o que passa.
+	var room := MarginContainer.new()
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
+		room.add_theme_constant_override(side, FocusRing.OUTSET)
+	scroll.add_child(room)
+
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 16)
-	scroll.add_child(content)
+	room.add_child(content)
 
 	# --- Seção Áudio ---
 	var vol_box := VBoxContainer.new()
