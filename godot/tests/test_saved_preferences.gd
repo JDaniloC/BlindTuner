@@ -41,10 +41,11 @@ func _vision_toggle(settings: Node) -> Button:
 			return button
 	return null
 
-## O que o app faz ao abrir de novo: o save vem do disco e os autoloads nascem.
+## O que o app faz ao abrir de novo: nada na memória, e os autoloads nascem. Quem
+## traz o save do disco é a primeira leitura deles.
 func _new_session() -> Node:
 	AudioServer.set_bus_volume_db(0, 0.0)
-	SaveManager.load_data()
+	SaveManager._data = {}
 	add_child_autofree(AudioScript.new())
 	var cues = CueScript.new()
 	add_child_autofree(cues)
