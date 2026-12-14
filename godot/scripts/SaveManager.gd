@@ -25,7 +25,8 @@ func get_default_data() -> Dictionary:
 			"instrument_volume": 1.0,
 			"sfx_volume": 1.0,
 			"preferred_input_mode": 0,
-			"narrator_enabled": false
+			"narrator_enabled": false,
+			"vision_effects": true
 		}
 	}
 

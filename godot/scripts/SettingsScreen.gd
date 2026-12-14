@@ -92,7 +92,7 @@ func _ready() -> void:
 	vision_toggle.toggle_mode = true
 	vision_toggle.text = "Efeitos de Transição Visual (Cores/Túnel)"
 	vision_toggle.button_pressed = CueSettings.vision_effects_enabled
-	vision_toggle.toggled.connect(func(pressed: bool): CueSettings.set_vision_effects_enabled(pressed))
+	vision_toggle.toggled.connect(_on_vision_effects_toggled)
 	content.add_child(vision_toggle)
 
 	var talkback_toggle := Button.new()
@@ -155,7 +155,12 @@ func _build_section_header(parent: Control, header_text: String) -> void:
 	parent.add_child(lbl)
 
 func _on_master_volume_changed(val: float) -> void:
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(val, 0.0001)))
+	AudioManager.set_master_volume(val)
+	SaveManager.set_preference("master_volume", val)
+
+func _on_vision_effects_toggled(enabled: bool) -> void:
+	CueSettings.set_vision_effects_enabled(enabled)
+	SaveManager.set_preference("vision_effects", enabled)
 
 func _on_cues_toggled(enabled: bool) -> void:
 	ColorSchemeSettings.set_control_cues(enabled)

@@ -91,6 +91,11 @@ var _note_stream_cache: Dictionary = {}
 func _ready() -> void:
     _ensure_strings_bus()
     _ensure_beacon_bus()
+    set_master_volume(SaveManager._number(SaveManager.get_preference("master_volume"), 1.0))
+
+## Volume geral, de 0 a 1, no bus Master.
+func set_master_volume(linear: float) -> void:
+    AudioServer.set_bus_volume_db(0, linear_to_db(clampf(linear, 0.0001, 1.0)))
 
 ## Cria (se ainda não existir) o bus "Strings" com EQ + chorus, só pro tom
 ## contínuo do Scroll de Afinação -- fica separado do bus Master, onde tocam
