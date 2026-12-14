@@ -5,10 +5,16 @@ const STORY_INTRO_MODAL_SCENE := preload("res://scenes/StoryIntroModal.tscn")
 const LevelDataScript := preload("res://scripts/LevelData.gd")
 
 var _modal: Control = null
+var _effects_before: bool
 
 func before_each():
+	_effects_before = CueSettings.vision_effects_enabled
+	CueSettings.vision_effects_enabled = false  # a folha nasce no lugar
 	_modal = STORY_INTRO_MODAL_SCENE.instantiate()
 	add_child_autofree(_modal)
+
+func after_each():
+	CueSettings.vision_effects_enabled = _effects_before
 
 func test_modal_instantiates_ui_elements():
 	assert_not_null(_modal)
@@ -31,9 +37,98 @@ func test_setup_populates_data_from_level_data():
 	_modal.setup(lvl)
 
 	assert_eq(_modal._title_lbl.text, "A Canção de Ninar")
-	assert_eq(_modal._story_lbl.text, "Caminho no escuro em direção à cama.")
-	assert_true(_modal._beacon_lbl.text.contains("Siga o som da caixinha de música"))
-	assert_true(_modal._chapter_tag_lbl.text.contains("1.2"))
+	assert_eq(_modal._story_lbl.text, "“Caminho no escuro em direção à cama.”", "entre aspas")
+	assert_eq(_modal._beacon_lbl.text, "Siga o som da caixinha de música.", "sem prefixo")
+	assert_eq(_modal._chapter_tag_lbl.text, "CAPÍTULO 1 · MEMÓRIA 1.2")
+
+## Uma cena qualquer, com a pista, o relógio e a peça pedidos.
+func _level(cue := 0, clock := 0.0, song := "Canção de Ninar") -> Resource:
+	var lvl = LevelDataScript.new()
+	lvl.chapter = 3
+	lvl.level_number = 1
+	lvl.title = "Rumo à Estação"
+	lvl.song_title = song
+	lvl.composer = "G.F. Händel (1746)"
+	lvl.story_intro = "O trem da orquestra sai às sete em ponto."
+	lvl.beacon_hint = "Siga o apito distante dos trens."
+	lvl.default_cue_level = cue
+	lvl.time_limit_sec = clock
+	return lvl
+
+func test_the_cue_line_names_each_level_of_cues():
+	var names := ["Tudo à vista", "Sem nomes", "Só cor", "Só som"]
+	for cue in names.size():
+		_modal.setup(_level(cue))
+		assert_eq(_modal._config_lbl.text, names[cue])
+
+func test_only_a_timed_scene_mentions_the_clock():
+	_modal.setup(_level(3, 70.0))
+	assert_eq(_modal._config_lbl.text, "Só som · o relógio de 1:10 corre só na sua vez")
+	_modal.setup(_level(2, 85.0))
+	assert_eq(_modal._config_lbl.text, "Só cor · o relógio de 1:25 corre só na sua vez")
+	_modal.setup(_level(2))
+	assert_eq(_modal._config_lbl.text, "Só cor")
+
+func test_the_piece_never_breaks_inside_the_parentheses():
+	_modal.setup(_level(0, 0.0, "See, the Conquering Hero Comes (Judas Macabeu)"))
+	assert_eq(_modal._song_lbl.text, "See, the Conquering Hero Comes (Judas\u00a0Macabeu)")
+	assert_eq(_modal._composer_lbl.text, "G.F. Händel (1746)")
+
+func test_no_note_talks_about_modes_keys_or_the_beacon_prefix():
+	for level in LevelCatalog.ALL:
+		_modal.setup(level)
+		var texts: Array = _modal.find_children("*", "Control", true, false).filter(
+			func(n: Node): return n is Label or n is Button).map(func(n): return n.text)
+		for text: String in texts:
+			for gone in ["Modo", "Espaço", "Enter", "Farol Sonoro", "Pistas:"]:
+				assert_false(text.contains(gone), "%s: \"%s\"" % [level.id, text])
+		assert_eq(_modal._story_lbl.text, "“%s”" % level.story_intro, "o texto do dono, inteiro")
+		assert_eq(_modal._title_lbl.text, level.title)
+
+func test_the_note_is_read_aloud_in_order():
+	_modal.setup(_level(3, 70.0))
+	assert_eq(AccessibleAnnouncer._last_announced_text,
+		"Memória 3.1: Rumo à Estação. Música: Canção de Ninar de G.F. Händel (1746). "
+		+ "O trem da orquestra sai às sete em ponto. Siga o apito distante dos trens. "
+		+ "Só som. Toque na tela para começar a ouvir.")
+
+func test_escape_no_longer_starts_the_melody():
+	watch_signals(_modal)
+	var ev := InputEventAction.new()
+	ev.action = "ui_cancel"
+	ev.pressed = true
+	_modal._unhandled_input(ev)
+	assert_signal_not_emitted(_modal, "started")
+
+func test_the_note_is_a_bottom_sheet_with_the_button_outside_the_scroll():
+	var modal := _on_phone()
+	await wait_frames(4)
+	var sheet = modal.get("_folha")
+	assert_not_null(sheet)
+	if sheet == null:
+		return
+	assert_almost_eq(sheet.veu.color.a, 0.80, 0.001)
+	assert_eq(sheet.vao, 12)
+	assert_eq(sheet.painel.get_global_rect().end.y, 1280.0, "encostada embaixo")
+	assert_eq(sheet.rodape.get_children(), [modal._start_btn], "o botão não rola")
+	assert_eq(modal._start_btn.size, Vector2(624, 120))
+	assert_eq(modal._start_btn.text, "Começar a ouvir")
+	assert_eq(modal._start_btn.icone, &"play")
+	assert_true(modal._start_btn.has_focus())
+
+func test_the_note_fades_only_with_transition_effects():
+	var still := _on_phone()
+	CueSettings.vision_effects_enabled = true
+	var fading := _on_phone()
+	await wait_frames(4)
+	CueSettings.vision_effects_enabled = false
+	still._on_start_pressed()
+	assert_eq(still.modulate.a, 0.0, "sem efeitos: some de uma vez")
+	CueSettings.vision_effects_enabled = true
+	fading._on_start_pressed()
+	assert_eq(fading.modulate.a, 1.0, "com efeitos: esmaece aos poucos")
+	await wait_seconds(0.4)
+	assert_false(is_instance_valid(fading), "e sai")
 
 func test_clicking_start_button_emits_started_signal():
 	watch_signals(_modal)
@@ -108,8 +203,8 @@ func _scroll_of(modal: Control) -> ScrollContainer:
 	return modal.find_children("*", "ScrollContainer", true, false)[0]
 
 func test_a_tap_anywhere_on_the_note_starts_the_scene():
-	var targets := ["_title_lbl", "_song_lbl", "_portrait", "_story_lbl", "_beacon_thumb",
-		"_beacon_lbl", "_config_lbl"]
+	var targets := ["_chapter_tag_lbl", "_title_lbl", "_song_lbl", "_composer_lbl",
+		"_story_lbl", "_beacon_lbl", "_config_lbl"]
 	var notes: Array = targets.map(func(_t): return _on_phone())
 	await wait_frames(3)
 	for i in targets.size():
@@ -117,6 +212,13 @@ func test_a_tap_anywhere_on_the_note_starts_the_scene():
 		var target: Control = notes[i].get(targets[i])
 		_touch(notes[i], target.get_global_rect().get_center())
 		assert_signal_emitted(notes[i], "started", "o toque sobre %s não começa" % targets[i])
+
+func test_a_tap_on_the_veil_above_the_note_starts_the_scene():
+	var modal := _on_phone()
+	await wait_frames(3)
+	_settle(modal)
+	_touch(modal, Vector2(360, 60))
+	assert_signal_emitted(modal, "started")
 
 func test_the_tap_that_opened_the_note_does_not_start_it():
 	var modal := _on_phone()

@@ -53,6 +53,7 @@ const PauseModalScene := preload("res://scenes/PauseModal.tscn")
 const DialogueModalScene := preload("res://scenes/DialogueModal.tscn")
 const MainMenuScene := preload("res://scenes/MainMenu.tscn")
 const UiIconScript := preload("res://scripts/UiIcon.gd")
+const StoryIntroModalScene := preload("res://scenes/StoryIntroModal.tscn")
 
 var _screen: SubViewport
 var _saved_scheme: String
@@ -624,6 +625,16 @@ func test_the_cover_and_its_exit_sheet_contrast():
 	DirAccess.remove_absolute(SaveManager.save_file_path)
 	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
 	SaveManager.load_data()
+
+## O Bilhete de uma cena cronometrada, a que tem mais texto.
+func test_the_story_note_contrast():
+	var note := _mount(StoryIntroModalScene)
+	note.setup(LevelCatalog.by_id("ch3_rumo_estacao"))
+	await wait_frames(4)
+	var falhas := _sweep(note)
+	assert_eq(falhas.size(), 0, _relato(falhas))
+	# Sete textos soltos e o do botão nos seis estados.
+	assert_gte(int(_censo_tipo.get("texto", 0)), 13, "textos mal varridos: %s" % _censo_tipo)
 
 ## Uma varredura que não alcança nada passa com folga -- e passaria também com o
 ## defeito de volta. Este teste é a prova de que a régua está apontada pra alguma

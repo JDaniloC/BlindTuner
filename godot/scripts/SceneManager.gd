@@ -16,6 +16,8 @@ const BACK_REPEAT_GUARD_MS := 100
 var _overlay: ColorRect
 var _is_transitioning: bool = false
 var _back_repeat_ms: int = -BACK_REPEAT_GUARD_MS
+## De que tela a cena em curso foi aberta (a Capa ou o Diário): é para lá que o Bilhete volta.
+var level_origin := LEVEL_SELECT_SCENE
 ## Sai do app. Variável para o teste não encerrar a suíte.
 var quit_app: Callable
 
@@ -102,6 +104,11 @@ func go_to_level_select() -> void:
 	change_scene(LEVEL_SELECT_SCENE)
 
 func start_level(level_id: String) -> void:
+	# Da própria partida (a próxima cena, depois da vitória) a origem não muda.
+	var current: Node = get_tree().current_scene if is_inside_tree() else null
+	var from := current.scene_file_path if current != null else ""
+	if from != GAMEPLAY_SCENE:
+		level_origin = MAIN_MENU_SCENE if from == MAIN_MENU_SCENE else LEVEL_SELECT_SCENE
 	LevelManager.is_sandbox = false
 	if LevelManager.select_level(level_id):
 		change_scene(GAMEPLAY_SCENE)

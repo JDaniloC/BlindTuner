@@ -238,6 +238,10 @@ func _build_labels() -> void:
 	_label("Apoio", 32, INK_2)
 	_label("Legenda", 26, INK_2, _comum)
 	_label("LegendaForte", 26, INK_2)
+	# A linha de capítulo do Bilhete: maiúsculas em negrito, um pouco espaçadas.
+	var spaced := _forte.duplicate() as FontVariation
+	spaced.spacing_glyph = 1
+	_label("Sobrelinha", 26, INK_2, spaced)
 	# A linha de apoio dentro de um botão de menu, na tinta do corpo dele.
 	_label("ApoioBotao", 32, INK, _comum)
 	_label("ApoioSobreTinta", 32, PAPER, _comum)
@@ -262,6 +266,10 @@ func _build_panels() -> void:
 	# Fundo de tela cheia: papel até a borda.
 	_panel("Tela", _box(PAPER, PAPER, 0, 0, pad, false), "PanelContainer")
 	_panel("Folha", _sheet_box(), "PanelContainer")
+	# A dica do farol no Bilhete e o fio de pauta que separa a peça da frase.
+	_panel("CaixaFarol", _box(PAPER_PRESSED, INK, 2, RADIUS, Vector2(18, 14), false),
+		"PanelContainer")
+	_panel("Fio", _box(STAFF, STAFF, 0, 0, Vector2.ZERO, false), "Panel")
 	_panel("Cartao", _box(PAPER, INK, OUTLINE, RADIUS, Vector2(16, 12), true), "PanelContainer")
 	_panel("CartaoApagado", _box(OFF_BG, OFF_BORDER, OUTLINE, RADIUS, Vector2(16, 12), false),
 		"PanelContainer")

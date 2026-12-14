@@ -4,6 +4,7 @@ extends Node2D
 const PAUSE_MODAL_SCENE := preload("res://scenes/PauseModal.tscn")
 const VICTORY_MODAL_SCENE := preload("res://scenes/VictoryModal.tscn")
 const STORY_INTRO_MODAL_SCENE := preload("res://scenes/StoryIntroModal.tscn")
+const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
 const DIALOGUE_MODAL_SCENE := preload("res://scenes/DialogueModal.tscn")
 const GOAL_AUDIO_BEACON_SCENE := preload("res://scenes/GoalAudioBeacon.tscn")
 const VISION_OVERLAY_SCENE := preload("res://scenes/VisionImpairmentOverlay.tscn")
@@ -747,14 +748,27 @@ func _show_victory_modal(lvl_data, summary: Dictionary) -> void:
 	)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+	# No bilhete o Esc (que também é a ação "pause") e o B voltam; P e Start pausam.
+	if _card_on_screen() and FolhaInferior.pede_voltar(event):
+		get_viewport().set_input_as_handled()
+		handle_go_back()
+	elif event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		if _pause_modal == null or not is_instance_valid(_pause_modal):
 			get_viewport().set_input_as_handled()
 			_on_pause_requested()
 
-## Gesto de voltar no jogo (bilhete e falas inclusive): pausa.
+## O bilhete está na tela, sem as falas nem a Pausa por cima: a cena ainda nem começou.
+func _card_on_screen() -> bool:
+	return _story_intro_modal != null and is_instance_valid(_story_intro_modal) \
+		and _story_intro_modal.dialogue == null \
+		and not (_pause_modal != null and is_instance_valid(_pause_modal))
+
+## Voltar: do bilhete, para a tela de onde a cena foi aberta; nas falas e na partida, pausa.
 func handle_go_back() -> void:
-	_on_pause_requested()
+	if _card_on_screen():
+		SceneManager.change_scene(SceneManager.level_origin)
+	else:
+		_on_pause_requested()
 
 ## O jogo saiu da tela (ligação, notificação, troca de app). Só pausa o que está
 ## andando, e voltar ao app não retoma sozinho.

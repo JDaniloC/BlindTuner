@@ -15,7 +15,12 @@ var _phone: SubViewport
 var _cues_before: bool
 var _measured := 0
 
+var _effects_before: bool
+
 func before_each() -> void:
+	# As folhas nascem no lugar: a medida não pode pegar uma no meio da subida.
+	_effects_before = CueSettings.vision_effects_enabled
+	CueSettings.vision_effects_enabled = false
 	SaveManager.save_file_path = SAVE_PATH
 	SaveManager.load_data()
 	_cues_before = ColorSchemeSettings.shows_control_cues()
@@ -26,6 +31,7 @@ func before_each() -> void:
 	_measured = 0
 
 func after_each() -> void:
+	CueSettings.vision_effects_enabled = _effects_before
 	get_tree().paused = false
 	ColorSchemeSettings.set_control_cues(_cues_before)
 	ColorSchemeSettings.config_path = ColorSchemeSettings.CONFIG_PATH
@@ -56,7 +62,7 @@ func _assert_on_screen(node: Control, what: String) -> void:
 	var r := node.get_global_rect()
 	var scroll := _scroll_above(node)
 	if scroll == null:
-		assert_true(Rect2(Vector2.ZERO, SCREEN).grow(0.5).encloses(r), "%s fora da tela: %s" % [what, r])
+		assert_true(node.get_viewport_rect().grow(0.5).encloses(r), "%s fora da tela: %s" % [what, r])
 		return
 	var view := scroll.get_global_rect()
 	assert_true(r.position.x >= view.position.x - 0.5 and r.end.x <= view.end.x + 0.5,
@@ -91,7 +97,7 @@ func test_main_menu() -> void:
 	await wait_frames(2)
 	_measure(menu, "Capa com estrelas")
 	menu.handle_go_back()
-	await wait_seconds(0.3)  # a folha termina de subir
+	await wait_frames(4)
 	assert_not_null(menu.get("_exit_sheet"), "a pergunta antes de sair")
 	if menu.get("_exit_sheet") != null:
 		_measure(menu._exit_sheet, "Capa, sair do jogo")
@@ -137,14 +143,19 @@ func test_colour_screen_confirmation_and_editor() -> void:
 # --- Modais ---
 
 func test_every_story_note() -> void:
-	var note: Control = load("res://scenes/StoryIntroModal.tscn").instantiate()
-	_phone.add_child(note)
-	for level in LevelCatalog.ALL:
-		note.setup(level)
-		await wait_frames(2)
-		_measure(note, "Bilhete %s" % level.id)
-		assert_null(_scroll_above(note._start_btn), "começar não pode ficar na área que rola")
-	_assert_measured(LevelCatalog.ALL.size() * 6)
+	for height in [1280, 1600]:
+		_phone.size = Vector2i(720, height)
+		var note: Control = load("res://scenes/StoryIntroModal.tscn").instantiate()
+		_phone.add_child(note)
+		for level in LevelCatalog.ALL:
+			note.setup(level)
+			await wait_frames(3)
+			_measure(note, "Bilhete %s em %d" % [level.id, height])
+			assert_null(_scroll_above(note._start_btn), "começar não pode ficar na área que rola")
+			assert_true(note.get_viewport_rect().encloses(note._start_btn.get_global_rect()),
+				"%s em %d: o botão fica na tela" % [level.id, height])
+		note.free()
+	_assert_measured(LevelCatalog.ALL.size() * 12)
 
 func test_every_spoken_line() -> void:
 	var lines: Array = []

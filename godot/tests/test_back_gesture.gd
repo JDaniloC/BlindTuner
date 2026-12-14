@@ -108,16 +108,81 @@ func test_the_engine_no_longer_quits_on_its_own():
 # No jogo e na pausa
 # --------------------------------------------------------------------------
 
-func test_on_the_card_in_the_lines_and_in_the_melody_it_pauses_and_then_resumes():
+## O que P e o Start do controle fazem: abrem a pausa, com o bilhete na tela ou não.
+func _press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	get_tree().root.push_input(event)
+
+## Para onde a última troca de cena pediu para ir, já descartada a cena que ela abriu.
+func _destination() -> Variant:
+	var last: Variant = get_signal_parameters(SceneManager, "transition_started")
+	await _finish_transition()
+	return null if last == null else last[0]
+
+## Tira a partida da árvore, senão ela também ouviria os toques seguintes. Espera um quadro:
+## liberar e criar outra no mesmo quadro faz a engine pular a nova na entrega da entrada.
+func _discard(p: Node) -> void:
+	p.queue_free()
+	await wait_frames(2)
+
+func test_on_the_card_it_goes_back_to_where_the_scene_was_opened_from():
+	var origin_before: Variant = SceneManager.get("level_origin")
+	watch_signals(SceneManager)
+	for origin in [SceneManager.MAIN_MENU_SCENE, SceneManager.LEVEL_SELECT_SCENE]:
+		SceneManager.set("level_origin", origin)
+		var p = _campaign()
+		_gesture()
+		assert_null(p._pause_modal, "no bilhete não há o que pausar")
+		assert_eq(p._conductor.phase, p._conductor.Phase.IDLE, "o gesto não começa a cena")
+		assert_eq(await _destination(), origin)
+		await _discard(p)
+	SceneManager.set("level_origin", origin_before)
+
+func test_escape_and_b_on_the_card_go_back_and_p_still_pauses():
+	watch_signals(SceneManager)
+	var count := 0
+	for back: Callable in [func(): _key(KEY_ESCAPE), _pad_b]:
+		var p = _campaign()
+		back.call()
+		count += 1
+		assert_signal_emit_count(SceneManager, "transition_started", count, "volta à origem")
+		assert_null(p._pause_modal, "o Esc não abre a pausa no lugar")
+		assert_null(p._story_intro_modal.dialogue)
+		assert_eq(p._conductor.phase, p._conductor.Phase.IDLE)
+		await _finish_transition()
+		await _discard(p)
+	var p = _campaign()
+	_press("pause")
+	assert_not_null(p._pause_modal, "P e Start pausam")
+	_pad_b()
+	assert_signal_emit_count(SceneManager, "transition_started", count,
+		"com a pausa por cima, o B não tira do jogo")
+	_gesture()
+	assert_null(p._pause_modal, "e o Voltar fecha a pausa antes de sair")
+	assert_signal_emit_count(SceneManager, "transition_started", count)
+
+## O bilhete ainda esmaece por um instante depois de começar: ali o Voltar já pausa.
+func test_right_after_starting_it_pauses_instead_of_leaving():
+	var effects_before := CueSettings.vision_effects_enabled
+	CueSettings.vision_effects_enabled = true
+	LevelCatalog.by_id(HOUSE).dialogue_before = []  # sem falas, a melodia começa já
+	watch_signals(SceneManager)
+	for back: Callable in [_gesture, func(): _key(KEY_ESCAPE), _pad_b]:
+		var p = _campaign()
+		p._story_intro_modal._on_start_pressed()
+		assert_eq(p._conductor.phase, p._conductor.Phase.PREVIEW)
+		back.call()
+		assert_signal_emit_count(SceneManager, "transition_started", 0, "a cena já começou")
+		if back != _pad_b:  # o B só é Voltar no bilhete e nos menus
+			assert_not_null(p._pause_modal, "pausa a melodia")
+		await _discard(p)
+	CueSettings.vision_effects_enabled = effects_before
+
+func test_in_the_lines_and_in_the_melody_it_pauses_and_then_resumes():
 	var p = _campaign()
 	var c = p._conductor
-	_gesture()
-	assert_not_null(p._pause_modal, "bilhete: abre a pausa")
-	assert_eq(c.phase, c.Phase.IDLE, "o gesto não começa a cena")
-	_gesture()
-	assert_null(p._pause_modal, "na pausa: volta ao jogo")
-	assert_not_null(p._story_intro_modal)
-
 	p._story_intro_modal._on_start_pressed()
 	var dialogue = p._story_intro_modal.dialogue
 	_gesture()
@@ -145,7 +210,7 @@ func test_free_practice_also_pauses():
 
 func test_in_the_pause_it_closes_one_panel_at_a_time():
 	var p = _campaign()
-	_gesture()
+	_press("pause")
 	var pause = p._pause_modal
 	assert_not_null(pause)
 	if pause == null:
@@ -241,14 +306,16 @@ func test_the_edge_gesture_does_not_dismiss_the_card_nor_take_a_line():
 	var c = p._conductor
 	await wait_frames(2)
 	p._story_intro_modal._shown_at_ms -= 1000  # já passou a guarda do toque que o abriu
+	watch_signals(SceneManager)
 	_taken_touch(_left_edge())
 	_gesture()
-	assert_not_null(p._pause_modal, "bilhete: abre a pausa")
+	assert_signal_emit_count(SceneManager, "transition_started", 1, "bilhete: volta à origem")
+	assert_null(p._pause_modal)
 	assert_null(p._story_intro_modal.dialogue, "o gesto não dispensa o bilhete")
+	assert_eq(c.phase, c.Phase.IDLE, "nem começa a cena")
 	if p._story_intro_modal.dialogue != null:
 		return
-	_gesture()
-	await wait_frames(2)
+	await _finish_transition()
 	_tap(_left_edge())
 	var dialogue = p._story_intro_modal.dialogue
 	assert_not_null(dialogue, "um toque de verdade continua dispensando o bilhete")

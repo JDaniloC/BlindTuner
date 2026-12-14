@@ -220,6 +220,26 @@ func test_the_strong_caption():
 		assert_gt(fonte.variation_embolden, 0.0)
 	assert_gte(ColorDistance.contrast_ratio(_cor("font_color", "LegendaForte"), PAPER), 7.0)
 
+## As peças do Bilhete: a sobrelinha espaçada, a caixa do farol e o fio.
+func test_the_story_note_pieces():
+	assert_eq(t.get_type_variation_base("Sobrelinha"), &"Label")
+	assert_eq(t.get_font_size("font_size", "Sobrelinha"), 26)
+	assert_eq(_cor("font_color", "Sobrelinha"), _cor("font_color", "Legenda"))
+	var fonte := t.get_font("font", "Sobrelinha") as FontVariation
+	assert_not_null(fonte)
+	if fonte != null:
+		assert_gt(fonte.variation_embolden, 0.0)
+		assert_eq(fonte.spacing_glyph, 1)
+	var box := _flat("panel", "CaixaFarol")
+	assert_eq(t.get_type_variation_base("CaixaFarol"), &"PanelContainer")
+	assert_eq(box.bg_color, PAPER_PRESSED)
+	assert_eq(box.border_width_left, 2)
+	assert_eq(box.border_color, INK)
+	assert_eq(box.corner_radius_top_left, 16)
+	assert_eq([box.content_margin_left, box.content_margin_top], [18.0, 14.0])
+	assert_eq(t.get_type_variation_base("Fio"), &"Panel")
+	assert_eq(_flat("panel", "Fio").bg_color, Color("#d8cfc0"))
+
 func test_popup_list_is_readable_on_paper():
 	var hover := _flat("hover", "PopupMenu")
 	assert_gte(ColorDistance.contrast_ratio(t.get_color("font_hover_color", "PopupMenu"), hover.bg_color), 7.0)
