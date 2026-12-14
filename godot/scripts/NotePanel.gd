@@ -21,6 +21,8 @@ const LINE_LEFT := 24.0
 const LINE_WIDTH := 410.0
 const CHIP_SIDE := 48.0
 const CHIP_RADIUS := 8
+## Corpo do título que não cabe numa linha e vai em duas.
+const TITLE_WRAPPED_SIZE := 26
 const BADGE_RECT := Rect2(313, 14, 124, 36)
 const BADGE_TEXT := {
 	Conductor.Phase.PREVIEW: "OUÇA",
@@ -195,6 +197,7 @@ func on_armed_state_changed(running: bool, jumping: bool) -> void:
 func show_title(memory: String, title: String) -> void:
 	_title_memory.text = memory
 	_title_name.text = title
+	_fit_title(memory == "")
 	_title_on = true
 	if _title_tween != null:
 		_title_tween.kill()
@@ -273,6 +276,7 @@ func _build() -> void:
 	_title_name = _text(_title_box, &"Label")
 	_title_name.clip_text = true
 	_title_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_title_name.max_lines_visible = 2
 
 	# Linha 2: as cabeças e a contagem, ou um dos três avisos.
 	_heads = NoteHeadsScript.new()
@@ -371,6 +375,18 @@ func _refresh_badge() -> void:
 	else:
 		_badge.theme_type_variation = &"SeloNoturno" if _night else &"Selo"
 	_badge_label.add_theme_color_override("font_color", PAPER[paper] if filled else INK[paper])
+
+## Sozinho na caixa (os cadernos, sem "Memória N.N"), o título que não cabe numa linha
+## quebra em duas, menor, e ocupa a altura toda.
+func _fit_title(alone: bool) -> void:
+	_title_name.remove_theme_font_size_override("font_size")
+	var width := _title_name.get_theme_font("font").get_string_size(_title_name.text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, _title_name.get_theme_font_size("font_size")).x
+	var wraps := alone and width > LINE_WIDTH
+	if wraps:
+		_title_name.add_theme_font_size_override("font_size", TITLE_WRAPPED_SIZE)
+	_title_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wraps else TextServer.AUTOWRAP_OFF
+	_title_name.size_flags_vertical = Control.SIZE_EXPAND_FILL if wraps else Control.SIZE_FILL
 
 func _end_title() -> void:
 	if _title_tween != null:

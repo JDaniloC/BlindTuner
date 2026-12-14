@@ -465,6 +465,47 @@ func test_a_notebook_shows_only_its_title():
 	assert_false(p._title_memory.is_visible_in_tree())
 	assert_true(p._title_name.is_visible_in_tree())
 
+func _title_width(p) -> float:
+	var label: Label = p._title_name
+	return label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		label.get_theme_font_size("font_size")).x
+
+## Todo título do catálogo cabe inteiro: o que não cabe numa linha a 32, nos cadernos,
+## encolhe para 26 e, se preciso, vai em duas.
+func test_no_title_of_the_catalog_is_cut():
+	var p = _panel()
+	var wrapped := 0
+	for lvl in LevelCatalog.ALL:
+		var memory := "Memória %d.%d" % [lvl.chapter, lvl.level_number] if lvl.chapter <= 3 else ""
+		p.show_title(memory, lvl.title)
+		await wait_frames(2)
+		var label: Label = p._title_name
+		var lines := label.get_line_count()
+		assert_lte(lines, 2, lvl.title)
+		assert_eq(label.get_visible_line_count(), lines, "linhas escondidas: " + lvl.title)
+		var long := label.get_theme_font("font").get_string_size(lvl.title,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x > 410.0
+		assert_eq(label.get_theme_font_size("font_size"), 26 if long else 32, lvl.title)
+		if lines == 1:
+			assert_lte(_title_width(p), label.size.x, "cortado: " + lvl.title)
+		else:
+			wrapped += 1
+		assert_true(p.get_global_rect().encloses(label.get_global_rect()), "fora da pílula: " + lvl.title)
+		assert_eq(p.size, PILL, lvl.title)
+	assert_gt(wrapped, 0, "pré-condição: há título que não cabe numa linha")
+
+## Depois de um título em duas linhas, o curto volta ao tamanho de sempre.
+func test_a_short_title_after_a_long_one_is_back_to_one_big_line():
+	var p = _panel()
+	p.show_title("", "Um título de caderno bem mais comprido do que uma linha só")
+	await wait_frames(2)
+	assert_eq(p._title_name.get_line_count(), 2, "pré-condição")
+	p.show_title("Memória 1.2", "A Gaveta")
+	await wait_frames(2)
+	assert_eq(p._title_name.get_line_count(), 1)
+	assert_eq(p._title_name.get_theme_font_size("font_size"), 32)
+	assert_true(p._title_memory.is_visible_in_tree())
+
 # --- A linha 2: ação armada, erro e tempo esgotado --------------------------------
 
 func test_an_armed_action_takes_line_two():
