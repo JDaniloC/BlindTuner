@@ -26,6 +26,15 @@ const SHAKE_DURATION := 0.2
 # da cor do estado continua nos dois.
 const NIGHT := Color("#241c16")
 const PAPER := Color("#f5efe4")
+const CIRCLE_MASK := preload("res://shaders/circle_mask.gdshader")
+# Medalhão: o miolo de 90 mostra a arte de 128 sem reduzi-la, só com as bordas cortadas.
+const MEDALLION_SIDE := 96
+const FRAME_BORDER := 3
+# No medalhão a arte cobre quase todo o cartão: à noite é ela que escurece.
+const NIGHT_ART_DIM := 0.4
+
+## No alto da partida o retrato é um medalhão redondo; nos bilhetes segue o cartão de 136.
+@export var medallion := false
 
 var current_state: State = State.IDLE
 var persistent_state: State = State.IDLE
@@ -36,11 +45,35 @@ var _acoustic_tween: Tween
 var _border_tween: Tween
 var _happy_priority_until_ms: int = 0
 var _night := false
+var _mask: ShaderMaterial
 
 @onready var _texture_rect: TextureRect = $Margin/TextureRect
 
 func _ready() -> void:
+	set_process(medallion)
+	if medallion:
+		_make_medallion()
 	_apply_state(current_state)
+
+## O tremor e o salto mexem na arte: o recorte precisa saber onde ela está.
+func _process(_delta: float) -> void:
+	_mask.set_shader_parameter("moved", _texture_rect.position)
+	_mask.set_shader_parameter("zoom", _texture_rect.scale.x)
+
+func _make_medallion() -> void:
+	custom_minimum_size = Vector2.ONE * MEDALLION_SIDE
+	for side in ["left", "top", "right", "bottom"]:
+		$Margin.add_theme_constant_override("margin_" + side, 0)
+	# Só se olha: nada aqui recebe toque.
+	for node: Control in [self, $Margin, _texture_rect]:
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	var radius := MEDALLION_SIDE * 0.5 - FRAME_BORDER
+	_mask = ShaderMaterial.new()
+	_mask.shader = CIRCLE_MASK
+	_mask.set_shader_parameter("center", Vector2(radius, radius))
+	_mask.set_shader_parameter("radius", radius)
+	_texture_rect.material = _mask
 
 ## Atos II e III: o retrato escurece junto com o resto do HUD.
 func set_night(night: bool) -> void:
@@ -156,8 +189,9 @@ func _apply_state(state: State) -> void:
 
 func _update_frame_style(state: State) -> void:
 	var sb := StyleBoxFlat.new()
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(4)
+	sb.set_border_width_all(FRAME_BORDER)
+	sb.set_corner_radius_all(MEDALLION_SIDE / 2 if medallion else 4)
+	sb.corner_detail = 16 if medallion else 8
 	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.28)
 	sb.shadow_size = 3
 	sb.shadow_offset = Vector2(0, 2)
@@ -176,6 +210,8 @@ func _update_frame_style(state: State) -> void:
 		sb.bg_color = sb.bg_color.lerp(NIGHT, 0.85)
 	sb.border_color = _get_target_border_color(state)
 	add_theme_stylebox_override("panel", sb)
+	if medallion and _texture_rect != null:
+		_texture_rect.self_modulate = Color.WHITE.lerp(NIGHT, NIGHT_ART_DIM) if _night else Color.WHITE
 
 func _get_target_border_color(state: State) -> Color:
 	var color := _day_border_color(state)

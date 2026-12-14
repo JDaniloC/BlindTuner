@@ -39,10 +39,11 @@ mouse_filter = 2
 color = Color(1, 0.4, 0.4, 0)
 
 [node name="CharacterPortrait" parent="UI" instance=ExtResource("96")]
-offset_left = 568.0
-offset_top = 120.0
+offset_left = 608.0
+offset_top = 16.0
 offset_right = 704.0
-offset_bottom = 256.0
+offset_bottom = 112.0
+medallion = true
 
 [node name="NotePanel" parent="UI" instance=ExtResource("4")]
 offset_left = 128.0

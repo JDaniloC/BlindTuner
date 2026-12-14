@@ -174,11 +174,13 @@ func test_the_portrait_card_darkens_with_the_hud():
 	for state in CharacterPortrait.State.values():
 		portrait.set_state(state)
 		assert_lt(_body(portrait).get_luminance(), 0.3, "estado %d à noite" % state)
+		assert_lt(portrait._texture_rect.self_modulate.get_luminance(), 0.75, "a arte %d também" % state)
 		var border: Color = (portrait.get_theme_stylebox("panel") as StyleBoxFlat).border_color
 		assert_gte(ColorDistance.contrast_ratio(border, Color.BLACK), 3.0, "a moldura %d se vê no apagão" % state)
 	_load(p, "ch1_tempo_partitura")
 	portrait.set_state(CharacterPortrait.State.IDLE)
 	assert_gt(_body(portrait).get_luminance(), 0.7, "de dia o cartão volta a ser claro")
+	assert_eq(portrait._texture_rect.self_modulate, Color.WHITE, "e a arte também")
 
 ## O emoji sai escuro sobre o papel noturno: o HUD fica no texto e no desenho em código.
 func test_the_hud_has_no_note_emoji():

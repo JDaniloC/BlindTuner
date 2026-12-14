@@ -468,9 +468,7 @@ func _apply_layout() -> void:
 	_place(_note_panel, _layout.pill)
 	_place(_replay_button, _layout.replay)
 	_hud.place(_layout.pause, _layout.practice_bar)
-	# Até virar o medalhão, o retrato fica no canto direito, abaixo do que está no topo.
-	var below: Rect2 = _layout.practice_bar if LevelManager.is_sandbox else _layout.pill
-	_place(_character_portrait, Rect2(_layout.medallion.end.x - 136.0, below.end.y + 8.0, 136.0, 136.0))
+	_place(_character_portrait, _layout.medallion)
 	_update_clock_label()
 
 ## O que o aparelho reserva em cima (x) e embaixo (y). Só no celular: no computador a área

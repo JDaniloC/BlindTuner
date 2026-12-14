@@ -205,6 +205,9 @@ func test_resizing_the_screen_lays_it_out_again_without_gliding():
 func test_arthur_is_on_the_board_in_every_input_mode():
 	for size in SIZES:
 		var p = _playground_at(size)
+		# O SubViewport do GUT às vezes fica sem câmera corrente (visto logo depois de
+		# test_character_portrait): a posição "na tela" sairia igual à do mundo.
+		p._camera.make_current()
 		for mode in InputModeSettings.Mode.values():
 			p._begin_preset("ch1_tempo_partitura", 0, mode, false)
 			await wait_frames(2)
@@ -269,19 +272,25 @@ func test_free_practice_keeps_its_choices_in_the_band_below_the_pill():
 		(p.get_node("UI/NotePanel") as Control).get_global_rect()), "a faixa cruza a pílula")
 	assert_gte(p.board_rect().position.y, layout.practice_bar.end.y)
 
-## A peça do canto direito não cruza a pílula, na campanha e na Prática.
-func test_the_portrait_stays_off_the_pill():
+## O retrato do HUD é o medalhão: no retângulo do HudLayout, sem cruzar a pílula nem pedir toque.
+func test_the_medallion_sits_exactly_where_the_layout_says():
 	for sandbox in [false, true]:
-		LevelManager.is_sandbox = sandbox
-		LevelManager.select_level("ch1_tempo_partitura")
-		var p = _playground_at(SIZES[0])
-		await wait_frames(2)
-		var portrait := (p.get_node("UI/CharacterPortrait") as Control).get_global_rect()
-		_assert_on_screen(portrait, "retrato")
-		assert_false(portrait.intersects((p.get_node("UI/NotePanel") as Control).get_global_rect()),
-			"prática %s" % sandbox)
-		if sandbox:
-			assert_false(portrait.intersects(p._hud._top_panel.get_global_rect()), "cruza a faixa")
+		for size in SIZES:
+			LevelManager.is_sandbox = sandbox
+			LevelManager.select_level("ch1_tempo_partitura")
+			var p = _playground_at(size)
+			await wait_frames(2)
+			var where := "%s, prática %s" % [size, sandbox]
+			var portrait: Control = p.get_node("UI/CharacterPortrait")
+			var rect := portrait.get_global_rect()
+			assert_eq(rect.size, Vector2(96, 96), where)
+			assert_eq(rect, _expected(size).medallion, where)
+			assert_false(rect.intersects((p.get_node("UI/NotePanel") as Control).get_global_rect()), where)
+			assert_false(rect.intersects(p._hud._pause_btn.get_global_rect()), where)
+			if sandbox:
+				assert_false(rect.intersects(p._hud._top_panel.get_global_rect()), where)
+			for node: Control in [portrait] + portrait.find_children("*", "Control", true, false):
+				assert_eq(node.mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s: %s" % [where, node.name])
 
 ## Atos II e III: o HUD escurece junto; a ação armada chega à pílula pelo personagem.
 func test_arming_an_action_reaches_the_pill():
