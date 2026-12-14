@@ -40,6 +40,7 @@ SaveManager="*res://scripts/SaveManager.gd"
 LevelManager="*res://scripts/LevelManager.gd"
 SceneManager="*res://scripts/SceneManager.gd"
 AccessibleAnnouncer="*res://scripts/AccessibleAnnouncer.gd"
+InputDeviceTracker="*res://scripts/InputDeviceTracker.gd"
 
 [display]
 
