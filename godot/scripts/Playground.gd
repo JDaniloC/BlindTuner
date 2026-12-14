@@ -487,7 +487,8 @@ func _on_call_cue(note_key: String, index: int) -> void:
 	# Toca o alvo + mostra a pista (conforme CueSettings, via NotePanel).
 	AudioManager.play_note(note_key)
 	_note_panel.display_note(note_key)
-	_hud.set_progress(index, _conductor._preset.notes.size())
+	# De 1 até o total: o número é o da nota que se pede.
+	_hud.set_progress(index + 1, _conductor._preset.notes.size())
 	if _character != null:
 		trigger_synesthesia_acoustic_wave(_character.position, note_key)
 	if _character_portrait != null:
@@ -614,6 +615,9 @@ func _on_note_resolved(hit: bool, index: int) -> void:
 	var note_key: String = _conductor._preset.notes[index]
 	if hit:
 		_note_panel.clear_guide()
+		# Conta já a seguinte: quem toca antes da pista a cancela, e o número ficava parado.
+		var total: int = _conductor._preset.notes.size()
+		_hud.set_progress(mini(index + 2, total), total)
 	else:
 		_note_panel.display_miss(_last_triggered_note, note_key)
 	if not hit:
