@@ -15,6 +15,7 @@ var _stars_label: Label
 var _sub_screen: Control = null
 
 func _ready() -> void:
+	add_to_group(SceneManager.BACK_GROUP)
 	theme = UI_THEME
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -151,14 +152,21 @@ func _update_stars_display() -> void:
 		_stars_label.text = "Abra os ouvidos para o primeiro acorde"
 		_play_btn.text = "Começar a Lembrar"
 
+## Abre a primeira cena da campanha liberada e ainda não concluída; com todas
+## concluídas, o Diário. Vale o save: o app reaberto não lembra a cena atual.
 func _on_play_pressed() -> void:
-	# Encontra o último nível desbloqueado
-	var current = LevelManager.get_current_level()
-	var target_id: String = current.id if current != null else SaveManager.FIRST_LEVEL_ID
-	SceneManager.start_level(target_id)
+	for lvl in LevelCatalog.ALL:
+		if lvl.chapter <= 3 and SaveManager.is_level_unlocked(lvl.id) and SaveManager.get_level_stars(lvl.id) == 0:
+			SceneManager.start_level(lvl.id)
+			return
+	SceneManager.go_to_level_select()
 
 func _on_select_pressed() -> void:
 	SceneManager.go_to_level_select()
+
+## Daqui não há para onde voltar: sai do app.
+func handle_go_back() -> void:
+	SceneManager.quit_app.call()
 
 func _on_settings_pressed() -> void:
 	if _sub_screen != null:

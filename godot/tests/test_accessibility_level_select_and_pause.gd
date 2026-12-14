@@ -25,6 +25,7 @@ func before_each() -> void:
 	add_child_autofree(_screen)
 
 func after_each() -> void:
+	Input.emulate_touch_from_mouse = false
 	ColorSchemeSettings.set_control_cues(_cues_before)
 	ColorSchemeSettings.config_path = ColorSchemeSettings.CONFIG_PATH
 	for path in [TEST_SAVE_PATH, TEST_COLORS_PATH]:
@@ -77,6 +78,165 @@ func test_level_select_accessible_card_buttons():
 		assert_true(text.begins_with("Reviver Memória") or text.begins_with("🔒 Memória"),
 			"Botão de fase deve ter nome acessível explícito identificando a memória, e não rótulo genérico solto: %s" % text)
 		assert_eq(btn.focus_mode, Control.FOCUS_ALL, "Todos os cards (inclusive bloqueados) devem ser focáveis para leitura de tela")
+
+## Diário numa tela baixa o bastante para a lista rolar, tratada como tela de toque
+## (é o que faz o ScrollContainer rolar com o dedo; o aparelho de teste não tem toque).
+func _diary_on_a_touch_screen() -> Control:
+	Input.emulate_touch_from_mouse = true
+	_screen.size.y = 800
+	var screen: Control = LevelSelectScene.instantiate()
+	_screen.add_child(screen)
+	await wait_frames(3)
+	var bar: VScrollBar = screen._scroll.get_v_scroll_bar()
+	assert_gt(bar.max_value, bar.page, "a lista precisa ter o que rolar")
+	# Abrir a cena trocaria de tela no meio do teste.
+	for connection in screen._first_focusable.pressed.get_connections():
+		screen._first_focusable.pressed.disconnect(connection.callable)
+	return screen
+
+## Um dedo que encosta em `from`, desliza até `to` e levanta.
+func _swipe(from: Vector2, to: Vector2) -> void:
+	_screen.push_input(_finger(from, true))
+	var steps := 8
+	for i in range(1, steps + 1):
+		var motion := InputEventMouseMotion.new()
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		motion.position = from.lerp(to, float(i) / steps)
+		motion.global_position = motion.position
+		motion.relative = (to - from) / steps
+		_screen.push_input(motion)
+	_screen.push_input(_finger(to, false))
+
+func _finger(at: Vector2, down: bool) -> InputEventMouseButton:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	event.pressed = down
+	event.position = at
+	event.global_position = at
+	return event
+
+func test_dragging_over_a_card_scrolls_the_diary_and_opens_nothing():
+	var screen: Control = await _diary_on_a_touch_screen()
+	var button: Button = screen._first_focusable
+	var card: Control = button
+	while card.get_parent() != screen._cards_container:
+		card = card.get_parent()
+	var banner: Control = screen._cards_container.get_child(0)
+	watch_signals(button)
+	# Calculados já com a lista no topo: o foco inicial pode tê-la movido.
+	var starts := {
+		"no botão do cartão": func(): return button.get_global_rect().get_center(),
+		"no corpo do cartão": func(): return card.get_global_rect().position + Vector2(4, 4),
+		"na frase do capítulo": func(): return banner.get_global_rect().get_center(),
+	}
+	for where: String in starts:
+		screen._scroll.scroll_vertical = 0
+		await wait_frames(2)
+		var from: Vector2 = starts[where].call()
+		assert_true(screen._scroll.get_global_rect().has_point(from), "%s está à vista" % where)
+		_swipe(from, from + Vector2(0, -200))
+		assert_gt(screen._scroll.scroll_vertical, 100, "arrastar %s" % where)
+	assert_signal_not_emitted(button, "pressed", "arrastar não abre a cena")
+
+func test_a_tap_with_a_trembling_finger_still_opens_the_card():
+	var screen: Control = await _diary_on_a_touch_screen()
+	var button: Button = screen._first_focusable
+	watch_signals(button)
+	var at: Vector2 = button.get_global_rect().get_center()
+	var before: int = screen._scroll.scroll_vertical
+	_swipe(at, at + Vector2(5, -12))
+	assert_signal_emitted(button, "pressed")
+	assert_eq(screen._scroll.scroll_vertical, before, "tocar não mexe a lista")
+
+## Arrasto rápido, um passo a cada quadro de física: ao levantar o dedo, a lista
+## segue no embalo. Devolve o diário de um caderno longo, já em movimento.
+func _diary_gliding_after_a_flick() -> Control:
+	var screen: Control = await _diary_on_a_touch_screen()
+	screen._populate_levels_for_chapter(101)
+	await wait_frames(3)
+	for button: Button in _card_buttons(screen):
+		for connection in button.pressed.get_connections():
+			button.pressed.disconnect(connection.callable)
+	screen._scroll.scroll_vertical = 0
+	var at: Vector2 = screen._scroll.get_global_rect().get_center()
+	_screen.push_input(_finger(at, true))
+	for i in 4:
+		at.y -= 40
+		var motion := InputEventMouseMotion.new()
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		motion.position = at
+		motion.global_position = at
+		motion.relative = Vector2(0, -40)
+		_screen.push_input(motion)
+		await _physics_frames(2)
+	_screen.push_input(_finger(at, false))
+	var released_at: int = screen._scroll.scroll_vertical
+	await _physics_frames(4)
+	assert_gt(screen._scroll.scroll_vertical, released_at, "a lista segue no embalo")
+	return screen
+
+func _physics_frames(count: int) -> void:
+	for i in count:
+		await get_tree().physics_frame
+
+func _card_buttons(screen: Control) -> Array:
+	return screen._cards_container.find_children("*", "Button", true, false)
+
+func _button_in_view(screen: Control) -> Button:
+	var view: Rect2 = screen._scroll.get_global_rect()
+	for button: Button in _card_buttons(screen):
+		if view.encloses(button.get_global_rect()):
+			return button
+	return null
+
+func _tap(button: Button) -> void:
+	var at: Vector2 = button.get_global_rect().get_center()
+	_screen.push_input(_finger(at, true))
+	_screen.push_input(_finger(at, false))
+
+func test_the_tap_that_stops_the_gliding_diary_opens_nothing():
+	var screen: Control = await _diary_gliding_after_a_flick()
+	var button := _button_in_view(screen)
+	assert_not_null(button, "há um botão sob o dedo")
+	_screen.gui_release_focus()
+	await _assert_the_tap_only_stops(screen, button)
+
+## Quem arrasta começando num cartão deixa o foco nele. Aí o toque não muda o foco, e
+## a engine avisa o botão antes de parar a lista (no outro caso, a ordem é a inversa).
+func test_the_stopping_tap_on_the_focused_card_opens_nothing():
+	var screen: Control = await _diary_gliding_after_a_flick()
+	var button := _button_in_view(screen)
+	assert_not_null(button, "há um botão sob o dedo")
+	screen._scroll.follow_focus = false  # focar sem parar a lista
+	button.grab_focus()
+	screen._scroll.follow_focus = true
+	await _assert_the_tap_only_stops(screen, button)
+
+func _assert_the_tap_only_stops(screen: Control, button: Button) -> void:
+	watch_signals(button)
+	_tap(button)
+	assert_signal_not_emitted(button, "pressed", "parar a lista não abre a cena")
+	var stopped_at: int = screen._scroll.scroll_vertical
+	await _physics_frames(4)
+	assert_eq(screen._scroll.scroll_vertical, stopped_at, "o toque parou a lista")
+	_tap(button)
+	assert_signal_emit_count(button, "pressed", 1, "com a lista parada, o toque abre")
+
+func test_after_the_diary_stops_by_itself_the_first_tap_opens():
+	var screen: Control = await _diary_gliding_after_a_flick()
+	var last := -1
+	for i in 40:
+		if screen._scroll.scroll_vertical == last:
+			break
+		last = screen._scroll.scroll_vertical
+		await _physics_frames(6)
+	assert_eq(screen._scroll.scroll_vertical, last, "o embalo acaba")
+	var button := _button_in_view(screen)
+	assert_not_null(button, "há um botão à vista")
+	watch_signals(button)
+	_tap(button)
+	assert_signal_emitted(button, "pressed")
 
 func test_pause_modal_initial_focus_and_focus_trap():
 	var modal: Control = PauseModalScene.instantiate()

@@ -1,0 +1,478 @@
+extends GutTest
+
+# O gesto de voltar do Android: um gesto, um efeito, sempre na tela de cima.
+
+const PlaygroundScene := preload("res://scenes/Playground.tscn")
+const MainMenuScene := preload("res://scenes/MainMenu.tscn")
+const LevelSelectScene := preload("res://scenes/LevelSelectScreen.tscn")
+
+const TEST_SAVE_PATH := "user://test_back_gesture_save.json"
+const HOUSE := "ch1_tempo_partitura"
+const LINES := [
+	{ "quem": "Arthur", "texto": "Primeira." },
+	{ "quem": "Helena", "texto": "Segunda." },
+]
+
+var _level_before = null
+var _lines_before: Array = []
+var _quit_before = null
+var _quits := 0
+
+func before_each():
+	_level_before = LevelManager.current_level
+	SaveManager.save_file_path = TEST_SAVE_PATH
+	if FileAccess.file_exists(TEST_SAVE_PATH):
+		DirAccess.remove_absolute(TEST_SAVE_PATH)
+	SaveManager.load_data()
+	var lvl = LevelCatalog.by_id(HOUSE)
+	_lines_before = [lvl.dialogue_before, lvl.dialogue_after]
+	lvl.dialogue_before = LINES.duplicate(true)
+	lvl.dialogue_after = []
+	# Sair de verdade encerraria a suíte: no teste, só se conta.
+	_quits = 0
+	_quit_before = SceneManager.get("quit_app")
+	SceneManager.set("quit_app", func(): _quits += 1)
+	SceneManager.set("_back_repeat_ms", -1000)
+	SceneManager._is_transitioning = false
+
+func after_each():
+	var lvl = LevelCatalog.by_id(HOUSE)
+	lvl.dialogue_before = _lines_before[0]
+	lvl.dialogue_after = _lines_before[1]
+	SceneManager.set("quit_app", _quit_before)
+	SceneManager._is_transitioning = false
+	if FileAccess.file_exists(TEST_SAVE_PATH):
+		DirAccess.remove_absolute(TEST_SAVE_PATH)
+	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
+	SaveManager.load_data()
+	LevelManager.current_level = _level_before
+	LevelManager.is_sandbox = true
+	CueSettings.set_level(0)
+	InputModeSettings.set_mode(InputModeSettings.Mode.JOYSTICK)
+
+## Como o Android entrega o gesto: a tecla de voltar e o pedido de voltar.
+func _gesture() -> void:
+	_back_key(true)
+	_request_back(get_tree().root)
+	_back_key(false)
+
+func _back_key(pressed: bool, repeated := false) -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_BACK
+	key.physical_keycode = KEY_BACK
+	key.pressed = pressed
+	key.echo = repeated
+	get_tree().root.push_input(key)
+
+## Como a engine propaga o pedido (Window::_propagate_window_notification): a toda a
+## árvore, menos subjanelas, inclusive a nós criados no meio do caminho.
+func _request_back(node: Node) -> void:
+	node.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	var i := 0
+	while i < node.get_child_count(true):
+		var child := node.get_child(i, true)
+		if not child is Window:
+			_request_back(child)
+		i += 1
+
+func _screen(scene: PackedScene) -> Node:
+	var node = scene.instantiate()
+	add_child_autofree(node)
+	return node
+
+func _campaign() -> Node:
+	LevelManager.is_sandbox = false
+	LevelManager.select_level(HOUSE)
+	return _screen(PlaygroundScene)
+
+## Ouve a prévia, responde certo e assiste à repetição até o fim.
+func _play_scene(p) -> void:
+	var c = p._conductor
+	while c.phase == c.Phase.PREVIEW:
+		c._advance()
+	for note in c._preset.notes:
+		p._on_note_triggered(note)
+	while c.phase == c.Phase.REPLAY:
+		c._advance()
+
+## Espera a troca de cena terminar e descarta a cena que ela abriu.
+func _finish_transition() -> void:
+	if SceneManager._is_transitioning:
+		await wait_for_signal(SceneManager.transition_finished, 3.0)
+	get_tree().unload_current_scene()
+
+func test_the_engine_no_longer_quits_on_its_own():
+	assert_false(get_tree().quit_on_go_back)
+
+# --------------------------------------------------------------------------
+# No jogo e na pausa
+# --------------------------------------------------------------------------
+
+func test_on_the_card_in_the_lines_and_in_the_melody_it_pauses_and_then_resumes():
+	var p = _campaign()
+	var c = p._conductor
+	_gesture()
+	assert_not_null(p._pause_modal, "bilhete: abre a pausa")
+	assert_eq(c.phase, c.Phase.IDLE, "o gesto não começa a cena")
+	_gesture()
+	assert_null(p._pause_modal, "na pausa: volta ao jogo")
+	assert_not_null(p._story_intro_modal)
+
+	p._story_intro_modal._on_start_pressed()
+	var dialogue = p._story_intro_modal.dialogue
+	_gesture()
+	assert_not_null(p._pause_modal, "falas: abre a pausa")
+	assert_true(dialogue.paused)
+	_gesture()
+	assert_null(p._pause_modal)
+	assert_false(dialogue.paused)
+	assert_eq(dialogue._index, 0, "o gesto não leva a fala")
+
+	dialogue.skip()
+	assert_eq(c.phase, c.Phase.PREVIEW)
+	_gesture()
+	assert_not_null(p._pause_modal, "melodia: abre a pausa")
+	assert_true(c._timer.paused)
+	_gesture()
+	assert_null(p._pause_modal)
+	assert_eq(_quits, 0)
+
+func test_free_practice_also_pauses():
+	var p = _screen(PlaygroundScene)
+	_gesture()
+	assert_not_null(p._pause_modal)
+	assert_eq(_quits, 0)
+
+func test_in_the_pause_it_closes_one_panel_at_a_time():
+	var p = _campaign()
+	_gesture()
+	var pause = p._pause_modal
+	assert_not_null(pause)
+	if pause == null:
+		return
+	pause._menu_btn.pressed.emit()
+	_gesture()
+	assert_null(pause._confirm_dialog, "fecha a confirmação")
+	assert_eq(p._pause_modal, pause)
+
+	pause._colors_btn.pressed.emit()
+	var colors = pause._sub_modal
+	colors._on_edit_pressed(0)
+	_gesture()
+	assert_false(colors._modal.visible, "fecha a edição da cor")
+	assert_eq(pause._sub_modal, colors)
+	colors._on_reset_pressed()
+	_gesture()
+	assert_false(colors._confirm_panel.visible, "fecha a confirmação das cores")
+	assert_eq(pause._sub_modal, colors)
+	_gesture()
+	assert_null(pause._sub_modal, "fecha as cores")
+	assert_eq(p._pause_modal, pause)
+	_gesture()
+	assert_null(p._pause_modal, "volta ao jogo")
+
+func test_the_colors_of_free_practice_close_without_pausing():
+	var p = _screen(PlaygroundScene)
+	p._on_color_settings_requested()
+	var colors = p._color_screen
+	_gesture()
+	assert_true(colors.is_queued_for_deletion())
+	assert_null(p._pause_modal)
+
+func test_holding_the_back_key_counts_once():
+	var p = _screen(PlaygroundScene)
+	_back_key(true)
+	_request_back(get_tree().root)
+	_back_key(true, true)  # a engine repete o pedido a cada repetição da tecla
+	_request_back(get_tree().root)
+	_back_key(false)
+	assert_not_null(p._pause_modal)
+
+# --------------------------------------------------------------------------
+# O gesto pela borda: antes de pedir para voltar, o Android entrega o toque e o cancela
+# --------------------------------------------------------------------------
+
+## A campanha na janela de verdade, acima da interface do GUT: o toque passa pelo caminho real.
+func _campaign_on_top() -> Node:
+	var p = _campaign()
+	p.get_node("UI").layer = 200
+	return p
+
+## Um dedo na tela, pelo caminho do aparelho: a engine emula o clique a partir do toque.
+func _touch(at: Vector2, pressed: bool, canceled := false) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.position = get_tree().root.get_final_transform() * at
+	touch.pressed = pressed
+	touch.canceled = canceled
+	Input.parse_input_event(touch)
+	Input.flush_buffered_events()
+
+func _tap(at: Vector2) -> void:
+	_touch(at, true)
+	_keep_pitch_stream()
+	_touch(at, false)
+
+## O sistema toma o dedo para si: o app recebe o toque cancelado.
+func _taken_touch(at: Vector2) -> void:
+	_touch(at, true)
+	_keep_pitch_stream()
+	_touch(at, false, true)
+
+## O playback do tom contínuo aponta para o gerador sem o segurar (engine 4.6.2): se o gerador
+## é liberado antes de a thread de áudio o soltar, a suíte trava. O teste o segura até acabar.
+var _held_streams: Array[AudioStream] = []
+
+func _keep_pitch_stream() -> void:
+	if AudioManager._pitch_player != null:
+		_held_streams.append(AudioManager._pitch_player.stream)
+
+func _left_edge() -> Vector2:
+	return Vector2(6, get_tree().root.get_visible_rect().size.y * 0.5)
+
+func test_the_edge_gesture_does_not_dismiss_the_card_nor_take_a_line():
+	var p = _campaign_on_top()
+	var c = p._conductor
+	await wait_frames(2)
+	_taken_touch(_left_edge())
+	_gesture()
+	assert_not_null(p._pause_modal, "bilhete: abre a pausa")
+	assert_null(p._story_intro_modal.dialogue, "o gesto não dispensa o bilhete")
+	if p._story_intro_modal.dialogue != null:
+		return
+	_gesture()
+	await wait_frames(2)
+	_tap(_left_edge())
+	var dialogue = p._story_intro_modal.dialogue
+	assert_not_null(dialogue, "um toque de verdade continua dispensando o bilhete")
+	if dialogue == null:
+		return
+	await wait_frames(2)
+	for line in LINES.size():
+		dialogue._shown_at_ms -= 1000  # a fala já aceita toque
+		_taken_touch(_left_edge())
+		_gesture()
+		assert_not_null(p._pause_modal, "falas: abre a pausa")
+		assert_eq(dialogue._index, line, "o gesto não leva a fala")
+		assert_eq(c.phase, c.Phase.IDLE, "o gesto não começa a melodia")
+		if dialogue._index != line or c.phase != c.Phase.IDLE:
+			return
+		_gesture()
+		await wait_frames(2)
+		dialogue._shown_at_ms -= 1000
+		_tap(_left_edge())
+	assert_eq(c.phase, c.Phase.PREVIEW, "os toques de verdade levam as falas até a melodia")
+
+func test_a_canceled_touch_does_not_press_the_buttons_of_the_lines():
+	var p = _campaign_on_top()
+	p._story_intro_modal._on_start_pressed()
+	var dialogue = p._story_intro_modal.dialogue
+	await wait_frames(2)
+	for button: Button in [dialogue._next_btn, dialogue._skip_btn, dialogue._pause_btn]:
+		dialogue._shown_at_ms -= 1000
+		watch_signals(button)
+		_taken_touch(button.get_global_rect().get_center())
+		assert_signal_not_emitted(button, "pressed", "%s: cancelado não aperta" % button.text)
+		assert_false(button.button_pressed)
+	assert_eq(dialogue._index, 0)
+	assert_null(p._pause_modal)
+	dialogue._shown_at_ms -= 1000
+	_tap(dialogue._next_btn.get_global_rect().get_center())
+	assert_eq(dialogue._index, 1, "o botão continua respondendo a um toque de verdade")
+
+func test_a_canceled_touch_plays_no_note_on_any_control():
+	var p = _campaign_on_top()
+	p._story_intro_modal._on_start_pressed()
+	p._story_intro_modal.dialogue.skip()
+	await wait_seconds(0.6)  # as falas, sumindo, ainda seguram o toque por 0,45 s
+	var c = p._conductor
+	while c.phase == c.Phase.PREVIEW:
+		c._advance()
+	var modes := InputModeSettings.Mode
+	var controls := [
+		[modes.JOYSTICK, p._joystick, func(): return p._joystick.get_global_rect().get_center() + Vector2(0, -90)],
+		[modes.JOYSTICK, p._special_actions, func(): return p._special_actions._buttons[0].get_global_rect().get_center()],
+		[modes.PIANO, p._piano_input, func(): return p._piano_input._buttons[0].get_global_rect().get_center()],
+		[modes.PITCH_SCROLL, p._pitch_scroll_input, func(): return p._pitch_scroll_input.get_global_rect().get_center()],
+	]
+	for entry in controls:
+		InputModeSettings.set_mode(entry[0])
+		p._apply_input_mode()
+		await wait_frames(2)
+		var control: Control = entry[1]
+		watch_signals(control)
+		_taken_touch(entry[2].call())
+		assert_signal_not_emitted(control, "note_triggered", "%s: cancelado não toca nota" % control.name)
+	assert_eq(c._stats.pitch_misses, 0, "nem conta erro")
+	assert_null(AudioManager._pitch_player, "o tom do braço de afinação se cala")
+	assert_eq(p._joystick._thumb_offset, Vector2.ZERO, "a roda volta ao repouso")
+	for entry in controls:
+		InputModeSettings.set_mode(entry[0])
+		p._apply_input_mode()
+		await wait_frames(2)
+		var control: Control = entry[1]
+		_tap(entry[2].call())
+		assert_signal_emit_count(control, "note_triggered", 1, "%s: um toque de verdade toca" % control.name)
+
+# As listas são subjanelas e a engine escolhe o item mesmo com o toque cancelado.
+func test_a_canceled_touch_does_not_pick_an_item_of_an_open_list():
+	var diary = _screen(LevelSelectScene)
+	var option: OptionButton = diary._chapter_opt
+	var list := option.get_popup()
+	var second_item := func() -> Vector2:
+		return Vector2(list.position.x + 20, list.position.y + list.size.y * 1.5 / list.item_count)
+	option.show_popup()
+	await wait_seconds(0.5)  # a lista ignora soltar nos primeiros 400 ms
+	watch_signals(SceneManager)
+	_taken_touch(second_item.call())
+	assert_eq(option.selected, 0, "o gesto não escolhe o item")
+	assert_true(list.visible)
+	_gesture()
+	assert_false(list.visible, "o gesto fecha a lista, e só")
+	assert_signal_not_emitted(SceneManager, "transition_started")
+	await wait_frames(2)
+	option.show_popup()
+	await wait_seconds(0.5)
+	_tap(second_item.call())
+	assert_eq(option.selected, 1, "um toque de verdade escolhe")
+	if SceneManager._is_transitioning:
+		await _finish_transition()  # se o gesto vazar, a troca de cena não suja os outros testes
+
+# --------------------------------------------------------------------------
+# Voltar, voltar, voltar: retomar e pausar de novo antes de a contagem acabar
+# --------------------------------------------------------------------------
+
+const STATION := "ch3_porta_vagao"  # tem relógio
+const PAST_THE_COUNTDOWN_SEC := 1.2  # a contagem de retomada leva 0,8 s
+
+func _station() -> Node:
+	LevelManager.is_sandbox = true
+	var p = _screen(PlaygroundScene)
+	p._begin_preset(STATION, 3)
+	return p
+
+func _to_the_players_turn(c) -> void:
+	while c.phase == c.Phase.PREVIEW:
+		c._advance()
+
+func test_pausing_again_during_the_countdown_keeps_the_demonstration_stopped():
+	var p = _station()
+	var c = p._conductor
+	_gesture()
+	_gesture()  # retoma
+	_gesture()  # e pausa de novo
+	var note: int = c._preview_index
+	await wait_seconds(PAST_THE_COUNTDOWN_SEC)
+	assert_not_null(p._pause_modal)
+	assert_true(c._timer.paused, "a contagem antiga não solta o jogo atrás da pausa")
+	assert_eq(c._preview_index, note)
+	_gesture()
+	await wait_seconds(PAST_THE_COUNTDOWN_SEC)
+	assert_false(c._timer.paused, "retomando até o fim, o jogo anda")
+
+func test_pausing_again_during_the_countdown_keeps_the_clock_stopped():
+	var p = _station()
+	var c = p._conductor
+	_to_the_players_turn(c)
+	_gesture()
+	_gesture()
+	_gesture()
+	var left: float = c.time_left_sec
+	await wait_seconds(PAST_THE_COUNTDOWN_SEC)
+	assert_eq(c.time_left_sec, left, "o relógio não corre atrás da pausa")
+
+func test_pausing_on_time_up_holds_the_restart_until_the_player_comes_back():
+	var p = _station()
+	var c = p._conductor
+	_to_the_players_turn(c)
+	c.tick_clock(c.time_limit_sec() + 1.0)
+	_gesture()
+	await wait_seconds(p.TIME_UP_RESTART_SEC + 0.3)
+	assert_eq(c.phase, c.Phase.DONE, "a cena não recomeça atrás da pausa")
+	assert_false(p._goal_beacon.is_active, "nem o farol volta a tocar")
+	_gesture()
+	await wait_seconds(p.TIME_UP_RESTART_SEC + 0.3)
+	assert_eq(c.phase, c.Phase.PREVIEW, "de volta ao jogo, a cena recomeça")
+
+func test_restarting_from_that_pause_drops_the_held_restart():
+	var p = _station()
+	var c = p._conductor
+	_to_the_players_turn(c)
+	c.tick_clock(c.time_limit_sec() + 1.0)
+	_gesture()
+	p._pause_modal.restart_requested.emit()
+	_to_the_players_turn(c)
+	_gesture()
+	_gesture()
+	c.time_left_sec = 30.0
+	await wait_seconds(p.TIME_UP_RESTART_SEC + 0.3)
+	assert_eq(c.phase, c.Phase.CALL, "o recomeço antigo não volta depois")
+
+# --------------------------------------------------------------------------
+# Vitória, Diário e menu
+# --------------------------------------------------------------------------
+
+func test_on_the_victory_screen_it_keeps_the_progress_and_goes_to_the_diary():
+	var p = _campaign()
+	p._story_intro_modal._on_start_pressed()
+	p._story_intro_modal.dialogue.skip()
+	_play_scene(p)
+	assert_not_null(p._victory_modal)
+	watch_signals(SceneManager)
+	_gesture()
+	assert_signal_emit_count(SceneManager, "transition_started", 1)
+	if get_signal_emit_count(SceneManager, "transition_started") == 1:
+		assert_signal_emitted_with_parameters(SceneManager, "transition_started", [SceneManager.LEVEL_SELECT_SCENE])
+	assert_null(p._pause_modal)
+	assert_gt(SaveManager.get_level_stars(HOUSE), 0)
+	await _finish_transition()
+
+func test_on_the_main_menu_it_closes_the_panels_and_only_then_leaves_the_app():
+	var menu = _screen(MainMenuScene)
+	menu._on_settings_pressed()
+	var settings = menu._sub_screen
+	settings._colors_btn.pressed.emit()
+	_gesture()
+	assert_null(settings._sub_modal, "fecha as cores")
+	assert_eq(menu._sub_screen, settings)
+	_gesture()
+	assert_null(menu._sub_screen, "fecha os ajustes")
+	menu._on_colors_pressed()
+	_gesture()
+	assert_null(menu._sub_screen, "fecha as cores")
+	assert_eq(_quits, 0)
+	_gesture()
+	assert_eq(_quits, 1, "no menu inicial: sai")
+
+func test_an_open_list_closes_before_the_screen_under_it():
+	var diary = _screen(LevelSelectScene)
+	diary._chapter_opt.show_popup()
+	var list: PopupMenu = diary._chapter_opt.get_popup()
+	assert_true(list.visible)
+	watch_signals(SceneManager)
+	_gesture()
+	assert_false(list.visible)
+	assert_signal_not_emitted(SceneManager, "transition_started")
+
+func test_from_the_diary_to_the_menu_and_nothing_else_while_the_scene_changes():
+	SceneManager.go_to_level_select()
+	await wait_for_signal(SceneManager.transition_finished, 3.0)
+	watch_signals(SceneManager)
+	_gesture()
+	_gesture()  # no mesmo quadro
+	assert_signal_emit_count(SceneManager, "transition_started", 1)
+	if not SceneManager._is_transitioning:
+		get_tree().unload_current_scene()
+		return
+	assert_signal_emitted_with_parameters(SceneManager, "transition_started", [SceneManager.MAIN_MENU_SCENE])
+	for frame in 300:
+		var current := get_tree().current_scene
+		if current != null and current.scene_file_path == SceneManager.MAIN_MENU_SCENE:
+			break
+		await get_tree().process_frame
+	assert_true(SceneManager._is_transitioning, "o menu acabou de entrar")
+	_gesture()
+	assert_eq(_quits, 0, "o gesto durante a troca não fecha o app")
+	await wait_for_signal(SceneManager.transition_finished, 3.0)
+	_gesture()
+	assert_eq(_quits, 1)
+	get_tree().unload_current_scene()

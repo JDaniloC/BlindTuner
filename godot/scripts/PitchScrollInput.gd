@@ -221,7 +221,7 @@ func _gui_input(event: InputEvent) -> void:
 		else:
 			if _dragging:
 				_dragging = false
-				_on_drag_ended()
+				_on_drag_ended(event.is_canceled())
 			accept_event()
 	elif event is InputEventScreenDrag or event is InputEventMouseMotion:
 		if _dragging:
@@ -370,10 +370,14 @@ func _highest_frequency() -> float:
 		highest = maxf(highest, float(NoteMapping.NOTES[key]["freq"]))
 	return highest
 
-func _on_drag_ended() -> void:
+## Toque cancelado (o sistema tomou o dedo): o tom se cala e nenhuma nota é dada.
+func _on_drag_ended(canceled: bool = false) -> void:
 	AudioManager.stop_continuous_pitch()
 	pitch_sweep_ended.emit()
 	queue_redraw()
+	if canceled:
+		_drag_samples.clear()
+		return
 	var final_y := _finger_y
 	var now := Time.get_ticks_msec()
 	# Touch-Up Hysteresis: filtra saltos involuntários nos últimos 50ms de soltura do dedo na tela touch

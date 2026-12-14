@@ -225,10 +225,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_start_pressed()
 		get_viewport().set_input_as_handled()
 
+## Vale ao levantar o dedo, não ao encostar: o gesto de voltar também começa com um toque, que
+## o sistema cancela (is_released() é falso nesse caso).
 func _gui_input(event: InputEvent) -> void:
 	if _is_closing:
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventMouseButton and event.is_released() and event.button_index == MOUSE_BUTTON_LEFT:
 		_on_start_pressed()
 		accept_event()
 

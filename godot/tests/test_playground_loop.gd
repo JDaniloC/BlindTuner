@@ -130,6 +130,21 @@ func test_full_run_replays_path_and_shows_stats():
 	assert_eq(p._character.grid_position, Vector2i(6, 1))
 	CueSettings.set_level(0)
 
+func test_the_note_counter_is_full_when_the_scene_ends():
+	var p = _playground()
+	p._begin_preset("curto", 0)
+	for i in range(7):
+		p._conductor._advance()
+	for n in ["Cs4", "D4", "D4", "D4", "Ds4", "D4"]:
+		p._on_note_triggered(n)
+	p._conductor._advance()
+	assert_eq(p._hud._progress.text, "Nota 1 / 6", "a repetição conta a nota que toca")
+	for i in range(6):
+		p._conductor._advance()
+	assert_eq(p._conductor.phase, p._conductor.Phase.DONE)
+	assert_eq(p._hud._progress.text, "Nota 6 / 6")
+	CueSettings.set_level(0)
+
 func test_arthur_waits_at_the_start_when_the_replay_begins():
 	var p = _playground()
 	p._begin_preset("curto", 0)

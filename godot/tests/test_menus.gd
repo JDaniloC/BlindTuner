@@ -6,6 +6,9 @@ const LevelSelectScene := preload("res://scenes/LevelSelectScreen.tscn")
 const PauseModalScene := preload("res://scenes/PauseModal.tscn")
 const VictoryModalScene := preload("res://scenes/VictoryModal.tscn")
 
+## Redefinir grava em disco: nunca no save de quem joga.
+const RESET_SAVE_PATH := "user://test_menus_save.json"
+
 var _level_before = null
 
 ## O nível escolhido aqui não pode sobrar para os testes seguintes: quem conclui
@@ -16,6 +19,22 @@ func before_each():
 func after_each():
 	LevelManager.current_level = _level_before
 	LevelManager.is_sandbox = true
+	if SaveManager.save_file_path == RESET_SAVE_PATH:
+		DirAccess.remove_absolute(RESET_SAVE_PATH)
+		SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
+		SaveManager.load_data()
+
+## Ajustes abertos sobre um save de teste com três estrelas.
+func _settings_with_progress(parent: Node = self) -> Node:
+	SaveManager.save_file_path = RESET_SAVE_PATH
+	SaveManager.load_data()
+	SaveManager.record_level_completion(SaveManager.FIRST_LEVEL_ID, 3, 10.0, 0, 4)
+	var settings = SettingsScene.instantiate()
+	if parent == self:
+		add_child_autofree(settings)
+	else:
+		parent.add_child(settings)
+	return settings
 
 func test_main_menu_instantiation():
 	var menu = MainMenuScene.instantiate()
@@ -34,18 +53,71 @@ func test_settings_screen_instantiation():
 	assert_not_null(settings._mode_opt)
 
 func test_after_resetting_the_progress_the_menu_starts_at_the_first_scene():
-	# Redefinir grava em disco: nunca no save de quem joga.
-	var save_path := "user://test_menus_save.json"
-	SaveManager.save_file_path = save_path
-	SaveManager.load_data()
+	var settings = _settings_with_progress()
 	LevelManager.select_level("ch3_rumo_estacao")
-	var settings = SettingsScene.instantiate()
-	add_child_autofree(settings)
+	settings._reset_btn.pressed.emit()
 	settings._reset_btn.pressed.emit()
 	assert_eq(LevelManager.get_current_level().id, SaveManager.FIRST_LEVEL_ID)
-	DirAccess.remove_absolute(save_path)
-	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
-	SaveManager.load_data()
+
+func test_one_tap_on_reset_erases_nothing_and_asks_for_another():
+	var settings = _settings_with_progress()
+	settings._reset_btn.pressed.emit()
+	assert_eq(SaveManager.get_total_stars(), 3, "um toque só não apaga")
+	assert_eq(settings._reset_btn.text, "Toque de novo para apagar")
+	assert_string_contains(AccessibleAnnouncer._last_announced_text, "Toque de novo")
+
+func test_the_second_tap_erases_and_says_so():
+	var settings = _settings_with_progress()
+	settings._reset_btn.pressed.emit()
+	settings._reset_btn.pressed.emit()
+	assert_eq(SaveManager.get_total_stars(), 0)
+	assert_eq(settings._reset_btn.text, "Progresso Redefinido!")
+	assert_eq(AccessibleAnnouncer._last_announced_text, "Progresso redefinido.")
+
+func test_the_reset_confirmation_expires_by_itself():
+	var settings = _settings_with_progress()
+	var timer: Timer = settings.get("_reset_timer")
+	assert_not_null(timer, "a confirmação tem prazo")
+	if timer == null:
+		return
+	assert_between(timer.wait_time, 4.0, 10.0, "alguns segundos")
+	timer.wait_time = 0.1  # encurta a espera do teste
+	settings._reset_btn.pressed.emit()
+	await wait_seconds(0.3)
+	assert_eq(settings._reset_btn.text, "Redefinir Progresso")
+	settings._reset_btn.pressed.emit()
+	assert_eq(SaveManager.get_total_stars(), 3, "voltou a pedir confirmação")
+
+func test_leaving_the_settings_disarms_the_reset():
+	var settings = _settings_with_progress()
+	for leave: Button in [settings._close_btn, settings._colors_btn]:
+		settings._reset_btn.pressed.emit()
+		leave.pressed.emit()
+		assert_eq(settings._reset_btn.text, "Redefinir Progresso", leave.text)
+	settings._reset_btn.pressed.emit()
+	assert_eq(SaveManager.get_total_stars(), 3, "voltou a pedir confirmação")
+
+func test_the_confirmation_text_fits_and_stays_under_the_finger():
+	var phone := SubViewport.new()
+	phone.size = Vector2i(720, 1280)
+	add_child_autofree(phone)
+	var settings = _settings_with_progress(phone)
+	await wait_frames(2)
+	var tapped: Vector2 = settings._reset_btn.get_global_rect().get_center()
+	settings._reset_btn.pressed.emit()
+	await wait_frames(2)
+	assert_eq(settings._reset_btn.text, "Toque de novo para apagar")
+	var screen := Rect2(Vector2.ZERO, Vector2(phone.size))
+	for button: Button in [settings._reset_btn, settings._close_btn]:
+		assert_true(screen.encloses(button.get_global_rect()),
+			"%s fora da tela: %s" % [button.text, button.get_global_rect()])
+	assert_true(settings._reset_btn.get_global_rect().has_point(tapped),
+		"o segundo toque, no mesmo lugar, tem de cair no mesmo botão")
+
+func test_the_joystick_option_says_the_eight_directions_it_has():
+	var settings = SettingsScene.instantiate()
+	add_child_autofree(settings)
+	assert_eq(settings._mode_opt.get_item_text(InputModeSettings.Mode.JOYSTICK), "Joystick (8 direções)")
 
 func test_level_select_screen_instantiation():
 	var select_screen = LevelSelectScene.instantiate()

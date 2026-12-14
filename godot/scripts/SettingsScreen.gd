@@ -6,8 +6,13 @@ signal closed
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const COLOR_SCREEN_SCENE := preload("res://scenes/ColorSchemeScreen.tscn")
+const RESET_LABEL := "Redefinir Progresso"
+const RESET_CONFIRM_LABEL := "Toque de novo para apagar"
+## Prazo do segundo toque; passado isso, o botão volta a pedir os dois.
+const RESET_CONFIRM_SEC := 8.0
 
 var _master_slider: HSlider
+var _reset_timer: Timer  # rodando = o próximo toque em Redefinir apaga
 var _sfx_slider: HSlider
 var _cues_toggle: Button
 var _mode_opt: OptionButton
@@ -17,6 +22,7 @@ var _colors_btn: Button
 var _sub_modal: Control = null
 
 func _ready() -> void:
+	add_to_group(SceneManager.BACK_GROUP)
 	theme = UI_THEME
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -106,7 +112,7 @@ func _ready() -> void:
 	_build_section_header(content, "Modo de Entrada Padrão")
 
 	_mode_opt = OptionButton.new()
-	for m in ["Joystick (12 direções)", "Piano Virtual", "Scroll de Afinação"]:
+	for m in ["Joystick (8 direções)", "Piano Virtual", "Scroll de Afinação"]:
 		_mode_opt.add_item(m)
 	_mode_opt.selected = InputModeSettings.mode
 	_mode_opt.item_selected.connect(_on_mode_selected)
@@ -118,15 +124,28 @@ func _ready() -> void:
 	col.add_child(footer_box)
 
 	_reset_btn = Button.new()
-	_reset_btn.text = "Redefinir Progresso"
+	_reset_btn.text = RESET_LABEL
 	_reset_btn.pressed.connect(_on_reset_pressed)
 	footer_box.add_child(_reset_btn)
+
+	_reset_timer = Timer.new()
+	_reset_timer.one_shot = true
+	_reset_timer.wait_time = RESET_CONFIRM_SEC
+	_reset_timer.timeout.connect(_disarm_reset)
+	add_child(_reset_timer)
 
 	_close_btn = Button.new()
 	_close_btn.text = "Salvar e Voltar"
 	_close_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_close_btn.pressed.connect(func(): closed.emit())
+	_close_btn.pressed.connect(func():
+		_disarm_reset()
+		closed.emit()
+	)
 	footer_box.add_child(_close_btn)
+
+## O mesmo que "Salvar e Voltar".
+func handle_go_back() -> void:
+	closed.emit()
 
 func _build_section_header(parent: Control, header_text: String) -> void:
 	var lbl := Label.new()
@@ -152,6 +171,7 @@ func _update_talkback_button_text(btn: Button) -> void:
 func _on_colors_pressed() -> void:
 	if _sub_modal != null:
 		return
+	_disarm_reset()
 	var modal = COLOR_SCREEN_SCENE.instantiate()
 	_sub_modal = modal
 	add_child(modal)
@@ -163,8 +183,20 @@ func _on_colors_pressed() -> void:
 func _on_mode_selected(idx: int) -> void:
 	InputModeSettings.set_mode(idx)
 
+## Apagar pede dois toques no mesmo botão: o primeiro só arma.
 func _on_reset_pressed() -> void:
+	if _reset_timer.is_stopped():
+		_reset_btn.text = RESET_CONFIRM_LABEL
+		_reset_timer.start()
+		AccessibleAnnouncer.announce("boundary", "Toque de novo para apagar todo o progresso.")
+		return
+	_reset_timer.stop()
 	SaveManager.reset_progress()
 	# A cena em que o jogador estava pode ter voltado a ficar trancada.
 	LevelManager.current_level = LevelCatalog.get_first_level()
 	_reset_btn.text = "Progresso Redefinido!"
+	AccessibleAnnouncer.announce("confirm", "Progresso redefinido.")
+
+func _disarm_reset() -> void:
+	_reset_timer.stop()
+	_reset_btn.text = RESET_LABEL

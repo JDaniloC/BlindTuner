@@ -248,10 +248,7 @@ func test_a_double_tap_on_the_last_line_does_not_press_the_victory_buttons():
 	assert_not_null(victory)
 	if victory == null:
 		return
-	var scroll: ScrollContainer = victory.find_children("*", "ScrollContainer", true, false)[0]
-	await wait_frames(2)
-	scroll.ensure_control_visible(victory._next_btn)
-	await wait_frames(2)
+	await wait_frames(2)  # o botão de seguir fica fora da rolagem: já está à vista
 	watch_signals(victory)
 	var next_at: Vector2 = victory._next_btn.get_global_rect().get_center()
 	_tap(next_at)

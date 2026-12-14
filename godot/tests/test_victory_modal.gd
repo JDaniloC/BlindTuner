@@ -174,6 +174,78 @@ func test_unhandled_input_cancel_emits_level_select():
 	_modal._unhandled_input(ev)
 	assert_signal_emitted(_modal, "level_select_requested")
 
+## A vitória como o celular a mostra, com o botão de seguir e um tropeço no placar.
+func _on_phone(height: int, level_id: String) -> Control:
+	var screen := SubViewport.new()
+	screen.size = Vector2i(720, height)
+	add_child_autofree(screen)
+	var modal = VICTORY_MODAL_SCENE.instantiate()
+	screen.add_child(modal)
+	modal.display_result(LevelCatalog.by_id(level_id),
+		{"stars": 2, "wall_bumps": 12, "elapsed_sec": 123.4, "has_next_level": true})
+	return modal
+
+## Dedo que encosta em `from` e arrasta por `motion`.
+func _drag(screen: Viewport, from: Vector2, motion: Vector2) -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = from
+	press.global_position = from
+	screen.push_input(press)
+	var at := from
+	for i in 4:
+		at += motion / 4.0
+		var move := InputEventMouseMotion.new()
+		move.button_mask = MOUSE_BUTTON_MASK_LEFT
+		move.position = at
+		move.global_position = at
+		move.relative = motion / 4.0
+		screen.push_input(move)
+	var release: InputEventMouseButton = press.duplicate()
+	release.pressed = false
+	release.position = at
+	release.global_position = at
+	screen.push_input(release)
+
+func test_the_action_buttons_are_always_on_screen_and_outside_the_scroll():
+	for height in [1280, 1600]:
+		for lvl in LevelCatalog.ALL.filter(func(l): return l.chapter <= 3):
+			var modal := _on_phone(height, lvl.id)
+			await wait_frames(2)
+			var view := (modal.get_viewport() as SubViewport).get_visible_rect()
+			var scrolls: Array = modal.find_children("*", "ScrollContainer", true, false)
+			for button: Button in [modal._next_btn, modal._retry_btn, modal._menu_btn]:
+				var where := "%s em 720x%d, %s" % [button.text, height, lvl.id]
+				assert_true(view.encloses(button.get_global_rect()), "fora da tela: " + where)
+				for scroll: ScrollContainer in scrolls:
+					assert_false(scroll.is_ancestor_of(button), "dentro da área que rola: " + where)
+
+func test_a_finger_drag_anywhere_above_the_buttons_scrolls_the_content():
+	var emulating := Input.is_emulating_touch_from_mouse()
+	Input.set_emulate_touch_from_mouse(true)  # sem toque o ScrollContainer ignora o arrasto
+	var modal := _on_phone(1280, "ch1_tempo_partitura")
+	await wait_frames(2)
+	var screen := modal.get_viewport()
+	var scroll: ScrollContainer = modal.find_children("*", "ScrollContainer", true, false)[0]
+	assert_gt(scroll.get_v_scroll_bar().max_value, scroll.size.y, "há o que rolar")
+	var targets := { "título": modal._title_lbl, "retrato": modal._portrait,
+		"painel da memória": modal._story_panel, "estatísticas": modal._stats_lbl }
+	var cards: Array = modal._badges_container.get_children()
+	for i in cards.size():
+		targets["cartão %d" % (i + 1)] = cards[i]
+	for name in targets:
+		var target: Control = targets[name]
+		await wait_frames(2)  # o arrasto anterior já reposicionou o conteúdo
+		scroll.ensure_control_visible(target)
+		await wait_frames(2)
+		var finger: Vector2 = target.get_global_rect().get_center()
+		assert_true(scroll.get_global_rect().has_point(finger), "o dedo não está sobre %s" % name)
+		var before := scroll.scroll_vertical
+		_drag(screen, finger, Vector2(0, -60 if before == 0 else 60))
+		assert_ne(scroll.scroll_vertical, before, "o arrasto sobre %s não rola" % name)
+	Input.set_emulate_touch_from_mouse(emulating)
+
 func _get_card_full_text(panel: PanelContainer) -> String:
 	var out: String = ""
 	for child in panel.find_children("", "Label", true, false):

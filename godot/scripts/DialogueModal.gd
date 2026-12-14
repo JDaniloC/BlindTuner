@@ -190,7 +190,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_try(advance)
 
+## Vale ao levantar o dedo: o toque que o sistema cancela (gesto de voltar) não leva a fala.
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventMouseButton and event.is_released() and event.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
 		_try(advance)

@@ -395,7 +395,8 @@ func _gui_input(event: InputEvent) -> void:
 			_update_thumb(_local_pointer(event))
 			accept_event()
 		else:
-			if _dragging:
+			# Cancelado é o sistema tomando o dedo (gesto de voltar), não uma escolha.
+			if _dragging and not event.is_canceled():
 				_emit_for_offset(_thumb_offset)
 			_dragging = false
 			_reset_thumb()

@@ -109,7 +109,10 @@ const NEUTRAL_PULSE_COLOR := Color(0.75, 0.94, 1.0)
 const TIME_UP_RESTART_SEC := 2.0
 ## Relógio provisório (o desenho em cartolina da HUD ainda é pendência).
 var _clock_label: Label = null
-var _time_up_generation: int = 0
+## Esperas que a pausa precisa segurar: o recomeço depois de "O trem partiu" e a contagem de
+## retomada, que solta o jogo no fim.
+var _time_up_restart: Tween = null
+var _resume_countdown: Tween = null
 
 const SHAKE_INTENSITY := 8.0
 const SHAKE_DURATION := 0.25
@@ -139,6 +142,7 @@ var _shake_remaining := 0.0
 var _flash_tween: Tween
 
 func _ready() -> void:
+	add_to_group(SceneManager.BACK_GROUP)
 	$UI.layer = 10
 	_joystick_default_filter = _joystick.mouse_filter
 	_special_actions_default_filter = _special_actions.mouse_filter
@@ -215,6 +219,10 @@ func _ready() -> void:
 		# HUD, que nasce em 0.
 		CueSettings.set_level(0)
 		_vision_overlay.set_parameters(0.0, 1.2, 0.0, 0.0)
+
+## O instrumento é da fase: menus e Prática Livre voltam ao piano.
+func _exit_tree() -> void:
+	AudioManager.set_instrument("piano")
 
 func _show_story_intro_modal(lvl_data) -> void:
 	if _story_intro_modal != null and is_instance_valid(_story_intro_modal):
@@ -302,7 +310,9 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 	if _vision_overlay != null:
 		_vision_overlay.setup_from_level_data(preset)
 	var map = MapPresets.by_id(preset.map_id)
-	_time_up_generation += 1  # começar de novo cancela um recomeço pendente
+	if _time_up_restart != null:
+		_time_up_restart.kill()  # começar de novo cancela um recomeço pendente
+		_time_up_restart = null
 	_close_dialogue_after()
 	CueSettings.set_level(cue_level)
 	InputModeSettings.set_mode(input_mode)
@@ -312,6 +322,9 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 		_character_portrait.reset()
 	_note_panel.clear_guide()
 	_conductor.load_preset(preset)
+	# A fase diz o instrumento; as sequências da Prática Livre não dizem: piano.
+	var instrument = preset.get("instrument")
+	AudioManager.set_instrument(instrument if instrument != null else "piano")
 	if _current_map_id != map.id:
 		_current_map_id = map.id
 		_build_room()
@@ -390,15 +403,14 @@ func _update_clock_label() -> void:
 	_clock_label.text = "O trem partiu" if seconds <= 0 else "%d:%02d" % [seconds / 60, seconds % 60]
 
 func _on_time_expired() -> void:
+	# O Conductor encerra a rodada em DONE, mas a cena não foi concluída.
+	_hud.set_phase(_conductor.Phase.IDLE)
 	_update_clock_label()
 	_flash_screen()
 	AccessibleAnnouncer.announce("focus", "O trem partiu. A cena vai recomeçar.")
-	_time_up_generation += 1
-	var generation := _time_up_generation
-	get_tree().create_timer(TIME_UP_RESTART_SEC).timeout.connect(func():
-		if generation == _time_up_generation:
-			_on_restart_requested()
-	)
+	_time_up_restart = create_tween()
+	_time_up_restart.tween_interval(TIME_UP_RESTART_SEC)
+	_time_up_restart.tween_callback(_on_restart_requested)
 
 ## Arthur começa virado para dentro do cômodo: é o que o cone mostra primeiro.
 ## Virá-lo para o primeiro passo entregaria a resposta.
@@ -486,7 +498,8 @@ func _on_replay_note(note_key: String, index: int) -> void:
 		_character.handle_action(note_key)
 	else:
 		_step_character(note_key, index)
-	_hud.set_progress(index, _conductor._preset.notes.size())
+	# Esta nota já foi tocada: depois da última, o contador fica cheio.
+	_hud.set_progress(index + 1, _conductor._preset.notes.size())
 
 func _on_phase_changed(phase: int) -> void:
 	if _goal_beacon != null and is_instance_valid(_goal_beacon):
@@ -680,6 +693,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_on_pause_requested()
 
+## Gesto de voltar no jogo (bilhete e falas inclusive): pausa.
+func handle_go_back() -> void:
+	_on_pause_requested()
+
+## O jogo saiu da tela (ligação, notificação, troca de app). Só pausa o que está
+## andando, e voltar ao app não retoma sozinho.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if _is_something_running():
+			_on_pause_requested()
+
+func _is_something_running() -> bool:
+	if _conductor == null:
+		return false
+	var phases := [_conductor.Phase.PREVIEW, _conductor.Phase.CALL, _conductor.Phase.REPLAY]
+	return _conductor.phase in phases or (_time_up_restart != null and _time_up_restart.is_valid())
+
 func _on_pause_requested() -> void:
 	if _pause_modal != null and is_instance_valid(_pause_modal):
 		return
@@ -687,6 +717,11 @@ func _on_pause_requested() -> void:
 		_goal_beacon.stop()
 	if _conductor != null and _conductor._timer != null:
 		_conductor._timer.paused = true
+	# Pausar de novo antes do fim da contagem: ela não pode soltar o jogo atrás do menu.
+	if _resume_countdown != null:
+		_resume_countdown.kill()
+	if _time_up_restart != null:
+		_time_up_restart.pause()
 	var dialogue := _current_dialogue()
 	if dialogue != null:
 		dialogue.paused = true
@@ -704,6 +739,8 @@ func _on_resume_from_pause() -> void:
 	# Nas falas de depois a cena acabou e o farol já se calou.
 	if _goal_beacon != null and is_instance_valid(_goal_beacon) and _dialogue_modal == null:
 		_goal_beacon.start()
+	if _time_up_restart != null:
+		_time_up_restart.play()
 	var dialogue := _current_dialogue()
 	if dialogue != null:
 		# Nada está andando: sem contagem regressiva, só repete a fala.
@@ -714,13 +751,13 @@ func _on_resume_from_pause() -> void:
 		return
 	AccessibleAnnouncer.announce("countdown_tick", "Retomando.")
 	if _conductor != null and _conductor._timer != null:
-		var tw := create_tween()
-		tw.tween_interval(0.3)
-		tw.tween_callback(func(): AccessibleAnnouncer.play_earcon("countdown_tick"))
-		tw.tween_interval(0.3)
-		tw.tween_callback(func(): AccessibleAnnouncer.play_earcon("countdown_go"))
-		tw.tween_interval(0.2)
-		tw.tween_callback(func():
+		_resume_countdown = create_tween()
+		_resume_countdown.tween_interval(0.3)
+		_resume_countdown.tween_callback(func(): AccessibleAnnouncer.play_earcon("countdown_tick"))
+		_resume_countdown.tween_interval(0.3)
+		_resume_countdown.tween_callback(func(): AccessibleAnnouncer.play_earcon("countdown_go"))
+		_resume_countdown.tween_interval(0.2)
+		_resume_countdown.tween_callback(func():
 			if _conductor != null and _conductor._timer != null:
 				_conductor._timer.paused = false
 		)

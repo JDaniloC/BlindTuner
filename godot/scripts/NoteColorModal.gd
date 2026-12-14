@@ -50,6 +50,7 @@ var _confirm_btn: Button
 var _cancel_btn: Button
 
 func _ready() -> void:
+	add_to_group(SceneManager.BACK_GROUP)
 	theme = UI_THEME
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -274,3 +275,6 @@ func _on_confirm_pressed() -> void:
 
 func _on_cancel_pressed() -> void:
 	visible = false
+
+func handle_go_back() -> void:
+	_on_cancel_pressed()

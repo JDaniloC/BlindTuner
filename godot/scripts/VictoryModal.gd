@@ -26,6 +26,7 @@ var _retry_btn: Button
 var _menu_btn: Button
 
 func _ready() -> void:
+	add_to_group(SceneManager.BACK_GROUP)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	theme = UI_THEME
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -49,11 +50,15 @@ func _ready() -> void:
 	panel.custom_minimum_size = Vector2(480, 620)
 	center.add_child(panel)
 
+	# O conteúdo rola; os botões ficam fora da rolagem, sempre à vista.
+	var layout := VBoxContainer.new()
+	panel.add_child(layout)
+
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.custom_minimum_size = Vector2(460, 600)
-	panel.add_child(scroll)
+	layout.add_child(scroll)
 
 	var margin := MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -89,6 +94,8 @@ func _ready() -> void:
 	var portrait_box := CenterContainer.new()
 	col.add_child(portrait_box)
 	_portrait = PORTRAIT_SCENE.instantiate()
+	# Painéis param o toque por padrão: com PASS o arrasto sobre eles chega à rolagem.
+	_portrait.mouse_filter = Control.MOUSE_FILTER_PASS
 	portrait_box.add_child(_portrait)
 	if _portrait.has_method("on_victory"):
 		_portrait.on_victory()
@@ -109,6 +116,7 @@ func _ready() -> void:
 
 	# 6. Painel Poético da Memória Desbloqueada
 	_story_panel = PanelContainer.new()
+	_story_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	var story_sb := StyleBoxFlat.new()
 	story_sb.set_corner_radius_all(6)
 	story_sb.bg_color = Color(0.12, 0.10, 0.08, 0.94)
@@ -137,6 +145,15 @@ func _ready() -> void:
 	_stats_lbl.add_theme_color_override("font_color", Color(0.26, 0.22, 0.18))
 	col.add_child(_stats_lbl)
 
+	var footer := MarginContainer.new()
+	for s in ["margin_left", "margin_right", "margin_bottom"]:
+		footer.add_theme_constant_override(s, 20)
+	layout.add_child(footer)
+
+	var actions := VBoxContainer.new()
+	actions.add_theme_constant_override("separation", 10)
+	footer.add_child(actions)
+
 	# 8. Botão Principal: Seguir para a Próxima Lembrança
 	_next_btn = Button.new()
 	_next_btn.custom_minimum_size = Vector2(0, 50)
@@ -145,12 +162,12 @@ func _ready() -> void:
 	_next_btn.focus_entered.connect(func():
 		AccessibleAnnouncer.announce("focus", "Seguir para a próxima lembrança. Botão principal.")
 	)
-	col.add_child(_next_btn)
+	actions.add_child(_next_btn)
 
 	# 9. Linha de Ações Secundárias (Tocar Outra Vez + Folhear Diário)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	col.add_child(row)
+	actions.add_child(row)
 
 	_retry_btn = Button.new()
 	_retry_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -308,6 +325,7 @@ func display_result(level_data, summary: Dictionary) -> void:
 
 func _create_badge_card(badge_name: String, requirement: String, earned: bool, reason_detail: String) -> PanelContainer:
 	var card := PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	var sb := StyleBoxFlat.new()
 	sb.set_corner_radius_all(8)
 	sb.border_width_left = 2
@@ -374,7 +392,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
-		level_select_requested.emit()
+		handle_go_back()
+
+## A cena já foi gravada: voltar leva ao Diário.
+func handle_go_back() -> void:
+	level_select_requested.emit()
 
 class VictorySparkles2D extends Control:
 	var _time: float = 0.0

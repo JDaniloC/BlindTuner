@@ -23,6 +23,7 @@ var _confirm_dialog: PanelContainer = null
 var progress_saved: bool = false
 
 func _ready() -> void:
+	add_to_group(SceneManager.BACK_GROUP)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	theme = UI_THEME
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -188,12 +189,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	# F3: Atalho para fechar pausa (Esc, P, Joypad Start, ui_cancel)
 	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if _confirm_dialog != null and is_instance_valid(_confirm_dialog):
-			_close_confirm_dialog()
-		elif _sub_modal != null and is_instance_valid(_sub_modal):
-			_close_sub_modal()
-		else:
-			_on_resume_pressed()
+		handle_go_back()
+
+## Voltar um passo: confirmação, depois o sub-painel, depois o jogo.
+func handle_go_back() -> void:
+	if _confirm_dialog != null and is_instance_valid(_confirm_dialog):
+		_close_confirm_dialog()
+	elif _sub_modal != null and is_instance_valid(_sub_modal):
+		_close_sub_modal()
+	else:
+		_on_resume_pressed()
 
 func _on_resume_pressed() -> void:
 	_restore_previous_focus()

@@ -32,6 +32,7 @@ var _confirm_yes: Button
 var _confirm_no: Button
 
 func _ready() -> void:
+	add_to_group(SceneManager.BACK_GROUP)
 	theme = UI_THEME
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -215,3 +216,10 @@ func _on_modal_color_confirmed(_index: int, _color: Color) -> void:
 func _on_close_pressed() -> void:
 	closed.emit()
 	queue_free()
+
+## A edição de uma cor fica por cima e responde antes (NoteColorModal).
+func handle_go_back() -> void:
+	if _confirm_panel.visible:
+		_on_reset_cancelled()
+	else:
+		_on_close_pressed()

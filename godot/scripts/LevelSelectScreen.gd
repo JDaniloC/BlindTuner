@@ -6,14 +6,19 @@ extends Control
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const BeaconArt := preload("res://scripts/BeaconArt.gd")
+## Folga, em unidades da tela de 720, para o dedo tremer num toque sem virar arrasto.
+const SCROLL_DEADZONE := 24
 
 var _chapter_opt: OptionButton
 var _cards_container: VBoxContainer
 var _scroll: ScrollContainer
 var _back_btn: Button
 var _first_focusable: Control = null
+var _list_moving := false  # arrastada ou ainda no embalo
+var _list_stopped_at := -1  # quadro de física em que ela parou
 
 func _ready() -> void:
+	add_to_group(SceneManager.BACK_GROUP)
 	theme = UI_THEME
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -74,6 +79,12 @@ func _ready() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.follow_focus = true # F6: Rolagem acompanha o foco automaticamente
+	_scroll.scroll_deadzone = SCROLL_DEADZONE
+	_scroll.scroll_started.connect(func(): _list_moving = true)
+	_scroll.scroll_ended.connect(func():
+		_list_moving = false
+		_list_stopped_at = Engine.get_physics_frames()
+	)
 	col.add_child(_scroll)
 
 	_cards_container = VBoxContainer.new()
@@ -98,6 +109,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_on_back_pressed()
+
+func handle_go_back() -> void:
+	_on_back_pressed()
 
 func _focus_initial_element() -> void:
 	if _first_focusable != null and is_instance_valid(_first_focusable):
@@ -135,6 +149,30 @@ func _populate_levels_for_chapter(chapter_num: int) -> void:
 		sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b_vbox.add_child(sub_lbl)
 
+	_build_cards(chapter_num, ch_info)
+	_let_drag_reach_the_list(_cards_container)
+
+## PanelContainer e Button seguram o toque (STOP): o dedo que arrasta sobre um cartão
+## não chegaria à lista. Com PASS o botão continua recebendo o toque.
+func _let_drag_reach_the_list(node: Node) -> void:
+	if node is Control and node.mouse_filter == Control.MOUSE_FILTER_STOP:
+		node.mouse_filter = Control.MOUSE_FILTER_PASS
+	if node is BaseButton:
+		node.button_down.connect(_on_card_button_down.bind(node))
+	for child in node.get_children():
+		# Os cartões do capítulo anterior continuam aqui até o fim do quadro.
+		if not child.is_queued_for_deletion():
+			_let_drag_reach_the_list(child)
+
+## O toque na lista em movimento serve para pará-la, não para abrir o cartão de baixo.
+## Se esse toque muda o foco, a lista (follow_focus) para antes do button_down, no mesmo
+## quadro; se o cartão já tinha o foco, o button_down chega com ela ainda andando.
+## O aviso de rolagem desfaz o aperto, como o Godot faz quando um arrasto começa.
+func _on_card_button_down(button: BaseButton) -> void:
+	if _list_moving or _list_stopped_at == Engine.get_physics_frames():
+		button.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+
+func _build_cards(chapter_num: int, ch_info: Dictionary) -> void:
 	var levels := LevelCatalog.by_chapter(chapter_num)
 	if levels.is_empty():
 		var teasers: Array = ch_info.get("teasers", [])

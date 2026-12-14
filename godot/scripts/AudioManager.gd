@@ -34,6 +34,9 @@ const NOTE_MISS_DURATION_SEC := 0.2
 # slider no modo Scroll de Afinação. Curto o bastante pra não atrasar
 # perceptivelmente a resposta, longo o bastante pra evitar a descontinuidade.
 const PITCH_STOP_FADE_SEC := 0.012
+# A engine 4.6.2 não segura o AudioStreamGenerator enquanto a thread de áudio
+# mistura o som: liberá-lo junto com o player trava o jogo de vez em quando.
+const PITCH_STREAM_HOLD_SEC := 2.0
 const VIBRATO_RATE_HZ := 6.0
 const VIBRATO_DEPTH_CENTS := 18.0
 const TREMOLO_DEPTH := 0.12
@@ -73,6 +76,7 @@ var _cello_body_resonator = AcousticSynthScript.BodyResonatorBank.new()
 var _current_player: AudioStreamPlayer = null
 var _pitch_player: AudioStreamPlayer = null
 var _pitch_playback: AudioStreamGeneratorPlayback = null
+var _retiring_streams: Array[AudioStream] = []
 var _pitch_phase := 0.0
 var _pitch_freq := 0.0
 var _pitch_lfo_phase := 0.0
@@ -326,9 +330,15 @@ func _fade_out_and_free(player: AudioStreamPlayer) -> void:
     tw.tween_property(player, "volume_db", -80.0, PITCH_STOP_FADE_SEC)
     tw.tween_callback(func():
         if is_instance_valid(player):
+            _hold_stream(player.stream)
             player.stop()
             player.queue_free()
     )
+
+func _hold_stream(stream: AudioStream) -> void:
+    _retiring_streams.append(stream)
+    get_tree().create_timer(PITCH_STREAM_HOLD_SEC).timeout.connect(
+        func(): _retiring_streams.erase(stream))
 
 func _process(_delta: float) -> void:
     if _pitch_playback != null:

@@ -208,6 +208,23 @@ func test_wrong_types_of_the_lists_themselves_are_replaced():
 	assert_eq(SaveManager.get_total_stars(), 0)
 	assert_true(SaveManager.unlock_level("ch1_gaveta_trancada"))
 
+## O que o narrador decide ao abrir o jogo com o save atual.
+func _narrator_at_boot() -> bool:
+	var announcer = preload("res://scripts/AccessibleAnnouncer.gd").new()
+	add_child_autofree(announcer)
+	return announcer.is_tts_enabled()
+
+func test_the_narrator_voice_is_on_out_of_the_box():
+	assert_true(_narrator_at_boot(), "sem save nenhum")
+	_write_save(JSON.stringify({"preferences": {"master_volume": 0.5}}))
+	SaveManager.load_data()
+	assert_true(_narrator_at_boot(), "save que nunca falou da voz")
+
+func test_whoever_saved_the_voice_off_keeps_it_off():
+	SaveManager.set_preference("talkback_enabled", false)
+	SaveManager.load_data()
+	assert_false(_narrator_at_boot())
+
 func test_save_and_reload_persistence():
 	SaveManager.unlock_level("ch2_sem_baba")
 	SaveManager.record_level_completion("ch2_sem_baba", 3, 30.0, 0, 10)
