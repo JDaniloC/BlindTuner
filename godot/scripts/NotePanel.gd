@@ -29,6 +29,8 @@ const BADGE_SIZE := Vector2(124, 36)
 ## A caixa da linha 1 (o nome de 48 px mede 67) e a da linha 2, e o centro de cada uma no
 ## miolo. Com as duas linhas, o chip fica a 16 px do topo e a tinta de baixo a ~16 do fundo;
 ## com uma só, ela fica no meio.
+## O vão entre a dica e o selo LIVRE.
+const HINT_GAP := 12.0
 const ROW1_BOX := 68.0
 const ROW2_BOX := 36.0
 const CY_TOP := 37.0
@@ -277,8 +279,13 @@ func _build() -> void:
 	_chip_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_label = _text(_line1, &"TituloFolha")
 	_freq = _text(_line1, &"Legenda")
-	_hint = _text(_line1, &"Apoio")
+	# A dica tem a linha só para ela: dentro da fila ela herdaria dois vãos de 12 dos rótulos
+	# vazios (o nome e o Hz) e bateria no selo LIVRE.
+	_hint = _text(_body, &"Apoio")
 	_hint.text = "Toque uma nota"
+	_hint.size = Vector2(LINE_WIDTH - BADGE_SIZE.x - HINT_GAP, ROW1_BOX)
+	_hint.clip_text = true
+	_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 	_badge = PanelContainer.new()
 	_place(_badge, Rect2(Vector2(LINE_LEFT + LINE_WIDTH - BADGE_SIZE.x, CY_TOP - BADGE_SIZE.y * 0.5),
@@ -406,6 +413,7 @@ func _arrange() -> void:
 	var cy1 := CY_TOP if has1 and has2 else CY_ALONE
 	var cy2 := CY_BOTTOM if has1 and has2 else CY_ALONE
 	_line1.position = Vector2(LINE_LEFT, cy1 - ROW1_BOX * 0.5)
+	_hint.position = _line1.position
 	_badge.position = Vector2(LINE_LEFT + LINE_WIDTH - BADGE_SIZE.x, cy1 - BADGE_SIZE.y * 0.5)
 	_heads.position.y = cy2 - _heads.size.y * 0.5
 	for row: Control in [_counter, _error_row, _armed_row, _timeup_lbl]:

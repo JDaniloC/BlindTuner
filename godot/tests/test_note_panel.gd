@@ -953,6 +953,19 @@ func test_free_practice_pill_says_livre_and_hints_before_the_first_note():
 	assert_true(p._hint.visible)
 	assert_eq(p._badge_label.text, "LIVRE")
 
+## A dica tem a linha só para ela, sem o nome nem o Hz vazios (que ainda ocupariam vão): termina
+## longe do selo, e começa na borda de dentro do padding de 32.
+func test_the_hint_stays_clear_of_the_livre_seal_and_starts_at_the_padding():
+	var p = _panel()
+	p.set_free_play(true)
+	await _settle(p)
+	var ink := _ink(p, p._hint)
+	var seal := _ext(p, p._badge)
+	assert_lte(ink.end.x, seal.position.x - 12.0, "a dica termina 12 antes do selo")
+	assert_false(ink.intersects(seal))
+	assert_almost_eq(ink.position.x, 32.0, 6.0, "e começa onde começa a linha útil, a 32 da borda")
+	assert_gte(_rect_gap(ink), 9.0)
+
 func test_free_practice_pill_has_no_livre_after_the_sequence_ends():
 	var p = _panel()
 	p.set_free_play(true)
