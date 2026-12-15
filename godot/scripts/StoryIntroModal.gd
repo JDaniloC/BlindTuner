@@ -40,6 +40,13 @@ var _is_closing: bool = false
 var _level_data: Resource = null
 ## Falas abertas depois do bilhete; null enquanto o bilhete está na tela.
 var dialogue: Control = null
+## Com a Pausa (ou os Ajustes dela) por cima, o teclado e o controle não são do bilhete: sem
+## isto a seta traria o foco de volta para o botão atrás do véu, e o Enter começaria a cena.
+var paused := false:
+	set(value):
+		paused = value
+		if _folha != null:
+			_folha.set_process_input(not value)
 
 func _ready() -> void:
 	theme = UI_THEME
@@ -156,7 +163,7 @@ static func _frase(text: String) -> String:
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Com as falas abertas o teclado é delas. Esc e o B não começam nada: voltam.
-	if _is_closing or dialogue != null:
+	if _is_closing or dialogue != null or paused:
 		return
 	if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_select"):
 		_on_start_pressed()

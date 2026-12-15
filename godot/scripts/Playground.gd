@@ -806,6 +806,7 @@ func _on_pause_requested(automatica := false) -> void:
 		_resume_countdown.kill()
 	if _time_up_restart != null:
 		_time_up_restart.pause()
+	_set_card_paused(true)
 	var dialogue := _current_dialogue()
 	if dialogue != null:
 		dialogue.paused = true
@@ -818,10 +819,16 @@ func _on_pause_requested(automatica := false) -> void:
 	_pause_modal.restart_requested.connect(_on_restart_from_pause)
 	_pause_modal.level_select_requested.connect(_on_level_select_from_pause)
 
+## O bilhete fica parado atrás da Pausa, e só volta a responder quando ela sai.
+func _set_card_paused(paused: bool) -> void:
+	if _story_intro_modal != null and is_instance_valid(_story_intro_modal):
+		_story_intro_modal.paused = paused
+
 func _on_resume_from_pause() -> void:
 	if _pause_modal != null:
 		_pause_modal.queue_free()
 		_pause_modal = null
+	_set_card_paused(false)
 	# Nas falas de depois a cena acabou e o farol já se calou.
 	if _goal_beacon != null and is_instance_valid(_goal_beacon) and _dialogue_modal == null:
 		_goal_beacon.start()
@@ -852,6 +859,7 @@ func _on_restart_from_pause() -> void:
 	if _pause_modal != null:
 		_pause_modal.queue_free()
 		_pause_modal = null
+	_set_card_paused(false)
 	# O pause do Timer sobrevive a stop()/start(): sem soltar aqui, a cena
 	# recomeçada fica parada em "Ouça".
 	if _conductor != null and _conductor._timer != null:
