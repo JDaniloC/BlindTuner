@@ -5,6 +5,7 @@ extends GutTest
 
 const HudLayout := preload("res://scripts/HudLayout.gd")
 const Modes := preload("res://scripts/InputModeSettings.gd")
+const FocusRing := preload("res://scripts/FocusRing.gd")
 
 const SCREEN := Vector2(720, 1280)
 const TALL := Vector2(720, 1600)
@@ -32,7 +33,7 @@ func _touchable(l: Dictionary, mode: int, practice: bool) -> Dictionary:
 func test_the_wheel_layout_at_the_design_size():
 	var l := _layout()
 	assert_eq(l.pause, Rect2(16, 16, 110, 110), "Pausa")
-	assert_eq(l.pill, Rect2(128, 16, 464, 96), "pílula")
+	assert_eq(l.pill, Rect2(135, 16, 464, 96), "pílula")
 	assert_eq(l.medallion, Rect2(608, 16, 96, 96), "retrato")
 	assert_eq(l.wheel, Rect2(16, 919, 353, 353), "roda")
 	assert_eq(l.actions, Rect2(448, 852, 256, 268), "caixa das ações")
@@ -60,9 +61,27 @@ func test_the_bigger_pause_pushes_what_is_below_it_and_keeps_16_between_targets(
 				if practice:
 					assert_eq(l.practice_bar.position.y - l.pause.end.y, 16.0, "%s: faixa a 16 da Pausa" % what)
 
+## O anel de foco da Pausa passa dela FocusRing.OUTSET (8 px) e é desenhado por cima da pílula (o
+## HUD vem depois da NotePanel na cena). Com a pílula centrada na tela ela ficava a 2 px da Pausa de 110
+## e o anel comia a borda dela; a pílula começa depois do anel, em todos os tamanhos e modos.
+func test_the_pause_focus_ring_does_not_cross_the_pill():
+	for case in [[SCREEN, 0.0, 0.0], [TALL, 48.0, 24.0]]:
+		for mode in Modes.Mode.values():
+			var l := _layout(mode, case[0], case[1], case[2])
+			var anel: Rect2 = l.pause.grow(FocusRing.OUTSET)
+			assert_false(anel.intersects(l.pill, true), "%s modo %d: o anel de foco cruza a pílula" % [case[0], mode])
+			assert_lt(anel.end.x, l.pill.position.x, "%s modo %d: o anel termina antes da pílula" % [case[0], mode])
+
+## A pílula de 464 sobra entre a Pausa (que termina em 126) e o retrato (que começa em 608): os vãos
+## dos dois lados são iguais, 9 px, e não 2 de um e 16 do outro como com a pílula centrada na tela.
+func test_the_pill_sits_between_the_pause_and_the_portrait_with_equal_gaps():
+	var l := _layout()
+	assert_eq(l.pill.position.x - l.pause.end.x, 9.0, "Pausa até a pílula")
+	assert_eq(l.medallion.position.x - l.pill.end.x, 9.0, "pílula até o retrato")
+
 ## O custo da Pausa maior, à vista: a pílula é de 464 (o mínimo da cena NotePanel, que é da frente da
-## pílula) e centrada, então fica a 2 px da Pausa de 110 em vez dos 16 de antes. Para os 16 voltarem a
-## pílula tem de passar a 436 ou menos e PILL_WIDTH acompanhar; enquanto não, o teste fica pendente.
+## pílula), então fica a 9 px da Pausa de 110 em vez dos 16 de antes. Para os 16 voltarem a pílula tem
+## de passar a 436 ou menos e PILL_WIDTH acompanhar; enquanto não, o teste fica pendente.
 func test_the_pill_keeps_16_from_the_pause_and_from_the_portrait():
 	var l := _layout()
 	var vao: float = l.pill.position.x - l.pause.end.x

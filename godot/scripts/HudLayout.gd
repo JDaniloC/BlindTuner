@@ -10,6 +10,7 @@ const Joystick := preload("res://scripts/DirectionJoystick.gd")
 const PitchScroll := preload("res://scripts/PitchScrollInput.gd")
 const Piano := preload("res://scripts/PianoInput.gd")
 const Modes := preload("res://scripts/InputModeSettings.gd")
+const FocusRing := preload("res://scripts/FocusRing.gd")
 
 ## Altura em que as medidas foram desenhadas. O que a tela tem a mais, menos o recuo de
 ## baixo, desloca as peças de baixo; o topo só anda o recuo de cima.
@@ -23,9 +24,13 @@ const TARGET := 96.0
 const PAUSE_SIDE := 110.0
 const ROW_END := MARGIN + PAUSE_SIDE
 ## A pílula tem de ser tão larga quanto o mínimo da cena NotePanel (464, e quem muda isso é a frente
-## da pílula). Centrada, ela fica a 2 px da Pausa de 110; os 16 de antes voltam quando a pílula passar
-## a 436 ou menos, e este valor a acompanha (test_hud_layout deixa pendente a conta dos 16).
+## da pílula). Centrada na tela ela ficaria a 2 px da Pausa de 110, e o anel de foco da Pausa (passa dela
+## FocusRing.OUTSET, 8 px, e é desenhado por cima da pílula) comeria a borda dela: por isso a pílula
+## começa 1 px depois do anel, PILL_GAP depois da Pausa. Em 720 isso dá 9 px de vão dos dois lados
+## (a Pausa e o retrato); os 16 de antes voltam quando a pílula passar a 436 ou menos, e este valor a
+## acompanha (test_hud_layout deixa pendente a conta dos 16).
 const PILL_WIDTH := 464.0
+const PILL_GAP := FocusRing.OUTSET + 1.0
 const ACTION_SIDE := 120.0
 ## Caixa exata das quatro ações e o canto de cada uma dentro dela, na ordem de
 ## SpecialActionPanel.ACTION_NOTES: Sol# e Lá em cima, Lá# e Si embaixo.
@@ -45,6 +50,7 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 	var drop := viewport.y - DESIGN_HEIGHT - bottom_inset
 	var right := width - MARGIN
 	var top_row := MARGIN + top_inset
+	var pill_x := maxf((width - PILL_WIDTH) * 0.5, MARGIN + PAUSE_SIDE + PILL_GAP)
 
 	var wheel_side := ceilf(2.0 * (Joystick.RADIUS + Joystick.THUMB_RADIUS))
 	var piano_size := Vector2(7.0 * Piano.WHITE_KEY_WIDTH, Piano.WHITE_KEY_HEIGHT)
@@ -75,7 +81,7 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 
 	return {
 		"pause": Rect2(MARGIN, top_row, PAUSE_SIDE, PAUSE_SIDE),
-		"pill": Rect2((width - PILL_WIDTH) * 0.5, top_row, PILL_WIDTH, TARGET),
+		"pill": Rect2(pill_x, top_row, PILL_WIDTH, TARGET),
 		"medallion": Rect2(right - TARGET, top_row, TARGET, TARGET),
 		"wheel": Rect2(MARGIN, 919.0 + drop, wheel_side, wheel_side),
 		"actions": actions,
