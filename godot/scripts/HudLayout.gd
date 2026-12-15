@@ -80,6 +80,12 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 	var pitch_y := 332.0 + drop
 	if practice:
 		pitch_y = maxf(pitch_y, practice_bar.end.y + MARGIN)
+	# O braço tem 780 e não encolhe (menos que isso o semitom do agudo fica abaixo de 44). Na Prática,
+	# com recuos, ele desce até o Ouvir: então o Ouvir passa para o lado livre, à esquerda do braço,
+	# onde o tabuleiro termina. Onde o braço cabe, o Ouvir fica no canto de sempre.
+	var replay_x := right - REPLAY_SIZE.x
+	if mode == Modes.Mode.PITCH_SCROLL and pitch_y + PitchScroll.BOARD_SIZE.y > replay_y + drop:
+		replay_x = board_right - REPLAY_SIZE.x
 
 	return {
 		"pause": Rect2(MARGIN, top_row, TARGET, TARGET),
@@ -88,7 +94,7 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 		"wheel": Rect2(MARGIN, 919.0 + drop, wheel_side, wheel_side),
 		"actions": actions,
 		"action_buttons": action_buttons,
-		"replay": Rect2(Vector2(right - REPLAY_SIZE.x, replay_y + drop), REPLAY_SIZE),
+		"replay": Rect2(Vector2(replay_x, replay_y + drop), REPLAY_SIZE),
 		"echo": Rect2(ECHO_RECT.position + Vector2(0.0, drop), ECHO_RECT.size),
 		"pitch": Rect2(Vector2(right - PitchScroll.BOARD_SIZE.x, pitch_y), PitchScroll.BOARD_SIZE),
 		"piano": Rect2(Vector2((width - piano_size.x) * 0.5, 952.0 + drop), piano_size),

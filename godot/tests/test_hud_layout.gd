@@ -8,6 +8,10 @@ const Modes := preload("res://scripts/InputModeSettings.gd")
 
 const SCREEN := Vector2(720, 1280)
 const TALL := Vector2(720, 1600)
+## Tela, recuo de cima e recuo de baixo. Os de 1280 são os que apertam o braço de 780: 24 e 24 é a
+## barra de navegação do Android em 16:9, 42 e 0 e 64 e 0 são entalhes.
+const ARM_CASES := [[SCREEN, 0.0, 0.0], [TALL, 48.0, 24.0], [SCREEN, 24.0, 24.0],
+	[SCREEN, 42.0, 0.0], [SCREEN, 48.0, 0.0], [SCREEN, 64.0, 0.0]]
 
 func _layout(mode: int = Modes.Mode.JOYSTICK, screen := SCREEN, top := 0.0, bottom := 0.0,
 		timed := false, practice := false) -> Dictionary:
@@ -67,16 +71,46 @@ func test_the_practice_strip_is_two_rows_of_96_below_the_pill():
 
 ## No braço, a faixa de 200 chegaria ao braço (que começava em 332): na Prática ele desce.
 func test_the_arm_in_practice_never_starts_inside_the_strip():
-	for case in [[SCREEN, 0.0, 0.0], [TALL, 48.0, 24.0], [SCREEN, 64.0, 0.0]]:
+	for case in ARM_CASES:
 		var l := _layout(Modes.Mode.PITCH_SCROLL, case[0], case[1], case[2], false, true)
 		assert_gte(l.pitch.position.y, l.practice_bar.end.y + 16.0, "braço, %s" % [case])
 		assert_false(l.pitch.intersects(l.practice_bar), "braço cruza a faixa, %s" % [case])
+		assert_false(l.pitch.intersects(l.replay), "braço cruza o Ouvir, %s" % [case])
 	var l := _layout(Modes.Mode.PITCH_SCROLL, SCREEN, 0.0, 0.0, false, true)
 	assert_eq(l.pitch, Rect2(554, 352, 150, 780))
 	assert_false(l.pitch.intersects(l.replay), "o Ouvir fica livre: a faixa do braço termina em 1132")
 	assert_eq(l.replay, Rect2(384, 1160, 320, 96))
 	# Fora da Prática o braço segue onde estava.
 	assert_eq(_layout(Modes.Mode.PITCH_SCROLL).pitch.position.y, 332.0)
+
+## O braço não encolhe (780 de altura é o que dá 44 de semitom e 96 de alvo): quando os recuos o
+## empurram até o Ouvir, é o Ouvir que passa para o lado livre, à esquerda do braço, sem sair
+## da área útil nem cobrir o tabuleiro. Onde o braço cabe, o Ouvir fica onde sempre esteve.
+func test_the_listen_button_makes_way_for_the_arm_in_practice():
+	for case in ARM_CASES:
+		var screen: Vector2 = case[0]
+		var l := _layout(Modes.Mode.PITCH_SCROLL, screen, case[1], case[2], false, true)
+		var what := "%s" % [case]
+		var usable := Rect2(0, case[1], screen.x, screen.y - case[1] - case[2])
+		assert_eq(l.pitch.size, Vector2(150, 780), "o braço não encolhe, %s" % what)
+		assert_false(l.replay.intersects(l.pitch), "o Ouvir cruza o braço, %s" % what)
+		assert_false(l.replay.intersects(l.board), "o Ouvir cobre o tabuleiro, %s" % what)
+		assert_false(l.replay.intersects(l.practice_bar), "o Ouvir cruza a faixa, %s" % what)
+		assert_true(usable.encloses(l.replay), "o Ouvir fora da área útil, %s" % what)
+		assert_eq(l.replay.size, Vector2(320, 96), "o Ouvir mantém o alvo, %s" % what)
+	# Cabe: o Ouvir não se mexe.
+	assert_eq(_layout(Modes.Mode.PITCH_SCROLL, SCREEN, 0.0, 0.0, false, true).replay,
+		Rect2(384, 1160, 320, 96))
+	assert_eq(_layout(Modes.Mode.PITCH_SCROLL, TALL, 48.0, 24.0, false, true).replay.end.x, 704.0)
+	# Aperta: o Ouvir fica à esquerda do braço, 16 de vão, na mesma altura de sempre.
+	var tight := _layout(Modes.Mode.PITCH_SCROLL, SCREEN, 24.0, 24.0, false, true)
+	assert_eq(tight.replay, Rect2(218, 1136, 320, 96))
+	assert_eq(tight.pitch.position.x - tight.replay.end.x, 16.0, "16 de vão até o braço")
+	# Fora da Prática o braço sobe até 332 e nunca precisa do desvio, com ou sem recuo.
+	for inset in [[0.0, 0.0], [64.0, 0.0], [24.0, 24.0]]:
+		var l := _layout(Modes.Mode.PITCH_SCROLL, SCREEN, inset[0], inset[1])
+		assert_eq(l.replay.end.x, 704.0, "fora da Prática, recuos %s" % [inset])
+		assert_false(l.replay.intersects(l.pitch))
 
 func test_a_tall_screen_with_insets():
 	var l := _layout(Modes.Mode.JOYSTICK, TALL, 48.0, 24.0)
@@ -117,7 +151,7 @@ func test_the_targets_are_at_least_96():
 			assert_gte(minf(rect.size.x, rect.size.y), 96.0, "modo %d: %s" % [mode, rect])
 
 func test_nothing_touchable_crosses_anything_or_the_board():
-	for case in [[SCREEN, 0.0, 0.0], [TALL, 48.0, 24.0]]:
+	for case in ARM_CASES:
 		var screen: Vector2 = case[0]
 		var usable := Rect2(0, case[1], screen.x, screen.y - case[1] - case[2])
 		for mode in Modes.Mode.values():
