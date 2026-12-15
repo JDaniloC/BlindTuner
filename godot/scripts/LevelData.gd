@@ -67,11 +67,15 @@ func is_valid() -> bool:
 func total_steps() -> int:
 	return notes.size()
 
+## O número como o jogador o vê: "1.3"; nos cadernos (capítulos 101 a 106), "S1.3".
+func number_label() -> String:
+	if chapter >= 100:
+		return "S%d.%d" % [chapter - 100, level_number]
+	return "%d.%d" % [chapter, level_number]
+
 ## Como a cena aparece nos menus: "1.3 O Cancelamento"; nos cadernos, "S1.3 ...".
 func numbered_title() -> String:
-	if chapter >= 100:
-		return "S%d.%d %s" % [chapter - 100, level_number, title]
-	return "%d.%d %s" % [chapter, level_number, title]
+	return "%s %s" % [number_label(), title]
 
 func get_note_duration_beats(idx: int) -> float:
 	if idx >= 0 and idx < note_durations.size():

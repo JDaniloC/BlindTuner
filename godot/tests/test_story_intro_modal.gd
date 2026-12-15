@@ -41,6 +41,19 @@ func test_setup_populates_data_from_level_data():
 	assert_eq(_modal._beacon_lbl.text, "Siga o som da caixinha de música.", "sem prefixo")
 	assert_eq(_modal._chapter_tag_lbl.text, "CAPÍTULO 1 · MEMÓRIA 1.2")
 
+## Os cadernos aparecem como S1.1 no Diário, na Pausa e na Vitória: o Bilhete não mostra nem
+## diz o número interno do capítulo (101.1).
+func test_a_notebook_scene_is_numbered_like_in_the_other_screens():
+	var lvl = LevelCatalog.by_id("arcade_suzuki_1_1")
+	_modal.setup(lvl)
+	assert_eq(_modal._chapter_tag_lbl.text, "MEMÓRIA S1.1")
+	assert_string_starts_with(AccessibleAnnouncer._last_announced_text, "Memória S1.1: %s." % lvl.title)
+	for level in LevelCatalog.ALL.filter(func(l): return l.chapter >= 100):
+		_modal.setup(level)
+		var expected := "S%d.%d" % [level.chapter - 100, level.level_number]
+		assert_eq(_modal._chapter_tag_lbl.text, "MEMÓRIA %s" % expected, level.id)
+		assert_string_starts_with(AccessibleAnnouncer._last_announced_text, "Memória %s: " % expected)
+
 ## Uma cena qualquer, com a pista, o relógio e a peça pedidos.
 func _level(cue := 0, clock := 0.0, song := "Canção de Ninar") -> Resource:
 	var lvl = LevelDataScript.new()

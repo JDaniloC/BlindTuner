@@ -83,7 +83,7 @@ func _focus_initial_element() -> void:
 func _resumo(titulo: String) -> String:
 	var quantas := _cards_container.get_children().filter(func(c): return c is Button).size()
 	var proxima := "" if _proximo == null \
-		else "Próxima lembrança: %s %s. " % [_numero(_proximo), _proximo.title]
+		else "Próxima lembrança: %s. " % _proximo.numbered_title()
 	return "%s. %s%d lembranças." % [titulo, proxima, quantas]
 
 func _falar_aba(indice: int) -> void:
@@ -164,21 +164,15 @@ func _texto_solto(texto: String, variacao: StringName, pai: Control = _cards_con
 	pai.add_child(label)
 	return label
 
-## "1.3"; nos cadernos, "S1.3".
-func _numero(lvl: LevelData) -> String:
-	if lvl.chapter >= 100:
-		return "S%d.%d" % [lvl.chapter - 100, lvl.level_number]
-	return "%d.%d" % [lvl.chapter, lvl.level_number]
-
 ## A lembrança que libera esta é a que vem antes no catálogo.
 func _anterior(lvl: LevelData) -> LevelData:
 	var at: int = LevelCatalog.ALL.find(lvl)
 	return LevelCatalog.ALL[at - 1] if at > 0 else null
 
 func _cartao(lvl: LevelData) -> Button:
-	var numero := _numero(lvl)
+	var numero := lvl.number_label()
 	if not SaveManager.is_level_unlocked(lvl.id):
-		var falta := "Afine %s para abrir" % _numero(_anterior(lvl))
+		var falta := "Afine %s para abrir" % _anterior(lvl).number_label()
 		return _fechado("%s · %s" % [numero, falta], "Memória %s bloqueada. %s." % [numero, falta])
 
 	var estrelas := SaveManager.get_level_stars(lvl.id)

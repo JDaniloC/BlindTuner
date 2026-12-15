@@ -127,7 +127,7 @@ func setup(level_data: Resource) -> void:
 
 func _apply_data(data: Resource) -> void:
 	var ch: int = int(data.get("chapter"))
-	var num: int = int(data.get("level_number"))
+	var number: String = data.number_label()
 	var title := str(data.get("title"))
 	var story := str(data.get("story_intro"))
 	var song := str(data.get("song_title"))
@@ -138,7 +138,9 @@ func _apply_data(data: Resource) -> void:
 	var cue := clampi(int(data.get("default_cue_level")), 0, NOMES_DA_PISTA.size() - 1)
 	var cue_name: String = NOMES_DA_PISTA[cue]
 
-	_chapter_tag_lbl.text = "CAPÍTULO %d · MEMÓRIA %d.%d" % [ch, ch, num]
+	# Os cadernos não são capítulos da história: a linha deles diz só a memória.
+	_chapter_tag_lbl.text = "MEMÓRIA %s" % number if ch >= 100 \
+		else "CAPÍTULO %d · MEMÓRIA %s" % [ch, number]
 	_title_lbl.text = title
 	_song_lbl.text = TextoPeca.sem_quebra(song)
 	_song_lbl.visible = not song.is_empty()
@@ -151,7 +153,7 @@ func _apply_data(data: Resource) -> void:
 	_config_lbl.text = cue_name if clock <= 0 else \
 		"%s · o relógio de %d:%02d corre só na sua vez" % [cue_name, clock / 60, clock % 60]
 
-	var spoken := ["Memória %d.%d: %s" % [ch, num, title]]
+	var spoken := ["Memória %s: %s" % [number, title]]
 	if not song.is_empty():
 		spoken.append("Música: %s de %s" % [song, composer])
 	spoken.append_array([story, hint, cue_name, "Toque na tela para começar a ouvir"])
