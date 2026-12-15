@@ -17,6 +17,9 @@ const ARROW := "res://assets/ui/flat/UI_Flat_IconArrow01a.png"
 
 const PAPER := Color("#f5efe4")
 const PAPER_PRESSED := Color("#e6dbc8")
+## O papel com o mouse em cima, a meio caminho do apertado: só os discos de papel com contorno de papel
+## (Voltar e Pausa de dia) o usam, porque neles o contorno mais grosso do hover não se vê.
+const PAPER_HOVER := Color("#ede5d6")
 const INK := Color("#1a120c")
 const INK_2 := Color("#4e3d30")
 const INK_PRESSED := Color("#3a2c22")
@@ -142,8 +145,10 @@ func _button(type: String, p: Dictionary) -> void:
 	else:
 		pressed = _box(p.pressed_body, p.pressed_border, p.width, p.radius, p.pad, false, SINK)
 	_theme.set_stylebox("normal", type, _box(p.body, p.border, p.width, p.radius, p.pad, true))
-	# Hover é só de mouse: o InputDeviceTracker o solta depois de um toque.
-	_theme.set_stylebox("hover", type, _box(p.body, p.border, p.width + 1, p.radius, p.pad, true))
+	# Hover é só de mouse: o InputDeviceTracker o solta depois de um toque. O contorno engrossa 1 px, e
+	# quem tem o contorno da cor do corpo troca também o corpo (hover_body) para o hover se ver.
+	_theme.set_stylebox("hover", type,
+		_box(p.get("hover_body", p.body), p.border, p.width + 1, p.radius, p.pad, true))
 	_theme.set_stylebox("pressed", type, pressed)
 	_theme.set_stylebox("hover_pressed", type, pressed)
 	_theme.set_stylebox("disabled", type,
@@ -220,8 +225,9 @@ func _build_buttons() -> void:
 	# existe sobre o escuro dos menus: lá o contorno de tinta some (1,06 para 1 contra #1b1821) e o
 	# disco leria menos do que o alvo de toque. Por isso o contorno é de papel e lê o diâmetro
 	# inteiro; seta e palavra em tinta nos cinco estados.
-	_round_button("BotaoVoltar", _paper({"border": PAPER, "pressed_border": PAPER_PRESSED}),
-		VOLTAR_DIAMETRO, VOLTAR_PALAVRA_EM)
+	_round_button("BotaoVoltar", _paper({
+		"border": PAPER, "pressed_border": PAPER_PRESSED, "hover_body": PAPER_HOVER,
+	}), VOLTAR_DIAMETRO, VOLTAR_PALAVRA_EM)
 	var partida := _paper(match_hud)
 	_button("BotaoPartida", partida)
 	partida.merge(on, true)
@@ -236,7 +242,9 @@ func _build_buttons() -> void:
 	_listen_button("BotaoOuvirNoturno", _paper(night))
 	# De dia a Pausa é um disco de papel sobre o escuro do topo: o contorno de tinta tinha 1,02 para 1
 	# contra o fundo e o disco lia 90 px. O contorno de papel lê o diâmetro inteiro.
-	_pause_button("BotaoPausa", _paper({"border": PAPER, "pressed_border": PAPER_PRESSED}), INK)
+	_pause_button("BotaoPausa", _paper({
+		"border": PAPER, "pressed_border": PAPER_PRESSED, "hover_body": PAPER_HOVER,
+	}), INK)
 	_pause_button("BotaoPausaNoturno", _paper({
 		"body": NIGHT, "ink": INK_2_NIGHT, "border": PAPER,
 		"pressed_body": NIGHT_PRESSED, "pressed_ink": INK_2_NIGHT, "pressed_border": PAPER,

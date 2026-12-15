@@ -503,6 +503,23 @@ func test_the_round_buttons_outline_is_paper_and_reads_against_the_dark_backgrou
 				assert_gte(ColorDistance.contrast_ratio(box.border_color, fundo), 3.0,
 					"%s sobre %s" % [onde, fundo.to_html()])
 
+## O mouse em cima de um redondo muda o desenho. O hover engrossa o contorno em 1 px, e num disco de
+## papel com contorno de papel isso não se vê: de dia o corpo escurece um pouco, entre o papel e o
+## apertado (que ainda afunda 4 px). À noite o anel de papel mais grosso já aparece sobre o corpo escuro.
+func test_the_round_buttons_show_a_mouse_hover():
+	for tipo: String in ["BotaoVoltar", "BotaoPausa", "BotaoPausaNoturno"]:
+		var solto := _flat("normal", tipo)
+		var hover := _flat("hover", tipo)
+		var apertado := _flat("pressed", tipo)
+		var anel_se_ve := hover.border_width_left > solto.border_width_left and hover.border_color != hover.bg_color
+		assert_true(hover.bg_color != solto.bg_color or anel_se_ve, "%s: o hover se vê" % tipo)
+		assert_ne(hover.bg_color, apertado.bg_color, "%s: o hover não é o apertado" % tipo)
+		if tipo != "BotaoPausaNoturno":
+			assert_lt(hover.bg_color.get_luminance(), solto.bg_color.get_luminance(), "%s: hover escurece" % tipo)
+			assert_gt(hover.bg_color.get_luminance(), apertado.bg_color.get_luminance(),
+				"%s: e escurece menos que o apertado" % tipo)
+			assert_eq(hover.border_color, solto.border_color, "%s: o contorno de papel continua" % tipo)
+
 ## A Pausa de dia é um disco de papel inteiro (corpo e contorno da mesma cor, tinta por cima); a
 ## noturna é o corpo escuro com o anel de papel e a tinta clara. Os dois com a tinta no piso de
 ## 7:1 do plano contra o corpo, nos estados soltos.
