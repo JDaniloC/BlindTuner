@@ -117,6 +117,14 @@ func test_settings_and_the_reset_sheet() -> void:
 	_measure(screen._sheet, "Ajustes, apagar o progresso")
 	_assert_measured(30)
 
+func test_credits_screen() -> void:
+	var screen := await _open("res://scenes/CreditsScreen.tscn")
+	_measure(screen, "Créditos")
+	screen._scroll.scroll_vertical = 100000
+	await wait_frames(2)
+	_measure(screen, "Créditos, no fim")
+	_assert_measured(150)
+
 func test_a_drag_over_a_switch_scrolls_the_settings_and_changes_nothing() -> void:
 	var screen := await _open("res://scenes/SettingsScreen.tscn")
 	var max_fps := Engine.max_fps

@@ -566,6 +566,52 @@ func test_on_the_settings_the_gesture_closes_the_reset_sheet_first():
 	assert_eq(menu._sub_screen, settings, "os Ajustes ficam")
 	assert_null(menu._exit_sheet)
 
+## Créditos -> Ajustes -> Capa, pelo gesto, pelo Esc e pelo B; um passo de cada vez.
+func test_on_the_credits_each_way_back_closes_one_screen():
+	for way in ["gesto", "esc", "b"]:
+		var menu = _screen(MainMenuScene)
+		menu._on_settings_pressed()
+		var settings = menu._sub_screen
+		settings._credits_btn.pressed.emit()
+		await wait_frames(2)
+		for step in 2:
+			if way == "gesto":
+				_gesture()
+			else:
+				var event: InputEvent
+				if way == "b":
+					event = InputEventJoypadButton.new()
+					event.button_index = JOY_BUTTON_B
+				else:
+					event = InputEventAction.new()
+					event.action = &"ui_cancel"
+				event.pressed = true
+				menu.get_viewport().push_input(event)
+			await wait_frames(2)
+			if step == 0:
+				assert_eq(menu._sub_screen, settings, "%s: os Ajustes ficam" % way)
+				assert_null(settings._sub_modal, "%s: saem os créditos" % way)
+			else:
+				assert_null(menu._sub_screen, "%s: saem os Ajustes" % way)
+				assert_null(menu.get("_exit_sheet"))
+		menu.free()
+
+func test_the_credits_of_a_match_go_back_to_the_pause():
+	var p = _screen(PlaygroundScene)
+	p._hud._pause_btn.pressed.emit()
+	var pause = p._pause_modal
+	pause._settings_btn.pressed.emit()
+	var settings = pause._sub_modal
+	settings._credits_btn.pressed.emit()
+	await wait_frames(2)
+	assert_not_null(settings._sub_modal)
+	_gesture()
+	assert_null(settings._sub_modal, "fecha os créditos")
+	assert_eq(pause._sub_modal, settings)
+	_gesture()
+	assert_null(pause._sub_modal, "fecha os Ajustes")
+	assert_eq(p._pause_modal, pause)
+
 ## Esc e o B andam o mesmo passo do gesto, também com as cores abertas por cima.
 func test_escape_on_the_colors_over_the_cover_closes_one_screen_at_a_time():
 	for pad in [false, true]:

@@ -164,7 +164,7 @@ func test_settings_screen_instantiation():
 	assert_eq(settings._close_btn.theme_type_variation, &"BotaoVoltar")
 	assert_eq(settings.find_children("*", "OptionButton", true, false), [], "o controle virou segmentos")
 	var texts := _texts(settings)
-	for shown in ["Ajustes", "Som", "Ver", "Tocar", "Progresso", "Controle"]:
+	for shown in ["Ajustes", "Som", "Ver", "Tocar", "Sobre", "Créditos", "Progresso", "Controle"]:
 		assert_has(texts, shown)
 	assert_does_not_have(texts, "Salvar e Voltar")
 
@@ -181,12 +181,14 @@ func test_the_settings_follow_the_drawing():
 	assert_eq(settings._close_btn.get_global_rect(), Rect2(16, 16, 96, 96))
 	for node: Control in [settings._volume.get_parent().get_parent(), settings._narrator_toggle,
 			settings._cues_toggle, settings._colors_btn, settings._vision_toggle,
-			settings._vibration_toggle, settings._reset_btn]:
+			settings._vibration_toggle, settings._credits_btn, settings._reset_btn]:
 		var rect := node.get_global_rect()
 		assert_eq([rect.position.x, rect.size.x], [48.0, 624.0], str(node.name))
 	assert_gte(settings._volume.get_parent().get_parent().size.y, 120.0, "cartão do volume")
 	assert_gte(settings._colors_btn.size.y, 120.0)
 	assert_eq(settings._reset_btn.size.y, 96.0)
+	assert_eq(settings._credits_btn.size.y, 96.0)
+	assert_true(settings._credits_btn.seta, "o que abre outra tela tem seta")
 	for botao: Button in settings._mode_seg.botoes:
 		assert_gte(botao.size.y, 96.0, botao.text)
 	for toggle: Button in [settings._narrator_toggle, settings._cues_toggle,
@@ -240,7 +242,8 @@ func test_in_a_match_the_settings_hide_the_control_and_the_progress():
 	add_child_autofree(settings)
 	assert_false(settings._reset_btn.is_visible_in_tree())
 	assert_false(settings._mode_seg.is_visible_in_tree())
-	for shown: Control in [settings._vibration_toggle, settings._colors_btn, settings._master_slider]:
+	for shown: Control in [settings._vibration_toggle, settings._colors_btn, settings._master_slider,
+			settings._credits_btn]:
 		assert_true(shown.is_visible_in_tree())
 	var visible_texts := settings.find_children("*", "Label", true, false).filter(
 		func(l: Label): return l.is_visible_in_tree()).map(func(l): return l.text)
@@ -364,6 +367,97 @@ func test_level_select_screen_instantiation():
 	assert_has(texts, "Diário de memórias")
 	for gone in ["Escolha uma recordação para afinar e praticar", "Voltar ao Menu Principal"]:
 		assert_does_not_have(texts, gone)
+
+# --- Créditos ----------------------------------------------------------------
+
+func _credits_on_a_phone(height := 1280) -> Node:
+	var phone := SubViewport.new()
+	phone.size = Vector2i(720, height)
+	add_child_autofree(phone)
+	var credits = load("res://scenes/CreditsScreen.tscn").instantiate()
+	phone.add_child(credits)
+	return credits
+
+func test_the_credits_open_from_the_settings_and_go_back_to_them():
+	var settings = _settings_on_a_phone()
+	await wait_frames(3)
+	settings._scroll.ensure_control_visible(settings._credits_btn)
+	await wait_frames(2)
+	_tap_at(settings.get_viewport(), settings._credits_btn.get_global_rect().get_center())
+	var credits = settings._sub_modal
+	assert_not_null(credits)
+	if credits == null:
+		return
+	await wait_frames(4)
+	assert_eq(credits.get_script().resource_path, "res://scripts/CreditsScreen.gd")
+	assert_has(_texts(credits), "Créditos")
+	assert_eq(AccessibleAnnouncer._last_announced_text, "Créditos.")
+	assert_eq(credits._close_btn.theme_type_variation, &"BotaoVoltar")
+	assert_eq(credits._close_btn.get_global_rect(), Rect2(16, 16, 96, 96))
+	assert_true(credits._close_btn.has_focus())
+	_tap_at(settings.get_viewport(), credits._close_btn.get_global_rect().get_center())
+	await wait_frames(2)
+	assert_null(settings._sub_modal)
+	assert_true(settings._credits_btn.has_focus(), "o foco volta ao botão")
+
+## Tudo o que as licenças pedem, fiel ao NOTICE.md (que não vai no pacote do jogo).
+func test_the_credits_name_the_authors_licences_and_changes():
+	var credits = _credits_on_a_phone()
+	await wait_frames(3)
+	var all := "\n".join(_texts(credits))
+	for shown in ["Complete UI Essential Pack", "Crusenho Agus Hennihuno", "CC BY 4.0",
+			"sem modificação de pixel", "Material Symbols", "Google", "Apache 2.0", "cor branca",
+			"96"]:
+		assert_string_contains(all, shown)
+	var urls := RegEx.create_from_string("https?://[^\\s`)]+")
+	var notice := FileAccess.get_file_as_string("res://assets/ui/NOTICE.md")
+	var found := urls.search_all(notice)
+	assert_gte(found.size(), 4, "pré-condição: os endereços do NOTICE.md")
+	for url in found:
+		assert_string_contains(all, url.get_string())
+
+## Toda peça e todo compositor da campanha e dos cadernos, uma vez cada.
+func test_the_credits_list_every_piece_once():
+	var TextoPeca = load("res://scripts/TextoPeca.gd")
+	var credits = _credits_on_a_phone()
+	await wait_frames(3)
+	var cards: Array = credits._pecas.map(func(card): return _texts(card))
+	var pairs: Array = []
+	for lvl in LevelCatalog.ALL:
+		var pair := [TextoPeca.sem_quebra(lvl.song_title), TextoPeca.sem_quebra(lvl.composer)]
+		if not pair in pairs:
+			pairs.append(pair)
+	assert_eq(cards, pairs, "um cartão por peça, na ordem do catálogo")
+	assert_gt(pairs.size(), 30)
+	assert_lt(pairs.size(), LevelCatalog.ALL.size(), "pré-condição: há peça repetida no catálogo")
+
+func test_the_credits_cards_fit_the_column():
+	for height in [1280, 1600]:
+		var credits = _credits_on_a_phone(height)
+		await wait_frames(4)
+		for card: Control in credits._scroll.conteudo.get_children():
+			var rect := card.get_global_rect()
+			assert_eq([rect.position.x, rect.size.x], [48.0, 624.0], str(card.name))
+		assert_eq(credits._scroll.get_global_rect().end.y, float(height))
+
+## Sem toque: as setas passam de cartão em cartão, a lista acompanha e cada um é lido.
+func test_the_credits_can_be_read_with_the_arrows():
+	var credits = _credits_on_a_phone()
+	await wait_frames(4)
+	var vp: Viewport = credits.get_viewport()
+	for i in 6:
+		var event := InputEventAction.new()
+		event.action = &"ui_down"
+		event.pressed = true
+		vp.push_input(event)
+		await wait_frames(2)
+	var focused := vp.gui_get_focus_owner()
+	assert_true(credits._scroll.conteudo.is_ancestor_of(focused), "o foco está num cartão")
+	if not credits._scroll.conteudo.is_ancestor_of(focused):
+		return
+	assert_gt(credits._scroll.scroll_vertical, 0, "a lista acompanhou")
+	assert_true(credits._scroll.get_global_rect().encloses(focused.get_global_rect()))
+	assert_eq(AccessibleAnnouncer._last_announced_text, ". ".join(_texts(focused)) + ".")
 
 ## Todos os textos de uma subárvore, fora os de nós já descartados.
 func _texts(node: Node) -> Array:
@@ -606,11 +700,11 @@ func test_escape_the_b_button_and_the_round_button_leave_the_diary():
 		get_tree().unload_current_scene()
 
 ## O fundo de uma tela inteira é chapado até a borda: com contorno e canto arredondado, o
-## cinza do motor aparecia nos quatro cantos. A Capa é de papel; o Diário, os Ajustes e as
-## Cores são escuros.
+## cinza do motor aparecia nos quatro cantos. A Capa é de papel; o Diário, os Ajustes, as
+## Cores e os Créditos são escuros.
 func test_full_screen_backgrounds_are_flat():
-	var dark := ["LevelSelectScreen", "SettingsScreen", "ColorSchemeScreen"]
-	for path in ["MainMenu", "SettingsScreen", "LevelSelectScreen", "ColorSchemeScreen"]:
+	var dark := ["LevelSelectScreen", "SettingsScreen", "ColorSchemeScreen", "CreditsScreen"]
+	for path in ["MainMenu"] + dark:
 		var screen = load("res://scenes/%s.tscn" % path).instantiate()
 		add_child_autofree(screen)
 		var found := 0

@@ -582,6 +582,13 @@ func test_color_scheme_screen_contrast():
 	assert_eq(s.find_children("*", "OptionButton", true, false), [], "sem lista suspensa")
 	CueSettings.vision_effects_enabled = effects
 
+func test_credits_screen_contrast():
+	var s := _mount(load("res://scenes/CreditsScreen.tscn"))
+	await wait_frames(3)
+	var falhas := _sweep(s)
+	assert_gte(int(_censo_tipo.get("texto", 0)), 80, "textos mal varridos: %s" % _censo_tipo)
+	assert_eq(falhas.size(), 0, _relato(falhas))
+
 func test_level_select_screen_contrast():
 	var s := _mount(LevelSelectScreenScene)
 	await wait_frames(2)

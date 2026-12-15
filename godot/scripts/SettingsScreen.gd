@@ -1,6 +1,6 @@
 extends Control
-## Os Ajustes, em seções: Som, Ver, Tocar e Progresso, numa lista que rola. Cada mudança é
-## gravada na hora. Aberta pela Pausa (`em_partida`), não mostra o que mexeria na cena em
+## Os Ajustes, em seções: Som, Ver, Tocar, Sobre e Progresso, numa lista que rola. Cada mudança
+## é gravada na hora. Aberta pela Pausa (`em_partida`), não mostra o que mexeria na cena em
 ## andamento. Apagar o progresso pede confirmação numa folha.
 
 signal closed
@@ -16,6 +16,7 @@ const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
 const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
 const FocoPreso := preload("res://scripts/FocoPreso.gd")
 const COLOR_SCREEN_SCENE := preload("res://scenes/ColorSchemeScreen.tscn")
+const CREDITS_SCENE := preload("res://scenes/CreditsScreen.tscn")
 
 const TITULO := "Ajustes"
 const CONTROLES: Array = ["Roda", "Piano", "Braço"]
@@ -35,6 +36,7 @@ var _colors_btn: CartaoCores
 var _vision_toggle: ChaveTrilho
 var _mode_seg: Segmentado
 var _vibration_toggle: ChaveTrilho
+var _credits_btn: BotaoLinha
 var _reset_btn: BotaoLinha
 var _close_btn: Button
 var _sub_modal: Control = null
@@ -56,6 +58,7 @@ func _ready() -> void:
 	_montar_som()
 	_montar_ver()
 	_montar_tocar()
+	_montar_sobre()
 	_montar_progresso()
 
 	var foco := FocoPreso.new()
@@ -132,6 +135,16 @@ func _montar_tocar() -> void:
 	_vibration_toggle = _chave("Vibração", SaveManager.get_preference("vibration", true) != false,
 		func(ligada: bool): SaveManager.set_preference("vibration", ligada))
 
+func _montar_sobre() -> void:
+	_secao("Sobre")
+	_credits_btn = BotaoLinha.new("Créditos", 96.0)
+	_credits_btn.seta = true
+	_credits_btn.pressed.connect(_on_credits_pressed)
+	_credits_btn.focus_entered.connect(func():
+		AccessibleAnnouncer.announce("focus", "Créditos. Botão.")
+	)
+	_scroll.conteudo.add_child(_credits_btn)
+
 func _montar_progresso() -> void:
 	var secao := _secao("Progresso")
 	_reset_btn = BotaoLinha.new(APAGAR, 96.0, &"BotaoPerigo")
@@ -200,19 +213,29 @@ func _falar_controle(indice: int, som: String) -> void:
 		CONTROLES.size(), ", selecionado" if _mode_seg.selecionado == indice else ""])
 
 func _on_colors_pressed() -> void:
-	if _sub_modal != null:
-		return
-	var modal = COLOR_SCREEN_SCENE.instantiate()
-	_sub_modal = modal
-	add_child(modal)
-	modal.closed.connect(func():
-		_sub_modal.queue_free()
-		_sub_modal = null
+	_abrir(COLOR_SCREEN_SCENE, _colors_btn, func():
 		_colors_btn.atualizar()
 		# "Restaurar", nas Cores, religa as pistas.
 		_cues_toggle.set_pressed_no_signal(ColorSchemeSettings.shows_control_cues())
 		_cues_toggle.atualizar()
-		_colors_btn.grab_focus()
+	)
+
+func _on_credits_pressed() -> void:
+	_abrir(CREDITS_SCENE, _credits_btn)
+
+## Uma tela por cima dos Ajustes. Ao fechar, o foco volta ao botão que a abriu.
+func _abrir(cena: PackedScene, botao: Button, ao_fechar := Callable()) -> void:
+	if _sub_modal != null:
+		return
+	var tela = cena.instantiate()
+	_sub_modal = tela
+	add_child(tela)
+	tela.closed.connect(func():
+		_sub_modal.queue_free()
+		_sub_modal = null
+		if ao_fechar.is_valid():
+			ao_fechar.call()
+		botao.grab_focus()
 	)
 
 # --- Apagar o progresso ------------------------------------------------------
