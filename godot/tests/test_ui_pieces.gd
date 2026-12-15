@@ -270,9 +270,9 @@ func test_the_sheet_sits_at_the_bottom_on_short_and_tall_screens() -> void:
 		assert_eq(rect.size.x, 720.0, "%d: 720 de largura" % height)
 		assert_lt(rect.size.y, 480.0, "%d: a altura é a do conteúdo: %s" % [height, rect])
 		assert_eq(sheet.painel.theme_type_variation, &"Folha")
-		# 48 livres para o gesto de baixo, mais a folga de 32.
+		# 48 livres para o gesto de baixo.
 		var out := _button_of(sheet, "Sair").get_global_rect()
-		assert_eq(out.end.y, height - 80.0, "%d: o último botão acima da barra de gestos" % height)
+		assert_eq(out.end.y, height - 48.0, "%d: o último botão acima da barra de gestos" % height)
 		assert_eq(out.position.x, 48.0, "%d: 48 nas laterais" % height)
 		assert_eq(out.size.x, 624.0)
 
@@ -285,7 +285,7 @@ func test_the_sheet_grows_with_the_bottom_inset_of_the_device() -> void:
 	sheet.recuos_tela = Vector2(48, 24)
 	sheet.ajustar()
 	await wait_frames(3)
-	assert_eq(_button_of(sheet, "Sair").get_global_rect().end.y, 1280.0 - 80.0 - 24.0)
+	assert_eq(_button_of(sheet, "Sair").get_global_rect().end.y, 1280.0 - 48.0 - 24.0)
 
 func test_on_a_computer_there_are_no_insets() -> void:
 	var Folha := _script(FOLHA)
@@ -365,7 +365,7 @@ func test_tall_content_scrolls_and_the_footer_stays_on_screen() -> void:
 	var bar: VScrollBar = sheet.rolagem.get_v_scroll_bar()
 	assert_gt(bar.max_value, sheet.rolagem.size.y, "o corpo rola")
 	var out := _button_of(sheet, "Sair").get_global_rect()
-	assert_eq(out.end.y, 1200.0, "o rodapé fica onde estava")
+	assert_eq(out.end.y, 1232.0, "o rodapé fica onde estava")
 	assert_gte(out.position.y, sheet.rolagem.get_global_rect().end.y, "fora da área que rola")
 	assert_eq(sheet.rolagem.get_children(true).filter(
 		func(n: Node): return n.get_script() == load("res://scripts/PadScroll.gd")).size(), 1,
