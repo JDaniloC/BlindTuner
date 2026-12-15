@@ -315,6 +315,26 @@ func test_the_step_after_la_sharp_is_a_run():
 		p._on_replay_note(lvl.notes[armed_at + 1], armed_at + 1)
 		assert_eq(p._character.state, p._character.State.RUN, "%s: na repetição" % id)
 
+## Depois do Lá# Arthur se assenta na largada, na vez do jogador e na repetição.
+func test_after_la_sharp_arthur_waits_in_the_start_stance():
+	for id in ["ch2_sem_baba", "ch2_ligacao_maestro"]:
+		var lvl = LevelCatalog.by_id(id)
+		var armed_at: int = lvl.notes.find("As4")
+		var p = _in_call(lvl)
+		var c = p._character
+		for i in range(armed_at + 1):
+			p._on_note_triggered(lvl.notes[i])
+		# armar no meio de um passo não o congela: a largada vem quando o passo termina
+		c._tween.pause()
+		c._tween.custom_step(1.0)
+		assert_true(String(c._animated_sprite.animation).begins_with("runprep"), "%s: na largada, esperando" % id)
+		var edge: Vector2i = c.grid_position
+		c.reset()
+		c.grid_position = edge
+		c.position = c.grid_to_world(edge)
+		p._on_replay_note(lvl.notes[armed_at], armed_at)
+		assert_true(String(c._animated_sprite.animation).begins_with("runprep"), "%s: na largada (repetição)" % id)
+
 ## Um erro entre o Lá# e a direção não apaga a corrida que a melodia pede.
 func test_a_miss_between_la_sharp_and_the_direction_still_runs():
 	var lvl = LevelCatalog.by_id("ch2_sem_baba")

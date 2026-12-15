@@ -134,11 +134,11 @@ func test_armed_jump_waits_crouched_and_still():
 		assert_eq(sample.pos, c.grid_to_world(START))
 		assert_eq(c._animated_sprite.offset, offset, "agachado não balança")
 
-func test_armed_run_waits_standing():
+func test_armed_run_waits_in_the_start_stance():
 	var c = _make_character()
 	c.handle_action("As4")
 	assert_true(c._run_next)
-	_assert_grounded(c, "idle", "corrida armada")
+	_assert_grounded(c, "runprep", "corrida armada")
 
 func test_disarming_stands_up():
 	var c = _make_character()

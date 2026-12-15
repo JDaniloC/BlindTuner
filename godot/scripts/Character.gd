@@ -20,6 +20,8 @@ const TILE_HEIGHT := 32
 ## Ajuste de velocidade: cada tile mostra 2 poses, então duração * fps (SHEETS) fica pouco abaixo de 2.
 const MOVE_DURATION := 0.40
 const RUN_MOVE_DURATION := 0.24  # MOVE_DURATION * 0.6
+## Quanto a pose de largada recua (px) contra a direção, no quadro "runset" (ver MOTION_PUSH).
+const RUN_COIL_BACK_PX := 2
 const DOUBLE_TAP_WINDOW_MS := 400
 const TRIP_DURATION_SEC := 0.6
 const INTERACT_DURATION_SEC := 0.5   # 4 frames / 8 fps
@@ -103,6 +105,10 @@ const SHEETS := {
 	"attack":   { "cols": 7, "loop": false, "fps": 12 },
 	"trip":     { "cols": 5, "loop": false, "fps": 10 },
 	"crouch":   { "cols": 1, "loop": true,  "fps": 1 },  # pulo armado, impulso e chegada
+	# Corrida armada: idle, uma ligação e a pose de largada (assenta em 0,2 s e segura parado);
+	# e a mesma pose recuada por motion_offset() no instante antes de o passo sair.
+	"runprep":  { "cols": 3, "loop": false, "fps": 10 },
+	"runset":   { "cols": 1, "loop": true,  "fps": 1 },
 }
 ## Poses geradas por ação: estado -> linha da folha de direções -> [folha de poses, linha].
 ## Direções sem entrada continuam com o idle parado movido por motion_offset().
@@ -143,12 +149,34 @@ const ACTION_POSE_SHEETS := {
 		"ne": [POSE_DIR + "arthur_agacha_poses_64x320.png", 3],
 		"n":  [POSE_DIR + "arthur_agacha_poses_64x320.png", 4],
 	},
+	"runprep": {
+		"s":  [POSE_DIR + "arthur_largada_poses_64x320.png", 0],
+		"se": [POSE_DIR + "arthur_largada_poses_64x320.png", 1],
+		"e":  [POSE_DIR + "arthur_largada_poses_64x320.png", 2],
+		"ne": [POSE_DIR + "arthur_largada_poses_64x320.png", 3],
+		"n":  [POSE_DIR + "arthur_largada_poses_64x320.png", 4],
+	},
+	"runset": {
+		"s":  [POSE_DIR + "arthur_largada_poses_64x320.png", 0],
+		"se": [POSE_DIR + "arthur_largada_poses_64x320.png", 1],
+		"e":  [POSE_DIR + "arthur_largada_poses_64x320.png", 2],
+		"ne": [POSE_DIR + "arthur_largada_poses_64x320.png", 3],
+		"n":  [POSE_DIR + "arthur_largada_poses_64x320.png", 4],
+	},
 }
 ## Quadros que mostram a pose; os outros são o idle (a preparação e a recomposição).
 ## O pulo é pose do começo ao fim: quem prepara e recompõe é o agachamento.
-## Folha que ainda não existe fica com o idle; o agachamento, com o dublê de _bent_sheet.
+## Folha que ainda não existe fica com o idle; o agachamento e a largada, com um dublê montado em
+## memória (ver POSE_STAND_INS).
 const ACTION_POSE_FRAMES := { "attack": [1, 2, 3, 4, 5], "interact": [1, 2, 3], "trip": [0, 1, 2, 3],
-	"jump": [0, 1, 2, 3, 4], "crouch": [0] }
+	"jump": [0, 1, 2, 3, 4], "crouch": [0], "runprep": [2], "runset": [0] }
+## Estados com pose desenhada que ainda aplicam as tabelas de movimento (o resto fica parado nela).
+const POSE_KEEPS_MOTION := ["trip", "runset"]
+## Quadros que não são o idle nem a pose: uma ligação de 0,1 s feita sempre em código (dublê "mid").
+const LINK_FRAMES := { "runprep": { 1: "mid" } }
+## O que ocupa o lugar da pose enquanto a folha desenhada não existe (ver _stand_in). Quando a
+## folha carrega, ela vence o dublê no mesmo ponto.
+const POSE_STAND_INS := { "crouch": "bent", "runprep": "set", "runset": "set" }
 ## Tabelas de movimento em px, índice = quadro. y negativo sobe.
 ## walk e idle não têm entrada: o movimento já está desenhado nos quadros.
 const MOTION_Y := {
@@ -161,8 +189,27 @@ const MOTION_SHAKE_X := {
 ## Empurrão na direção que o personagem encara (multiplica `d`).
 const MOTION_PUSH := {
 	"run":      [1, 1, 1, 1, 1, 1],
+	"runset":   [-RUN_COIL_BACK_PX],  # o recuo da tomada de impulso, contra a direção
 	"interact": [0, 1, 2, 1],
 	"attack":   [0, 1, 2, 2, 2, 1, 0],
+}
+## Dublês da largada e da caminhada inclinada (ver _lean_sheet): linhas do quadro que são cabeça
+## e ombros, e a linha a partir da qual nada anda de lado (os pés e a ponta da bengala ficam).
+## Por direção: `lean` = px que o alto vai para a direita da imagem (o flip_h espelha o oeste),
+## `head` = px que cabeça e ombros descem, `down` = px que o quadro inteiro desce.
+const STANCE_HEAD_ROWS := 26
+const STANCE_PIVOT_Y := 60
+## A pose de largada, sobre a caminhada (coluna 0): tronco à frente, cabeça e ombros afundados.
+const STANCE_SET := {
+	"s":  { "lean": -2, "head": 3, "down": 2 }, "se": { "lean": 5, "head": 2, "down": 0 },
+	"e":  { "lean": 5, "head": 2, "down": 0 },  "ne": { "lean": 5, "head": 2, "down": 0 },
+	"n":  { "lean": 2, "head": 3, "down": 0 },
+}
+## A ligação entre o idle e a pose: metade do caminho, sobre o idle.
+const STANCE_MID := {
+	"s":  { "lean": -1, "head": 1, "down": 0 }, "se": { "lean": 2, "head": 1, "down": 0 },
+	"e":  { "lean": 2, "head": 1, "down": 0 },  "ne": { "lean": 2, "head": 1, "down": 0 },
+	"n":  { "lean": 1, "head": 1, "down": 0 },
 }
 ## Ponta da bengala por linha da folha, relativa ao pivô dos pés (32,60): pixel mais baixo
 ## nas cores da bengala (#F5EFE4/#B9414B), medido em SHEET_PATH. Oeste nega x (flip_h).
@@ -203,13 +250,20 @@ func _animation_for(state_name: String, direction: Vector2i) -> Dictionary:
 	var entry = DIRECTION_TO_KEY.get(direction, { "key": "s", "flip": false })
 	return { "anim": "%s_%s" % [state_name, entry.key], "flip": entry.flip }
 
+## Quem lê as folhas de pose desenhadas. Os testes trocam por um que devolve folhas em memória
+## (ou nada) sem gravar imagem.
+var _pose_loader: Callable = func(path: String) -> Texture2D: return PipelineAssets.load_texture(path)
+## Dublês da largada e da corrida, montados uma vez por processo (a imagem de origem é fixa).
+static var _stance_cache: Dictionary = {}
+
 func _build_sprite_frames() -> SpriteFrames:
 	var sprite_frames := SpriteFrames.new()
 	sprite_frames.remove_animation("default")
 	var idle_sheet: Texture2D = load(SHEET_PATH)
 	var walk_sheet: Texture2D = load(WALK_SHEET_PATH)
 	var breath_sheet: Texture2D = load(BREATH_SHEET_PATH)
-	var crouch_stand_in: Texture2D = null  # montado só se faltar a folha desenhada
+	var loaded := {}    # caminho -> folha de pose (ou null): cada uma é lida uma vez só
+	var stand_ins := {} # dublês montados sob demanda, só se faltar a folha desenhada
 	for row in range(DIRECTION_ROWS.size()):
 		var idle := _atlas_frame(idle_sheet, 0, row)
 		var walk: Array[AtlasTexture] = []
@@ -226,17 +280,66 @@ func _build_sprite_frames() -> SpriteFrames:
 					sprite_frames.add_frame(anim_name, _atlas_frame(breath_sheet, step[0], row), step[1])
 				continue
 			var pose: Array = ACTION_POSE_SHEETS.get(state_name, {}).get(DIRECTION_ROWS[row], [])
-			var pose_sheet: Texture2D = null if pose.is_empty() else PipelineAssets.load_texture(pose[0])
-			if pose_sheet == null and state_name == "crouch":
-				if crouch_stand_in == null:
-					crouch_stand_in = _bent_sheet(idle_sheet)
-				pose_sheet = crouch_stand_in
+			var pose_sheet: Texture2D = null
+			if not pose.is_empty():
+				if not loaded.has(pose[0]):
+					loaded[pose[0]] = _pose_loader.call(pose[0])
+				pose_sheet = loaded[pose[0]]
+				if pose_sheet == null and POSE_STAND_INS.has(state_name):
+					pose_sheet = _stand_in(POSE_STAND_INS[state_name], stand_ins, idle_sheet, walk_sheet)
+			var links: Dictionary = LINK_FRAMES.get(state_name, {})
+			var pose_frames: Array = ACTION_POSE_FRAMES.get(state_name, [])
 			for i in range(info.cols):
 				var frame: AtlasTexture = walk[i % WALK_SHEET_FRAMES] if info.get("walk_sheet", false) else idle
-				if pose_sheet != null and i in ACTION_POSE_FRAMES[state_name]:
+				if links.has(i):  # a ligação é sempre em código, com ou sem a folha desenhada
+					frame = _atlas_frame(_stand_in(links[i], stand_ins, idle_sheet, walk_sheet), 0, row)
+				if pose_sheet != null and i in pose_frames:
 					frame = _atlas_frame(pose_sheet, 0, pose[1])
 				sprite_frames.add_frame(anim_name, frame)
 	return sprite_frames
+
+## O dublê `kind` ("bent", "set" ou "mid"), montado na primeira vez que se pede.
+func _stand_in(kind: String, made: Dictionary, idle_sheet: Texture2D, walk_sheet: Texture2D) -> Texture2D:
+	if not made.has(kind):
+		made[kind] = _bent_sheet(idle_sheet) if kind == "bent" else _stance_sheet(kind, idle_sheet, walk_sheet)
+	return made[kind]
+
+static func _stance_sheet(kind: String, idle_sheet: Texture2D, walk_sheet: Texture2D) -> Texture2D:
+	if not _stance_cache.has(kind):
+		match kind:
+			"set":  # só a coluna 0 da caminhada: a pose é um quadro por direção
+				_stance_cache[kind] = _lean_sheet(walk_sheet, STANCE_SET, 1)
+			"mid":
+				_stance_cache[kind] = _lean_sheet(idle_sheet, STANCE_MID)
+			_:
+				push_error("dublê desconhecido: %s" % kind)
+				return null
+	return _stance_cache[kind]
+
+## A folha com o tronco inclinado, quadro a quadro: cada linha de pixels do quadro anda de lado um
+## número INTEIRO de px, proporcional à altura acima de STANCE_PIVOT_Y (os pés e a ponta da bengala
+## não saem do lugar), e a cabeça e os ombros descem `head` px sobre o corpo, que desce `down` px.
+## Sem rotação, escala nem skew: o desenho continua na grade de pixels. As linhas de baixo vencem
+## as colisões, que é como a cabeça afunda nos ombros.
+static func _lean_sheet(sheet: Texture2D, spec: Dictionary, max_cols := 99) -> Texture2D:
+	var src := sheet.get_image()
+	var cols := mini(floori(src.get_width() / float(FRAME_SIZE.x)), max_cols)
+	var out := Image.create(cols * FRAME_SIZE.x, src.get_height(), false, src.get_format())
+	for row in range(DIRECTION_ROWS.size()):
+		var lean: int = spec[DIRECTION_ROWS[row]].lean
+		var head: int = spec[DIRECTION_ROWS[row]].head
+		var down: int = spec[DIRECTION_ROWS[row]].down
+		for col in range(cols):
+			var ox := col * FRAME_SIZE.x
+			var oy := row * FRAME_SIZE.y
+			for y in range(FRAME_SIZE.y):
+				var shift := 0 if y >= STANCE_PIVOT_Y else roundi(lean * (STANCE_PIVOT_Y - y) / float(STANCE_PIVOT_Y))
+				var dest_y := y + down + (head if y < STANCE_HEAD_ROWS else 0)
+				if dest_y < 0 or dest_y >= FRAME_SIZE.y:
+					continue
+				out.blit_rect(src, Rect2i(ox + maxi(-shift, 0), oy + y, FRAME_SIZE.x - absi(shift), 1),
+					Vector2i(ox + maxi(shift, 0), oy + dest_y))
+	return ImageTexture.create_from_image(out)
 
 func _atlas_frame(sheet: Texture2D, col: int, row: int) -> AtlasTexture:
 	var atlas := AtlasTexture.new()
@@ -261,13 +364,17 @@ func _bent_sheet(idle_sheet: Texture2D) -> Texture2D:
 ## `direction` é o vetor de grade (como em _animation_for); `d` é ele projetado na tela.
 static func motion_offset(anim_state: String, frame: int, direction: Vector2i) -> Vector2:
 	# com a pose desenhada, o avanço do gesto só faria os pés escorregarem.
-	# Fica o tremor do tropeço; o pulo se mostra pelo arco, em position.y.
+	# Ficam o tremor do tropeço e o recuo da largada (POSE_KEEPS_MOTION); o pulo se mostra pelo
+	# arco, em position.y.
 	var key: String = DIRECTION_TO_KEY.get(direction, {}).get("key", "")
-	if anim_state != "trip" and ACTION_POSE_SHEETS.get(anim_state, {}).has(key):
+	if not (anim_state in POSE_KEEPS_MOTION) and ACTION_POSE_SHEETS.get(anim_state, {}).has(key):
 		return Vector2.ZERO
-	var d := Vector2(signi(direction.x - direction.y), signi(direction.x + direction.y))
 	var base := Vector2(_motion_value(MOTION_SHAKE_X, anim_state, frame), _motion_value(MOTION_Y, anim_state, frame))
-	return base + d * _motion_value(MOTION_PUSH, anim_state, frame)
+	return base + screen_step(direction) * _motion_value(MOTION_PUSH, anim_state, frame)
+
+## A direção de grade projetada na tela (a isométrica 2:1): o `d` do empurrão e da poeira.
+static func screen_step(direction: Vector2i) -> Vector2:
+	return Vector2(signi(direction.x - direction.y), signi(direction.x + direction.y))
 
 static func _motion_value(table: Dictionary, key: String, frame: int) -> float:
 	var values: Array = table.get(key, [])
@@ -586,9 +693,11 @@ func _on_tween_finished() -> void:
 	_play_rest()
 	_run_after_jump()
 
-## Parado: agachado se o pulo está armado; senão, respirando.
+## Parado: agachado se o pulo está armado (que vence a corrida), na largada se a corrida está
+## armada; senão, respirando.
 func _play_rest() -> void:
-	_play_animation("crouch" if _jump_next else "idle", _last_direction)
+	var rest := "crouch" if _jump_next else ("runprep" if _run_next else "idle")
+	_play_animation(rest, _last_direction)
 
 func _enter_trip(dir: Vector2i, reason: int = TripReason.WALL) -> void:
 	var was_armed := _run_next or _jump_next

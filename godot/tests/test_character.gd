@@ -280,13 +280,13 @@ func test_interagir_returns_to_idle_after_attack_duration():
 	assert_true(c._animated_sprite.animation.begins_with("idle"),
 		"volta a idle; era %s" % c._animated_sprite.animation)
 
-func test_correr_armed_stands_still():
+func test_correr_armed_waits_in_the_start_stance():
 	var c = _make_character()
 	var start_pos = c.grid_position
 	c.handle_action("As4")  # correr arma
 	assert_true(c._run_next, "correr armado")
-	assert_true(c._animated_sprite.animation.begins_with("idle"),
-		"parado enquanto armado (o botão aceso avisa); era %s" % c._animated_sprite.animation)
+	assert_true(c._animated_sprite.animation.begins_with("runprep"),
+		"parado na largada enquanto armado (o botão aceso é o aviso, a pose reforça); era %s" % c._animated_sprite.animation)
 	assert_eq(c.grid_position, start_pos, "armar não move")
 
 func test_pular_armed_crouches_in_place():
