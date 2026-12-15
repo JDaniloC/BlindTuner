@@ -7,6 +7,8 @@ const ColorDistance := preload("res://scripts/ColorDistance.gd")
 const PAPER := Color("#f5efe4")
 const PAPER_PRESSED := Color("#e6dbc8")
 const INK := Color("#1a120c")
+const AMBER := Color("#ffd27a")
+const AMBER_PRESSED := Color("#e6b85c")
 # O escuro do Diário, dos Ajustes, das Cores e dos Créditos, e o texto secundário nele.
 const VOID := Color("#1b1821")
 const PAPER_80 := Color("#c9c4bd")
@@ -25,10 +27,10 @@ const ESTADOS := {
 const PISO := {"normal": 7.0, "hover": 7.0, "pressed": 6.5, "hover_pressed": 6.5, "disabled": 5.0}
 const BOTOES := ["Button", "OptionButton", "BotaoPrincipal", "BotaoSecundario", "BotaoPerigo",
 	"BotaoPerigoArmado", "BotaoRedondo", "BotaoNoturno", "Chave", "ChaveTrilho",
-	"BotaoPartida", "ChavePartida", "OpcaoPartida", "BotaoNoturnoPartida", "ChaveNoturnaPartida",
+	"BotaoPartida", "ChavePartida", "OpcaoPratica", "BotaoNoturnoPartida", "ChaveNoturnaPartida",
 	"BotaoPausa", "BotaoPausaNoturno",
 	"BotaoOuvir", "BotaoOuvirNoturno",
-	"BotaoVoltar", "Segmento", "Aba",
+	"BotaoVoltar", "Segmento", "Aba", "BotaoPrincipalNoturno",
 	"CartaoMemoria", "CartaoProximo", "CartaoFechado", "CartaoAjuste"]
 const PAINEIS := ["PanelContainer", "Panel", "PopupPanel", "PopupMenu", "TooltipPanel"]
 
@@ -409,11 +411,51 @@ func test_gamehud_layout_uses_containers():
 	assert_eq(h.anchor_bottom, 1.0, "GameHUD root anchor_bottom=1.0 (preenche viewport)")
 	assert_true(h._stats_panel.get_parent() is CenterContainer,
 		"_stats_panel deve estar sob CenterContainer")
-	# A faixa da Prática Livre é uma linha só, dentro do seu painel.
-	assert_true(h._top_panel is PanelContainer)
+	# A faixa da Prática Livre são duas linhas num VBox, sem cartão por trás.
+	assert_true(h._top_panel is VBoxContainer)
 	assert_eq(h._row1.get_parent(), h._top_panel)
+	assert_eq(h._row2.get_parent(), h._top_panel)
 	assert_true(h._preset_opt.get_parent() is HBoxContainer,
 		"_preset_opt deve estar sob HBoxContainer")
+	assert_eq(h._preset_opt.get_parent(), h._row1)
+	assert_eq(h._start_btn.get_parent(), h._row2)
+
+## A pílula é uma cápsula de 112: o raio é metade da altura, e a margem de conteúdo é só o contorno.
+func test_the_pill_styles_are_56_radius_capsules_with_a_3_px_margin():
+	for tipo in ["Pilula", "PilulaNoturna", "PilulaErro", "PilulaErroNoturna"]:
+		var sb := _flat("panel", tipo)
+		assert_eq(sb.corner_radius_top_left, 56, tipo)
+		assert_eq(sb.corner_radius_top_right, 56, tipo)
+		assert_eq(sb.corner_radius_bottom_left, 56, tipo)
+		assert_eq(sb.corner_radius_bottom_right, 56, tipo)
+		assert_eq(sb.border_width_left, 3, tipo)
+		assert_eq(sb.corner_detail, 16, tipo)
+		for margin in [sb.content_margin_left, sb.content_margin_top, sb.content_margin_right,
+				sb.content_margin_bottom]:
+			assert_eq(margin, 3.0, tipo)
+
+## O seletor da faixa da Prática: o OptionButton padrão mede 97 de altura, e com a margem
+## vertical de 24 a variação cai abaixo de 96 -- quem manda é o custom_minimum_size.
+func test_opcao_pratica_is_exactly_96_tall():
+	assert_eq(t.get_type_variation_base("OpcaoPratica"), &"OptionButton")
+	assert_eq(t.get_type_variation_base("OpcaoPartida"), &"", "o seletor de 16 px saiu")
+	var opt := OptionButton.new()
+	opt.theme = t
+	opt.theme_type_variation = &"OpcaoPratica"
+	opt.custom_minimum_size.y = 96.0
+	for item in ["Curto", "Médio", "Longo"]:
+		opt.add_item(item)
+	add_child_autofree(opt)
+	assert_eq(opt.get_combined_minimum_size().y, 96.0)
+	assert_eq(opt.get_theme_font_size("font_size"), 32)
+	assert_eq(_flat("normal", "OpcaoPratica").content_margin_left, 20.0)
+	assert_eq(_flat("normal", "OpcaoPratica").content_margin_top, 24.0)
+	assert_eq(opt.get_theme_constant("arrow_margin"), 12, "a seta a 12 do contorno, herdada do tipo base")
+	var padrao := OptionButton.new()
+	padrao.theme = t
+	padrao.add_item("Curto")
+	add_child_autofree(padrao)
+	assert_gt(padrao.get_combined_minimum_size().y, 96.0, "pré-condição: o tipo padrão passa de 96")
 
 func test_gamehud_stats_overlay_does_not_block_input():
 	var h = preload("res://scenes/GameHUD.tscn").instantiate()
@@ -458,6 +500,39 @@ func test_tabs_and_segments():
 		assert_eq(t.get_font_size("font_size", type), 32, type)
 	assert_eq(_flat("normal", "Segmento").corner_radius_top_left, 12)
 	assert_eq(_flat("normal", "Aba").corner_radius_top_left, 16)
+
+## O Começar da faixa escura da Prática: o BotaoPrincipal com o corpo âmbar e o contorno de tinta.
+## O corpo de tinta do principal é quase a cor do fundo do cenário (1,02:1) e também a dos segmentos
+## desligados (1,06:1): o Começar parecia mais um deles. O âmbar com letra de tinta o destaca e,
+## com o contorno de tinta, o par âmbar e tinta (13:1) dá o limite do botão sobre qualquer fundo:
+## o âmbar sobre o escuro, a tinta sobre o claro. Só a cor muda: o tamanho, as margens, o raio e a
+## sombra são os do principal, que nas telas claras fica como sempre foi.
+func test_the_principal_button_on_the_dark_strip_is_amber_with_an_ink_outline():
+	assert_eq(t.get_type_variation_base("BotaoPrincipalNoturno"), t.get_type_variation_base("BotaoPrincipal"))
+	for estado in ["normal", "hover", "pressed", "hover_pressed"]:
+		var claro := _flat(estado, "BotaoPrincipal")
+		var escuro := _flat(estado, "BotaoPrincipalNoturno")
+		var onde := "BotaoPrincipalNoturno/%s" % estado
+		var apertado: bool = estado.ends_with("pressed")
+		assert_eq(escuro.bg_color, AMBER_PRESSED if apertado else AMBER, onde + ": corpo âmbar")
+		assert_eq(escuro.border_color, INK, onde + ": contorno de tinta")
+		assert_gte(escuro.border_width_left, claro.border_width_left, onde + ": contorno de 4 px ou mais")
+		assert_eq(escuro.get_minimum_size(), claro.get_minimum_size(), onde + ": o mesmo tamanho")
+		assert_eq(escuro.shadow_size, claro.shadow_size, onde)
+		assert_eq(escuro.corner_radius_top_left, claro.corner_radius_top_left, onde)
+		assert_eq(escuro.content_margin_top, claro.content_margin_top, onde)
+	for item in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		assert_eq(_cor(item, "BotaoPrincipalNoturno"), INK, item + ": letra de tinta sobre o âmbar")
+	assert_eq(t.get_font_size("font_size", "BotaoPrincipalNoturno"), t.get_font_size("font_size", "BotaoPrincipal"))
+	# O desabilitado é o do escuro (o do papel de dia ficaria claro demais sobre a faixa).
+	var morto := _flat("disabled", "BotaoPrincipalNoturno")
+	assert_eq(morto.bg_color, _flat("disabled", "BotaoNoturno").bg_color, "desabilitado escuro")
+	assert_eq(morto.border_color, _flat("disabled", "BotaoNoturno").border_color)
+	# As telas claras não mudam: contorno e corpo de tinta, 4 px.
+	var comum := _flat("normal", "BotaoPrincipal")
+	assert_eq(comum.border_color, INK)
+	assert_eq(comum.bg_color, INK)
+	assert_eq(comum.border_width_left, 4)
 
 ## O texto secundário dentro dos cartões: 32 regular na tinta secundária.
 func test_the_support_text_of_the_cards():

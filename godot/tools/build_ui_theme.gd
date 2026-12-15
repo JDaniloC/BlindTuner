@@ -24,6 +24,8 @@ const WINE := Color("#8e1b2c")
 const WINE_PRESSED := Color("#6f1522")
 const STAFF := Color("#d8cfc0")
 const AMBER := Color("#ffd27a")
+## O âmbar apertado do Começar da faixa escura (letra de tinta a 10:1).
+const AMBER_PRESSED := Color("#e6b85c")
 const NIGHT := Color("#241c16")
 const NIGHT_PRESSED := Color("#3a2d23")
 const OFF_BG := Color("#eae4d9")
@@ -49,9 +51,13 @@ const PAD := Vector2(24, 26)
 const PAD_PRINCIPAL := Vector2(24, 33)
 const PAD_PARTIDA := Vector2(8, 8)
 const PAD_OUVIR := Vector2(24, 24)
+## A pílula de partitura é uma cápsula inteira de 112 de altura: o raio é a metade.
+const PILL_RADIUS := 56
 const LISTEN_RADIUS := 24
 const LISTEN_GLYPH_ROOM := 50.0  # o alto-falante de 38 e o vão de 12 (ReplayButton)
-const PAD_OPCAO_PARTIDA := Vector2(12, 8)
+## O seletor da faixa da Prática Livre: com a margem vertical de 24 a altura mínima cai abaixo
+## de 96 (o tipo padrão dá 97), e o custom_minimum_size de 96 manda.
+const PAD_OPCAO_PRATICA := Vector2(20, 24)
 ## Em cima e embaixo dos segmentos, das abas e do cartão fechado: os 96 saem da altura mínima
 ## que a tela pede.
 const PAD_SEGMENT := 24.0
@@ -153,10 +159,24 @@ func _build_buttons() -> void:
 
 	_button("Button", _paper())
 	_button("BotaoSecundario", _paper())
-	_button("BotaoPrincipal", _paper({
+	var principal := {
 		"body": INK, "ink": PAPER, "pressed_body": INK_PRESSED, "pressed_ink": PAPER,
 		"width": 4, "pad": PAD_PRINCIPAL, "size": 40,
-	}))
+	}
+	_button("BotaoPrincipal", _paper(principal))
+	# O Começar da faixa escura da Prática Livre: o principal com o corpo âmbar e a letra e o
+	# contorno de tinta. O corpo de tinta é quase a cor do fundo do cenário (1,02:1) e a dos
+	# segmentos desligados ao lado (1,06:1): o botão sumia, e o que sobrava parecia mais um
+	# segmento desligado. O âmbar o separa deles (12:1) e o par âmbar e tinta (13:1) dá o limite do
+	# botão sobre qualquer fundo, que a faixa não controla (o escuro do mapa, e a parede clara do
+	# quarto na borda de baixo): contra o escuro vale o âmbar e contra o claro, a tinta (a raiz de
+	# 13 é 3,6:1, o piso de componente é 3:1). Contorno de tinta e não de papel: papel e âmbar são
+	# claros, e sobre a parede clara nenhum dos dois chega a 3:1. O anel de foco é âmbar por fora
+	# do contorno, que o separa do corpo. O principal das telas claras não muda.
+	_button("BotaoPrincipalNoturno", _paper(principal.merged({
+		"body": AMBER, "ink": INK, "pressed_body": AMBER_PRESSED, "pressed_ink": INK,
+		"off_body": OFF_NIGHT_BG, "off_ink": OFF_NIGHT_TEXT, "off_border": OFF_NIGHT_TEXT,
+	}, true)))
 	_button("BotaoPerigo", _paper(danger))
 	_button("BotaoPerigoArmado", _paper({
 		"body": WINE, "ink": PAPER, "border": WINE,
@@ -224,10 +244,7 @@ func _build_buttons() -> void:
 	_button("OptionButton", _paper({"pad": Vector2(20, PAD.y), "base": "Button"}))
 	_theme.set_icon("arrow", "OptionButton", load(ARROW))
 	_theme.set_constant("arrow_margin", "OptionButton", 12)
-	_button("OpcaoPartida", _paper({
-		"base": "OptionButton", "pad": PAD_OPCAO_PARTIDA, "size": 16, "font": _comum,
-	}))
-	_theme.set_constant("arrow_margin", "OpcaoPartida", 8)
+	_button("OpcaoPratica", _paper({"base": "OptionButton", "pad": PAD_OPCAO_PRATICA}))
 
 ## O "Ouvir de novo": faixa de raio 24, com a caixa de 96 exatos (com a margem de menu
 ## passaria a 97). O alto-falante é desenhado antes das palavras e pede o lugar dele na
@@ -341,11 +358,11 @@ func _build_panels() -> void:
 	_panel("Cartao", _box(PAPER, INK, OUTLINE, RADIUS, Vector2(16, 12), true), "PanelContainer")
 	_panel("CartaoApagado", _box(OFF_BG, OFF_BORDER, OUTLINE, RADIUS, Vector2(16, 12), false),
 		"PanelContainer")
-	# A pílula de partitura da partida: a margem de conteúdo é só o contorno, o miolo se
-	# posiciona sozinho. A borda muda de cor no aviso de erro.
+	# A pílula de partitura da partida (464x112): a margem de conteúdo é só o contorno, o
+	# miolo se posiciona sozinho. A borda muda de cor no aviso de erro.
 	for pill: Array in [["Pilula", PAPER, INK], ["PilulaNoturna", NIGHT, PAPER],
 			["PilulaErro", PAPER, WINE], ["PilulaErroNoturna", NIGHT, WARN_NIGHT]]:
-		var box := _box(pill[1], pill[2], OUTLINE, 48, Vector2(OUTLINE, OUTLINE), true)
+		var box := _box(pill[1], pill[2], OUTLINE, PILL_RADIUS, Vector2(OUTLINE, OUTLINE), true)
 		box.corner_detail = 16
 		_panel(pill[0], box, "PanelContainer")
 	# O selo do estado: OUÇA é contorno, SUA VEZ é cheio.

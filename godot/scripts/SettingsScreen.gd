@@ -10,6 +10,7 @@ const MolduraEscura := preload("res://scripts/MolduraEscura.gd")
 const ListaArrastavel := preload("res://scripts/ListaArrastavel.gd")
 const DeslizanteBotoes := preload("res://scripts/DeslizanteBotoes.gd")
 const Segmentado := preload("res://scripts/Segmentado.gd")
+const InputModes := preload("res://scripts/InputModeSettings.gd")
 const ChaveTrilho := preload("res://scripts/ChaveTrilho.gd")
 const CartaoCores := preload("res://scripts/CartaoCores.gd")
 const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
@@ -19,8 +20,8 @@ const COLOR_SCREEN_SCENE := preload("res://scenes/ColorSchemeScreen.tscn")
 const CREDITS_SCENE := preload("res://scenes/CreditsScreen.tscn")
 
 const TITULO := "Ajustes"
-const CONTROLES: Array = ["Roda", "Piano", "Braço"]
-const CONTROLES_FALADOS: Array = ["Roda de oito direções", "Piano", "Braço"]
+const CONTROLES: Array = InputModes.NAMES
+const CONTROLES_FALADOS: Array = InputModes.SPOKEN
 const APAGAR := "Apagar progresso…"
 const PERGUNTA := "Apagar todo o progresso? Não dá para desfazer."
 

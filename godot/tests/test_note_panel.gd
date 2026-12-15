@@ -6,7 +6,7 @@ extends GutTest
 const PanelScene := preload("res://scenes/NotePanel.tscn")
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
 
-const PILL := Vector2(464, 96)
+const PILL := Vector2(464, 112)
 const INK := Color("#1a120c")
 const PAPER := Color("#f5efe4")
 const WINE := Color("#8e1b2c")
@@ -484,7 +484,7 @@ func test_no_title_of_the_catalog_is_cut():
 		assert_lte(lines, 2, lvl.title)
 		assert_eq(label.get_visible_line_count(), lines, "linhas escondidas: " + lvl.title)
 		var long := label.get_theme_font("font").get_string_size(lvl.title,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x > 410.0
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x > 400.0
 		assert_eq(label.get_theme_font_size("font_size"), 26 if long else 32, lvl.title)
 		if lines == 1:
 			assert_lte(_title_width(p), label.size.x, "cortado: " + lvl.title)
@@ -497,7 +497,7 @@ func test_no_title_of_the_catalog_is_cut():
 ## Depois de um título em duas linhas, o curto volta ao tamanho de sempre.
 func test_a_short_title_after_a_long_one_is_back_to_one_big_line():
 	var p = _panel()
-	p.show_title("", "Um título de caderno bem mais comprido do que uma linha só")
+	p.show_title("", "Um título de caderno mais comprido que uma linha")
 	await wait_frames(2)
 	assert_eq(p._title_name.get_line_count(), 2, "pré-condição")
 	p.show_title("Memória 1.2", "A Gaveta")
@@ -648,7 +648,7 @@ func test_the_pill_turns_into_night_paper_and_back():
 	p.set_progress(1, 5)
 	assert_eq(_box(p).bg_color, PAPER)
 	assert_eq(_box(p).border_color, INK)
-	assert_eq(_box(p).corner_radius_top_left, 48)
+	assert_eq(_box(p).corner_radius_top_left, 56)
 	p.set_night(true)
 	assert_lt(_box(p).bg_color.get_luminance(), 0.2)
 	assert_eq(_box(p).border_color, PAPER)
@@ -661,3 +661,356 @@ func test_the_pill_turns_into_night_paper_and_back():
 	p.set_night(false)
 	assert_eq(_box(p).bg_color, PAPER)
 	assert_eq(_box(p).border_color, WINE, "o erro continua de dia")
+
+# --- A pílula de 112: padding de verdade ------------------------------------------------
+#
+# A pílula é uma cápsula de 464x112 (raio 56). Os filhos nascem sem posição fixa de y: o
+# NotePanel os centra numa regra só (_arrange). Com duas linhas o chip fica a 16 px do topo e
+# a tinta de baixo a ~16 px do fundo; com uma linha só, ela fica no meio. De cada lado são 32
+# px, e nada chega a menos de 9 px da curva. As medidas abaixo são em coordenadas EXTERNAS da
+# pílula (a borda de 3 px conta).
+
+const NotePanelScript := preload("res://scripts/NotePanel.gd")
+const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
+const CAPSULE_RADIUS := 56.0
+const MIN_CURVE_GAP := 9.0
+
+## Já com o layout resolvido e o salto do chip parado (a escala dele passa de 1 por 0,17 s).
+func _settle(p) -> void:
+	if p._chip_tween != null:
+		p._chip_tween.kill()
+	p._chip_frame.scale = Vector2.ONE
+	await wait_frames(2)
+
+## O retângulo de um nó em coordenadas externas da pílula.
+func _ext(p, node: Control) -> Rect2:
+	return Rect2(node.get_global_rect().position - p.get_global_rect().position, node.get_size())
+
+## A tinta de um texto: a largura da palavra e 73% do corpo (a altura das maiúsculas), no lugar
+## que o alinhamento da caixa lhe dá.
+func _ink(p, label: Label) -> Rect2:
+	var box := _ext(p, label)
+	var size := label.get_theme_font_size("font_size")
+	var width := label.get_theme_font("font").get_string_size(label.text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var height := 0.73 * size
+	# Texto que quebra em linhas ocupa a largura da caixa: a medida é a pior (a de fora).
+	if label.get_line_count() > 1:
+		width = box.size.x
+	var x := box.position.x
+	if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT:
+		x = box.end.x - width
+	elif label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER:
+		x = box.get_center().x - width * 0.5
+	return Rect2(x, box.get_center().y - height * 0.5, width, height)
+
+## Folga de um ponto interno até a borda externa da cápsula (as pontas são semicírculos).
+func _curve_gap(point: Vector2) -> float:
+	if point.x < CAPSULE_RADIUS:
+		return CAPSULE_RADIUS - point.distance_to(Vector2(CAPSULE_RADIUS, CAPSULE_RADIUS))
+	if point.x > PILL.x - CAPSULE_RADIUS:
+		return CAPSULE_RADIUS - point.distance_to(Vector2(PILL.x - CAPSULE_RADIUS, CAPSULE_RADIUS))
+	return minf(point.y, PILL.y - point.y)
+
+func _rect_gap(rect: Rect2) -> float:
+	var gap := INF
+	for corner in [rect.position, Vector2(rect.end.x, rect.position.y),
+			Vector2(rect.position.x, rect.end.y), rect.end]:
+		gap = minf(gap, _curve_gap(corner))
+	return gap
+
+func _circle_gap(center: Vector2, radius: float) -> float:
+	return _curve_gap(center) - radius
+
+## Cada peça visível da pílula e a folga dela até a curva. A primeira cabeça de nota leva o aro.
+func _gaps(p) -> Dictionary:
+	var gaps := {}
+	if p._chip_frame.visible:
+		gaps["chip"] = _rect_gap(_ext(p, p._chip_frame))
+	if p._badge.visible:
+		gaps["selo"] = _rect_gap(_ext(p, p._badge))
+	for pair in [["nome", p._label], ["hz", p._freq], ["dica", p._hint], ["contador", p._counter],
+			["erro", p._guide_lbl], ["armada", p._armed_lbl], ["tempo", p._timeup_lbl],
+			["memória", p._title_memory], ["título", p._title_name]]:
+		var label: Label = pair[1]
+		if label.is_visible_in_tree() and label.text != "":
+			gaps[pair[0]] = _rect_gap(_ink(p, label))
+	if p._heads.visible:
+		var heads := _ext(p, p._heads)
+		gaps["cabeças"] = _circle_gap(Vector2(heads.position.x + 13.0, heads.get_center().y), 13.25)
+	for pair in [["ícone do erro", p._error_icon, p._error_row],
+			["ícone da ação", p._armed_icon, p._armed_row]]:
+		if (pair[2] as Control).visible:
+			gaps[pair[0]] = _circle_gap(_ext(p, pair[1]).get_center(), 14.0)
+	return gaps
+
+func test_the_pill_is_464_by_112_with_a_56_radius():
+	var p = _panel()
+	await wait_frames(2)
+	assert_eq(p.size, Vector2(464, 112))
+	assert_eq(p.get_combined_minimum_size(), Vector2(464, 112))
+	assert_eq(p._body.size, Vector2(458, 106), "o miolo, por dentro do contorno de 3 px")
+	for type in [&"Pilula", &"PilulaNoturna", &"PilulaErro", &"PilulaErroNoturna"]:
+		var box := UI_THEME.get_stylebox("panel", type) as StyleBoxFlat
+		assert_eq(box.corner_radius_top_left, 56, str(type))
+		assert_eq(box.corner_radius_bottom_right, 56, str(type))
+		assert_eq(box.border_width_left, 3, str(type))
+		for margin in [box.content_margin_left, box.content_margin_top,
+				box.content_margin_right, box.content_margin_bottom]:
+			assert_eq(margin, 3.0, str(type))
+
+## Duas linhas: o chip a 16 px do topo, a tinta de baixo a ~16 px do fundo.
+func test_two_lines_have_16_px_of_padding_at_the_top_and_the_bottom():
+	for phase in [Conductor.Phase.PREVIEW, Conductor.Phase.CALL, Conductor.Phase.REPLAY]:
+		var p = _panel()
+		p.set_progress(2, 6)
+		p.display_note("C4")
+		p.set_phase(phase)
+		await _settle(p)
+		var chip := _ext(p, p._chip_frame)
+		assert_eq(chip, Rect2(32, 16, 48, 48), "chip, fase %d" % phase)
+		var heads := _ext(p, p._heads)
+		var ink_bottom := heads.get_center().y + 13.25
+		assert_almost_eq(PILL.y - ink_bottom, 15.75, 1.0, "base das cabeças, fase %d" % phase)
+		assert_lte(absf(chip.position.y - (PILL.y - ink_bottom)), 1.5, "topo e base iguais, fase %d" % phase)
+		assert_almost_eq(chip.end.y + 5.75, heads.get_center().y - 13.25, 1.0, "vão do chip ao aro")
+	# Erro e ação armada: a linha de baixo é de texto, que termina um pouco antes da caixa.
+	for aviso in ["erro", "armada"]:
+		var p = _panel()
+		p.set_progress(2, 6)
+		p.display_note("C4")
+		p.set_phase(Conductor.Phase.CALL)
+		if aviso == "erro":
+			p.display_miss("D4", "G4")
+		else:
+			p.on_armed_state_changed(true, false)
+		await _settle(p)
+		assert_eq(_ext(p, p._chip_frame), Rect2(32, 16, 48, 48), aviso)
+		var row: Control = p._error_row if aviso == "erro" else p._armed_row
+		var line_two := _ext(p, row)
+		assert_almost_eq(line_two.get_center().y, 83.0, 0.5, aviso)
+		var base := PILL.y - line_two.get_center().y - 0.5 * 0.73 * 26.0
+		assert_gte(base, 12.0, "%s: a tinta não encosta no fundo" % aviso)
+		assert_lte(base, 20.0, "%s: nem sobra demais" % aviso)
+
+func test_a_single_line_is_centred_in_the_pill():
+	var p = _panel()
+	p.display_note("C4")
+	await _settle(p)
+	assert_eq(_ext(p, p._chip_frame), Rect2(32, 32, 48, 48), "chip no meio")
+	assert_almost_eq(_ext(p, p._chip_frame).get_center().y, PILL.y * 0.5, 0.5)
+	assert_false(p._heads.visible)
+	assert_false(p._counter.visible)
+	# Sem nome (pista 1) e só com a cor (pista 2): a linha continua sozinha, no meio.
+	for level in [1, 2]:
+		CueSettings.set_level(level)
+		await _settle(p)
+		assert_almost_eq(_ext(p, p._chip_frame).get_center().y, PILL.y * 0.5, 0.5, "pista %d" % level)
+	# Só som: uma melodia, e as cabeças sozinhas ficam no meio.
+	CueSettings.set_level(3)
+	p.set_progress(1, 6)
+	await _settle(p)
+	assert_false(p._chip_frame.visible)
+	assert_almost_eq(_ext(p, p._heads).get_center().y, PILL.y * 0.5, 0.5)
+
+func test_left_and_right_padding_match():
+	for phase in [Conductor.Phase.PREVIEW, Conductor.Phase.CALL, Conductor.Phase.REPLAY,
+			Conductor.Phase.IDLE]:
+		var p = _panel()
+		p.set_free_play(phase == Conductor.Phase.IDLE)
+		p.set_progress(3, 6)
+		p.display_note("C4")
+		p.set_phase(phase)
+		await _settle(p)
+		var what := "fase %d" % phase
+		assert_almost_eq(_ext(p, p._chip_frame).position.x, 32.0, 0.5, what + ": esquerda")
+		assert_almost_eq(_ext(p, p._heads).position.x, 32.0, 0.5, what + ": cabeças")
+		assert_almost_eq(PILL.x - _ext(p, p._counter).end.x, 32.0, 0.5, what + ": contador")
+		assert_true(p._badge.visible, what + ": pré-condição, há selo")
+		assert_almost_eq(PILL.x - _ext(p, p._badge).end.x, 32.0, 0.5, what + ": selo")
+		assert_eq(_ext(p, p._badge).size, Vector2(124, 36), what)
+
+func test_nothing_comes_closer_than_9_px_to_the_curved_edge():
+	var casos := {}
+	casos["nota e melodia"] = func(p): p.set_progress(2, 6); p.display_note("Gs4"); p.set_phase(Conductor.Phase.CALL)
+	casos["dezenove"] = func(p): p.set_progress(19, 19); p.display_note("Gs4"); p.set_phase(Conductor.Phase.PREVIEW)
+	casos["erro"] = func(p): p.set_progress(2, 6); p.display_note("C4"); p.display_miss("D4", "G4")
+	casos["armada"] = func(p): p.set_progress(2, 6); p.display_note("C4"); p.on_armed_state_changed(true, false)
+	casos["tempo"] = func(p): p.set_progress(2, 6); p.display_note("C4"); p.show_time_up()
+	casos["título"] = func(p): p.show_title("Memória 1.1", "O Tempo da Partitura")
+	casos["título longo"] = func(p): p.show_title("", "Um título de caderno mais comprido que uma linha")
+	casos["livre"] = func(p): p.set_free_play(true)
+	casos["livre com nota"] = func(p): p.set_free_play(true); p.display_note("Gs4")
+	var medidos := 0
+	for nome in casos:
+		var p = _panel()
+		casos[nome].call(p)
+		await _settle(p)
+		var gaps := _gaps(p)
+		assert_gt(gaps.size(), 0, "%s: pré-condição, há o que medir" % nome)
+		for peca in gaps:
+			assert_gte(gaps[peca], MIN_CURVE_GAP, "%s: '%s' a %.1f px da curva" % [nome, peca, gaps[peca]])
+			medidos += 1
+	assert_gt(medidos, 20, "a varredura mediu poucas peças")
+
+func test_time_up_alone_is_centred_both_ways():
+	CueSettings.set_level(3)
+	var p = _panel()
+	p.show_time_up()
+	await _settle(p)
+	assert_true(p._timeup_lbl.visible)
+	var box := _ext(p, p._timeup_lbl)
+	assert_almost_eq(box.get_center().y, PILL.y * 0.5, 1.0, "no meio da altura")
+	assert_almost_eq(box.get_center().x, PILL.x * 0.5, 1.0, "no meio da largura")
+	assert_eq(p._timeup_lbl.horizontal_alignment, HORIZONTAL_ALIGNMENT_CENTER)
+	# Com a nota (pista 0), o aviso desce para a linha 2 e a linha 1 fica em cima.
+	CueSettings.set_level(0)
+	p.display_note("C4")
+	await _settle(p)
+	assert_almost_eq(_ext(p, p._timeup_lbl).get_center().y, 83.0, 1.0, "linha 2")
+	assert_almost_eq(_ext(p, p._chip_frame).get_center().y, 40.0, 1.0, "linha 1")
+
+func test_the_scene_title_is_centred_in_the_pill():
+	for title in [["Memória 1.1", "O Tempo da Partitura"], ["", "Brilha, Brilha"],
+			["", "Um título de caderno mais comprido que uma linha"]]:
+		var p = _panel()
+		p.show_title(title[0], title[1])
+		await _settle(p)
+		var box := _ext(p, p._title_box)
+		# São 80 de caixa; com "Memória N.N" e o nome juntos as duas linhas medem 81 e o
+		# VBox cresce 1 px para baixo: o centro anda meio pixel.
+		assert_between(box.size.y, 80.0, 82.0, title[1])
+		assert_almost_eq(box.get_center().y, PILL.y * 0.5, 1.0, title[1])
+		assert_gte(box.position.y, 15.0, title[1])
+		assert_gte(PILL.y - box.end.y, 15.0, title[1])
+		assert_almost_eq(box.position.x, 32.0, 0.5, title[1])
+
+func test_the_staff_is_centred_in_the_pill():
+	var p = _panel()
+	await wait_frames(2)
+	var lines: Array = NotePanelScript.STAFF_LINES
+	assert_eq(lines, [29, 41, 53, 65, 77])
+	assert_eq(float(lines[2]), p._body.size.y * 0.5, "a do meio no meio do miolo")
+	assert_almost_eq(float(lines[0]), p._body.size.y - float(lines[4]) - 1.0, 1.0, "equidistam das pontas")
+	for i in range(1, 5):
+		assert_eq(lines[i] - lines[i - 1], 12, "passo de 12")
+
+## O grupo da esquerda (chip, nome e Hz) cabe antes do selo: 400 - 124 - 8 de respiro.
+func test_the_left_cluster_fits_before_the_badge():
+	var p = _panel()
+	await wait_frames(1)
+	var name_font: Font = p._label.get_theme_font("font")
+	var name_size: int = p._label.get_theme_font_size("font_size")
+	var hz_font: Font = p._freq.get_theme_font("font")
+	var budget := NotePanelScript.LINE_WIDTH - 124.0 - 8.0
+	assert_eq(budget, 268.0)
+	var worst := 0.0
+	for key in NoteMapping.NOTES:
+		var hz := "%d Hz" % NoteMapping.frequency_for(key)
+		var with_name: float = 48.0 + 12.0 \
+			+ name_font.get_string_size(NoteMapping.label_for(key), HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x \
+			+ 12.0 + hz_font.get_string_size(hz, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+		var without_name: float = 48.0 + 12.0 + hz_font.get_string_size(hz, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+		worst = maxf(worst, with_name)
+		assert_lte(with_name, budget, "%s com o nome" % key)
+		assert_lte(without_name, budget, "%s sem o nome, o Hz de 32" % key)
+	assert_gt(worst, 240.0, "pré-condição: o pior caso é o que se mede")
+
+# --- A Prática Livre: LIVRE e a dica ---------------------------------------------------
+
+func test_free_practice_pill_says_livre_and_hints_before_the_first_note():
+	var p = _panel()
+	p.set_free_play(true)
+	await _settle(p)
+	assert_true(p._badge.visible)
+	assert_eq(p._badge_label.text, "LIVRE")
+	assert_false(p._badge_speaker.visible, "sem alto-falante")
+	assert_eq(p._badge.theme_type_variation, &"Selo", "selo de contorno, como o OUÇA")
+	assert_eq(_ext(p, p._badge).size, Vector2(124, 36))
+	assert_true(p._hint.visible)
+	assert_eq(p._hint.text, "Toque uma nota")
+	assert_false(p._chip_frame.visible)
+	assert_false(p._label.visible and p._label.text != "")
+	# A dica e o selo são a linha única: no meio da altura.
+	assert_almost_eq(_ext(p, p._badge).get_center().y, PILL.y * 0.5, 0.5)
+	assert_almost_eq(_ext(p, p._hint).get_center().y, PILL.y * 0.5, 0.5)
+	# Ao tocar: a dica some, o chip e o nome entram e o selo continua LIVRE.
+	p.display_note("Ds4")
+	await _settle(p)
+	assert_false(p._hint.visible)
+	assert_true(p._chip_frame.visible)
+	assert_eq(p._label.text, "Ré#")
+	assert_eq(p._freq.text, "311 Hz")
+	assert_true(p._badge.visible)
+	assert_eq(p._badge_label.text, "LIVRE")
+	assert_eq(_ext(p, p._chip_frame), Rect2(32, 32, 48, 48), "o chip no meio")
+	# Começar: a fase vira PREVIEW e o selo OUÇA toma o lugar.
+	p.set_phase(Conductor.Phase.PREVIEW)
+	assert_eq(p._badge_label.text, "OUÇA")
+	assert_true(p._badge_speaker.visible)
+	# Ao recomeçar a cena a dica volta, e a pílula continua da Prática.
+	p.reset()
+	assert_true(p._hint.visible)
+	assert_eq(p._badge_label.text, "LIVRE")
+
+## A dica tem a linha só para ela, sem o nome nem o Hz vazios (que ainda ocupariam vão): termina
+## longe do selo, e começa na borda de dentro do padding de 32.
+func test_the_hint_stays_clear_of_the_livre_seal_and_starts_at_the_padding():
+	var p = _panel()
+	p.set_free_play(true)
+	await _settle(p)
+	var ink := _ink(p, p._hint)
+	var seal := _ext(p, p._badge)
+	assert_lte(ink.end.x, seal.position.x - 12.0, "a dica termina 12 antes do selo")
+	assert_false(ink.intersects(seal))
+	assert_almost_eq(ink.position.x, 32.0, 6.0, "e começa onde começa a linha útil, a 32 da borda")
+	assert_gte(_rect_gap(ink), 9.0)
+
+func test_free_practice_pill_has_no_livre_after_the_sequence_ends():
+	var p = _panel()
+	p.set_free_play(true)
+	p.set_progress(6, 6)
+	p.set_phase(Conductor.Phase.DONE)
+	assert_false(p._badge.visible, "o fim não tem selo")
+	assert_false(p._hint.visible)
+
+func test_the_hint_is_secondary_ink_and_follows_the_night():
+	var p = _panel()
+	p.set_free_play(true)
+	assert_eq(p._hint.theme_type_variation, &"Apoio")
+	assert_eq(p._hint.get_theme_color("font_color"), Color("#4e3d30"))
+	p.set_night(true)
+	assert_eq(p._hint.get_theme_color("font_color"), Color("#cfc4b2"))
+	assert_gte(p._hint.get_theme_font_size("font_size"), 26)
+
+func test_the_campaign_pill_never_says_livre():
+	var p = _panel()
+	for note in ["", "C4"]:
+		if note != "":
+			p.display_note(note)
+		for phase in [Conductor.Phase.IDLE, Conductor.Phase.DONE]:
+			p.set_phase(phase)
+			assert_false(p._badge.visible, "campanha, fase %d, nota '%s'" % [phase, note])
+			assert_false(p._hint.visible, "campanha, fase %d, nota '%s'" % [phase, note])
+
+func test_no_text_touches_the_pill_contour():
+	var casos := {}
+	casos["duas linhas"] = func(p): p.set_progress(2, 6); p.display_note("Gs4"); p.set_phase(Conductor.Phase.CALL)
+	casos["erro"] = func(p): p.set_progress(2, 6); p.display_note("Gs4"); p.display_miss("D4", "G4")
+	casos["armada"] = func(p): p.set_progress(2, 6); p.on_armed_state_changed(true, true)
+	casos["tempo"] = func(p): p.set_progress(2, 6); p.display_note("C4"); p.show_time_up()
+	casos["título"] = func(p): p.show_title("Memória 3.3", "Um título de cena muito mais comprido do que a pílula comporta")
+	casos["livre"] = func(p): p.set_free_play(true)
+	var seen := 0
+	for nome in casos:
+		var p = _panel()
+		casos[nome].call(p)
+		await _settle(p)
+		var inside := Rect2(Vector2.ZERO, PILL).grow(-4.0)
+		for node in p.find_children("*", "Label", true, false):
+			var label: Label = node
+			if label.is_visible_in_tree() and label.text != "":
+				assert_true(inside.encloses(_ext(p, label)),
+					"%s: '%s' toca o contorno (%s)" % [nome, label.text, _ext(p, label)])
+				seen += 1
+	assert_gt(seen, 8)

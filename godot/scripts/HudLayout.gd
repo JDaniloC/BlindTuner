@@ -18,6 +18,10 @@ const MARGIN := 16.0
 ## Menor alvo de toque.
 const TARGET := 96.0
 const PILL_WIDTH := 464.0
+## A pílula tem 112 e a Pausa e o medalhão 96: dividem o centro, e a pílula sobe metade da
+## diferença. Nenhum retângulo da Pausa e do medalhão muda, e o cenário perde só 8 px.
+const PILL_HEIGHT := 112.0
+const PILL_RISE := (PILL_HEIGHT - TARGET) / 2.0
 const ACTION_SIDE := 120.0
 ## Caixa exata das quatro ações e o canto de cada uma dentro dela, na ordem de
 ## SpecialActionPanel.ACTION_NOTES: Sol# e Lá em cima, Lá# e Si embaixo.
@@ -25,7 +29,10 @@ const ACTIONS_SIZE := Vector2(256, 268)
 const ACTION_CORNERS: Array[Vector2] = [Vector2(0, 0), Vector2(136, 0), Vector2(0, 148), Vector2(136, 148)]
 const REPLAY_SIZE := Vector2(320, 96)
 const ECHO_RECT := Rect2(122, 866, 168, 56)
-const PRACTICE_HEIGHT := 112.0
+## A faixa da Prática Livre: duas linhas de 96 com 8 de vão, a 16 da pílula.
+const PRACTICE_GAP := 16.0
+const PRACTICE_VAO := 8.0
+const PRACTICE_HEIGHT := 2.0 * TARGET + PRACTICE_VAO
 const CLOCK_HEIGHT := 80.0
 
 ## `viewport`: o tamanho da tela em unidades do projeto. `top_inset` e `bottom_inset`: o que o
@@ -47,7 +54,9 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 
 	# O que muda com o modo: onde o Ouvir fica e quanto sobra para o tabuleiro.
 	var replay_y := 1160.0
-	var board_top := 112.0
+	# O tabuleiro começa onde a pílula termina.
+	var pill_end := MARGIN - PILL_RISE + PILL_HEIGHT
+	var board_top := pill_end
 	var board_bottom := 834.0
 	var board_right := width
 	match mode:
@@ -55,28 +64,41 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 			replay_y = 828.0  # no canto de baixo ele bateria no teclado
 			board_bottom = 828.0
 		Modes.Mode.PITCH_SCROLL:
-			board_top = 128.0
+			board_top = pill_end + MARGIN
 			board_bottom = 1144.0
 			board_right = right - PitchScroll.BOARD_SIZE.x - MARGIN
 	if timed:
-		board_top = maxf(board_top, 136.0)  # o lugar do relógio
+		board_top = maxf(board_top, pill_end + 24.0)  # o lugar do relógio
+	# A faixa de escolhas (o recuo de cima ela soma ao compor) e o tabuleiro abaixo dela.
+	var practice_top := pill_end + PRACTICE_GAP
 	if practice:
-		board_top = maxf(board_top, 240.0)  # a faixa de escolhas
+		board_top = maxf(board_top, practice_top + PRACTICE_HEIGHT)
 	var board := Rect2(0.0, board_top + top_inset,
 		board_right, board_bottom + drop - board_top - top_inset)
+	var practice_bar := Rect2(MARGIN, practice_top + top_inset, width - 2.0 * MARGIN, PRACTICE_HEIGHT)
+	# O braço sai da faixa: na Prática ele começa 16 abaixo dela.
+	var pitch_y := 332.0 + drop
+	if practice:
+		pitch_y = maxf(pitch_y, practice_bar.end.y + MARGIN)
+	# O braço tem 780 e não encolhe (menos que isso o semitom do agudo fica abaixo de 44). Na Prática,
+	# com recuos, ele desce até o Ouvir: então o Ouvir passa para o lado livre, à esquerda do braço,
+	# onde o tabuleiro termina. Onde o braço cabe, o Ouvir fica no canto de sempre.
+	var replay_x := right - REPLAY_SIZE.x
+	if mode == Modes.Mode.PITCH_SCROLL and pitch_y + PitchScroll.BOARD_SIZE.y > replay_y + drop:
+		replay_x = board_right - REPLAY_SIZE.x
 
 	return {
 		"pause": Rect2(MARGIN, top_row, TARGET, TARGET),
-		"pill": Rect2((width - PILL_WIDTH) * 0.5, top_row, PILL_WIDTH, TARGET),
+		"pill": Rect2((width - PILL_WIDTH) * 0.5, top_row - PILL_RISE, PILL_WIDTH, PILL_HEIGHT),
 		"medallion": Rect2(right - TARGET, top_row, TARGET, TARGET),
 		"wheel": Rect2(MARGIN, 919.0 + drop, wheel_side, wheel_side),
 		"actions": actions,
 		"action_buttons": action_buttons,
-		"replay": Rect2(Vector2(right - REPLAY_SIZE.x, replay_y + drop), REPLAY_SIZE),
+		"replay": Rect2(Vector2(replay_x, replay_y + drop), REPLAY_SIZE),
 		"echo": Rect2(ECHO_RECT.position + Vector2(0.0, drop), ECHO_RECT.size),
-		"pitch": Rect2(Vector2(right - PitchScroll.BOARD_SIZE.x, 332.0 + drop), PitchScroll.BOARD_SIZE),
+		"pitch": Rect2(Vector2(right - PitchScroll.BOARD_SIZE.x, pitch_y), PitchScroll.BOARD_SIZE),
 		"piano": Rect2(Vector2((width - piano_size.x) * 0.5, 952.0 + drop), piano_size),
-		"practice_bar": Rect2(MARGIN, 128.0 + top_inset, width - 2.0 * MARGIN, PRACTICE_HEIGHT),
+		"practice_bar": practice_bar,
 		"board": board,
 		"clock": Rect2(0.0, board.position.y, width, CLOCK_HEIGHT),
 	}

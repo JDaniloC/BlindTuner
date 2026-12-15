@@ -2,8 +2,8 @@ extends GutTest
 ## Varredura das telas de menu, dos modais e do HUD da partida num telefone de 720x1280:
 ## todo texto num dos seis tamanhos da escala (nunca abaixo de 26), todo botão e deslizante
 ## com pelo menos 96x96 e nada cortado pelos lados. A barra de rolagem não é alvo
-## (arrasta-se o conteúdo). Da partida ficam fora só a barra da Prática e as teclas do
-## piano (tipos "Partida" do tema), cujo desenho ainda vai mudar.
+## (arrasta-se o conteúdo). Da partida fica fora só as teclas do piano (tipo "Partida" do
+## tema), cujo desenho ainda vai mudar: a faixa da Prática Livre passa pela régua.
 
 const SCALE := [26, 32, 40, 48, 56, 80]
 const SCREEN := Vector2(720, 1280)
@@ -331,12 +331,35 @@ func test_the_match_hud_of_the_campaign() -> void:
 	CueSettings.set_level(0)
 	_assert_measured(60)
 
+## A Prática Livre nos três controles: a faixa de escolhas (duas linhas de 96) e a pílula, antes
+## e depois de tocar uma nota.
+func test_free_practice_hud() -> void:
+	var level_before = LevelManager.current_level
+	var sandbox_before := LevelManager.is_sandbox
+	LevelManager.is_sandbox = true
+	for mode in InputModeSettings.Mode.values():
+		InputModeSettings.set_mode(mode)
+		var p = load("res://scenes/Playground.tscn").instantiate()
+		_phone.add_child(p)
+		await wait_frames(4)
+		_measure(p._hud._top_panel, "Prática, faixa, modo %d" % mode)
+		_measure(p._note_panel, "Prática, pílula vazia, modo %d" % mode)
+		p._on_note_triggered("Ds4")
+		await wait_frames(4)
+		_measure(p._note_panel, "Prática, pílula com nota, modo %d" % mode)
+		p.free()
+	InputModeSettings.set_mode(InputModeSettings.Mode.JOYSTICK)
+	LevelManager.current_level = level_before
+	LevelManager.is_sandbox = sandbox_before
+	CueSettings.set_level(0)
+	_assert_measured(20)
+
 # --- Listas abertas ---
 
 func test_the_open_lists() -> void:
 	_phone.gui_embed_subwindows = true
 	var owners := {
-		"res://scenes/GameHUD.tscn": ["_preset_opt", "_cue_opt", "_mode_opt"],
+		"res://scenes/GameHUD.tscn": ["_preset_opt", "_cue_opt"],
 	}
 	for path: String in owners:
 		var screen := await _open(path)

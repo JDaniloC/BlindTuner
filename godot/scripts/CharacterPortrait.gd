@@ -29,13 +29,17 @@ const PAPER := Color("#f5efe4")
 const CIRCLE_MASK := preload("res://shaders/circle_mask.gdshader")
 # Medalhão: o miolo de 90 mostra a arte de 128 sem reduzi-la, só com as bordas cortadas.
 const MEDALLION_SIDE := 96
-# O rosto está de três quartos, fora do meio da arte.
+# O medalhão é um quadrado de cantos arredondados, com o raio dos retângulos do jogo.
+const MEDALLION_RADIUS := 16
+# Vale para a arte antiga, de 128x128, com o rosto de três quartos fora do meio. A arte nova, de
+# 98x98 e rosto frontal e centrado, não precisa de deslocamento: (0, 0).
 const MEDALLION_ART_SHIFT := Vector2(12, -4)
 const FRAME_BORDER := 3
 # No medalhão a arte cobre quase todo o cartão: à noite é ela que escurece.
 const NIGHT_ART_DIM := 0.4
 
-## No alto da partida o retrato é um medalhão redondo; nos bilhetes segue o cartão de 136.
+## No alto da partida o retrato é um medalhão quadrado de cantos redondos; nos bilhetes segue o
+## cartão de 136.
 @export var medallion := false
 
 var current_state: State = State.IDLE
@@ -70,11 +74,13 @@ func _make_medallion() -> void:
 	for node: Control in [self, $Margin, _texture_rect]:
 		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	var radius := MEDALLION_SIDE * 0.5 - FRAME_BORDER
+	# O recorte é o miolo de 90x90 do quadro, com o canto de dentro (raio do quadro menos o contorno).
+	var half := Vector2.ONE * (MEDALLION_SIDE * 0.5 - FRAME_BORDER)
 	_mask = ShaderMaterial.new()
 	_mask.shader = CIRCLE_MASK
-	_mask.set_shader_parameter("center", Vector2(radius, radius))
-	_mask.set_shader_parameter("radius", radius)
+	_mask.set_shader_parameter("center", half)
+	_mask.set_shader_parameter("half_size", half)
+	_mask.set_shader_parameter("corner", float(MEDALLION_RADIUS - FRAME_BORDER))
 	_mask.set_shader_parameter("shift", MEDALLION_ART_SHIFT)
 	_texture_rect.material = _mask
 
@@ -193,8 +199,8 @@ func _apply_state(state: State) -> void:
 func _update_frame_style(state: State) -> void:
 	var sb := StyleBoxFlat.new()
 	sb.set_border_width_all(FRAME_BORDER)
-	sb.set_corner_radius_all(MEDALLION_SIDE / 2 if medallion else 4)
-	sb.corner_detail = 16 if medallion else 8
+	sb.set_corner_radius_all(MEDALLION_RADIUS if medallion else 4)
+	sb.corner_detail = 8
 	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.28)
 	sb.shadow_size = 3
 	sb.shadow_offset = Vector2(0, 2)

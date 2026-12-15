@@ -2,67 +2,89 @@ extends Control
 ## O que o HUD da partida tem além da pílula: a Pausa redonda, a faixa de escolhas da
 ## Prática Livre e o painel de resultado. O que se lê durante a vez mora na pílula
 ## (NotePanel); "Cores" e as pistas nos controles moram na Pausa.
+##
+## A faixa da Prática são duas linhas de 96, sem cartão por trás (cada peça já tem contorno e
+## papel): Caminho e Pista, e o controle (Roda, Piano, Braço) com o Começar. O controle vale na
+## hora, sem escolher caminho nem apertar Começar: `control_chosen` diz ao jogo.
 
 signal start_requested(preset_id: String, cue_level: int, input_mode: int)
+signal control_chosen(mode: int)
 signal restart_requested
 signal pause_requested
 
 const TouchButton := preload("res://scripts/TouchButton.gd")
+const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
+const Segmentado := preload("res://scripts/Segmentado.gd")
+const Modes := preload("res://scripts/InputModeSettings.gd")
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
-const PLAY_ICON := preload("res://assets/ui/flat/UI_Flat_ButtonPlay01a.png")
 ## Lugares de quando ninguém diz outro; o Playground escreve os do HudLayout.
 const PAUSE_RECT := Rect2(16, 16, 96, 96)
-const PRACTICE_RECT := Rect2(16, 128, 688, 112)
+const PRACTICE_RECT := Rect2(16, 136, 688, 200)
+## Alvo de toque das peças da faixa, o vão entre as linhas e entre as peças de cada linha.
+const STRIP_TARGET := 96.0
+const STRIP_ROW_GAP := 8
+const STRIP_GAP := 16
 ## As duas barras da Pausa, a partir do canto do botão, e o quanto descem no toque.
 const PAUSE_BARS: Array[Rect2] = [Rect2(39, 18, 6, 22), Rect2(51, 18, 6, 22)]
 const PRESSED_SINK := 4.0
 
-var _top_panel: PanelContainer
+var _top_panel: VBoxContainer
 var _row1: HBoxContainer
+var _row2: HBoxContainer
 var _preset_opt: OptionButton
 var _cue_opt: OptionButton
-var _mode_opt: OptionButton
-var _start_btn: Button
+var _mode_seg: Segmentado
+var _start_btn: BotaoLinha
 var _pause_btn: Button
 var _stats_panel: PanelContainer
 var _stats_label: Label
+var _again_btn: Button
+## As peças de baixo da faixa: a seta para baixo delas vai ao Repetir quando o painel está aberto.
+var _bottom_pieces: Array[Control] = []
 
 func _ready() -> void:
 	theme = UI_THEME
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
-	_top_panel = PanelContainer.new()
+	_top_panel = VBoxContainer.new()
+	_top_panel.add_theme_constant_override("separation", STRIP_ROW_GAP)
 	add_child(_top_panel)
-	_row1 = HBoxContainer.new()
-	_row1.alignment = BoxContainer.ALIGNMENT_CENTER
-	_row1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_row1.add_theme_constant_override("separation", 8)
-	_top_panel.add_child(_row1)
+	_row1 = _strip_row()
+	_row2 = _strip_row()
 
-	_preset_opt = OptionButton.new()
-	_preset_opt.theme_type_variation = &"OpcaoPartida"
+	# Caminho e Pista dividem a linha 1 na razão de 1 para 2.
+	_preset_opt = _strip_option(1.0)
 	for p in SequencePresets.ALL:
 		_preset_opt.add_item(p.label)
 	_row1.add_child(_preset_opt)
-
-	_cue_opt = OptionButton.new()
-	_cue_opt.theme_type_variation = &"OpcaoPartida"
+	_cue_opt = _strip_option(2.0)
 	for lvl in ["Pista 0 (tudo)", "Pista 1 (freq+cor)", "Pista 2 (só cor)", "Pista 3 (só som)"]:
 		_cue_opt.add_item(lvl)
 	_row1.add_child(_cue_opt)
 
-	_mode_opt = OptionButton.new()
-	_mode_opt.theme_type_variation = &"OpcaoPartida"
-	for m in ["Joystick", "Piano Virtual", "Scroll de Afinação"]:
-		_mode_opt.add_item(m)
-	_row1.add_child(_mode_opt)
+	# O controle nasce marcado com o que está valendo e vale na hora; o Começar só começa. A faixa é
+	# escura: o segmento de tinta dos Ajustes (Segmento) sumiria nela, então vale a variação Aba,
+	# em que o ligado é o papel claro e os outros mostram o contorno.
+	_mode_seg = Segmentado.new(Modes.NAMES, 0, &"Aba")
+	_mode_seg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mode_seg.selecionar(InputModeSettings.mode)
+	_mode_seg.escolhido.connect(_on_control_chosen)
+	for i in _mode_seg.botoes.size():
+		_mode_seg.botoes[i].focus_entered.connect(_on_segment_focused.bind(i))
+	InputModeSettings.mode_changed.connect(_on_mode_changed_elsewhere)
+	_row2.add_child(_mode_seg)
 
-	_start_btn = Button.new()
-	_start_btn.theme_type_variation = &"BotaoPartida"
-	_start_btn.text = "Começar"
-	_start_btn.icon = PLAY_ICON
+	# O principal de tinta some no escuro da faixa: a variação noturna lhe dá o contorno de papel.
+	_start_btn = BotaoLinha.new("Começar", STRIP_TARGET, &"BotaoPrincipalNoturno")
+	_start_btn.icone = &"play"
+	_start_btn.centralizado = true
 	_start_btn.pressed.connect(_on_start_pressed)
-	_row1.add_child(_start_btn)
+	_start_btn.focus_entered.connect(func():
+		# Toque e mouse dão foco escondido: a descrição é para quem chega de teclado ou controle.
+		if _start_btn.has_focus(true):
+			AccessibleAnnouncer.announce("focus", "Começar a sequência. Botão.")
+	)
+	_row2.add_child(_start_btn)
 
 	_pause_btn = TouchButton.new()
 	_pause_btn.theme_type_variation = &"BotaoPausa"
@@ -83,12 +105,69 @@ func _ready() -> void:
 	_stats_panel.add_child(col)
 	_stats_label = Label.new()
 	col.add_child(_stats_label)
-	var again := Button.new()
-	again.text = "Repetir"
-	again.pressed.connect(_on_restart_pressed)
-	col.add_child(again)
+	_again_btn = Button.new()
+	_again_btn.text = "Repetir"
+	_again_btn.pressed.connect(_on_restart_pressed)
+	col.add_child(_again_btn)
 
 	place(PAUSE_RECT, PRACTICE_RECT)
+	_wire_strip_focus()
+
+## O foco direcional da faixa. O automático do motor erra nas duas linhas: do Braço a seta da
+## direita ia para a Pista (e não para o Começar), do Começar a da esquerda ia para a Pista, e do
+## Curto e da Pista as setas laterais caíam no Piano. Aqui cada seta vai para a peça que está ao
+## lado e, nas pontas, o foco fica onde está: a faixa não o deixa sair sem querer. A única saída é
+## de propósito: o Curto, para cima, vai para a Pausa (logo acima dele, e a Pausa já volta para ele
+## para baixo). A Pista, para baixo, vai para o Começar (embaixo da maior parte dela); Roda e
+## Piano sobem para o Curto, e o Braço e o Começar, para a Pista. O Tab segue a ordem da árvore.
+##
+## Com o painel de resultado aberto o Repetir entra no desenho (`_point_bottom_pieces_at`): as quatro
+## peças de baixo descem até ele, e ele volta para o Braço. Sem isso o foco não o alcançava pelas
+## setas, e o direcional de um controle de jogo não tem Tab.
+func _wire_strip_focus() -> void:
+	var wheel: Control = _mode_seg.botoes[Modes.Mode.JOYSTICK]
+	var piano: Control = _mode_seg.botoes[Modes.Mode.PIANO]
+	var arm: Control = _mode_seg.botoes[Modes.Mode.PITCH_SCROLL]
+	# Cada linha: a peça e para onde vão a esquerda, a direita, cima e baixo.
+	var rows: Array = [
+		[_preset_opt, _preset_opt, _cue_opt, _pause_btn, wheel],
+		[_cue_opt, _preset_opt, _cue_opt, _cue_opt, _start_btn],
+		[wheel, wheel, piano, _preset_opt, wheel],
+		[piano, wheel, arm, _preset_opt, piano],
+		[arm, piano, _start_btn, _cue_opt, arm],
+		[_start_btn, arm, _start_btn, _cue_opt, _start_btn],
+	]
+	for row in rows:
+		var piece: Control = row[0]
+		piece.focus_neighbor_left = piece.get_path_to(row[1])
+		piece.focus_neighbor_right = piece.get_path_to(row[2])
+		piece.focus_neighbor_top = piece.get_path_to(row[3])
+		piece.focus_neighbor_bottom = piece.get_path_to(row[4])
+	_bottom_pieces = [wheel, piano, arm, _start_btn]
+	_again_btn.focus_neighbor_top = _again_btn.get_path_to(arm)
+
+## Para onde vai a seta para baixo das peças de baixo da faixa: o Repetir (painel aberto) ou, sem
+## ele, elas mesmas (o foco fica onde está).
+func _point_bottom_pieces_at(target: Control = null) -> void:
+	for piece in _bottom_pieces:
+		piece.focus_neighbor_bottom = piece.get_path_to(target if target != null else piece)
+
+## Uma linha da faixa: peças de 96 separadas por 16.
+func _strip_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", STRIP_GAP)
+	_top_panel.add_child(row)
+	return row
+
+## Seletor de lista de 96, com o popup embutido e a letra de 32; `ratio` reparte a linha.
+func _strip_option(ratio: float) -> OptionButton:
+	var option := OptionButton.new()
+	option.theme_type_variation = &"OpcaoPratica"
+	option.custom_minimum_size.y = STRIP_TARGET
+	option.fit_to_longest_item = true
+	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	option.size_flags_stretch_ratio = ratio
+	return option
 
 ## Onde ficam a Pausa e a faixa da Prática (retângulos do HudLayout).
 func place(pause: Rect2, practice_bar: Rect2) -> void:
@@ -110,11 +189,30 @@ func _draw_pause_bars() -> void:
 	for bar in PAUSE_BARS:
 		_pause_btn.draw_rect(Rect2(bar.position + Vector2(0.0, sink), bar.size), color)
 
+## Começar leva o controle que está na tela: ele já vale desde que foi tocado.
 func _on_start_pressed() -> void:
 	if _preset_opt.selected < 0 or _preset_opt.selected >= SequencePresets.ALL.size():
 		return
 	var pid: String = SequencePresets.ALL[_preset_opt.selected].id
-	start_requested.emit(pid, _cue_opt.selected, _mode_opt.selected)
+	start_requested.emit(pid, _cue_opt.selected, _mode_seg.selecionado)
+
+## Tocar num segmento troca o controle na hora (o Playground o aplica) e fala a troca.
+func _on_control_chosen(index: int) -> void:
+	control_chosen.emit(index)
+	_say_control(index, "confirm")
+
+## Os Ajustes (ou outra tela) mudaram o controle: a faixa acompanha, sem avisar de volta.
+func _on_mode_changed_elsewhere(mode: int) -> void:
+	_mode_seg.selecionar(mode)
+
+func _on_segment_focused(index: int) -> void:
+	if _mode_seg.botoes[index].has_focus(true):
+		_say_control(index, "focus")
+
+## "Piano, 2 de 3, selecionado.", como nos Ajustes.
+func _say_control(index: int, sound: String) -> void:
+	AccessibleAnnouncer.announce(sound, "%s, %d de %d%s." % [Modes.SPOKEN[index], index + 1,
+		Modes.NAMES.size(), ", selecionado" if _mode_seg.selecionado == index else ""])
 
 func _on_restart_pressed() -> void:
 	restart_requested.emit()
@@ -127,9 +225,11 @@ func show_stats(stats: Dictionary) -> void:
 		_stats_label.text = "Acertos de 1ª: %d\nErros: %d\nTempo: %.1f s" % [
 			stats.first_try_hits, stats.total_trips, stats.elapsed_sec]
 	_stats_panel.visible = true
+	_point_bottom_pieces_at(_again_btn)
 
 func hide_stats() -> void:
 	_stats_panel.visible = false
+	_point_bottom_pieces_at()
 
 func set_campaign_mode() -> void:
 	_top_panel.visible = false
