@@ -66,7 +66,8 @@ func test_on_note_hit_protects_happy_against_immediate_listening() -> void:
 
 # --- O medalhão do HUD --------------------------------------------------------
 
-## O mesmo retrato como o Playground o usa: redondo, em 96, com a arte sem reescala.
+## O mesmo retrato como o Playground o usa: um quadrado de cantos arredondados, em 96, com a
+## arte sem reescala.
 func _medallion() -> CharacterPortraitScript:
 	var m: CharacterPortraitScript = PORTRAIT_SCENE.instantiate()
 	m.set("medallion", true)
@@ -74,7 +75,7 @@ func _medallion() -> CharacterPortraitScript:
 	m.size = Vector2(96, 96)
 	return m
 
-func test_the_medallion_is_a_96_circle_in_every_state() -> void:
+func test_the_medallion_is_a_96_rounded_square_in_every_state() -> void:
 	var m := _medallion()
 	await wait_frames(1)
 	assert_eq(m.get_combined_minimum_size(), Vector2(96, 96))
@@ -83,8 +84,9 @@ func test_the_medallion_is_a_96_circle_in_every_state() -> void:
 		m.set_state(state)
 		var box := m.get_theme_stylebox("panel") as StyleBoxFlat
 		for corner in [CORNER_TOP_LEFT, CORNER_TOP_RIGHT, CORNER_BOTTOM_RIGHT, CORNER_BOTTOM_LEFT]:
-			assert_eq(box.get_corner_radius(corner), 48, "estado %d" % state)
+			assert_eq(box.get_corner_radius(corner), 16, "estado %d: o raio dos retângulos" % state)
 		assert_eq(box.border_width_left, 3, "estado %d" % state)
+		assert_eq(box.corner_detail, 8, "estado %d" % state)
 
 ## A textura de 128 é desenhada em 128: centrada no miolo de 90, começa em -19.
 func test_the_medallion_keeps_the_art_at_1_to_1() -> void:
@@ -98,9 +100,34 @@ func test_the_medallion_keeps_the_art_at_1_to_1() -> void:
 	assert_eq(art.size, Vector2(90, 90), "o miolo")
 	assert_eq(art.scale, Vector2.ONE)
 	var mask := art.material as ShaderMaterial
-	assert_not_null(mask, "a arte é recortada em círculo")
+	assert_not_null(mask, "a arte é recortada na caixa arredondada do miolo")
 	if mask != null:
-		assert_eq(mask.get_shader_parameter("radius"), 45.0)
+		assert_eq(mask.get_shader_parameter("corner"), 13.0)
+		assert_eq(mask.get_shader_parameter("half_size"), Vector2(45, 45))
+
+## O recorte é a caixa arredondada do miolo (90x90, canto de 16 - 3): sem raio de círculo, e com
+## o mesmo canto do quadro.
+func test_the_medallion_mask_is_a_rounded_square() -> void:
+	var m := _medallion()
+	await wait_frames(1)
+	var mask := m._texture_rect.material as ShaderMaterial
+	assert_not_null(mask)
+	if mask == null:
+		return
+	var uniforms: Array = []
+	for u: Dictionary in mask.shader.get_shader_uniform_list():
+		uniforms.append(u.name)
+	for name in ["center", "half_size", "corner", "moved", "zoom", "shift"]:
+		assert_has(uniforms, name)
+	assert_does_not_have(uniforms, "radius", "o círculo saiu")
+	assert_eq(mask.get_shader_parameter("center"), Vector2(45, 45))
+	assert_eq(mask.get_shader_parameter("half_size"), Vector2(45, 45))
+	assert_eq(mask.get_shader_parameter("corner"), 13.0)
+	assert_eq(mask.get_shader_parameter("corner"),
+		float(CharacterPortraitScript.MEDALLION_RADIUS - CharacterPortraitScript.FRAME_BORDER),
+		"a máscara e o quadro têm o mesmo canto")
+	assert_string_contains(mask.shader.code, "rounded_box")
+	assert_false(mask.shader.code.contains("distance("), "a distância ao centro era a do círculo")
 
 ## O rosto está de três quartos, fora do meio da arte: centrado, o corte comia um olho.
 func test_the_medallion_frames_the_whole_face() -> void:
@@ -111,9 +138,22 @@ func test_the_medallion_frames_the_whole_face() -> void:
 	assert_eq(shift, Vector2(12, -4), "a arte anda, o círculo não")
 	if shift == null:
 		return
-	# A arte de 128, centrada no miolo de 90 e deslocada, ainda cobre o círculo inteiro.
+	# A arte de 128, centrada no miolo de 90 e deslocada, ainda cobre o miolo inteiro.
 	var art := Rect2(Vector2(-19, -19) + shift, Vector2(128, 128))
 	assert_true(art.encloses(Rect2(0, 0, 90, 90)), str(art))
+
+## O tremor do esbarrão anda a arte SHAKE_OFFSET para cada lado: o que sobra dela ainda cobre a
+## janela, senão um canto de papel apareceria no meio do tremor. Vale para a arte antiga (128,
+## deslocada) e vale para a nova (98x98, sem deslocamento: -1..91 cobre 0..90).
+func test_the_art_still_covers_the_square_window_while_it_shakes() -> void:
+	var m := _medallion()
+	await wait_frames(1)
+	var shift: Vector2 = (m._texture_rect.material as ShaderMaterial).get_shader_parameter("shift")
+	var size: Vector2 = m._texture_rect.texture.get_size()
+	var art := Rect2(Vector2(-19, -19) + shift, size).grow(-CharacterPortraitScript.SHAKE_OFFSET)
+	assert_true(art.encloses(Rect2(0, 0, 90, 90)), "a arte encolhida pelo tremor: %s" % art)
+	var future := Rect2(Vector2(-4, -4), Vector2(98, 98)).grow(-CharacterPortraitScript.SHAKE_OFFSET)
+	assert_true(future.encloses(Rect2(0, 0, 90, 90)), "o contrato da arte de 98x98: %s" % future)
 
 ## O tremor e o salto mexem na arte; o recorte redondo não sai do lugar da moldura.
 func test_the_round_cut_stays_put_while_the_art_moves() -> void:
