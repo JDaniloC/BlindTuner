@@ -291,7 +291,7 @@ func _settings_on_a_phone(height := 1280) -> Node:
 func test_the_settings_follow_the_drawing():
 	var settings = _settings_on_a_phone()
 	await wait_frames(4)
-	assert_eq(settings._close_btn.get_global_rect(), Rect2(16, 16, 96, 96))
+	assert_eq(settings._close_btn.get_global_rect(), Rect2(48, 16, 108, 108))
 	for node: Control in [settings._volume.get_parent().get_parent(), settings._narrator_toggle,
 			settings._cues_toggle, settings._colors_btn, settings._vision_toggle,
 			settings._vibration_toggle, settings._credits_btn, settings._reset_btn]:
@@ -506,7 +506,7 @@ func test_the_credits_open_from_the_settings_and_go_back_to_them():
 	assert_has(_texts(credits), "Créditos")
 	assert_eq(AccessibleAnnouncer._last_announced_text, "Créditos.")
 	assert_eq(credits._close_btn.theme_type_variation, &"BotaoVoltar")
-	assert_eq(credits._close_btn.get_global_rect(), Rect2(16, 16, 96, 96))
+	assert_eq(credits._close_btn.get_global_rect(), Rect2(48, 16, 108, 108))
 	assert_true(credits._close_btn.has_focus())
 	_tap_at(settings.get_viewport(), credits._close_btn.get_global_rect().get_center())
 	await wait_frames(2)
@@ -645,13 +645,14 @@ func test_the_diary_follows_the_drawing():
 	for height in [1280, 1600]:
 		var diary = _diary_on_a_phone(height)
 		await wait_frames(4)
-		assert_eq(diary._back_btn.get_global_rect(), Rect2(16, 16, 96, 96))
+		assert_eq(diary._back_btn.get_global_rect(), Rect2(48, 16, 108, 108))
 		var title: Label = diary.find_children("*", "Label", true, false).filter(
 			func(l: Label): return l.text == "Diário de memórias")[0]
-		assert_eq(title.get_global_rect(), Rect2(128, 16, 576, 96))
+		assert_eq([title.get_global_rect().position, title.size.x], [Vector2(172, 16), 532.0],
+			"o título começa 16 depois do disco e vai até a coluna")
 		assert_eq(diary._abas.botoes.map(func(b): return b.get_global_rect()),
-			[Rect2(48, 136, 304, 96), Rect2(368, 136, 304, 96)])
-		assert_eq(diary._cards_container.get_global_rect().position, Vector2(48, 248),
+			[Rect2(48, 140, 304, 96), Rect2(368, 140, 304, 96)])
+		assert_eq(diary._cards_container.get_global_rect().position, Vector2(48, 252),
 			"16 abaixo das abas")
 		assert_eq(diary._scroll.get_global_rect().end.y, float(height), "a lista vai até embaixo")
 

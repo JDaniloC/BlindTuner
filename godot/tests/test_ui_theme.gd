@@ -31,6 +31,10 @@ const BOTOES := ["Button", "OptionButton", "BotaoPrincipal", "BotaoSecundario", 
 	"BotaoVoltar", "Segmento", "Aba",
 	"CartaoMemoria", "CartaoProximo", "CartaoFechado", "CartaoAjuste"]
 const PAINEIS := ["PanelContainer", "Panel", "PopupPanel", "PopupMenu", "TooltipPanel"]
+## Os botões redondos: [diâmetro, onde a palavra começa, contado do topo do disco].
+const DIAMETROS_REDONDOS := {
+	"BotaoVoltar": [108, 44], "BotaoPausa": [96, 40], "BotaoPausaNoturno": [96, 40],
+}
 
 var t: Theme
 
@@ -194,12 +198,13 @@ func test_pressing_the_listen_and_pause_buttons_only_sinks_the_words():
 			assert_eq(apertado.content_margin_top - solto.content_margin_top, 4.0, onde)
 			assert_eq(apertado.get_minimum_size(), solto.get_minimum_size(), onde)
 
-## A Pausa é redonda: o anel de foco dela acompanha o círculo, de dia e de noite.
+## Os botões redondos: o anel de foco acompanha o círculo, de dia e de noite, e o raio é metade
+## do diâmetro de cada um (ver DIAMETROS_REDONDOS).
 func test_the_focus_ring_of_the_round_pause_button_is_round():
 	for tipo in ["BotaoPausa", "BotaoPausaNoturno", "BotaoVoltar"]:
 		var anel := t.get_stylebox("focus", tipo)
 		assert_eq(anel.get("radius"), _flat("normal", tipo).corner_radius_top_left, tipo)
-		assert_eq(anel.get("radius"), 48, tipo)
+		assert_eq(anel.get("radius"), DIAMETROS_REDONDOS[tipo][0] / 2, tipo)
 		assert_eq(anel.get("corner_detail"), 16, tipo)
 
 func test_panels_are_paper_boxes():
@@ -469,13 +474,47 @@ func test_the_support_text_of_the_cards():
 	if font != null:
 		assert_eq(font.variation_embolden, 0.0)
 
-## O Voltar é um círculo de papel de 96, com a palavra em tinta secundária embaixo da seta.
+## O Voltar é um círculo de papel de 108, com a palavra em tinta embaixo da seta, nos cinco
+## estados (a tinta secundária era a maquete, mas a folga que o dono pediu pede o traço firme).
 func test_the_round_back_button_box():
 	var box := _flat("normal", "BotaoVoltar")
-	assert_eq([box.corner_radius_top_left, box.border_width_left], [48, 3])
-	assert_eq([box.content_margin_top, box.content_margin_bottom], [37.0, 23.0])
+	assert_eq([box.corner_radius_top_left, box.border_width_left], [54, 3])
+	assert_eq([box.content_margin_top, box.content_margin_bottom], [44.0, 28.0])
 	assert_eq(t.get_font_size("font_size", "BotaoVoltar"), 26)
-	assert_eq(_cor("font_color", "BotaoVoltar"), Color("#4e3d30"))
+	for item in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color",
+			"font_hover_pressed_color"]:
+		assert_eq(_cor(item, "BotaoVoltar"), INK, item)
+
+## O contorno de tinta de um disco sobre o escuro some (1,06 para 1 contra o fundo dos menus),
+## e o disco leria menos do que o alvo de toque. Os redondos têm contorno de papel, que lê
+## o diâmetro inteiro sobre o escuro (o do Voltar é de papel nos quatro estados).
+func test_the_round_buttons_outline_is_paper_and_reads_against_the_dark_backgrounds():
+	var fundos := [VOID, Color("#1c140f"), Color.BLACK]
+	for tipo in ["BotaoVoltar"]:
+		for par: Array in [["normal", PAPER], ["hover", PAPER], ["pressed", PAPER_PRESSED],
+				["hover_pressed", PAPER_PRESSED]]:
+			var box := _flat(par[0], tipo)
+			var onde := "%s/%s" % [tipo, par[0]]
+			assert_eq(box.border_color, par[1], onde)
+			for fundo: Color in fundos:
+				assert_gte(ColorDistance.contrast_ratio(box.border_color, fundo), 3.0,
+					"%s sobre %s" % [onde, fundo.to_html()])
+
+## As margens de cima e de baixo mais a linha de 26 px somam o diâmetro: o botão não cresce
+## nem encolhe com o texto, e a palavra fica a `palavra_em` do topo do disco.
+func test_the_round_buttons_margins_plus_the_line_make_the_diameter():
+	for tipo: String in DIAMETROS_REDONDOS:
+		var diametro: int = DIAMETROS_REDONDOS[tipo][0]
+		var palavra_em: int = DIAMETROS_REDONDOS[tipo][1]
+		var linha := t.get_font("font", tipo).get_height(t.get_font_size("font_size", tipo))
+		assert_eq(linha, 36.0, "%s: a linha de 26 px" % tipo)
+		for estado in ["normal", "hover", "pressed", "hover_pressed"]:
+			var box := _flat(estado, tipo)
+			var afunda := 4.0 if estado.contains("pressed") else 0.0
+			var onde := "%s/%s" % [tipo, estado]
+			assert_eq(box.content_margin_top, palavra_em + afunda, onde)
+			assert_eq(box.content_margin_top + box.content_margin_bottom + linha, float(diametro), onde)
+			assert_eq(box.corner_radius_top_left, diametro / 2, "%s: o raio é metade" % onde)
 
 ## Os cartões do Diário: papel contornado (mais grosso no próximo) e, fechado, o escuro
 ## apagado, com o contorno tracejado que o cartão desenha por código.

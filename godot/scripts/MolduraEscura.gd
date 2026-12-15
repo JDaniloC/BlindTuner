@@ -12,7 +12,13 @@ const LARGURA := 720.0
 ## Onde a lista começa e termina na coluna: o conteúdo fica em 48..672 e a barra em 692.
 const LISTA_DE := 40.0
 const LISTA_ATE := 704.0
-const TITULO := Rect2(128, 16, 576, 96)
+## O vão entre o Voltar e o que vem depois dele: o título à direita e o primeiro bloco embaixo.
+const VAO := 16.0
+## O título começa 16 depois do disco, tem a altura dele e vai até onde a lista vai.
+const TITULO := Rect2(BotaoVoltar.CANTO_X + BotaoVoltar.LADO + VAO, BotaoVoltar.CANTO_Y,
+	LISTA_ATE - (BotaoVoltar.CANTO_X + BotaoVoltar.LADO + VAO), BotaoVoltar.LADO)
+## O primeiro bloco da tela (abas, segmentos ou a lista) fica a 16 da base do disco.
+const PRIMEIRO_BLOCO_EM := BotaoVoltar.CANTO_Y + BotaoVoltar.LADO + VAO
 
 var voltar: Button
 var titulo_lbl: Label
@@ -20,7 +26,7 @@ var coluna: Control
 var lista: ListaArrastavel
 
 ## `conteudo_em` é a altura, na tela de 1280, do primeiro item da lista.
-static func montar(tela: Control, titulo: String, conteudo_em := 136.0) -> RefCounted:
+static func montar(tela: Control, titulo: String, conteudo_em := PRIMEIRO_BLOCO_EM) -> RefCounted:
 	var moldura = new()
 	moldura._montar(tela, titulo, conteudo_em)
 	return moldura

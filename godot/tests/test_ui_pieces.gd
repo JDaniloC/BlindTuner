@@ -600,7 +600,7 @@ func test_a_wrapped_name_never_breaks_inside_the_parentheses() -> void:
 
 # --- Voltar redondo ---
 
-func test_the_round_back_button_is_a_96_circle_with_the_arrow_over_the_word() -> void:
+func test_the_round_back_button_is_a_108_circle_with_the_arrow_over_the_word() -> void:
 	var screen := _phone()
 	var Voltar := _script(VOLTAR)
 	if Voltar == null:
@@ -608,22 +608,154 @@ func test_the_round_back_button_is_a_96_circle_with_the_arrow_over_the_word() ->
 	var button: Button = Voltar.new()
 	screen.add_child(button)
 	await wait_frames(2)
-	assert_eq(button.get_global_rect(), Rect2(16, 16, 96, 96))
+	assert_eq(button.get_global_rect(), Rect2(48, 16, 108, 108))
 	assert_eq(button.text, "Voltar")
 	assert_eq(button.theme_type_variation, &"BotaoVoltar")
 	var box := button.get_theme_stylebox("normal") as StyleBoxFlat
-	assert_eq([box.corner_radius_top_left, box.border_width_left], [48, 3], "um círculo contornado")
+	assert_eq([box.corner_radius_top_left, box.border_width_left], [54, 3], "um círculo contornado")
 	assert_eq(button.get_theme_font_size("font_size"), 26)
 	var icons := _icons(button)
 	assert_eq(icons.size(), 1)
 	if icons.size() != 1:
 		return
 	assert_eq(icons[0].glifo, &"voltar")
-	assert_eq(icons[0].get_rect(), Rect2(31, 9, 34, 34), "a seta de 34 em cima da palavra")
+	assert_eq(icons[0].get_rect(), Rect2(37, 16, 34, 34), "a seta de 34 em cima da palavra")
 	assert_lte(icons[0].get_rect().end.y - 7.0, box.get_margin(SIDE_TOP),
 		"o traço da seta não encosta na palavra")
 	button.grab_focus()
 	assert_eq(AccessibleAnnouncer._last_announced_text, "Voltar. Botão.")
+
+## O desenho inteiro afunda 4 px no toque: a palavra (pela margem do tema) e a seta (que é filha
+## e antes ficava parada). Solto, tudo volta.
+func test_pressing_the_round_back_button_sinks_the_arrow_with_the_word() -> void:
+	var screen := _phone()
+	var Voltar := _script(VOLTAR)
+	if Voltar == null:
+		return
+	var button: Button = Voltar.new()
+	screen.add_child(button)
+	await wait_frames(2)
+	var icons := _icons(button)
+	assert_eq(icons.size(), 1)
+	if icons.size() != 1:
+		return
+	var seta: Control = icons[0]
+	var solta_em: float = seta.position.y
+	var solta := button.get_theme_stylebox("normal").get_margin(SIDE_TOP)
+	_finger(screen, button.get_global_rect().get_center(), true)
+	await wait_frames(3)
+	assert_true(button.get_draw_mode() in [BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED],
+		"o toque apertou o botão")
+	var apertada := button.get_theme_stylebox("pressed").get_margin(SIDE_TOP)
+	assert_eq(apertada - solta, 4.0, "a palavra desce 4")
+	assert_eq(seta.position.y - solta_em, 4.0, "a seta desce 4 junto")
+	assert_eq(seta.position.x, 37.0, "e não anda para o lado")
+	_finger(screen, button.get_global_rect().get_center(), false)
+	await wait_frames(3)
+	assert_eq(seta.position.y, solta_em, "solto, a seta volta")
+
+## O Voltar fica na grade de 48 dos menus (abas, seções e papel dos cartões), e as margens do
+## tema mais a linha da palavra somam o diâmetro que o botão diz: o círculo não cresce com o texto.
+func test_the_round_back_button_is_on_the_48_grid_and_as_wide_as_the_theme_says() -> void:
+	var screen := _phone()
+	var Voltar := _script(VOLTAR)
+	if Voltar == null:
+		return
+	assert_eq(Voltar.CANTO, Vector2(48, 16), "na grade de 48, no topo")
+	assert_eq(Voltar.LADO, 108.0)
+	var button: Button = Voltar.new()
+	screen.add_child(button)
+	await wait_frames(2)
+	assert_eq(button.size, Vector2(Voltar.LADO, Voltar.LADO), "nem o texto o faz crescer")
+	assert_gte(button.size.x, 96.0, "o alvo de toque é o disco todo")
+	var box := button.get_theme_stylebox("normal") as StyleBoxFlat
+	var linha := button.get_theme_font("font").get_height(button.get_theme_font_size("font_size"))
+	assert_eq(box.get_margin(SIDE_TOP) + box.get_margin(SIDE_BOTTOM) + linha, Voltar.LADO)
+	assert_eq(float(box.corner_radius_top_left), Voltar.LADO / 2.0, "o raio é metade do lado")
+
+## A folga de 14 px é a da régua de pixel (na tela real: 15,0 em repouso e 14,5 apertado). Os
+## contornos das letras, sem a grade de pixel nem o hinting da fonte, medem até 0,7 px a menos
+## que a régua, e esse desconto vale aqui.
+const FOLGA_DA_TINTA := 14.0
+const DESCONTO_DOS_CONTORNOS := 0.7
+## O traço da seta "voltar" do UiIcon, na grade de 48 dele, e a largura do traço.
+const TRACO_DA_SETA := [Vector2(30, 9), Vector2(15, 24), Vector2(30, 39)]
+const LARGURA_DO_TRACO := 5.0
+const GRADE_DO_ICONE := 48.0
+
+## Quanto a tinta mais perto da borda está dela, num disco de `lado` px: o contorno de cada letra
+## de `texto` (a linha começa a `topo_da_linha` do topo e fica centrada) e o traço da seta, que
+## ocupa a caixa `seta`. É a distância do ponto de tinta à borda do círculo, a menor de todas.
+func _folga_da_tinta(lado: float, topo_da_linha: float, fonte: Font, tamanho: int, texto: String,
+		seta: Rect2) -> float:
+	var centro := Vector2(lado, lado) / 2.0
+	var linha := TextLine.new()
+	linha.add_string(texto, fonte, tamanho)
+	var esquerda := (lado - linha.get_line_width()) / 2.0
+	var base := topo_da_linha + linha.get_line_ascent()
+	var servidor := TextServerManager.get_primary_interface()
+	var pior := INF
+	var caneta := 0.0
+	for glifo: Dictionary in servidor.shaped_text_get_glyphs(linha.get_rid()):
+		var contorno: PackedVector3Array = servidor.font_get_glyph_contours(
+			glifo.font_rid, glifo.font_size, glifo.index).get("points", PackedVector3Array())
+		for p in contorno:
+			var ponto := Vector2(esquerda + caneta + glifo.offset.x + p.x, base + glifo.offset.y + p.y)
+			pior = minf(pior, lado / 2.0 - ponto.distance_to(centro))
+		caneta += glifo.advance * glifo.get("repeat", 1)
+	var escala := seta.size.x / GRADE_DO_ICONE
+	# Uma ponta de traço quadrada avança meia largura vezes raiz de 2 além do vértice.
+	var alcance := LARGURA_DO_TRACO / 2.0 * escala * sqrt(2.0)
+	for vertice: Vector2 in TRACO_DA_SETA:
+		var ponto := seta.position + vertice * escala
+		pior = minf(pior, lado / 2.0 - ponto.distance_to(centro) - alcance)
+	return pior
+
+## O pedido do dono: "o texto tá muito próximo das bordas". Nenhum traço de tinta (cada letra, a
+## seta) chega a menos de 14 px da borda curva do disco, solto ou apertado. Com os retângulos reais
+## (margens do tema, caixa da seta) e a fonte real: quem aumentar a letra ou encolher o disco reprova.
+func test_the_ink_of_the_round_back_button_keeps_14_px_from_its_edge() -> void:
+	var screen := _phone()
+	var Voltar := _script(VOLTAR)
+	if Voltar == null:
+		return
+	var button: Button = Voltar.new()
+	screen.add_child(button)
+	await wait_frames(2)
+	var icons := _icons(button)
+	assert_eq(icons.size(), 1)
+	if icons.size() != 1:
+		return
+	var seta: Control = icons[0]
+	var fonte := button.get_theme_font("font")
+	var tamanho := button.get_theme_font_size("font_size")
+	assert_gte(tamanho, 26, "a letra não encolhe para dar folga")
+	var lado: float = Voltar.LADO
+	for estado in ["solto", "apertado"]:
+		if estado == "apertado":
+			_finger(screen, button.get_global_rect().get_center(), true)
+			await wait_frames(3)
+		var caixa := button.get_theme_stylebox("pressed" if estado == "apertado" else "normal")
+		# O Button centra a linha dentro das margens do estilo.
+		var topo := caixa.get_margin(SIDE_TOP) + (lado - caixa.get_minimum_size().y - fonte.get_height(tamanho)) / 2.0
+		var folga := _folga_da_tinta(lado, topo, fonte, tamanho, button.text, seta.get_rect())
+		assert_gte(folga + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA,
+			"%s: a tinta chega a %.1f px da borda" % [estado, folga])
+	_finger(screen, button.get_global_rect().get_center(), false)
+
+## A régua pega o defeito que ela existe para pegar: uma letra maior ou um disco menor com a
+## mesma disposição já passam a menos de 14 px.
+func test_the_ink_ruler_fails_for_a_bigger_font_or_a_smaller_disc() -> void:
+	var fonte: Font = THEME.get_font("font", "BotaoVoltar")
+	var seta_108 := Rect2(37, 16, 34, 34)
+	var certo := _folga_da_tinta(108.0, 44.0, fonte, 26, "Voltar", seta_108)
+	assert_gte(certo + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA, "o desenho de hoje passa")
+	var letra_maior := _folga_da_tinta(108.0, 44.0, fonte, 30, "Voltar", seta_108)
+	assert_lt(letra_maior + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA, "letra de 30: %.1f" % letra_maior)
+	var disco_menor := _folga_da_tinta(104.0, 40.0, fonte, 26, "Voltar", Rect2(35, 12, 34, 34))
+	assert_lt(disco_menor + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA, "disco de 104: %.1f" % disco_menor)
+	var palavra_baixa := _folga_da_tinta(108.0, 52.0, fonte, 26, "Voltar", seta_108)
+	assert_lt(palavra_baixa + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA, "palavra 8 px abaixo: %.1f" % palavra_baixa)
 
 # --- Segmentado ---
 

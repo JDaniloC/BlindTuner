@@ -43,6 +43,18 @@ const TRACK_DARK := Color("#423f44")
 const RADIUS := 16
 const OUTLINE := 3
 const SINK := 4
+## Os discos do Voltar e da Pausa (ver _round_button). ROUND_LINE é a altura da linha da palavra
+## de 26 px: as margens de cima e de baixo mais ela somam o diâmetro. `*_PALAVRA_EM` é onde a
+## palavra começa, contado do topo do disco. Com a palavra perto do centro e a seta acima dela,
+## a tinta mais próxima da borda curva fica a 14 px ou mais dela, que é o padding que o dono
+## pediu (medido por pixel na tela real: 108 é o menor Voltar que dá, 106 dá 13,9 e 104 dá 12,9).
+## A letra não encolhe para dar folga: se faltar, o disco cresce.
+const ROUND_LINE := 36
+const VOLTAR_DIAMETRO := 108
+const VOLTAR_PALAVRA_EM := 44
+## A Pausa segue como era (disco de 96, palavra a 40) até receber o mesmo tratamento.
+const PAUSA_DIAMETRO := 96
+const PAUSA_PALAVRA_EM := 40
 ## Margem de conteúdo dos botões de menu: com a letra, dá o alvo de 96 px (120 no
 ## principal) sem cada tela ter de pedir altura. A partida tem margens próprias.
 const PAD := Vector2(24, 26)
@@ -199,8 +211,12 @@ func _build_buttons() -> void:
 		(_theme.get_stylebox(state, "CartaoFechado") as StyleBoxFlat).content_margin_right = 24
 	# O cartão tocável dos Ajustes (as cores das notas): os filhos cuidam das margens.
 	_button("CartaoAjuste", _paper({"pad": Vector2.ZERO}))
-	# O Voltar redondo: a palavra nos 36 px de baixo, a seta desenhada em cima (BotaoVoltar.gd).
-	_round_button("BotaoVoltar", _paper({"ink": INK_2, "pressed_ink": INK_2}), 7)
+	# O Voltar redondo: a palavra perto do meio, a seta desenhada acima dela (BotaoVoltar.gd). Só
+	# existe sobre o escuro dos menus: lá o contorno de tinta some (1,06 para 1 contra #1b1821) e o
+	# disco leria menos do que o alvo de toque. Por isso o contorno é de papel e lê o diâmetro
+	# inteiro; seta e palavra em tinta nos cinco estados.
+	_round_button("BotaoVoltar", _paper({"border": PAPER, "pressed_border": PAPER_PRESSED}),
+		VOLTAR_DIAMETRO, VOLTAR_PALAVRA_EM)
 	var partida := _paper(match_hud)
 	_button("BotaoPartida", partida)
 	partida.merge(on, true)
@@ -243,24 +259,28 @@ func _listen_button(type: String, p: Dictionary) -> void:
 	ring.radius = LISTEN_RADIUS
 	_theme.set_stylebox("focus", type, ring)
 
-## A Pausa redonda de 96: as barras são desenhadas em código na metade de cima (na cor
-## "glyph_color") e a palavra fica embaixo.
+## A Pausa redonda: as barras são desenhadas em código na metade de cima (na cor "glyph_color")
+## e a palavra fica embaixo.
 func _pause_button(type: String, p: Dictionary, glyph: Color) -> void:
-	_round_button(type, p, 10)
+	_round_button(type, p, PAUSA_DIAMETRO, PAUSA_PALAVRA_EM)
 	_theme.set_color("glyph_color", type, glyph)
 
-## Um círculo de 96 com a palavra de 26 abaixo do meio, `drop` px pelas margens. A soma delas
-## com a letra dá os 96 exatos; apertado, a palavra desce sem o botão mudar de tamanho.
-func _round_button(type: String, p: Dictionary, drop: int) -> void:
-	p.merge({"radius": 48, "size": 26, "pad": Vector2(OUTLINE, 30)}, true)
+## Um círculo de `diametro` com a palavra de 26 começando a `palavra_em` do topo, pelas margens:
+## a de cima mais a de baixo mais a linha (ROUND_LINE) dão o diâmetro exato, então o botão não
+## cresce com o texto. Apertado, a palavra desce sem o botão mudar de tamanho.
+func _round_button(type: String, p: Dictionary, diametro: int, palavra_em: int) -> void:
+	var meio := (diametro - ROUND_LINE) * 0.5  # a palavra no meio exato do círculo
+	var raio := int(diametro * 0.5)
+	p.merge({"radius": raio, "size": 26, "pad": Vector2(OUTLINE, meio)}, true)
 	_button(type, p)
+	var drop := palavra_em - meio
 	for state in OWN_BOXES:
 		var sb: StyleBoxFlat = _theme.get_stylebox(state, type)
 		sb.content_margin_top += drop
 		sb.content_margin_bottom -= drop
 		sb.corner_detail = 16
 	var ring := FocusRing.new()
-	ring.radius = 48
+	ring.radius = raio
 	ring.corner_detail = 16
 	_theme.set_stylebox("focus", type, ring)
 
