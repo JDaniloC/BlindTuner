@@ -4,7 +4,7 @@
 [ext_resource type="Theme" path="res://assets/ui/blindtuner_theme.tres" id="2"]
 
 [node name="NotePanel" type="PanelContainer"]
-custom_minimum_size = Vector2(464, 96)
+custom_minimum_size = Vector2(464, 112)
 mouse_filter = 2
 theme = ExtResource("2")
 theme_type_variation = &"Pilula"

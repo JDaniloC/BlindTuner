@@ -18,6 +18,10 @@ const MARGIN := 16.0
 ## Menor alvo de toque.
 const TARGET := 96.0
 const PILL_WIDTH := 464.0
+## A pílula tem 112 e a Pausa e o medalhão 96: dividem o centro, e a pílula sobe metade da
+## diferença. Nenhum retângulo da Pausa e do medalhão muda, e o cenário perde só 8 px.
+const PILL_HEIGHT := 112.0
+const PILL_RISE := (PILL_HEIGHT - TARGET) / 2.0
 const ACTION_SIDE := 120.0
 ## Caixa exata das quatro ações e o canto de cada uma dentro dela, na ordem de
 ## SpecialActionPanel.ACTION_NOTES: Sol# e Lá em cima, Lá# e Si embaixo.
@@ -47,7 +51,9 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 
 	# O que muda com o modo: onde o Ouvir fica e quanto sobra para o tabuleiro.
 	var replay_y := 1160.0
-	var board_top := 112.0
+	# O tabuleiro começa onde a pílula termina.
+	var pill_end := MARGIN - PILL_RISE + PILL_HEIGHT
+	var board_top := pill_end
 	var board_bottom := 834.0
 	var board_right := width
 	match mode:
@@ -55,11 +61,11 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 			replay_y = 828.0  # no canto de baixo ele bateria no teclado
 			board_bottom = 828.0
 		Modes.Mode.PITCH_SCROLL:
-			board_top = 128.0
+			board_top = pill_end + MARGIN
 			board_bottom = 1144.0
 			board_right = right - PitchScroll.BOARD_SIZE.x - MARGIN
 	if timed:
-		board_top = maxf(board_top, 136.0)  # o lugar do relógio
+		board_top = maxf(board_top, pill_end + 24.0)  # o lugar do relógio
 	if practice:
 		board_top = maxf(board_top, 240.0)  # a faixa de escolhas
 	var board := Rect2(0.0, board_top + top_inset,
@@ -67,7 +73,7 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 
 	return {
 		"pause": Rect2(MARGIN, top_row, TARGET, TARGET),
-		"pill": Rect2((width - PILL_WIDTH) * 0.5, top_row, PILL_WIDTH, TARGET),
+		"pill": Rect2((width - PILL_WIDTH) * 0.5, top_row - PILL_RISE, PILL_WIDTH, PILL_HEIGHT),
 		"medallion": Rect2(right - TARGET, top_row, TARGET, TARGET),
 		"wheel": Rect2(MARGIN, 919.0 + drop, wheel_side, wheel_side),
 		"actions": actions,

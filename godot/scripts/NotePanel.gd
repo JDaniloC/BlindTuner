@@ -14,16 +14,27 @@ const SpeakerGlyph := preload("res://scripts/SpeakerGlyph.gd")
 const TITLE_SEC := 2.5
 const MISS_SEC := 2.0
 
-## As medidas são por dentro do contorno de 3 px: um miolo de 458x90 com pontas de raio 45.
-const INNER_RADIUS := 45.0
-const STAFF_LINES: Array[int] = [27, 39, 51, 63, 75]
-const LINE_LEFT := 24.0
-const LINE_WIDTH := 410.0
+## A pílula é uma cápsula de 464x112. As medidas são por dentro do contorno de 3 px: um miolo
+## de 458x106 com pontas de raio 53, e a pauta de cinco linhas de passo 12 no meio dele.
+const INNER_RADIUS := 53.0
+const STAFF_LINES: Array[int] = [29, 41, 53, 65, 77]
+## 32 px de cada lado, medidos da borda externa (29 no miolo): a linha útil tem 400.
+const LINE_LEFT := 29.0
+const LINE_WIDTH := 400.0
 const CHIP_SIDE := 48.0
 const CHIP_RADIUS := 8
 ## Corpo do título que não cabe numa linha e vai em duas.
 const TITLE_WRAPPED_SIZE := 26
-const BADGE_RECT := Rect2(313, 14, 124, 36)
+const BADGE_SIZE := Vector2(124, 36)
+## A caixa da linha 1 (o nome de 48 px mede 67) e a da linha 2, e o centro de cada uma no
+## miolo. Com as duas linhas, o chip fica a 16 px do topo e a tinta de baixo a ~16 do fundo;
+## com uma só, ela fica no meio.
+const ROW1_BOX := 68.0
+const ROW2_BOX := 36.0
+const CY_TOP := 37.0
+const CY_BOTTOM := 80.0
+const CY_ALONE := 53.0
+const TITLE_BOX := Rect2(29, 13, 400, 80)
 const BADGE_TEXT := {
 	Conductor.Phase.PREVIEW: "OUÇA",
 	Conductor.Phase.CALL: "SUA VEZ",
@@ -64,6 +75,8 @@ var _total := 0
 var _armed_action := ""
 var _time_up := false
 var _title_on := false
+## Prática Livre: antes de Começar a pílula diz LIVRE, e a dica pede uma nota.
+var free_play := false
 var _chip_tween: Tween
 var _miss_tween: Tween
 var _title_tween: Tween
@@ -75,6 +88,7 @@ var _color_chip: ColorRect
 var _chip_icon: Control
 var _label: Label
 var _freq: Label
+var _hint: Label
 var _badge: PanelContainer
 var _badge_speaker: Control
 var _badge_label: Label
@@ -117,6 +131,11 @@ func display_note(note_key: String) -> void:
 		_chip_tween = create_tween()
 		_chip_tween.tween_property(_chip_frame, "scale", Vector2(1.14, 1.14), 0.05).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_chip_tween.tween_property(_chip_frame, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_SINE)
+
+## Liga a Prática Livre: sem partida em andamento, a pílula diz LIVRE e pede uma nota.
+func set_free_play(on: bool) -> void:
+	free_play = on
+	_refresh()
 
 ## O número da nota da vez, o mesmo que o contador mostra; 0 antes da primeira.
 var note_index := 0
@@ -226,7 +245,7 @@ func reset() -> void:
 func set_night(night: bool) -> void:
 	_night = night
 	var paper := 1 if night else 0
-	for pair: Array in [[_label, INK], [_title_name, INK], [_title_memory, INK_2],
+	for pair: Array in [[_label, INK], [_title_name, INK], [_title_memory, INK_2], [_hint, INK_2],
 			[_counter, INK_2], [_guide_lbl, WARN], [_armed_lbl, INK], [_timeup_lbl, WARN]]:
 		(pair[0] as Label).add_theme_color_override("font_color", pair[1][paper])
 	_error_icon.set_tint(WARN[paper])
@@ -244,8 +263,8 @@ func _build() -> void:
 	add_child(_body)
 	_body.draw.connect(_draw_staff)
 
-	# Linha 1, centrada na altura do selo (y 32 do miolo).
-	_line1 = _row(Rect2(LINE_LEFT, -1, LINE_WIDTH, 66), 12)
+	# Linha 1: o lugar em y é de _arrange(), que centra o bloco visível na altura do miolo.
+	_line1 = _row(Rect2(LINE_LEFT, CY_TOP - ROW1_BOX * 0.5, LINE_WIDTH, ROW1_BOX), 12)
 	_chip_frame = PanelContainer.new()
 	_chip_frame.custom_minimum_size = Vector2.ONE * CHIP_SIDE
 	_chip_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -258,9 +277,12 @@ func _build() -> void:
 	_chip_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_label = _text(_line1, &"TituloFolha")
 	_freq = _text(_line1, &"Legenda")
+	_hint = _text(_line1, &"Apoio")
+	_hint.text = "Toque uma nota"
 
 	_badge = PanelContainer.new()
-	_place(_badge, BADGE_RECT)
+	_place(_badge, Rect2(Vector2(LINE_LEFT + LINE_WIDTH - BADGE_SIZE.x, CY_TOP - BADGE_SIZE.y * 0.5),
+		BADGE_SIZE))
 	var badge_row := HBoxContainer.new()
 	badge_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	badge_row.add_theme_constant_override("separation", 6)
@@ -275,7 +297,7 @@ func _build() -> void:
 	_title_box = VBoxContainer.new()
 	_title_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_title_box.add_theme_constant_override("separation", 0)
-	_place(_title_box, Rect2(LINE_LEFT, 3, LINE_WIDTH, 84))
+	_place(_title_box, TITLE_BOX)
 	_title_memory = _text(_title_box, &"PilulaForte")
 	_title_name = _text(_title_box, &"Label")
 	_title_name.clip_text = true
@@ -284,22 +306,25 @@ func _build() -> void:
 
 	# Linha 2: as cabeças e a contagem, ou um dos três avisos.
 	_heads = NoteHeadsScript.new()
-	_place(_heads, Rect2(LINE_LEFT, 58, LINE_WIDTH - 118.0, 32))
+	_place(_heads, Rect2(LINE_LEFT, CY_BOTTOM - 16.0, LINE_WIDTH - 118.0, 32))
+	var line2 := Rect2(LINE_LEFT, CY_BOTTOM - ROW2_BOX * 0.5, LINE_WIDTH, ROW2_BOX)
 	_counter = _text(_body, &"PilulaForte")
 	_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_counter.position = Vector2(LINE_LEFT, 56)
-	_counter.size = Vector2(LINE_WIDTH, 36)
+	_counter.position = line2.position
+	_counter.size = line2.size
 
-	_error_row = _row(Rect2(LINE_LEFT, 56, LINE_WIDTH, 36), 10)
+	_error_row = _row(line2, 10)
 	_error_icon = _icon(_error_row)
 	_guide_lbl = _text(_error_row, &"PilulaForte")
-	_armed_row = _row(Rect2(LINE_LEFT, 56, LINE_WIDTH, 36), 10)
+	_armed_row = _row(line2, 10)
 	_armed_icon = _icon(_armed_row)
 	_armed_lbl = _text(_armed_row, &"PilulaForte")
+	# Sozinho (Ato III, sem nota à vista) o aviso fica no meio da pílula, também na largura.
 	_timeup_lbl = _text(_body, &"PilulaForte")
 	_timeup_lbl.text = "Tempo esgotado"
-	_timeup_lbl.position = Vector2(LINE_LEFT, 56)
-	_timeup_lbl.size = Vector2(LINE_WIDTH, 36)
+	_timeup_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_timeup_lbl.position = line2.position
+	_timeup_lbl.size = line2.size
 
 func _place(control: Control, rect: Rect2) -> void:
 	_body.add_child(control)
@@ -345,6 +370,7 @@ func _refresh() -> void:
 	# Sem o nome, a frequência é o que se lê: cresce e ganha a tinta cheia.
 	_freq.add_theme_font_size_override("font_size", 26 if shows_name else 32)
 	_freq.add_theme_color_override("font_color", INK_2[paper] if shows_name else INK[paper])
+	_hint.visible = _free_idle() and not has_note and not _title_on
 	_refresh_badge()
 
 	# A linha 2 é de um só: tempo esgotado, erro, ação armada ou as cabeças, nesta ordem.
@@ -366,10 +392,35 @@ func _refresh() -> void:
 		theme_type_variation = &"PilulaErroNoturna" if _night else &"PilulaErro"
 	else:
 		theme_type_variation = &"PilulaNoturna" if _night else &"Pilula"
+	_arrange()
+
+## A regra única de lugar: o bloco visível fica centrado na altura do miolo. Com as duas
+## linhas, os centros são 37 e 80; com uma só (a Prática com uma nota, a pista 3 sem nada na
+## linha 1, "Tempo esgotado" sozinho), ela fica no 53. A linha 1 tem conteúdo se há chip, nome,
+## Hz, selo ou dica; a linha 2 vem das mesmas flags do _refresh (cabeças, erro, ação, tempo).
+func _arrange() -> void:
+	var has1 := not _title_on and (_chip_frame.visible \
+			or (_label.visible and _label.text != "") or (_freq.visible and _freq.text != "") \
+			or _badge.visible or _hint.visible)
+	var has2 := _heads.visible or _error_row.visible or _armed_row.visible or _timeup_lbl.visible
+	var cy1 := CY_TOP if has1 and has2 else CY_ALONE
+	var cy2 := CY_BOTTOM if has1 and has2 else CY_ALONE
+	_line1.position = Vector2(LINE_LEFT, cy1 - ROW1_BOX * 0.5)
+	_badge.position = Vector2(LINE_LEFT + LINE_WIDTH - BADGE_SIZE.x, cy1 - BADGE_SIZE.y * 0.5)
+	_heads.position.y = cy2 - _heads.size.y * 0.5
+	for row: Control in [_counter, _error_row, _armed_row, _timeup_lbl]:
+		row.position.y = cy2 - ROW2_BOX * 0.5
+	_title_box.position = TITLE_BOX.position
+
+## Prática Livre sem partida: ninguém ouve nem toca a melodia, e a pílula diz LIVRE.
+func _free_idle() -> bool:
+	return free_play and _phase == Conductor.Phase.IDLE
 
 func _refresh_badge() -> void:
 	var paper := 1 if _night else 0
 	var text: String = BADGE_TEXT.get(_phase, "")
+	if text == "" and _free_idle():
+		text = "LIVRE"
 	var filled := _phase == Conductor.Phase.CALL
 	_badge.visible = text != "" and not _title_on and not _time_up
 	_badge_label.text = text

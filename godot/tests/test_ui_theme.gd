@@ -415,6 +415,20 @@ func test_gamehud_layout_uses_containers():
 	assert_true(h._preset_opt.get_parent() is HBoxContainer,
 		"_preset_opt deve estar sob HBoxContainer")
 
+## A pílula é uma cápsula de 112: o raio é metade da altura, e a margem de conteúdo é só o contorno.
+func test_the_pill_styles_are_56_radius_capsules_with_a_3_px_margin():
+	for tipo in ["Pilula", "PilulaNoturna", "PilulaErro", "PilulaErroNoturna"]:
+		var sb := _flat("panel", tipo)
+		assert_eq(sb.corner_radius_top_left, 56, tipo)
+		assert_eq(sb.corner_radius_top_right, 56, tipo)
+		assert_eq(sb.corner_radius_bottom_left, 56, tipo)
+		assert_eq(sb.corner_radius_bottom_right, 56, tipo)
+		assert_eq(sb.border_width_left, 3, tipo)
+		assert_eq(sb.corner_detail, 16, tipo)
+		for margin in [sb.content_margin_left, sb.content_margin_top, sb.content_margin_right,
+				sb.content_margin_bottom]:
+			assert_eq(margin, 3.0, tipo)
+
 func test_gamehud_stats_overlay_does_not_block_input():
 	var h = preload("res://scenes/GameHUD.tscn").instantiate()
 	add_child_autofree(h)

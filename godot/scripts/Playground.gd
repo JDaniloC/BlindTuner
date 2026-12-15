@@ -214,6 +214,7 @@ func _ready() -> void:
 			_show_story_intro_modal(lvl)
 	else:
 		_hud.set_sandbox_mode()
+		_note_panel.set_free_play(true)
 		# A pista mora num autoload: sem isto o modo livre herda a da última cena (no
 		# "só som", um botão de ouvir sem nada para repetir) e discorda da lista do
 		# HUD, que nasce em 0.

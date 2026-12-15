@@ -32,7 +32,7 @@ func _touchable(l: Dictionary, mode: int, practice: bool) -> Dictionary:
 func test_the_wheel_layout_at_the_design_size():
 	var l := _layout()
 	assert_eq(l.pause, Rect2(16, 16, 96, 96), "Pausa")
-	assert_eq(l.pill, Rect2(128, 16, 464, 96), "pílula")
+	assert_eq(l.pill, Rect2(128, 8, 464, 112), "pílula")
 	assert_eq(l.medallion, Rect2(608, 16, 96, 96), "retrato")
 	assert_eq(l.wheel, Rect2(16, 919, 353, 353), "roda")
 	assert_eq(l.actions, Rect2(448, 852, 256, 268), "caixa das ações")
@@ -41,13 +41,13 @@ func test_the_wheel_layout_at_the_design_size():
 		Rect2(448, 1000, 120, 120), Rect2(584, 1000, 120, 120)])
 	assert_eq(l.replay, Rect2(384, 1160, 320, 96), "Ouvir")
 	assert_eq(l.echo, Rect2(122, 866, 168, 56), "eco da fatia")
-	assert_eq(l.board, Rect2(0, 112, 720, 722), "tabuleiro")
-	assert_eq(l.clock, Rect2(0, 112, 720, 80), "relógio")
+	assert_eq(l.board, Rect2(0, 120, 720, 714), "tabuleiro")
+	assert_eq(l.clock, Rect2(0, 120, 720, 80), "relógio")
 
 func test_a_timed_scene_keeps_room_for_the_clock():
 	var l := _layout(Modes.Mode.JOYSTICK, SCREEN, 0.0, 0.0, true)
-	assert_eq(l.board, Rect2(0, 136, 720, 698))
-	assert_eq(l.clock, Rect2(0, 136, 720, 80))
+	assert_eq(l.board, Rect2(0, 144, 720, 690))
+	assert_eq(l.clock, Rect2(0, 144, 720, 80))
 
 func test_practice_has_its_own_strip_above_the_board():
 	for mode in Modes.Mode.values():
@@ -57,17 +57,35 @@ func test_practice_has_its_own_strip_above_the_board():
 
 func test_a_tall_screen_with_insets():
 	var l := _layout(Modes.Mode.JOYSTICK, TALL, 48.0, 24.0)
-	assert_eq(l.board.size.y, 970.0)
+	assert_eq(l.board.size.y, 962.0)
 	assert_eq(l.wheel.position.y, 1215.0, "o de baixo anda a altura a mais, menos o recuo")
 	assert_eq(l.pause.position.y, 64.0)
 	var timed := _layout(Modes.Mode.JOYSTICK, TALL, 48.0, 24.0, true)
-	assert_eq(timed.board.size.y, 946.0)
+	assert_eq(timed.board.size.y, 938.0)
 
 func test_the_top_inset_moves_the_top_and_shrinks_the_board():
 	var l := _layout(Modes.Mode.JOYSTICK, SCREEN, 64.0, 0.0)
-	for piece in ["pause", "pill", "medallion"]:
+	for piece in ["pause", "medallion"]:
 		assert_eq(l[piece].position.y, 80.0, piece)
-	assert_eq(l.board, Rect2(0, 176, 720, 658))
+	assert_eq(l.pill.position.y, 72.0, "a pílula, 8 px mais alta que a Pausa")
+	assert_eq(l.board, Rect2(0, 184, 720, 650))
+
+## A pílula tem 112 e a Pausa e o medalhão 96: dividem o centro, e só a pílula cresce.
+func test_the_pill_shares_its_centre_with_the_pause_and_the_medallion():
+	for inset in [0.0, 64.0]:
+		var l := _layout(Modes.Mode.JOYSTICK, SCREEN, inset)
+		var centre: float = 64.0 + inset
+		assert_eq(l.pill.size, Vector2(464, 112))
+		assert_eq(l.pill.get_center().y, centre, "pílula, recuo %d" % inset)
+		assert_eq(l.pause.get_center().y, centre, "Pausa, recuo %d" % inset)
+		assert_eq(l.medallion.get_center().y, centre, "retrato, recuo %d" % inset)
+		assert_eq(l.pause.size, Vector2(96, 96))
+		assert_eq(l.medallion.size, Vector2(96, 96))
+		assert_false(l.pill.intersects(l.pause), "a pílula cruza a Pausa")
+		assert_false(l.pill.intersects(l.medallion), "a pílula cruza o retrato")
+	var l := _layout()
+	assert_eq(l.pause, Rect2(16, 16, 96, 96))
+	assert_eq(l.medallion, Rect2(608, 16, 96, 96))
 
 func test_the_targets_are_at_least_96():
 	for mode in Modes.Mode.values():
@@ -97,13 +115,13 @@ func test_the_arm_mode():
 	var l := _layout(Modes.Mode.PITCH_SCROLL)
 	assert_eq(l.pitch, Rect2(554, 332, 150, 780))
 	assert_eq(l.replay, _layout().replay, "o Ouvir fica onde está no modo roda")
-	assert_eq(l.board, Rect2(0, 128, 538, 1016))
+	assert_eq(l.board, Rect2(0, 136, 538, 1008))
 
 func test_the_piano_mode():
 	var l := _layout(Modes.Mode.PIANO)
 	assert_eq(l.piano, Rect2(24, 952, 672, 280))
 	assert_eq(l.replay, Rect2(384, 828, 320, 96), "o Ouvir sobe para cima do teclado")
-	assert_eq(l.board, Rect2(0, 112, 720, 716))
+	assert_eq(l.board, Rect2(0, 120, 720, 708))
 
 func test_a_wider_screen_anchors_each_side_and_centres_the_pill():
 	var wide := Vector2(800, 1280)
