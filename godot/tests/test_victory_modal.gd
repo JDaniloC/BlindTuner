@@ -250,6 +250,32 @@ func test_the_sheet_and_its_fixed_footer():
 			assert_eq(modal._content.get_global_rect().position.x, 48.0, what)
 			assert_eq(modal._content.size.x, 624.0, what)
 
+## A frase que fecha a cena vale sem rolar: com a voz desligada de fábrica, é lendo que ela
+## chega. Vem antes dos critérios, que continuam rolando por baixo.
+func test_the_closing_line_is_in_view_without_scrolling():
+	var levels: Array = LevelCatalog.ALL.filter(func(l): return l.chapter <= 3)
+	levels.append(LevelCatalog.by_id("arcade_suzuki_1_1"))  # a frase mais comprida
+	for level in levels:
+		for stars: int in [1, 3]:
+			var screen := SubViewport.new()
+			screen.size = Vector2i(720, 1280)
+			add_child_autofree(screen)
+			var modal = VICTORY_MODAL_SCENE.instantiate()
+			screen.add_child(modal)
+			modal.display_result(level, {"stars": stars, "has_next_level": true,
+				"first_try_hits": level.total_steps() if stars == 3 else 1,
+				"pitch_misses": 0 if stars == 3 else 2, "wall_bumps": 0 if stars == 3 else 12,
+				"elapsed_sec": 48.0})
+			await wait_frames(4)
+			var what := "%s com %d estrela(s)" % [level.id, stars]
+			var line: Rect2 = modal._story_lbl.get_global_rect()
+			assert_eq(_scroll_of(modal).scroll_vertical, 0, what)
+			assert_gte(line.position.y, _scroll_of(modal).get_global_rect().position.y, what)
+			assert_lte(line.end.y, modal._fade.get_global_rect().position.y,
+				"%s: a frase fica sob o esmaecido" % what)
+			assert_lt(modal._story_panel.get_index(), modal._badges_container.get_index(), what)
+			screen.queue_free()
+
 ## O que está no fim do conteúdo esmaece e, rolando até o fim, sai de baixo do esmaecido.
 func test_the_end_of_the_content_fades_without_hiding_the_last_line():
 	var modal := _on_phone(1280, "ch1_cancelamento")

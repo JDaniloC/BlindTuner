@@ -1,7 +1,7 @@
 extends Control
-## A Vitória, numa folha de página: retrato, frase e estrelas, a cena e a peça, os três
-## critérios (DEC-0005), a frase que fecha a cena e os números. O conteúdo rola e as ações
-## ficam num rodapé fixo:
+## A Vitória, numa folha de página: retrato, título e estrelas, a cena e a peça, a frase que
+## fecha a cena, os três critérios (DEC-0005) e os números. O conteúdo rola e as ações ficam
+## num rodapé fixo:
 ##   1. Memória Resgatada (conclusão do percurso)
 ##   2. Ouvido Fino (afinação melódica de 1ª sem desafinar)
 ##   3. Passo Firme (navegação limpa sem esbarrões)
@@ -106,15 +106,17 @@ func _build_scrolling_area(page: VBoxContainer) -> void:
 	_build_header()
 	_build_scene()
 
-	_badges_container = VBoxContainer.new()
-	_badges_container.add_theme_constant_override("separation", 0)
-	_content.add_child(_badges_container)
-
+	# A frase da cena vem antes dos critérios: embaixo deles ela ficaria atrás do rodapé em
+	# 720x1280, e com a voz desligada de fábrica é lendo que ela chega.
 	_story_panel = PanelContainer.new()
 	_story_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	_story_panel.theme_type_variation = &"CaixaFala"
 	_content.add_child(_story_panel)
 	_story_lbl = _text(_story_panel, &"Label")
+
+	_badges_container = VBoxContainer.new()
+	_badges_container.add_theme_constant_override("separation", 0)
+	_content.add_child(_badges_container)
 	_stats_lbl = _text(_content, &"LegendaForte")
 
 	_fade = _build_fade()
