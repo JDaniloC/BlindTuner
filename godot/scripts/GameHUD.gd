@@ -38,6 +38,9 @@ var _start_btn: BotaoLinha
 var _pause_btn: Button
 var _stats_panel: PanelContainer
 var _stats_label: Label
+var _again_btn: Button
+## As peças de baixo da faixa: a seta para baixo delas vai ao Repetir quando o painel está aberto.
+var _bottom_pieces: Array[Control] = []
 
 func _ready() -> void:
 	theme = UI_THEME
@@ -102,10 +105,10 @@ func _ready() -> void:
 	_stats_panel.add_child(col)
 	_stats_label = Label.new()
 	col.add_child(_stats_label)
-	var again := Button.new()
-	again.text = "Repetir"
-	again.pressed.connect(_on_restart_pressed)
-	col.add_child(again)
+	_again_btn = Button.new()
+	_again_btn.text = "Repetir"
+	_again_btn.pressed.connect(_on_restart_pressed)
+	col.add_child(_again_btn)
 
 	place(PAUSE_RECT, PRACTICE_RECT)
 	_wire_strip_focus()
@@ -117,6 +120,10 @@ func _ready() -> void:
 ## de propósito: o Curto, para cima, vai para a Pausa (logo acima dele, e a Pausa já volta para ele
 ## para baixo). A Pista, para baixo, vai para o Começar (embaixo da maior parte dela); Roda e
 ## Piano sobem para o Curto, e o Braço e o Começar, para a Pista. O Tab segue a ordem da árvore.
+##
+## Com o painel de resultado aberto o Repetir entra no desenho (`_point_bottom_pieces_at`): as quatro
+## peças de baixo descem até ele, e ele volta para o Braço. Sem isso o foco não o alcançava pelas
+## setas, e o direcional de um controle de jogo não tem Tab.
 func _wire_strip_focus() -> void:
 	var wheel: Control = _mode_seg.botoes[Modes.Mode.JOYSTICK]
 	var piano: Control = _mode_seg.botoes[Modes.Mode.PIANO]
@@ -136,6 +143,14 @@ func _wire_strip_focus() -> void:
 		piece.focus_neighbor_right = piece.get_path_to(row[2])
 		piece.focus_neighbor_top = piece.get_path_to(row[3])
 		piece.focus_neighbor_bottom = piece.get_path_to(row[4])
+	_bottom_pieces = [wheel, piano, arm, _start_btn]
+	_again_btn.focus_neighbor_top = _again_btn.get_path_to(arm)
+
+## Para onde vai a seta para baixo das peças de baixo da faixa: o Repetir (painel aberto) ou, sem
+## ele, elas mesmas (o foco fica onde está).
+func _point_bottom_pieces_at(target: Control = null) -> void:
+	for piece in _bottom_pieces:
+		piece.focus_neighbor_bottom = piece.get_path_to(target if target != null else piece)
 
 ## Uma linha da faixa: peças de 96 separadas por 16.
 func _strip_row() -> HBoxContainer:
@@ -210,9 +225,11 @@ func show_stats(stats: Dictionary) -> void:
 		_stats_label.text = "Acertos de 1ª: %d\nErros: %d\nTempo: %.1f s" % [
 			stats.first_try_hits, stats.total_trips, stats.elapsed_sec]
 	_stats_panel.visible = true
+	_point_bottom_pieces_at(_again_btn)
 
 func hide_stats() -> void:
 	_stats_panel.visible = false
+	_point_bottom_pieces_at()
 
 func set_campaign_mode() -> void:
 	_top_panel.visible = false

@@ -218,12 +218,8 @@ func test_the_arrows_move_the_focus_to_the_piece_beside_in_the_strip():
 				assert_eq(got, STRIP_FOCUS[piece][side],
 					"%s: de %s para %s" % [size, piece, SIDE_NAMES[side]])
 
-## O foco nunca isola uma peça: de qualquer uma das sete (a faixa e a Pausa) se chega a todas as
-## outras só pelas setas, ida e volta.
-func test_every_piece_reaches_every_other_by_the_arrows():
-	var p = _practice()
-	await wait_frames(2)
-	var pieces := _strip_pieces(p)
+## De cada peça de `pieces` se chega a todas as outras só pelas setas, ida e volta.
+func _assert_every_piece_reaches_every_other(pieces: Dictionary, where: String) -> void:
 	for start in pieces:
 		var seen := {start: true}
 		var queue := [start]
@@ -235,7 +231,58 @@ func test_every_piece_reaches_every_other_by_the_arrows():
 					seen[next] = true
 					queue.append(next)
 		for piece in pieces:
-			assert_true(seen.has(piece), "de %s, pelas setas, não se chega a %s" % [start, piece])
+			assert_true(seen.has(piece), "%s: de %s, pelas setas, não se chega a %s" % [where, start, piece])
+
+## O foco nunca isola uma peça: de qualquer uma das sete (a faixa e a Pausa) se chega a todas as
+## outras só pelas setas, ida e volta.
+func test_every_piece_reaches_every_other_by_the_arrows():
+	var p = _practice()
+	await wait_frames(2)
+	_assert_every_piece_reaches_every_other(_strip_pieces(p), "painel fechado")
+
+## No fim de toda sequência da Prática o painel de resultado abre, e o Repetir é a oitava peça do
+## foco. Sem ligá-lo, a seta para baixo de Roda, Piano, Braço e Começar caía neles mesmos (o foco
+## "fica onde está") e só o Tab chegava ao Repetir: quem joga com o direcional do controle, que
+## não tem Tab, não o alcançava.
+const STATS := {"first_try_hits": 3, "total_trips": 1, "elapsed_sec": 4.0}
+
+func _again_button(p) -> Button:
+	return p._hud._stats_panel.find_children("*", "Button", true, false)[0]
+
+func test_the_arrows_reach_the_again_button_when_the_result_is_open():
+	for size in [Vector2i(720, 1280), Vector2i(720, 1600)]:
+		var p = _practice(size)
+		await wait_frames(2)
+		p._hud.show_stats(STATS)
+		await wait_frames(2)
+		var again := _again_button(p)
+		assert_true(again.is_visible_in_tree(), "pré-condição: o Repetir aparece com o painel")
+		var pieces := _strip_pieces(p)
+		pieces["Repetir"] = again
+		for piece in ["Roda", "Piano", "Braço", "Começar"]:
+			assert_eq(_name_of(pieces, pieces[piece].find_valid_focus_neighbor(SIDE_BOTTOM)), "Repetir",
+				"%s: de %s, a seta para baixo vai ao Repetir" % [size, piece])
+		assert_eq(_name_of(pieces, again.find_valid_focus_neighbor(SIDE_TOP)), "Braço",
+			"%s: do Repetir, a seta para cima volta para a faixa" % [size])
+		_assert_every_piece_reaches_every_other(pieces, "%s, painel aberto" % [size])
+		# O Tab segue a ordem da árvore: o Repetir vem depois da Pausa e dá a volta no Curto.
+		assert_eq(_name_of(pieces, pieces["Pausa"].find_next_valid_focus()), "Repetir", "Tab depois da Pausa")
+		assert_eq(_name_of(pieces, again.find_next_valid_focus()), "Curto", "Tab depois do Repetir")
+
+## Fechado o painel, o Repetir some do foco: as quatro peças de baixo voltam a segurar a seta
+## para baixo, e as sete de antes continuam se alcançando.
+func test_closing_the_result_gives_the_strip_its_arrows_back():
+	var p = _practice()
+	await wait_frames(2)
+	p._hud.show_stats(STATS)
+	await wait_frames(2)
+	p._hud.hide_stats()
+	await wait_frames(2)
+	var pieces := _strip_pieces(p)
+	for piece in ["Roda", "Piano", "Braço", "Começar"]:
+		assert_eq(_name_of(pieces, pieces[piece].find_valid_focus_neighbor(SIDE_BOTTOM)), piece,
+			"%s volta a segurar a seta para baixo" % piece)
+	_assert_every_piece_reaches_every_other(pieces, "painel fechado de novo")
 
 ## O Tab segue a ordem de leitura da faixa: a de cima, a de baixo e a Pausa.
 func test_tab_visits_the_strip_in_reading_order_then_the_pause():
