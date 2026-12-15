@@ -1,15 +1,16 @@
 extends GutTest
 ## Sr. Arthur novo (folhas do pipeline de pixel art): idle estático 64x64 e caminhada de 4 quadros,
-## 5 linhas de direção. walk/run usam a folha de caminhada; o resto é o idle com movimento procedural
-## (offset por quadro). Nomes e contagens das animações são os de antes; walk/run têm fps próprios
-## para o passo ser visível.
+## 5 linhas de direção. walk usa a folha de caminhada e run, a mesma caminhada inclinada para a frente
+## (montada em memória); o resto é o idle com movimento procedural (offset por quadro). Nomes e
+## contagens das animações são os de antes (mais as da largada); walk/run têm fps próprios para o
+## passo ser visível.
 
 const CharacterScene := preload("res://scenes/Character.tscn")
 const CaneAcousticPulseScript := preload("res://scripts/CaneAcousticPulse.gd")
 
 const SHEET := "res://assets/sprites/pipeline/character/arthur_idle_64x320.png"
 const WALK_SHEET := "res://assets/sprites/pipeline/character/arthur_walk_64x64.png"
-const WALK_STATES := ["walk", "run"]
+const WALK_STATES := ["walk"]
 const BREATH_SHEET := "res://assets/sprites/pipeline/character/arthur_breath_64x64.png"
 ## Direções cuja caminhada são 2 poses geradas (A, B, A, B); as outras têm 4 quadros.
 const TWO_POSE_ROWS := ["s", "e", "ne"]
@@ -71,7 +72,7 @@ const ROWS := ["s", "se", "e", "ne", "n"]
 const STATES := {
 	"idle":     { "count": 4, "fps": 1.0,  "loop": true },  # um quadro por passo de BREATH_CYCLE
 	"walk":     { "count": 4, "fps": 4.8, "loop": true },
-	"run":      { "count": 6, "fps": 8.0, "loop": true },
+	"run":      { "count": 4, "fps": 8.0, "loop": true },
 	"rotate":   { "count": 4, "fps": 10.0, "loop": false },
 	"jump":     { "count": 5, "fps": 10.0, "loop": false },
 	"interact": { "count": 4, "fps": 8.0, "loop": false },
@@ -144,6 +145,10 @@ func test_sprite_frames_use_pipeline_sheets_with_same_counts_and_fps():
 					assert_eq(atlas.atlas.resource_path, "", "%s[%d] folha" % [anim, i])
 					assert_eq(atlas.region, Rect2(0, row * 64, 64, 64), "%s[%d] região" % [anim, i])
 					continue
+				if state_name == "run":  # a caminhada inclinada, 4 colunas montadas na memória
+					assert_eq(atlas.atlas.resource_path, "", "%s[%d] folha" % [anim, i])
+					assert_eq(atlas.region, Rect2(i * 64, row * 64, 64, 64), "%s[%d] região" % [anim, i])
+					continue
 				assert_eq(atlas.atlas.resource_path, WALK_SHEET if walking else SHEET, "%s[%d] folha" % [anim, i])
 				var column := i % 4 if walking else 0
 				assert_eq(atlas.region, Rect2(column * 64, row * 64, 64, 64), "%s[%d] região" % [anim, i])
@@ -168,12 +173,13 @@ func test_motion_offset_tables():
 			for i in range(bob[state_name].size()):
 				assert_eq(c.motion_offset(state_name, i, g), Vector2(0, bob[state_name][i]),
 					"%s %s[%d]" % [state_name, dir_name, i])
+		# o voo da corrida: só o quadro de cima sobe; o empurrão fixo de 1 px saiu
+		var run_y := [0, -2, 0, -2]
+		for i in range(run_y.size()):
+			assert_eq(c.motion_offset("run", i, g), Vector2(0, run_y[i]),
+				"run %s[%d]" % [dir_name, i])
 		# o recuo antes da arrancada: a pose desenhada ainda aplica a tabela (2 px contra a direção)
 		assert_eq(c.motion_offset("runset", 0, g), d * -2, "runset %s" % dir_name)
-		var run_y := [0, -2, -3, -2, -1, 0]
-		for i in range(run_y.size()):
-			assert_eq(c.motion_offset("run", i, g), Vector2(0, run_y[i]) + d,
-				"run %s[%d]" % [dir_name, i])
 		var trip_x := [2, -2, 2, -2, 0]
 		for i in range(trip_x.size()):
 			assert_eq(c.motion_offset("trip", i, g), Vector2(trip_x[i], 0),
@@ -192,16 +198,14 @@ func test_motion_offset_tables():
 			var push: Vector2 = Vector2.ZERO if MIRROR.get(dir_name, dir_name) in POSES.attack.rows else d * attack[i]
 			assert_eq(c.motion_offset("attack", i, g), push,
 				"attack %s[%d]" % [dir_name, i])
-	# Espelho (oeste): o empurrão também espelha.
-	assert_eq(c.motion_offset("run", 0, GRID["w"]).x, -1.0, "run em w desloca x -1")
-	# E chega ao sprite desenhado (offset não é espelhado pelo flip_h).
-	_play(c, "run", "w")
-	assert_true(c._animated_sprite.flip_h, "w é espelhado")
-	assert_eq(c._animated_sprite.offset, BASE_OFFSET + Vector2(-1, 0), "run em w no sprite")
-	# o recuo da largada espelha também: contra a direção, que em w aponta para a esquerda
+	# Espelho (oeste): o recuo também espelha (contra a direção, que em w aponta para a esquerda).
 	assert_eq(c.motion_offset("runset", 0, GRID["w"]).x, 2.0, "runset em w desloca x +2")
+	# E chega ao sprite desenhado (offset não é espelhado pelo flip_h).
 	_play(c, "runset", "w")
+	assert_true(c._animated_sprite.flip_h, "w é espelhado")
 	assert_eq(c._animated_sprite.offset, BASE_OFFSET + Vector2(2, 0), "runset em w no sprite")
+	_play(c, "run", "w")
+	assert_eq(c._animated_sprite.offset, BASE_OFFSET, "run em w no quadro 0 fica no offset base")
 
 func test_armed_jump_crouches_and_armed_run_leans_into_the_stance_in_every_direction():
 	for armed in [["B4", "crouch"], ["As4", "runprep"]]:
@@ -254,7 +258,7 @@ func test_reset_and_trip_exit_restore_base_offset():
 	# fim do tween de movimento no meio da corrida
 	c = _make_character()
 	_play(c, "run", "nw")
-	c._animated_sprite.frame = 2
+	c._animated_sprite.frame = 1  # o voo: o quadro 2 já é o contato, sem offset
 	assert_ne(c._animated_sprite.offset, BASE_OFFSET)
 	c._on_tween_finished()
 	_assert_idle_at_base(c, "fim da corrida")
@@ -372,7 +376,8 @@ func _frame_pixels(c: Node, anim: String, index: int) -> PackedByteArray:
 	var img := Image.load_from_file(ProjectSettings.globalize_path(atlas.atlas.resource_path))
 	return img.get_region(Rect2i(atlas.region)).get_data()
 
-func test_walk_and_run_frames_come_from_walk_sheet_and_differ():
+## A corrida não repete mais a caminhada: é a caminhada inclinada para a frente (test_run_stance.gd).
+func test_walk_frames_come_from_walk_sheet_and_differ():
 	var c = _make_character()
 	for row in ROWS:
 		var idle := _frame_pixels(c, "idle_" + row, 0)
@@ -387,9 +392,6 @@ func test_walk_and_run_frames_come_from_walk_sheet_and_differ():
 				seen[pixels] = true
 			var expected := 2 if row in TWO_POSE_ROWS else 4
 			assert_eq(seen.size(), expected, "%s: %d quadros diferentes" % [anim, expected])
-		for i in range(6):
-			assert_eq(_frame_pixels(c, "run_" + row, i), _frame_pixels(c, "walk_" + row, i % 4),
-				"run_%s[%d] repete o ciclo da caminhada" % [row, i])
 
 ## Cada tile andado mostra 2 poses, longas o bastante para ver, sem um 3º quadro piscando no fim.
 func test_each_step_shows_two_poses_long_enough_to_see():

@@ -434,7 +434,10 @@ func test_run_spawns_dust_puffs():
 	var c = _make_character()
 	var before := c.get_child_count()
 	c.handle_action("As4")  # arma correr
-	c.handle_note("C4")     # consume → _try_run → spawn dust
+	c.handle_note("C4")     # consume → _try_run: recua, e a poeira sai na arrancada
+	assert_eq(c.get_child_count() - before, 0, "na antecipação ainda não há poeira")
+	c._tween.pause()
+	c._tween.custom_step(c.RUN_WINDUP_SEC + 0.001)
 	var after := c.get_child_count()
 	assert_eq(after - before, c.DUST_PUFF_COUNT, "dust puffs spawnados como filhos")
 
