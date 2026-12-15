@@ -280,13 +280,13 @@ func test_interagir_returns_to_idle_after_attack_duration():
 	assert_true(c._animated_sprite.animation.begins_with("idle"),
 		"volta a idle; era %s" % c._animated_sprite.animation)
 
-func test_correr_armed_stands_still():
+func test_correr_armed_waits_in_the_start_stance():
 	var c = _make_character()
 	var start_pos = c.grid_position
 	c.handle_action("As4")  # correr arma
 	assert_true(c._run_next, "correr armado")
-	assert_true(c._animated_sprite.animation.begins_with("idle"),
-		"parado enquanto armado (o botão aceso avisa); era %s" % c._animated_sprite.animation)
+	assert_true(c._animated_sprite.animation.begins_with("runprep"),
+		"parado na largada enquanto armado (o botão aceso é o aviso, a pose reforça); era %s" % c._animated_sprite.animation)
 	assert_eq(c.grid_position, start_pos, "armar não move")
 
 func test_pular_armed_crouches_in_place():
@@ -434,7 +434,10 @@ func test_run_spawns_dust_puffs():
 	var c = _make_character()
 	var before := c.get_child_count()
 	c.handle_action("As4")  # arma correr
-	c.handle_note("C4")     # consume → _try_run → spawn dust
+	c.handle_note("C4")     # consume → _try_run: recua, e a poeira sai na arrancada
+	assert_eq(c.get_child_count() - before, 0, "na antecipação ainda não há poeira")
+	c._tween.pause()
+	c._tween.custom_step(c.RUN_WINDUP_SEC + 0.001)
 	var after := c.get_child_count()
 	assert_eq(after - before, c.DUST_PUFF_COUNT, "dust puffs spawnados como filhos")
 

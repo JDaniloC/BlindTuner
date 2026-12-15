@@ -315,6 +315,58 @@ func test_the_step_after_la_sharp_is_a_run():
 		p._on_replay_note(lvl.notes[armed_at + 1], armed_at + 1)
 		assert_eq(p._character.state, p._character.State.RUN, "%s: na repetição" % id)
 
+## Depois do Lá# Arthur se assenta na largada; ao soltar a direção, recua e só então corre.
+func test_the_step_after_la_sharp_starts_with_the_windup():
+	for id in ["ch2_sem_baba", "ch2_ligacao_maestro"]:
+		var lvl = LevelCatalog.by_id(id)
+		var armed_at: int = lvl.notes.find("As4")
+		var p = _in_call(lvl)
+		var c = p._character
+		for i in range(armed_at + 1):
+			p._on_note_triggered(lvl.notes[i])
+		# armar no meio de um passo não o congela: a largada vem quando o passo termina
+		c._tween.pause()
+		c._tween.custom_step(1.0)
+		assert_true(String(c._animated_sprite.animation).begins_with("runprep"), "%s: na largada, esperando" % id)
+		var edge: Vector2i = c.grid_position
+		p._on_note_triggered(lvl.notes[armed_at + 1])
+		assert_eq(c.state, c.State.RUN, "%s: na vez do jogador" % id)
+		assert_true(String(c._animated_sprite.animation).begins_with("runset"), "%s: recua primeiro (vez do jogador)" % id)
+		c.reset()
+		c.grid_position = edge
+		c.position = c.grid_to_world(edge)
+		p._on_replay_note(lvl.notes[armed_at], armed_at)
+		assert_true(String(c._animated_sprite.animation).begins_with("runprep"), "%s: na largada (repetição)" % id)
+		p._on_replay_note(lvl.notes[armed_at + 1], armed_at + 1)
+		assert_eq(c.state, c.State.RUN, "%s: na repetição" % id)
+		assert_true(String(c._animated_sprite.animation).begins_with("runset"), "%s: recua primeiro (repetição)" % id)
+
+## A antecipação cabe antes da nota seguinte nas duas cenas, mesmo a 114 bpm, e Arthur não corta a quina.
+func test_the_run_windup_fits_before_the_next_note_in_both_scenes():
+	for id in ["ch2_sem_baba", "ch2_ligacao_maestro"]:
+		var lvl = LevelCatalog.by_id(id)
+		var armed_at: int = lvl.notes.find("As4")
+		var p = _in_call(lvl)
+		var c = p._conductor
+		var max_sec: float = c.get_replay_step_sec(armed_at + 1) * 0.9
+		var t: Vector2 = p._character.run_step_timing(true, max_sec)
+		assert_almost_eq(t.x, p._character.RUN_WINDUP_SEC, 0.0001, "%s: a antecipação inteira" % id)
+		assert_lte(t.x + t.y, max_sec, "%s: antecipação + passo cabem no teto" % id)
+		assert_gte(max_sec - (t.x + t.y), 0.10, "%s: com folga" % id)
+		for i in range(armed_at + 1):
+			p._on_note_triggered(lvl.notes[i])
+		var edge: Vector2i = p._character.grid_position
+		var dir := NoteMapping.direction_for(lvl.notes[armed_at + 1])
+		p._character.reset()
+		p._character.grid_position = edge
+		p._character.position = p._character.grid_to_world(edge)
+		p._on_replay_note(lvl.notes[armed_at], armed_at)
+		p._on_replay_note(lvl.notes[armed_at + 1], armed_at + 1)
+		p._character._tween.pause()
+		p._character._tween.custom_step(max_sec)
+		assert_eq(p._character.position, p._character.grid_to_world(edge + dir), "%s: chegou antes da nota seguinte" % id)
+		assert_eq(String(p._character._animated_sprite.animation).get_slice("_", 0), "idle", id)
+
 ## Um erro entre o Lá# e a direção não apaga a corrida que a melodia pede.
 func test_a_miss_between_la_sharp_and_the_direction_still_runs():
 	var lvl = LevelCatalog.by_id("ch2_sem_baba")
@@ -326,6 +378,8 @@ func test_a_miss_between_la_sharp_and_the_direction_still_runs():
 	p._character._exit_trip()
 	p._on_note_triggered(lvl.notes[armed_at + 1])
 	assert_eq(p._character.state, p._character.State.RUN)
+	assert_true(String(p._character._animated_sprite.animation).begins_with("runset"),
+		"a corrida da melodia também recua antes de correr")
 
 ## Na repetição cada passo termina antes da nota seguinte: Arthur não corta as quinas.
 func test_the_replay_finishes_each_step_before_the_next_note():

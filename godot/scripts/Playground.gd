@@ -689,7 +689,9 @@ func _step_character(note_key: String, index: int, max_sec := INF) -> void:
 		return
 	_character.disarm()  # um Si que a melodia não usou para saltar não fica armado
 	if index > 0 and NoteMapping.action_id_for(preset.notes[index - 1]) == "correr":
-		_character._try_run(dir, max_sec)
+		# O passo logo depois do Lá# é a corrida ARMADA (o disarm acima já apagou a flag): recua
+		# antes de sair. A antecipação só come a sobra de max_sec, então o passo continua cabendo.
+		_character._try_run(dir, max_sec, true)
 	else:
 		_character._try_walk(dir, max_sec)
 
