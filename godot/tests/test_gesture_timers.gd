@@ -61,8 +61,9 @@ func test_a_gesture_over_the_same_gesture_restarts_from_frame_zero():
 		assert_eq(c._animated_sprite.frame_progress, 0.0, "%s: e do começo do quadro" % pair[1])
 
 ## A última nota da CALL pode ser um gesto, e a entrada na REPLAY chama reset() no mesmo quadro
-## (Playground.gd:559): o timer desse gesto sobrevive e cortaria o 1º gesto da REPLAY.
-func test_reset_cancels_the_pending_gesture_end():
+## (Playground.gd:559): o timer desse gesto sobrevive e cortaria o 1º gesto da REPLAY. Quem o
+## invalida aqui é o gesto novo (a marca de reset() é o teste test_reset_raises_the_gesture_mark_on_its_own).
+func test_a_gesture_after_a_reset_is_not_cut_by_the_timer_of_the_one_before():
 	var c = _make_character()
 	c.handle_action("A4")
 	await _wait(0.05)
@@ -72,7 +73,9 @@ func test_reset_cancels_the_pending_gesture_end():
 	await _wait(0.15)  # 0,55 s do 1º toque: o timer dele (0,5 s) já acordou
 	assert_eq(_anim(c), "interact", "o gesto depois do reset não é cortado pelo timer de antes do reset")
 
-func test_reset_cancels_the_pending_trip_exit():
+## Mesmo caso do tropeço: quem invalida a saída velha é o tropeço novo (a marca de reset() é o
+## teste test_reset_raises_the_trip_mark_on_its_own).
+func test_a_trip_after_a_reset_is_not_ended_by_the_timer_of_the_one_before():
 	var c = _make_character({ WALL: true })
 	var seen: Array = []
 	c.trip_state_changed.connect(func(tripping): seen.append(tripping))
@@ -245,7 +248,8 @@ func test_two_gestures_queued_behind_a_jump_leave_one_valid_timer():
 	c._on_gesture_timeout(before + 2)
 	assert_eq(_anim(c), "idle")
 
-func test_reset_makes_the_trip_exit_of_before_stale():
+## O que o tropeço novo faz com a saída do tropeço de antes do reset: o _show_trip sobe a marca.
+func test_a_new_trip_after_a_reset_makes_the_trip_exit_of_before_stale():
 	var c = _make_character({ WALL: true })
 	c.handle_note("C4")
 	var old: int = c._trip_gen
@@ -256,7 +260,8 @@ func test_reset_makes_the_trip_exit_of_before_stale():
 	c._on_trip_timeout(c._trip_gen)
 	assert_eq(c.state, c.State.IDLE)
 
-func test_reset_makes_the_gesture_end_of_before_stale():
+## O que o gesto novo faz com o fim do gesto de antes do reset: o _start_gesture_timer sobe a marca.
+func test_a_new_gesture_after_a_reset_makes_the_gesture_end_of_before_stale():
 	var c = _make_character()
 	c.handle_action("A4")
 	var old: int = c._gesture_gen
@@ -264,6 +269,24 @@ func test_reset_makes_the_gesture_end_of_before_stale():
 	c.handle_action("A4")
 	c._on_gesture_timeout(old)
 	assert_eq(_anim(c), "interact")
+
+## O reset() sobe as duas marcas por conta própria (spec 4.5): o timer marcado antes dele fica velho
+## já ali, sem esperar o próximo gesto ou tropeço. Nenhuma pose depende disso hoje (o gesto e o
+## tropeço seguintes sobem a marca de qualquer jeito, e o timer velho acordando em repouso só
+## repõe o repouso), então os testes acima não o seguram: estes dois seguram as marcas.
+func test_reset_raises_the_gesture_mark_on_its_own():
+	var c = _make_character()
+	c.handle_action("A4")
+	var old: int = c._gesture_gen
+	c.reset()
+	assert_gt(c._gesture_gen, old, "o reset() invalida o fim do gesto que estava marcado")
+
+func test_reset_raises_the_trip_mark_on_its_own():
+	var c = _make_character({ WALL: true })
+	c.handle_note("C4")
+	var old: int = c._trip_gen
+	c.reset()
+	assert_gt(c._trip_gen, old, "o reset() invalida a saída do tropeço que estava marcada")
 
 ## tatear() e escutar() não olham is_tripping(): um gesto no meio do tropeço não pode orfanar a
 ## saída dele (por isso são dois contadores, e não um).
