@@ -54,6 +54,21 @@ func test_a_notebook_scene_is_numbered_like_in_the_other_screens():
 		assert_eq(_modal._chapter_tag_lbl.text, "MEMÓRIA %s" % expected, level.id)
 		assert_string_starts_with(AccessibleAnnouncer._last_announced_text, "Memória %s: " % expected)
 
+## Em 720x1280 a linha de pistas, a última do cartão, aparece inteira sem rolar em todas as
+## cenas.
+func test_every_note_shows_its_cue_line_without_scrolling():
+	for level in LevelCatalog.ALL:
+		var screen := SubViewport.new()
+		screen.size = Vector2i(720, 1280)
+		add_child_autofree(screen)
+		var modal = STORY_INTRO_MODAL_SCENE.instantiate()
+		modal.setup(level)
+		screen.add_child(modal)
+		await wait_frames(3)
+		assert_lte(modal._config_lbl.get_global_rect().end.y,
+			_scroll_of(modal).get_global_rect().end.y, level.id)
+		screen.queue_free()
+
 ## Uma cena qualquer, com a pista, o relógio e a peça pedidos.
 func _level(cue := 0, clock := 0.0, song := "Canção de Ninar") -> Resource:
 	var lvl = LevelDataScript.new()

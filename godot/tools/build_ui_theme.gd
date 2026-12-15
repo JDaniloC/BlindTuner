@@ -387,13 +387,14 @@ func _build_victory_page() -> void:
 		"PanelContainer")
 
 ## A folha que sobe nos menus: encostada embaixo, com contorno e sombra só em cima. A
-## folga de baixo são os 32 do desenho e os 48 do gesto do Android.
+## folga de baixo são os 48 livres para o gesto do Android; o recuo medido no aparelho quem
+## soma é o FolhaInferior.
 func _sheet_box() -> StyleBoxFlat:
 	var sb := _box(PAPER, INK, 0, 32, Vector2(48, 28), false)
 	sb.border_width_top = OUTLINE
 	sb.corner_radius_bottom_left = 0
 	sb.corner_radius_bottom_right = 0
-	sb.content_margin_bottom = 80
+	sb.content_margin_bottom = 48
 	sb.shadow_color = Color(INK, 0.35)
 	sb.shadow_size = 1
 	sb.shadow_offset = Vector2(0, -6)

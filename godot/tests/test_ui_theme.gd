@@ -213,7 +213,8 @@ func test_panels_are_paper_boxes():
 		assert_eq(t.get_type_variation_base(tipo), &"PanelContainer", tipo)
 
 ## A folha que sobe nos menus: contorno só em cima, cantos de 32, sombra para cima e as
-## folgas do desenho (48 livres para o gesto de baixo somados aos 32).
+## folgas do desenho. Embaixo são os 48 livres para o gesto: o recuo medido no aparelho quem
+## soma é o FolhaInferior.
 func test_the_bottom_sheet_box():
 	var sb := _flat("panel", "Folha")
 	assert_eq(sb.bg_color, PAPER)
@@ -225,7 +226,7 @@ func test_the_bottom_sheet_box():
 	assert_gt(sb.shadow_size, 0)
 	assert_lt(sb.shadow_offset.y, 0.0, "a sombra sobe")
 	assert_eq([sb.content_margin_left, sb.content_margin_top, sb.content_margin_right,
-		sb.content_margin_bottom], [48.0, 28.0, 48.0, 80.0])
+		sb.content_margin_bottom], [48.0, 28.0, 48.0, 48.0])
 
 ## A linha de apoio dos botões de menu: 32 regular, na tinta do corpo em que se apoia.
 func test_the_support_line_variations():
