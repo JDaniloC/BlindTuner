@@ -1,191 +1,183 @@
 extends Control
-## Tela unificada de Configurações e Acessibilidade do BlindTuner.
-## Oferece controle de volumes, pistas visuais, modo de input e reset de progresso.
+## Os Ajustes, em seções: Som, Ver, Tocar e Progresso, numa lista que rola. Cada mudança é
+## gravada na hora. Aberta pela Pausa (`em_partida`), não mostra o que mexeria na cena em
+## andamento. Apagar o progresso pede confirmação numa folha.
 
 signal closed
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
-const FocusRing := preload("res://scripts/FocusRing.gd")
+const MolduraEscura := preload("res://scripts/MolduraEscura.gd")
+const ListaArrastavel := preload("res://scripts/ListaArrastavel.gd")
+const DeslizanteBotoes := preload("res://scripts/DeslizanteBotoes.gd")
+const Segmentado := preload("res://scripts/Segmentado.gd")
+const ChaveTrilho := preload("res://scripts/ChaveTrilho.gd")
+const CartaoCores := preload("res://scripts/CartaoCores.gd")
+const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
+const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
+const FocoPreso := preload("res://scripts/FocoPreso.gd")
 const COLOR_SCREEN_SCENE := preload("res://scenes/ColorSchemeScreen.tscn")
-const RESET_LABEL := "Redefinir Progresso"
-const RESET_CONFIRM_LABEL := "Toque de novo para apagar"
-## Prazo do segundo toque; passado isso, o botão volta a pedir os dois.
-const RESET_CONFIRM_SEC := 8.0
 
+const TITULO := "Ajustes"
+const CONTROLES: Array = ["Roda", "Piano", "Braço"]
+const CONTROLES_FALADOS: Array = ["Roda de oito direções", "Piano", "Braço"]
+const APAGAR := "Apagar progresso…"
+const PERGUNTA := "Apagar todo o progresso? Não dá para desfazer."
+
+## Ligado pela Pausa antes de a tela entrar na árvore.
+var em_partida := false
+
+var _scroll: ListaArrastavel
+var _volume: DeslizanteBotoes
 var _master_slider: HSlider
-var _reset_timer: Timer  # rodando = o próximo toque em Redefinir apaga
-var _sfx_slider: HSlider
-var _cues_toggle: Button
-var _mode_opt: OptionButton
-var _reset_btn: Button
+var _narrator_toggle: ChaveTrilho
+var _cues_toggle: ChaveTrilho
+var _colors_btn: CartaoCores
+var _vision_toggle: ChaveTrilho
+var _mode_seg: Segmentado
+var _vibration_toggle: ChaveTrilho
+var _reset_btn: BotaoLinha
 var _close_btn: Button
-var _colors_btn: Button
 var _sub_modal: Control = null
+## A pergunta de apagar o progresso, com os dois botões dela.
+var _sheet: FolhaInferior = null
+var _cancel_btn: BotaoLinha
+var _confirm_btn: BotaoLinha
 
 func _ready() -> void:
 	add_to_group(SceneManager.BACK_GROUP)
 	theme = UI_THEME
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
-	var bg := PanelContainer.new()
-	bg.theme_type_variation = &"Tela"
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	var moldura := MolduraEscura.montar(self, TITULO)
+	_close_btn = moldura.voltar
+	_close_btn.pressed.connect(func(): closed.emit())
+	_scroll = moldura.lista
 
-	var margin := MarginContainer.new()
-	for side in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
-		margin.add_theme_constant_override(side, 24)
-	bg.add_child(margin)
+	_montar_som()
+	_montar_ver()
+	_montar_tocar()
+	_montar_progresso()
 
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
-	margin.add_child(col)
+	var foco := FocoPreso.new()
+	foco.livre = func() -> bool: return _sheet == null and _sub_modal == null
+	add_child(foco)
+	_apresentar.call_deferred()
 
-	var title := Label.new()
-	title.text = "Ajustes"
-	title.theme_type_variation = &"Titulo"
-	col.add_child(title)
+## Um passo de cada vez: a folha, a tela por cima, os Ajustes.
+func handle_go_back() -> void:
+	if _sheet != null:
+		_cancelar_apagar()
+	elif _sub_modal != null:
+		_sub_modal.handle_go_back()
+	else:
+		closed.emit()
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	# Rótulos compridos quebram a linha; a lista não anda para os lados.
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	# A folga do anel sai pelos lados da coluna: a lista alinha com o título e o rodapé.
-	var bleed := MarginContainer.new()
-	bleed.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	for side in ["margin_left", "margin_right"]:
-		bleed.add_theme_constant_override(side, -FocusRing.OUTSET)
-	col.add_child(bleed)
-	bleed.add_child(scroll)
+func _apresentar() -> void:
+	_scroll.focar_sem_rolar(_master_slider)
+	AccessibleAnnouncer.announce("focus", "%s. %s, %s." % [TITULO, _volume.nome, _volume.valor_lbl.text])
 
-	# O anel de foco é desenhado 8 px por fora do controle, e a rolagem corta o que passa.
-	var room := MarginContainer.new()
-	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for side in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
-		room.add_theme_constant_override(side, FocusRing.OUTSET)
-	scroll.add_child(room)
+# --- Seções ------------------------------------------------------------------
 
-	var content := VBoxContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 16)
-	room.add_child(content)
-
-	# --- Seção Áudio ---
-	var vol_box := VBoxContainer.new()
-	vol_box.add_theme_constant_override("separation", 8)
-	content.add_child(vol_box)
-
-	var vol_label := Label.new()
-	vol_label.text = "Volume Geral:"
-	vol_box.add_child(vol_label)
-
-	_master_slider = HSlider.new()
-	_master_slider.min_value = 0.0
-	_master_slider.max_value = 1.0
-	_master_slider.custom_minimum_size = Vector2(0, 96)
-	_master_slider.step = 0.05
+func _montar_som() -> void:
+	_secao("Som")
+	var cartao := _cartao_parado()
+	cartao.custom_minimum_size.y = 120
+	var folga := MarginContainer.new()
+	for lado in ["margin_left", "margin_right"]:
+		folga.add_theme_constant_override(lado, 8)
+	cartao.add_child(folga)
+	_volume = DeslizanteBotoes.new("Volume geral")
+	folga.add_child(_volume)
+	_master_slider = _volume.deslizante
 	_master_slider.value = db_to_linear(AudioServer.get_bus_volume_db(0))
 	_master_slider.value_changed.connect(_on_master_volume_changed)
-	vol_box.add_child(_master_slider)
 
-	# --- Seção Visual & Acessibilidade ---
-	_build_section_header(content, "Acessibilidade Visual")
+	_narrator_toggle = _chave("Voz do narrador", AccessibleAnnouncer.is_tts_enabled(),
+		AccessibleAnnouncer.set_tts_enabled)
 
-	_cues_toggle = _switch()
-	_cues_toggle.button_pressed = ColorSchemeSettings.shows_control_cues()
-	_update_switch_text(_cues_toggle, "Pistas nos controles", "Ligadas", "Desligadas")
-	_cues_toggle.toggled.connect(_on_cues_toggled)
-	content.add_child(_cues_toggle)
+func _montar_ver() -> void:
+	_secao("Ver")
+	_cues_toggle = _chave("Pistas nos controles", ColorSchemeSettings.shows_control_cues(),
+		_on_cues_toggled)
 
-	_colors_btn = Button.new()
-	_colors_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_colors_btn.text = "Paleta de Cores das Notas..."
+	_colors_btn = CartaoCores.new()
 	_colors_btn.pressed.connect(_on_colors_pressed)
-	content.add_child(_colors_btn)
-
-	var vision_toggle := _switch()
-	vision_toggle.button_pressed = CueSettings.vision_effects_enabled
-	var vision_text := func(): _update_switch_text(
-		vision_toggle, "Efeitos de Transição", "Ligados", "Desligados")
-	vision_text.call()
-	vision_toggle.toggled.connect(_on_vision_effects_toggled)
-	vision_toggle.toggled.connect(vision_text.unbind(1))
-	content.add_child(vision_toggle)
-
-	var talkback_toggle := _switch()
-	talkback_toggle.button_pressed = AccessibleAnnouncer.is_tts_enabled()
-	_update_talkback_button_text(talkback_toggle)
-	talkback_toggle.toggled.connect(func(pressed: bool):
-		AccessibleAnnouncer.set_tts_enabled(pressed)
-		_update_talkback_button_text(talkback_toggle)
-		var earcon := "toggle_on" if pressed else "toggle_off"
-		var estado := "Ligada" if pressed else "Desligada"
-		AccessibleAnnouncer.announce(earcon, "Voz do narrador: %s" % estado)
+	_colors_btn.focus_entered.connect(func():
+		AccessibleAnnouncer.announce("focus", "%s. Paleta %s. Botão." % [CartaoCores.NOME,
+			_colors_btn.paleta()])
 	)
-	content.add_child(talkback_toggle)
+	_scroll.conteudo.add_child(_colors_btn)
 
-	# --- Seção Controles ---
-	_build_section_header(content, "Modo de Entrada Padrão")
+	_vision_toggle = _chave("Efeitos de transição", CueSettings.vision_effects_enabled,
+		_on_vision_effects_toggled)
 
-	_mode_opt = OptionButton.new()
-	_mode_opt.fit_to_longest_item = false
-	_mode_opt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for m in ["Joystick (8 direções)", "Piano Virtual", "Scroll de Afinação"]:
-		_mode_opt.add_item(m)
-	_mode_opt.selected = InputModeSettings.mode
-	_mode_opt.item_selected.connect(_on_mode_selected)
-	content.add_child(_mode_opt)
+func _montar_tocar() -> void:
+	_secao("Tocar")
+	var cartao := _cartao_parado()
+	# No meio da partida o controle da cena não muda.
+	cartao.visible = not em_partida
+	var coluna := VBoxContainer.new()
+	coluna.add_theme_constant_override("separation", 10)
+	cartao.add_child(coluna)
+	var nome := Label.new()
+	nome.text = "Controle"
+	coluna.add_child(nome)
+	_mode_seg = Segmentado.new(CONTROLES)
+	_mode_seg.selecionar(InputModeSettings.mode)
+	_mode_seg.escolhido.connect(_on_mode_selected)
+	for i in CONTROLES.size():
+		_mode_seg.botoes[i].focus_entered.connect(_falar_controle.bind(i, "focus"))
+	coluna.add_child(_mode_seg)
 
-	# --- Botões de Ação Inferiores ---
-	# Um sobre o outro: o pedido de confirmação é comprido, e lado a lado ele
-	# empurrava o "Salvar e Voltar" para fora da tela.
-	var footer_box := VBoxContainer.new()
-	footer_box.add_theme_constant_override("separation", 16)
-	col.add_child(footer_box)
+	_vibration_toggle = _chave("Vibração", SaveManager.get_preference("vibration", true) != false,
+		func(ligada: bool): SaveManager.set_preference("vibration", ligada))
 
-	_reset_btn = Button.new()
-	_reset_btn.theme_type_variation = &"BotaoPerigo"
-	_reset_btn.text = RESET_LABEL
+func _montar_progresso() -> void:
+	var secao := _secao("Progresso")
+	_reset_btn = BotaoLinha.new(APAGAR, 96.0, &"BotaoPerigo")
 	_reset_btn.pressed.connect(_on_reset_pressed)
-	footer_box.add_child(_reset_btn)
-
-	_reset_timer = Timer.new()
-	_reset_timer.one_shot = true
-	_reset_timer.wait_time = RESET_CONFIRM_SEC
-	_reset_timer.timeout.connect(_disarm_reset)
-	add_child(_reset_timer)
-
-	_close_btn = Button.new()
-	_close_btn.theme_type_variation = &"BotaoPrincipal"
-	_close_btn.text = "Salvar e Voltar"
-	_close_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_close_btn.pressed.connect(func():
-		_disarm_reset()
-		closed.emit()
+	_reset_btn.focus_entered.connect(func():
+		AccessibleAnnouncer.announce("focus", "Apagar progresso. Botão. Pede confirmação.")
 	)
-	footer_box.add_child(_close_btn)
+	_scroll.conteudo.add_child(_reset_btn)
+	# Apagar no meio da partida trocaria a cena em andamento.
+	secao.visible = not em_partida
+	_reset_btn.visible = not em_partida
 
-## O mesmo que "Salvar e Voltar".
-func handle_go_back() -> void:
-	closed.emit()
+func _secao(nome: String) -> Control:
+	var folga := MarginContainer.new()
+	folga.add_theme_constant_override("margin_top", 8)
+	var titulo := Label.new()
+	titulo.text = nome
+	titulo.theme_type_variation = &"RotuloPapel80"
+	folga.add_child(titulo)
+	_scroll.conteudo.add_child(folga)
+	return folga
 
-func _build_section_header(parent: Control, header_text: String) -> void:
-	var lbl := Label.new()
-	lbl.text = "— %s —" % header_text
-	lbl.theme_type_variation = &"Apoio"
-	parent.add_child(lbl)
+func _cartao_parado() -> PanelContainer:
+	var cartao := PanelContainer.new()
+	cartao.theme_type_variation = &"CartaoPapel"
+	_scroll.conteudo.add_child(cartao)
+	return cartao
 
-## Chave: invertida quando ligada, com o estado escrito no rótulo.
-func _switch() -> Button:
-	var btn := Button.new()
-	btn.theme_type_variation = &"Chave"
-	btn.toggle_mode = true
-	btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return btn
+## Chave com trilho: fala o que é e o estado, e entrega a mudança a `gravar`.
+func _chave(rotulo: String, ligada: bool, gravar: Callable) -> ChaveTrilho:
+	var chave := ChaveTrilho.new(rotulo)
+	chave.set_pressed_no_signal(ligada)
+	chave.toggled.connect(func(agora: bool):
+		gravar.call(agora)
+		AccessibleAnnouncer.announce("toggle_on" if agora else "toggle_off", _fala(chave))
+	)
+	chave.focus_entered.connect(func():
+		AccessibleAnnouncer.announce("focus", "%s Pressione A ou Espaço para alterar." % _fala(chave))
+	)
+	_scroll.conteudo.add_child(chave)
+	return chave
 
-func _update_switch_text(btn: Button, label: String, on_word: String, off_word: String) -> void:
-	var on := btn.button_pressed
-	btn.text = "%s: %s [%s]" % [label, on_word if on else off_word, "✓" if on else "✕"]
+func _fala(chave: ChaveTrilho) -> String:
+	return "%s, %s." % [chave.rotulo, "ligada" if chave.button_pressed else "desligada"]
+
+# --- Mudanças ----------------------------------------------------------------
 
 func _on_master_volume_changed(val: float) -> void:
 	AudioManager.set_master_volume(val)
@@ -198,43 +190,71 @@ func _on_vision_effects_toggled(enabled: bool) -> void:
 func _on_cues_toggled(enabled: bool) -> void:
 	ColorSchemeSettings.set_control_cues(enabled)
 	ColorSchemeSettings.save_to_disk()
-	_update_switch_text(_cues_toggle, "Pistas nos controles", "Ligadas", "Desligadas")
 
-func _update_talkback_button_text(btn: Button) -> void:
-	_update_switch_text(btn, "Voz do Narrador", "Ligada", "Desligada")
+func _on_mode_selected(idx: int) -> void:
+	InputModeSettings.set_mode(idx)
+	_falar_controle(idx, "confirm")
+
+func _falar_controle(indice: int, som: String) -> void:
+	AccessibleAnnouncer.announce(som, "%s, %d de %d%s." % [CONTROLES_FALADOS[indice], indice + 1,
+		CONTROLES.size(), ", selecionado" if _mode_seg.selecionado == indice else ""])
 
 func _on_colors_pressed() -> void:
 	if _sub_modal != null:
 		return
-	_disarm_reset()
 	var modal = COLOR_SCREEN_SCENE.instantiate()
 	_sub_modal = modal
 	add_child(modal)
 	modal.closed.connect(func():
 		_sub_modal.queue_free()
 		_sub_modal = null
+		_colors_btn.atualizar()
+		# "Restaurar", nas Cores, religa as pistas.
+		_cues_toggle.set_pressed_no_signal(ColorSchemeSettings.shows_control_cues())
+		_cues_toggle.atualizar()
+		_colors_btn.grab_focus()
 	)
 
-func _on_mode_selected(idx: int) -> void:
-	InputModeSettings.set_mode(idx)
+# --- Apagar o progresso ------------------------------------------------------
 
-## Apagar pede dois toques no mesmo botão: o primeiro só arma.
 func _on_reset_pressed() -> void:
-	if _reset_timer.is_stopped():
-		_reset_btn.text = RESET_CONFIRM_LABEL
-		_reset_btn.theme_type_variation = &"BotaoPerigoArmado"
-		_reset_timer.start()
-		AccessibleAnnouncer.announce("boundary", "Toque de novo para apagar todo o progresso.")
+	if _sheet != null:
 		return
-	_reset_timer.stop()
+	_sheet = FolhaInferior.new(0.85, 16)
+	# O segundo toque de um toque duplo não apaga.
+	_sheet.guarda_toque = true
+	var pergunta := Label.new()
+	pergunta.text = PERGUNTA
+	pergunta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pergunta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sheet.corpo.add_child(pergunta)
+	_cancel_btn = BotaoLinha.new("Cancelar", 120.0, &"BotaoPrincipal")
+	_cancel_btn.centralizado = true
+	_cancel_btn.pressed.connect(_cancelar_apagar)
+	_sheet.rodape.add_child(_cancel_btn)
+	_confirm_btn = BotaoLinha.new("Apagar", 96.0, &"BotaoPerigo")
+	_confirm_btn.centralizado = true
+	_confirm_btn.pressed.connect(_apagar)
+	_sheet.rodape.add_child(_confirm_btn)
+	add_child(_sheet)
+	_cancel_btn.grab_focus()
+	AccessibleAnnouncer.announce("boundary", "%s Foco em Cancelar." % PERGUNTA)
+
+func _cancelar_apagar() -> void:
+	_fechar_folha()
+	AccessibleAnnouncer.announce("cancel", "Cancelado.")
+
+func _apagar() -> void:
 	SaveManager.reset_progress()
 	# A cena em que o jogador estava pode ter voltado a ficar trancada.
 	LevelManager.current_level = LevelCatalog.get_first_level()
-	_reset_btn.theme_type_variation = &"BotaoPerigo"
-	_reset_btn.text = "Progresso Redefinido!"
-	AccessibleAnnouncer.announce("confirm", "Progresso redefinido.")
+	_fechar_folha()
+	AccessibleAnnouncer.announce("confirm", "Progresso apagado.")
 
-func _disarm_reset() -> void:
-	_reset_timer.stop()
-	_reset_btn.theme_type_variation = &"BotaoPerigo"
-	_reset_btn.text = RESET_LABEL
+## Antes de anunciar: o foco volta ao botão, e a fala dele é coberta pela do resultado.
+func _fechar_folha() -> void:
+	if _sheet == null:
+		return
+	_sheet.queue_free()
+	_sheet = null
+	_reset_btn.grab_focus()

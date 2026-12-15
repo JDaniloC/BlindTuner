@@ -29,7 +29,7 @@ const BOTOES := ["Button", "OptionButton", "BotaoPrincipal", "BotaoSecundario", 
 	"BotaoPausa", "BotaoPausaNoturno",
 	"BotaoOuvir", "BotaoOuvirNoturno",
 	"BotaoVoltar", "Segmento", "Aba",
-	"CartaoMemoria", "CartaoProximo", "CartaoFechado"]
+	"CartaoMemoria", "CartaoProximo", "CartaoFechado", "CartaoAjuste"]
 const PAINEIS := ["PanelContainer", "Panel", "PopupPanel", "PopupMenu", "TooltipPanel"]
 
 var t: Theme
@@ -496,3 +496,12 @@ func test_the_cards_of_the_diary():
 		assert_eq(seal.border_color, INK, par[0])
 	assert_eq(t.get_font_size("font_size", "LegendaPapel"), 26)
 	assert_eq(_cor("font_color", "LegendaPapel"), PAPER)
+
+func test_the_cards_of_the_settings():
+	var still := _flat("panel", "CartaoPapel")
+	assert_eq(t.get_type_variation_base("CartaoPapel"), &"PanelContainer")
+	assert_eq(still.bg_color, PAPER)
+	assert_eq([still.border_width_left, still.corner_radius_top_left], [3, 16])
+	var card := _flat("normal", "CartaoAjuste")
+	assert_eq(card.bg_color, PAPER)
+	assert_eq([card.border_width_left, card.corner_radius_top_left], [3, 16])

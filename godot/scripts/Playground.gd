@@ -22,6 +22,7 @@ const CameraFramingScript := preload("res://scripts/CameraFraming.gd")
 const HudLayoutScript := preload("res://scripts/HudLayout.gd")
 const SceneryLookScript := preload("res://scripts/SceneryLook.gd")
 const BackWallScript := preload("res://scripts/BackWall.gd")
+const Vibracao := preload("res://scripts/Vibracao.gd")
 const BaseMobScript := preload("res://scripts/mobs/BaseMob.gd")
 const CatMobScript := preload("res://scripts/mobs/CatMob.gd")
 const DogMobScript := preload("res://scripts/mobs/DogMob.gd")
@@ -621,7 +622,7 @@ func _on_note_triggered(note_key: String) -> void:
 	if _character != null and _character.is_tripping():
 		AudioManager.play_trip_blocked_sfx()
 		if OS.has_feature("mobile"):
-			Input.vibrate_handheld(25)
+			Vibracao.vibrar(25)
 		return
 	_last_triggered_note = note_key
 	match _conductor.phase:

@@ -275,10 +275,11 @@ func _on_settings_pressed() -> void:
 		return
 	var tela = SETTINGS_SCENE.instantiate()
 	_sub_modal = tela
+	# No meio da partida não se troca o controle nem se apaga o progresso: os dois mexeriam
+	# na cena em andamento.
+	tela.em_partida = true
 	tela.closed.connect(_close_sub_modal)
 	add_child(tela)
-	# Apagar o progresso no meio da partida trocaria a cena em andamento.
-	tela._reset_btn.visible = false
 	# A folha sai de baixo: escondida, ela não disputa o foco com os Ajustes.
 	_folha.visible = false
 	tela._master_slider.grab_focus()

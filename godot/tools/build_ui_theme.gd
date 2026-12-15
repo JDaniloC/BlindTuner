@@ -197,6 +197,8 @@ func _build_buttons() -> void:
 	# À direita do texto do cartão fechado fica só a folga, sem o lugar do cadeado.
 	for state in OWN_BOXES:
 		(_theme.get_stylebox(state, "CartaoFechado") as StyleBoxFlat).content_margin_right = 24
+	# O cartão tocável dos Ajustes (as cores das notas): os filhos cuidam das margens.
+	_button("CartaoAjuste", _paper({"pad": Vector2.ZERO}))
 	# O Voltar redondo: a palavra nos 36 px de baixo, a seta desenhada em cima (BotaoVoltar.gd).
 	_round_button("BotaoVoltar", _paper({"ink": INK_2, "pressed_ink": INK_2}), 7)
 	var partida := _paper(match_hud)
@@ -322,6 +324,8 @@ func _build_panels() -> void:
 	# Fundo de tela cheia: papel até a borda.
 	_panel("Tela", _box(PAPER, PAPER, 0, 0, pad, false), "PanelContainer")
 	_panel("TelaEscura", _box(VOID, VOID, 0, 0, Vector2.ZERO, false), "PanelContainer")
+	# Os cartões parados dos Ajustes (volume e controle), com o que se toca dentro.
+	_panel("CartaoPapel", _box(PAPER, INK, OUTLINE, 16, Vector2(20, 14), true), "PanelContainer")
 	# O selo redondo do número de cada lembrança; âmbar na próxima.
 	for seal: Array in [["SeloNumero", PAPER], ["SeloProximo", AMBER]]:
 		var box := _box(seal[1], INK, OUTLINE, 44, Vector2.ZERO, false)

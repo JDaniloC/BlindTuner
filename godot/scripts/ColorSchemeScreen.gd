@@ -238,9 +238,12 @@ func _on_close_pressed() -> void:
 	closed.emit()
 	queue_free()
 
-## A edição de uma cor fica por cima e responde antes (NoteColorModal).
+## Um passo de cada vez: a edição de uma cor, a confirmação, a tela. O Voltar do Android já
+## cai no editor (ele está no grupo); o Esc e o B chegam por quem abriu esta tela.
 func handle_go_back() -> void:
-	if _confirm_panel.visible:
+	if _modal.visible:
+		_modal.handle_go_back()
+	elif _confirm_panel.visible:
 		_on_reset_cancelled()
 	else:
 		_on_close_pressed()

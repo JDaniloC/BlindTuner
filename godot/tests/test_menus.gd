@@ -158,83 +158,199 @@ func test_the_cover_opens_with_the_focus_on_continue_and_says_so():
 func test_settings_screen_instantiation():
 	var settings = SettingsScene.instantiate()
 	add_child_autofree(settings)
-	assert_not_null(settings)
 	assert_not_null(settings._master_slider)
 	assert_not_null(settings._cues_toggle)
-	assert_not_null(settings._mode_opt)
+	assert_eq(settings._mode_seg.botoes.map(func(b): return b.text), ["Roda", "Piano", "Braço"])
+	assert_eq(settings._close_btn.theme_type_variation, &"BotaoVoltar")
+	assert_eq(settings.find_children("*", "OptionButton", true, false), [], "o controle virou segmentos")
+	var texts := _texts(settings)
+	for shown in ["Ajustes", "Som", "Ver", "Tocar", "Progresso", "Controle"]:
+		assert_has(texts, shown)
+	assert_does_not_have(texts, "Salvar e Voltar")
+
+## Os Ajustes no tamanho do celular.
+func _settings_on_a_phone(height := 1280) -> Node:
+	var phone := SubViewport.new()
+	phone.size = Vector2i(720, height)
+	add_child_autofree(phone)
+	return _settings_with_progress(phone)
+
+func test_the_settings_follow_the_drawing():
+	var settings = _settings_on_a_phone()
+	await wait_frames(4)
+	assert_eq(settings._close_btn.get_global_rect(), Rect2(16, 16, 96, 96))
+	for node: Control in [settings._volume.get_parent().get_parent(), settings._narrator_toggle,
+			settings._cues_toggle, settings._colors_btn, settings._vision_toggle,
+			settings._vibration_toggle, settings._reset_btn]:
+		var rect := node.get_global_rect()
+		assert_eq([rect.position.x, rect.size.x], [48.0, 624.0], str(node.name))
+	assert_gte(settings._volume.get_parent().get_parent().size.y, 120.0, "cartão do volume")
+	assert_gte(settings._colors_btn.size.y, 120.0)
+	assert_eq(settings._reset_btn.size.y, 96.0)
+	for botao: Button in settings._mode_seg.botoes:
+		assert_gte(botao.size.y, 96.0, botao.text)
+	for toggle: Button in [settings._narrator_toggle, settings._cues_toggle,
+			settings._vision_toggle, settings._vibration_toggle]:
+		assert_eq(toggle.size.y, 120.0, toggle.rotulo)
+
+func test_the_settings_open_with_the_focus_on_the_first_control_and_say_the_title():
+	var settings = _settings_on_a_phone()
+	await wait_frames(3)
+	assert_true(settings._master_slider.has_focus())
+	assert_string_starts_with(AccessibleAnnouncer._last_announced_text, "Ajustes. Volume geral")
+
+## O cartão das cores mostra a paleta ativa: o nome e as sete notas sem sustenido.
+func test_the_colors_card_shows_the_active_palette():
+	var scheme := ColorSchemeSettings.scheme_id
+	ColorSchemeSettings.config_path = "user://test_menus_cues.cfg"
+	var settings = SettingsScene.instantiate()
+	add_child_autofree(settings)
+	ColorSchemeSettings.set_scheme(ColorSchemes.SCHEME_IDS[1])
+	assert_has(_texts(settings._colors_btn), "Cores das notas")
+	assert_has(_texts(settings._colors_btn), ColorSchemes.display_name(ColorSchemes.SCHEME_IDS[1]))
+	var swatches: Array = settings._colors_btn.amostras
+	assert_eq(swatches.size(), 7)
+	for i in 7:
+		var note: String = ["Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si"][i]
+		var key: String = NoteMapping.NOTES.keys().filter(
+			func(k): return NoteMapping.label_for(k) == note)[0]
+		assert_eq(swatches[i].color, NoteMapping.color_for(key), note)
+	ColorSchemeSettings.set_scheme(ColorSchemes.SCHEME_IDS[0])
+	assert_has(_texts(settings._colors_btn), ColorSchemes.display_name(ColorSchemes.SCHEME_IDS[0]))
+	ColorSchemeSettings.set_scheme(scheme)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ColorSchemeSettings.config_path))
+	ColorSchemeSettings.config_path = ColorSchemeSettings.CONFIG_PATH
+
+func test_the_segmented_control_sets_the_input_mode_and_speaks():
+	var mode := InputModeSettings.mode
+	var settings = _settings_on_a_phone()
+	await wait_frames(4)
+	settings._mode_seg.botoes[0].grab_focus()
+	assert_eq(AccessibleAnnouncer._last_announced_text, "Roda de oito direções, 1 de 3, selecionado.")
+	settings._scroll.ensure_control_visible(settings._mode_seg)
+	await wait_frames(2)
+	_tap_at(settings.get_viewport(), settings._mode_seg.botoes[1].get_global_rect().get_center())
+	assert_eq(InputModeSettings.mode, InputModeSettings.Mode.PIANO)
+	assert_eq(AccessibleAnnouncer._last_announced_text, "Piano, 2 de 3, selecionado.")
+	InputModeSettings.set_mode(mode)
+
+func test_in_a_match_the_settings_hide_the_control_and_the_progress():
+	var settings = SettingsScene.instantiate()
+	settings.em_partida = true
+	add_child_autofree(settings)
+	assert_false(settings._reset_btn.is_visible_in_tree())
+	assert_false(settings._mode_seg.is_visible_in_tree())
+	for shown: Control in [settings._vibration_toggle, settings._colors_btn, settings._master_slider]:
+		assert_true(shown.is_visible_in_tree())
+	var visible_texts := settings.find_children("*", "Label", true, false).filter(
+		func(l: Label): return l.is_visible_in_tree()).map(func(l): return l.text)
+	assert_does_not_have(visible_texts, "Progresso")
+	assert_does_not_have(visible_texts, "Controle")
+
+## A folha entra em 0,2 s: só depois as medidas dela valem.
+func _open_the_sheet(settings) -> void:
+	settings._reset_btn.pressed.emit()
+	await wait_seconds(0.3)
 
 func test_after_resetting_the_progress_the_menu_starts_at_the_first_scene():
 	var settings = _settings_with_progress()
 	LevelManager.select_level("ch3_rumo_estacao")
-	settings._reset_btn.pressed.emit()
-	settings._reset_btn.pressed.emit()
+	await _open_the_sheet(settings)
+	settings._confirm_btn.pressed.emit()
 	assert_eq(LevelManager.get_current_level().id, SaveManager.FIRST_LEVEL_ID)
 
-func test_one_tap_on_reset_erases_nothing_and_asks_for_another():
-	var settings = _settings_with_progress()
-	var calm: Color = settings._reset_btn.get_theme_stylebox("normal").bg_color
-	settings._reset_btn.pressed.emit()
-	assert_eq(SaveManager.get_total_stars(), 3, "um toque só não apaga")
-	assert_eq(settings._reset_btn.text, "Toque de novo para apagar")
-	assert_ne(settings._reset_btn.get_theme_stylebox("normal").bg_color, calm,
-		"armado, o botão inteiro muda de cor, não só o texto")
-	assert_string_contains(AccessibleAnnouncer._last_announced_text, "Toque de novo")
+func test_the_reset_button_opens_a_sheet_and_erases_nothing_by_itself():
+	var settings = _settings_on_a_phone()
+	await wait_frames(3)
+	await _open_the_sheet(settings)
+	assert_eq(SaveManager.get_total_stars(), 3)
+	assert_not_null(settings._sheet)
+	var texts := _texts(settings._sheet)
+	assert_true(texts.any(func(t: String): return t.contains("Não dá para desfazer")), str(texts))
+	assert_true(settings._cancel_btn.has_focus(), "o foco começa no Cancelar")
+	assert_string_contains(AccessibleAnnouncer._last_announced_text, "Não dá para desfazer")
+	assert_eq(settings._cancel_btn.size, Vector2(624, 120))
+	assert_eq(settings._cancel_btn.theme_type_variation, &"BotaoPrincipal")
+	assert_eq(settings._confirm_btn.size, Vector2(624, 96))
+	assert_eq(settings._confirm_btn.theme_type_variation, &"BotaoPerigo")
+	var screen := Rect2(0, 0, 720, 1280)
+	for button: Button in [settings._cancel_btn, settings._confirm_btn]:
+		assert_true(screen.encloses(button.get_global_rect()), button.text)
+	assert_gt(settings._confirm_btn.get_global_rect().position.y,
+		settings._cancel_btn.get_global_rect().end.y - 1.0, "Cancelar em cima")
 
-func test_the_second_tap_erases_and_says_so():
+func test_cancelling_the_sheet_erases_nothing():
 	var settings = _settings_with_progress()
-	settings._reset_btn.pressed.emit()
-	settings._reset_btn.pressed.emit()
+	await _open_the_sheet(settings)
+	settings._cancel_btn.pressed.emit()
+	await wait_frames(2)
+	assert_null(settings._sheet)
+	assert_eq(SaveManager.get_total_stars(), 3)
+	assert_true(settings._reset_btn.has_focus())
+
+func test_confirming_the_sheet_erases_and_says_so():
+	var settings = _settings_with_progress()
+	await _open_the_sheet(settings)
+	settings._confirm_btn.pressed.emit()
+	await wait_frames(2)
+	assert_null(settings._sheet)
 	assert_eq(SaveManager.get_total_stars(), 0)
-	assert_eq(settings._reset_btn.text, "Progresso Redefinido!")
-	assert_eq(AccessibleAnnouncer._last_announced_text, "Progresso redefinido.")
-	assert_eq(settings._reset_btn.theme_type_variation, &"BotaoPerigo", "desarmado")
+	assert_eq(AccessibleAnnouncer._last_announced_text, "Progresso apagado.")
+	assert_true(settings._reset_btn.has_focus())
 
-func test_the_reset_confirmation_expires_by_itself():
-	var settings = _settings_with_progress()
-	var timer: Timer = settings.get("_reset_timer")
-	assert_not_null(timer, "a confirmação tem prazo")
-	if timer == null:
-		return
-	assert_between(timer.wait_time, 4.0, 10.0, "alguns segundos")
-	timer.wait_time = 0.1  # encurta a espera do teste
-	settings._reset_btn.pressed.emit()
-	await wait_seconds(0.3)
-	assert_eq(settings._reset_btn.text, "Redefinir Progresso")
-	assert_eq(settings._reset_btn.theme_type_variation, &"BotaoPerigo", "desarmado")
-	settings._reset_btn.pressed.emit()
-	assert_eq(SaveManager.get_total_stars(), 3, "voltou a pedir confirmação")
-
-func test_leaving_the_settings_disarms_the_reset():
-	var settings = _settings_with_progress()
-	for leave: Button in [settings._close_btn, settings._colors_btn]:
-		settings._reset_btn.pressed.emit()
-		leave.pressed.emit()
-		assert_eq(settings._reset_btn.text, "Redefinir Progresso", leave.text)
-		assert_eq(settings._reset_btn.theme_type_variation, &"BotaoPerigo", leave.text)
-	settings._reset_btn.pressed.emit()
-	assert_eq(SaveManager.get_total_stars(), 3, "voltou a pedir confirmação")
-
-func test_the_confirmation_text_fits_and_stays_under_the_finger():
-	var phone := SubViewport.new()
-	phone.size = Vector2i(720, 1280)
-	add_child_autofree(phone)
-	var settings = _settings_with_progress(phone)
+## O segundo toque de um toque duplo não apaga.
+func test_a_tap_inside_the_guard_erases_nothing():
+	var settings = _settings_on_a_phone()
+	await wait_frames(3)
+	settings._scroll.ensure_control_visible(settings._reset_btn)
 	await wait_frames(2)
-	var tapped: Vector2 = settings._reset_btn.get_global_rect().get_center()
-	settings._reset_btn.pressed.emit()
-	await wait_frames(2)
-	assert_eq(settings._reset_btn.text, "Toque de novo para apagar")
-	var screen := Rect2(Vector2.ZERO, Vector2(phone.size))
-	for button: Button in [settings._reset_btn, settings._close_btn]:
-		assert_true(screen.encloses(button.get_global_rect()),
-			"%s fora da tela: %s" % [button.text, button.get_global_rect()])
-	assert_true(settings._reset_btn.get_global_rect().has_point(tapped),
-		"o segundo toque, no mesmo lugar, tem de cair no mesmo botão")
+	_tap_at(settings.get_viewport(), settings._reset_btn.get_global_rect().get_center())
+	assert_not_null(settings._sheet, "o toque abre a folha")
+	# A folha já no lugar (entra em 0,2 s) e a guarda ainda de pé (0,45 s).
+	await wait_seconds(0.25)
+	var at: Vector2 = settings._confirm_btn.get_global_rect().get_center()
+	assert_true(Rect2(0, 0, 720, 1280).has_point(at), "o botão está na tela: %s" % at)
+	_tap_at(settings.get_viewport(), at)
+	assert_eq(SaveManager.get_total_stars(), 3, "o toque dentro da guarda não passa")
+	assert_not_null(settings._sheet)
+	await wait_seconds(0.6)
+	_tap_at(settings.get_viewport(), at)
+	assert_eq(SaveManager.get_total_stars(), 0, "depois da guarda, apaga")
 
-func test_the_joystick_option_says_the_eight_directions_it_has():
-	var settings = SettingsScene.instantiate()
-	add_child_autofree(settings)
-	assert_eq(settings._mode_opt.get_item_text(InputModeSettings.Mode.JOYSTICK), "Joystick (8 direções)")
+func test_go_back_closes_the_sheet_before_the_settings():
+	var settings = _settings_with_progress()
+	watch_signals(settings)
+	await _open_the_sheet(settings)
+	settings.handle_go_back()
+	await wait_frames(2)
+	assert_null(settings._sheet)
+	assert_signal_not_emitted(settings, "closed")
+	assert_eq(SaveManager.get_total_stars(), 3)
+	settings.handle_go_back()
+	assert_signal_emitted(settings, "closed")
+
+func test_the_vibration_switch_is_saved():
+	var settings = _settings_with_progress()
+	assert_true(settings._vibration_toggle.button_pressed, "ligada de fábrica")
+	assert_eq(settings._vibration_toggle.rotulo, "Vibração")
+	settings._vibration_toggle.button_pressed = false
+	assert_false(SaveManager.get_preference("vibration", true))
+	assert_eq(AccessibleAnnouncer._last_announced_text, "Vibração, desligada.")
+	var again = SettingsScene.instantiate()
+	add_child_autofree(again)
+	assert_false(again._vibration_toggle.button_pressed)
+
+func test_vibration_only_happens_with_the_switch_on():
+	_fresh_save()
+	var Vibracao = load("res://scripts/Vibracao.gd")
+	assert_true(Vibracao.vibrar(15))
+	SaveManager.set_preference("vibration", false)
+	assert_false(Vibracao.vibrar(15))
+	# Os dois lugares que vibram passam por ele.
+	for path in ["res://scripts/DirectionJoystick.gd", "res://scripts/Playground.gd"]:
+		var source := FileAccess.get_file_as_string(path)
+		assert_false(source.contains("Input.vibrate_handheld"), path)
+		assert_true(source.contains("Vibracao.vibrar("), path)
 
 func test_level_select_screen_instantiation():
 	var diary = LevelSelectScene.instantiate()
@@ -490,9 +606,10 @@ func test_escape_the_b_button_and_the_round_button_leave_the_diary():
 		get_tree().unload_current_scene()
 
 ## O fundo de uma tela inteira é chapado até a borda: com contorno e canto arredondado, o
-## cinza do motor aparecia nos quatro cantos. A Capa é de papel; o Diário é escuro.
+## cinza do motor aparecia nos quatro cantos. A Capa é de papel; o Diário e os Ajustes são
+## escuros.
 func test_full_screen_backgrounds_are_flat():
-	var dark := ["LevelSelectScreen"]
+	var dark := ["LevelSelectScreen", "SettingsScreen"]
 	for path in ["MainMenu", "SettingsScreen", "LevelSelectScreen", "ColorSchemeScreen"]:
 		var screen = load("res://scenes/%s.tscn" % path).instantiate()
 		add_child_autofree(screen)
@@ -506,47 +623,36 @@ func test_full_screen_backgrounds_are_flat():
 				found += 1
 		assert_eq(found, 1, "%s: um fundo de tela" % path)
 
-## Ligado é o negativo do desligado em toda chave, não um papel mais escuro. Nos Ajustes o
-## botão inteiro inverte; na Pausa o cartão fica em papel e quem inverte é o trilho.
+## Ligado é o negativo do desligado em toda chave, não um papel mais escuro: o cartão fica em
+## papel e quem inverte é o trilho, com a palavra do estado. Na Pausa e nos Ajustes.
 func test_every_switch_inverts_when_on():
 	# As chaves gravam ao mudar: nunca no save nem nas cores de quem joga.
 	SaveManager.save_file_path = RESET_SAVE_PATH  # after_each devolve
 	SaveManager.load_data()
 	ColorSchemeSettings.config_path = "user://test_menus_cues.cfg"
+	var effects := CueSettings.vision_effects_enabled
+	var narrator := AccessibleAnnouncer.is_tts_enabled()
 	var pause = load("res://scenes/PauseModal.tscn").instantiate()
 	add_child_autofree(pause)
+	var settings = SettingsScene.instantiate()
+	add_child_autofree(settings)
 	await wait_frames(2)
-	for toggle: Button in [pause._cues_toggle, pause._talkback_toggle]:
+	for toggle: Button in [pause._cues_toggle, pause._talkback_toggle, settings._narrator_toggle,
+			settings._cues_toggle, settings._vision_toggle, settings._vibration_toggle]:
 		var shown := {}
 		for on in [toggle.button_pressed, not toggle.button_pressed, toggle.button_pressed]:
 			toggle.button_pressed = on
 			await wait_frames(1)
 			var track := toggle.trilho.get_theme_stylebox("panel") as StyleBoxFlat
 			if on:
-				assert_lt(track.bg_color.get_luminance(), 0.2, "%s: ligada, trilho em tinta" % toggle.name)
+				assert_lt(track.bg_color.get_luminance(), 0.2, "%s: ligada, trilho em tinta" % toggle.rotulo)
 			else:
-				assert_gt(track.bg_color.get_luminance(), 0.8, "%s: desligada, trilho em papel" % toggle.name)
+				assert_gt(track.bg_color.get_luminance(), 0.8, "%s: desligada, trilho em papel" % toggle.rotulo)
 			assert_eq(toggle.estado_lbl.text, "Ligada" if on else "Desligada", "o estado vem escrito")
 			shown[on] = toggle.estado_lbl.text
 		assert_eq(shown.size(), 2)
-	for path in ["SettingsScreen"]:
-		var screen = load("res://scenes/%s.tscn" % path).instantiate()
-		add_child_autofree(screen)
-		var switches: Array = screen.find_children("*", "Button", true, false).filter(
-			func(b: Button): return b.toggle_mode and not b is OptionButton)
-		assert_gte(switches.size(), 2, "%s: chaves" % path)
-		for b: Button in switches:
-			var off := b.get_theme_stylebox("normal") as StyleBoxFlat
-			var on := b.get_theme_stylebox("pressed") as StyleBoxFlat
-			assert_lt(on.bg_color.get_luminance(), 0.2, "%s/%s: ligada em tinta" % [path, b.text])
-			assert_gt(off.bg_color.get_luminance(), 0.8, "%s/%s: desligada em papel" % [path, b.text])
-			# Além da cor, o estado vem escrito, e muda junto.
-			var before := b.text
-			assert_true(before.contains("Ligad") or before.contains("Desligad"),
-				"%s: \"%s\" não diz se está ligada" % [path, before])
-			b.button_pressed = not b.button_pressed
-			assert_ne(b.text, before, "%s: \"%s\" não acompanha o estado" % [path, before])
-			b.button_pressed = not b.button_pressed
+	CueSettings.set_vision_effects_enabled(effects)
+	AccessibleAnnouncer.set_tts_enabled(narrator)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ColorSchemeSettings.config_path))
 	ColorSchemeSettings.config_path = ColorSchemeSettings.CONFIG_PATH
 
@@ -618,9 +724,10 @@ func test_the_focus_ring_has_room_inside_the_scrolling_lists():
 				measured += 1
 		assert_gte(measured, 5, "%s: controles na lista" % path)
 
-## A folga do anel não pode entortar o alinhamento: lista, título e rodapé na mesma margem.
+## A folga do anel não pode entortar o alinhamento: lista, título e rodapé na mesma margem. Os
+## Ajustes não têm mais rodapé: a coluna deles é a de 624 a partir de 48 (teste do desenho).
 func test_the_scrolling_lists_stay_aligned_with_the_title_and_footer():
-	for path in ["SettingsScreen", "ColorSchemeScreen"]:
+	for path in ["ColorSchemeScreen"]:
 		var phone := SubViewport.new()
 		phone.size = Vector2i(720, 1280)
 		add_child_autofree(phone)

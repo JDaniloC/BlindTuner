@@ -553,6 +553,42 @@ func _sheet_texts(sheet: Node) -> Array:
 		return (n is Label or n is Button) and n.text != "" and n.is_visible_in_tree()
 		).map(func(n): return n.text)
 
+func test_on_the_settings_the_gesture_closes_the_reset_sheet_first():
+	var menu = _screen(MainMenuScene)
+	menu._on_settings_pressed()
+	var settings = menu._sub_screen
+	settings._reset_btn.pressed.emit()
+	await wait_frames(2)
+	assert_not_null(settings._sheet)
+	_gesture()
+	await wait_frames(2)
+	assert_null(settings._sheet, "fecha a folha")
+	assert_eq(menu._sub_screen, settings, "os Ajustes ficam")
+	assert_null(menu._exit_sheet)
+
+## Esc e o B andam o mesmo passo do gesto, também com as cores abertas por cima.
+func test_escape_on_the_colors_over_the_cover_closes_one_screen_at_a_time():
+	for pad in [false, true]:
+		var menu = _screen(MainMenuScene)
+		menu._on_settings_pressed()
+		var settings = menu._sub_screen
+		settings._colors_btn.pressed.emit()
+		await wait_frames(2)
+		if pad:
+			var event := InputEventJoypadButton.new()
+			event.button_index = JOY_BUTTON_B
+			event.pressed = true
+			menu.get_viewport().push_input(event)
+		else:
+			var event := InputEventAction.new()
+			event.action = &"ui_cancel"
+			event.pressed = true
+			menu.get_viewport().push_input(event)
+		await wait_frames(2)
+		assert_eq(menu._sub_screen, settings, "os Ajustes ficam")
+		assert_null(settings._sub_modal, "saem as cores")
+		menu.free()
+
 func test_on_the_cover_it_asks_before_leaving():
 	var menu = _cover_on_top()
 	await wait_frames(3)

@@ -12,6 +12,7 @@ signal slice_hovered(note_key: String)
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
 const HudPalette := preload("res://scripts/HudPalette.gd")
 const SpeakerGlyph := preload("res://scripts/SpeakerGlyph.gd")
+const Vibracao := preload("res://scripts/Vibracao.gd")
 
 ## RADIUS é a raiz de toda a geometria. As três constantes abaixo já eram
 ## frações exatas dele, só que escritas como número fixo -- deixar a zona morta
@@ -515,7 +516,7 @@ func _update_thumb(offset: Vector2) -> void:
 	_active_slice_index = slice_index_for_offset(_thumb_offset)
 	if prev_slice != _active_slice_index and _active_slice_index >= 0:
 		if OS.has_feature("mobile"):
-			Input.vibrate_handheld(15)
+			Vibracao.vibrar(15)
 	_refresh_slice_alphas()
 	if prev_slice != _active_slice_index:
 		slice_hovered.emit(_slice_note_keys[_active_slice_index] if _active_slice_index >= 0 else "")

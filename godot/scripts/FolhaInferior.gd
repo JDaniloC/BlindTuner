@@ -174,7 +174,7 @@ func _input(event: InputEvent) -> void:
 	var targets := _focaveis()
 	if targets.is_empty():
 		return
-	_ligar_foco(targets)
+	ligar_em_laco(targets)
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused == null or not painel.is_ancestor_of(focused):
 		targets[0].grab_focus()
@@ -185,7 +185,9 @@ func _focaveis() -> Array:
 		return c.focus_mode == Control.FOCUS_ALL and c.is_visible_in_tree() \
 			and not c.is_queued_for_deletion())
 
-func _ligar_foco(targets: Array) -> void:
+## Encadeia o foco em laço: cima, baixo e Tab andam pela ordem; os lados, só entre os
+## vizinhos de uma mesma linha ou grade.
+static func ligar_em_laco(targets: Array) -> void:
 	var total := targets.size()
 	for i in total:
 		var control: Control = targets[i]
@@ -195,9 +197,8 @@ func _ligar_foco(targets: Array) -> void:
 		control.focus_neighbor_bottom = after
 		control.focus_previous = before
 		control.focus_next = after
-		# Para os lados, só entre os vizinhos de uma mesma linha.
 		var row := [control]
-		if control.get_parent() is HBoxContainer:
+		if control.get_parent() is HBoxContainer or control.get_parent() is GridContainer:
 			row = targets.filter(func(c: Control): return c.get_parent() == control.get_parent())
 		var at := row.find(control)
 		control.focus_neighbor_left = control.get_path_to(row[(at - 1 + row.size()) % row.size()])

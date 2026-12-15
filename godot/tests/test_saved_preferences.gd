@@ -35,11 +35,14 @@ func _settings() -> Node:
 	add_child_autofree(settings)
 	return settings
 
-func _vision_toggle(settings: Node) -> Button:
+func _switch(settings: Node, rotulo: String) -> Button:
 	for button: Button in settings.find_children("*", "Button", true, false):
-		if button.text.begins_with("Efeitos"):
+		if button.get("rotulo") == rotulo:
 			return button
 	return null
+
+func _vision_toggle(settings: Node) -> Button:
+	return _switch(settings, "Efeitos de transição")
 
 ## O que o app faz ao abrir de novo: nada na memória, e os autoloads nascem. Quem
 ## traz o save do disco é a primeira leitura deles.
@@ -96,3 +99,13 @@ func test_resetting_the_progress_keeps_them():
 	var cues = _new_session()
 	assert_almost_eq(_master_volume(), 0.3, 0.001)
 	assert_false(cues.vision_effects_enabled)
+
+func test_vibration_comes_back_next_session_and_survives_the_reset():
+	var toggle := _switch(_settings(), "Vibração")
+	assert_not_null(toggle)
+	assert_true(toggle.button_pressed)
+	toggle.button_pressed = false
+	SaveManager.reset_progress()
+	_new_session()
+	assert_false(SaveManager.get_preference("vibration", true))
+	assert_false(_switch(_settings(), "Vibração").button_pressed)

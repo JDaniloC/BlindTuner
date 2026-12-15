@@ -104,17 +104,60 @@ func test_main_menu() -> void:
 	# 9 textos na Capa vazia, 10 com progresso (a contagem de estrelas) e 3 na pergunta.
 	_assert_measured(22)
 
-func test_settings_and_the_armed_reset() -> void:
+## Os Ajustes rolam (o dedo sobre uma chave ou um botão rola e não aciona: test_ui_pieces e o
+## teste abaixo), e todos os controles têm alvo de pelo menos 96.
+func test_settings_and_the_reset_sheet() -> void:
 	var screen := await _open("res://scenes/SettingsScreen.tscn")
 	_measure(screen, "Ajustes")
-	# Arrastar sobre um botão não rola a lista: tudo tem de estar à vista.
-	var list: ScrollContainer = screen.find_children("*", "ScrollContainer", true, false)[0]
-	assert_true(list.get_v_scroll_bar().max_value <= list.size.y + 0.5,
-		"os Ajustes precisam caber sem rolar: %s em %s" % [list.get_v_scroll_bar().max_value, list.size.y])
-	screen._on_reset_pressed()
+	screen._scroll.ensure_control_visible(screen._reset_btn)
 	await wait_frames(2)
-	_measure(screen, "Ajustes com o apagar armado")
-	_assert_measured(16)
+	_measure(screen, "Ajustes, no fim")
+	screen._reset_btn.pressed.emit()
+	await wait_frames(3)
+	_measure(screen._sheet, "Ajustes, apagar o progresso")
+	_assert_measured(30)
+
+func test_a_drag_over_a_switch_scrolls_the_settings_and_changes_nothing() -> void:
+	var screen := await _open("res://scenes/SettingsScreen.tscn")
+	var max_fps := Engine.max_fps
+	Engine.max_fps = 60
+	# A rolagem só arrasta com tela de toque: o mouse passa por dedo.
+	Input.emulate_touch_from_mouse = true
+	var bar: VScrollBar = screen._scroll.get_v_scroll_bar()
+	assert_gt(bar.max_value, screen._scroll.size.y, "a lista é mais alta que a tela")
+	for target: Button in [screen._vision_toggle, screen._colors_btn]:
+		screen._scroll.scroll_vertical = 0
+		await wait_frames(2)
+		var pressed_before: bool = target.button_pressed
+		var at: Vector2 = target.get_global_rect().get_center()
+		_touch(at, true)
+		for i in 8:
+			await get_tree().process_frame
+			_drag(at - Vector2(0, 30 * (i + 1)), Vector2(0, -30))
+		_touch(at - Vector2(0, 240), false)
+		await wait_frames(4)
+		assert_gt(screen._scroll.scroll_vertical, 0, "rolou")
+		assert_eq(target.button_pressed, pressed_before, "a chave não mudou")
+		assert_null(screen._sub_modal, "as cores não abriram")
+	Input.emulate_touch_from_mouse = false
+	Engine.max_fps = max_fps
+
+func _touch(at: Vector2, down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	event.pressed = down
+	event.position = at
+	event.global_position = at
+	_phone.push_input(event)
+
+func _drag(at: Vector2, relative: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT
+	event.position = at
+	event.global_position = at
+	event.relative = relative
+	_phone.push_input(event)
 
 func test_both_tabs_of_the_diary() -> void:
 	SaveManager.record_level_completion("ch1_tempo_partitura", 3, 42.0, 0, 5)
@@ -260,7 +303,6 @@ func test_the_match_hud_of_the_campaign() -> void:
 func test_the_open_lists() -> void:
 	_phone.gui_embed_subwindows = true
 	var owners := {
-		"res://scenes/SettingsScreen.tscn": ["_mode_opt"],
 		"res://scenes/ColorSchemeScreen.tscn": ["_scheme_opt"],
 		"res://scenes/GameHUD.tscn": ["_preset_opt", "_cue_opt", "_mode_opt"],
 	}

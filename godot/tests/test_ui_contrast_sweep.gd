@@ -639,6 +639,20 @@ func test_victory_modal_contrast():
 	assert_gte(_censo_tipo.get("glifo", 0), 7, "três estrelas, três critérios e o play")
 	CueSettings.vision_effects_enabled = effects
 
+## Os Ajustes com a folha de apagar o progresso: os cartões sobre o escuro e a pergunta.
+func test_settings_screen_and_reset_sheet_contrast():
+	var effects := CueSettings.vision_effects_enabled
+	CueSettings.vision_effects_enabled = false
+	var s := _mount(load("res://scenes/SettingsScreen.tscn"))
+	await wait_frames(3)
+	var falhas := _sweep(s)
+	assert_eq(falhas.size(), 0, _relato(falhas))
+	s._reset_btn.pressed.emit()
+	await wait_frames(4)
+	falhas = _sweep(s._sheet)
+	assert_eq(falhas.size(), 0, _relato(falhas))
+	CueSettings.vision_effects_enabled = effects
+
 ## A Capa e a pergunta antes de sair, com progresso gravado num save de teste. Os ícones
 ## dos botões e a linha de apoio mudam de cor com o estado, e são medidos nos seis.
 func test_the_cover_and_its_exit_sheet_contrast():
