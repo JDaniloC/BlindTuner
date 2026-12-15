@@ -19,6 +19,10 @@ const TITULO := Rect2(BotaoVoltar.CANTO_X + BotaoVoltar.LADO + VAO, BotaoVoltar.
 	LISTA_ATE - (BotaoVoltar.CANTO_X + BotaoVoltar.LADO + VAO), BotaoVoltar.LADO)
 ## O primeiro bloco da tela (abas, segmentos ou a lista) fica a 16 da base do disco.
 const PRIMEIRO_BLOCO_EM := BotaoVoltar.CANTO_Y + BotaoVoltar.LADO + VAO
+## O título é de uma linha. Se ela não couber na caixa (com este respiro até a borda da lista), o
+## corpo cai de 56 para este, que é o corpo do TituloFolha. Hoje só o "Diário de memórias" cai.
+const TITULO_MENOR := 48
+const TITULO_RESPIRO := 8.0
 
 var voltar: Button
 var titulo_lbl: Label
@@ -61,10 +65,15 @@ func _montar(tela: Control, titulo: String, conteudo_em: float) -> void:
 	titulo_lbl.text = titulo
 	titulo_lbl.theme_type_variation = &"TituloPapel"
 	titulo_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	titulo_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Uma linha só, no corpo do tema; o corpo só cai se a linha não couber na caixa.
+	titulo_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	titulo_lbl.position = TITULO.position
 	titulo_lbl.size = TITULO.size
 	coluna.add_child(titulo_lbl)
+	var fonte := titulo_lbl.get_theme_font("font")
+	var corpo := titulo_lbl.get_theme_font_size("font_size")
+	if fonte.get_string_size(titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x > TITULO.size.x - TITULO_RESPIRO:
+		titulo_lbl.add_theme_font_size_override("font_size", TITULO_MENOR)
 
 	lista = ListaArrastavel.new()
 	lista.anchor_bottom = 1.0
