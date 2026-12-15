@@ -172,3 +172,98 @@ func test_the_strip_opens_on_the_saved_control_in_the_game():
 	assert_eq(p._hud._mode_seg.selecionado, 1, "a faixa diz o controle que está valendo")
 	assert_true(p._piano_input.visible)
 	assert_true(p._hud._mode_seg.botoes[1].button_pressed)
+
+# --- O foco direcional da faixa -----------------------------------------------------------
+
+## O desenho da faixa, para ler o foco: em cima Curto e Pista; embaixo Roda, Piano, Braço e
+## Começar. Curto e Roda ficam na ponta da esquerda; Pista e Começar, na da direita.
+##
+## Cada seta vai para a peça que está do lado dela e, nas pontas, o foco fica onde está (a faixa
+## não deixa o foco sair sem querer). A única saída é de propósito: Curto, para cima, vai para a
+## Pausa, que fica logo acima dele, e a Pausa já volta para ele para baixo. Pista, para baixo, vai
+## para o Começar (é o que está embaixo da maior parte dela), e Piano e Roda sobem para o Curto.
+const STRIP_FOCUS := {
+	"Curto": {SIDE_LEFT: "Curto", SIDE_RIGHT: "Pista", SIDE_TOP: "Pausa", SIDE_BOTTOM: "Roda"},
+	"Pista": {SIDE_LEFT: "Curto", SIDE_RIGHT: "Pista", SIDE_TOP: "Pista", SIDE_BOTTOM: "Começar"},
+	"Roda": {SIDE_LEFT: "Roda", SIDE_RIGHT: "Piano", SIDE_TOP: "Curto", SIDE_BOTTOM: "Roda"},
+	"Piano": {SIDE_LEFT: "Roda", SIDE_RIGHT: "Braço", SIDE_TOP: "Curto", SIDE_BOTTOM: "Piano"},
+	"Braço": {SIDE_LEFT: "Piano", SIDE_RIGHT: "Começar", SIDE_TOP: "Pista", SIDE_BOTTOM: "Braço"},
+	"Começar": {SIDE_LEFT: "Braço", SIDE_RIGHT: "Começar", SIDE_TOP: "Pista", SIDE_BOTTOM: "Começar"},
+}
+const SIDE_NAMES := {SIDE_LEFT: "esquerda", SIDE_RIGHT: "direita", SIDE_TOP: "cima", SIDE_BOTTOM: "baixo"}
+
+## As peças da faixa e a Pausa pelo nome, na ordem em que o Tab as visita.
+func _strip_pieces(p) -> Dictionary:
+	var seg = p._hud._mode_seg
+	return {"Curto": p._hud._preset_opt, "Pista": p._hud._cue_opt, "Roda": seg.botoes[0],
+		"Piano": seg.botoes[1], "Braço": seg.botoes[2], "Começar": p._hud._start_btn,
+		"Pausa": p._hud._pause_btn}
+
+func _name_of(pieces: Dictionary, control: Control) -> String:
+	for key in pieces:
+		if pieces[key] == control:
+			return key
+	return "(nenhuma)" if control == null else "(outra: %s)" % control.name
+
+func test_the_arrows_move_the_focus_to_the_piece_beside_in_the_strip():
+	for size in [Vector2i(720, 1280), Vector2i(720, 1600)]:
+		var p = _practice(size)
+		await wait_frames(2)
+		var pieces := _strip_pieces(p)
+		for piece in STRIP_FOCUS:
+			for side in STRIP_FOCUS[piece]:
+				var got := _name_of(pieces, pieces[piece].find_valid_focus_neighbor(side))
+				assert_eq(got, STRIP_FOCUS[piece][side],
+					"%s: de %s para %s" % [size, piece, SIDE_NAMES[side]])
+
+## O foco nunca isola uma peça: de qualquer uma das sete (a faixa e a Pausa) se chega a todas as
+## outras só pelas setas, ida e volta.
+func test_every_piece_reaches_every_other_by_the_arrows():
+	var p = _practice()
+	await wait_frames(2)
+	var pieces := _strip_pieces(p)
+	for start in pieces:
+		var seen := {start: true}
+		var queue := [start]
+		while not queue.is_empty():
+			var at: String = queue.pop_front()
+			for side in SIDE_NAMES:
+				var next := _name_of(pieces, pieces[at].find_valid_focus_neighbor(side))
+				if pieces.has(next) and not seen.has(next):
+					seen[next] = true
+					queue.append(next)
+		for piece in pieces:
+			assert_true(seen.has(piece), "de %s, pelas setas, não se chega a %s" % [start, piece])
+
+## O Tab segue a ordem de leitura da faixa: a de cima, a de baixo e a Pausa.
+func test_tab_visits_the_strip_in_reading_order_then_the_pause():
+	var p = _practice()
+	await wait_frames(2)
+	var pieces := _strip_pieces(p)
+	var order: Array = pieces.keys()
+	for i in range(order.size() - 1):
+		assert_eq(_name_of(pieces, pieces[order[i]].find_next_valid_focus()), order[i + 1],
+			"Tab depois de %s" % order[i])
+
+## De ponta a ponta: a tecla de seta, empurrada na tela, leva o foco de verdade (o que o
+## find_valid_focus_neighbor promete, o motor cumpre ao tratar a tecla).
+func test_the_arrow_keys_move_the_focus_in_the_strip():
+	var p = _practice()
+	await wait_frames(2)
+	var pieces := _strip_pieces(p)
+	var screen: Viewport = p.get_viewport()
+	var steps := [["Braço", KEY_RIGHT, "Começar"], ["Começar", KEY_LEFT, "Braço"],
+		["Pista", KEY_DOWN, "Começar"], ["Começar", KEY_UP, "Pista"], ["Pista", KEY_LEFT, "Curto"],
+		["Curto", KEY_RIGHT, "Pista"], ["Curto", KEY_DOWN, "Roda"], ["Roda", KEY_UP, "Curto"],
+		["Curto", KEY_UP, "Pausa"], ["Pausa", KEY_DOWN, "Curto"]]
+	for step in steps:
+		pieces[step[0]].grab_focus()
+		for pressed in [true, false]:
+			var key := InputEventKey.new()
+			key.keycode = step[1]
+			key.physical_keycode = step[1]
+			key.pressed = pressed
+			screen.push_input(key)
+		await wait_frames(1)
+		assert_eq(_name_of(pieces, screen.gui_get_focus_owner()), step[2],
+			"%s, tecla %s" % [step[0], OS.get_keycode_string(step[1])])

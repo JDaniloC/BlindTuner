@@ -107,6 +107,34 @@ func _ready() -> void:
 	col.add_child(again)
 
 	place(PAUSE_RECT, PRACTICE_RECT)
+	_wire_strip_focus()
+
+## O foco direcional da faixa. O automático do motor erra nas duas linhas: do Braço a seta da
+## direita ia para a Pista (e não para o Começar), do Começar a da esquerda ia para a Pista, e do
+## Curto e da Pista as setas laterais caíam no Piano. Aqui cada seta vai para a peça que está ao
+## lado e, nas pontas, o foco fica onde está: a faixa não o deixa sair sem querer. A única saída é
+## de propósito: o Curto, para cima, vai para a Pausa (logo acima dele, e a Pausa já volta para ele
+## para baixo). A Pista, para baixo, vai para o Começar (embaixo da maior parte dela); Roda e
+## Piano sobem para o Curto, e o Braço e o Começar, para a Pista. O Tab segue a ordem da árvore.
+func _wire_strip_focus() -> void:
+	var wheel: Control = _mode_seg.botoes[Modes.Mode.JOYSTICK]
+	var piano: Control = _mode_seg.botoes[Modes.Mode.PIANO]
+	var arm: Control = _mode_seg.botoes[Modes.Mode.PITCH_SCROLL]
+	# Cada linha: a peça e para onde vão a esquerda, a direita, cima e baixo.
+	var rows: Array = [
+		[_preset_opt, _preset_opt, _cue_opt, _pause_btn, wheel],
+		[_cue_opt, _preset_opt, _cue_opt, _cue_opt, _start_btn],
+		[wheel, wheel, piano, _preset_opt, wheel],
+		[piano, wheel, arm, _preset_opt, piano],
+		[arm, piano, _start_btn, _cue_opt, arm],
+		[_start_btn, arm, _start_btn, _cue_opt, _start_btn],
+	]
+	for row in rows:
+		var piece: Control = row[0]
+		piece.focus_neighbor_left = piece.get_path_to(row[1])
+		piece.focus_neighbor_right = piece.get_path_to(row[2])
+		piece.focus_neighbor_top = piece.get_path_to(row[3])
+		piece.focus_neighbor_bottom = piece.get_path_to(row[4])
 
 ## Uma linha da faixa: peças de 96 separadas por 16.
 func _strip_row() -> HBoxContainer:
