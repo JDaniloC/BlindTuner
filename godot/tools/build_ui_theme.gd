@@ -47,11 +47,13 @@ const SINK := 4
 ## de 26 px: as margens de cima e de baixo mais ela somam o diâmetro. `*_PALAVRA_EM` é onde a
 ## palavra começa, contado do topo do disco. Com a palavra perto do centro e a seta acima dela,
 ## a tinta mais próxima da borda curva fica a 14 px ou mais dela, que é o padding que o dono
-## pediu (medido por pixel na tela real: 108 é o menor Voltar que dá, 106 dá 13,9 e 104 dá 12,9).
-## A letra não encolhe para dar folga: se faltar, o disco cresce.
+## pediu. No Voltar de 108 a palavra a 40 do topo (a linha de 36 no meio exato do disco) é o ponto em
+## que a letra mais perto da borda mais se afasta dela: 14,9 solto e 14,7 apertado, pelos contornos
+## das letras (a 44 eram 14,7 e 13,8, e apertado reprovava). Cada 2 px a menos de diâmetro tira
+## cerca de 1 px de folga. A letra não encolhe para dar folga: se faltar, o disco cresce.
 const ROUND_LINE := 36
 const VOLTAR_DIAMETRO := 108
-const VOLTAR_PALAVRA_EM := 44
+const VOLTAR_PALAVRA_EM := 40
 ## A Pausa cresceu de 96 para 110: dentro de 96 a tinta só chega a 10,4 px da borda de dia e a 7,4 à
 ## noite, e 110 é o menor disco que dá 14 nos dois (108 dá 13,4 à noite). As barras ficam acima da
 ## palavra (GameHUD.PAUSE_BARS), que sobe para a linha do centro e começa a 34 do topo. A face que se

@@ -202,12 +202,10 @@ func test_the_pause_bars_sit_on_the_axis_and_sink_with_the_word():
 ## encolher o disco ou descer a palavra reprova.
 const FOLGA_DA_TINTA := 14.0
 ## Apertado, de noite, o dedo cobre o botão e o desenho afunda 4 px de propósito (o aperto do plano);
-## a régua de pixel mede 13,5 contra o anel. Fica entre os 12 e os 14 do plano, e a justificativa é essa:
-## o estado dura o toque, e o repouso (que é o que se lê) tem 14,4.
+## a régua dos contornos mede 13,55 contra o anel. Fica entre os 12 e os 14 do plano, e a justificativa é
+## essa: o estado dura o toque, e o repouso (que é o que se lê) tem 14,5. Os contornos medem sem desconto
+## nenhum: sem a grade de pixel nem o hinting eles dão um pouco menos que a régua de pixel da tela real.
 const FOLGA_APERTADO_NOITE := 13.0
-## Os contornos das letras, sem a grade de pixel nem o hinting da fonte, medem até 0,7 px a menos que
-## a régua de pixel da tela real (a mesma constante do teste do Voltar).
-const DESCONTO_DOS_CONTORNOS := 0.7
 
 ## Quanto a tinta mais perto da borda está dela num disco de `lado` px cuja borda visível está `anel` px
 ## para dentro do contorno de fora. A linha de `texto` começa a `topo_da_linha` do topo e fica centrada;
@@ -266,7 +264,7 @@ func test_the_ink_of_the_pause_keeps_14_px_from_its_edge():
 				await wait_frames(3)
 			var folga := _folga_real(h, estado == "apertado")
 			var piso := FOLGA_APERTADO_NOITE if (noite and estado == "apertado") else FOLGA_DA_TINTA
-			assert_gte(folga + DESCONTO_DOS_CONTORNOS, piso,
+			assert_gte(folga, piso,
 				"%s, %s: a tinta chega a %.1f px da borda" % ["noite" if noite else "dia", estado, folga])
 		_finger(screen, botao.get_global_rect().get_center(), false)
 		await wait_frames(3)
@@ -277,13 +275,13 @@ func test_the_pause_ink_ruler_fails_for_a_bigger_font_a_smaller_disc_or_the_old_
 	var fonte: Font = THEME.get_font("font", "BotaoPausaNoturno")
 	var barras_110: Array = [Rect2(46, 19, 6, 18), Rect2(58, 19, 6, 18)]
 	var certo := _folga_da_tinta(110.0, 3.0, 34.0, fonte, 26, "Pausa", barras_110)
-	assert_gte(certo + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA, "o desenho de hoje passa: %.1f" % certo)
+	assert_gte(certo, FOLGA_DA_TINTA, "o desenho de hoje passa: %.1f" % certo)
 	var letra_maior := _folga_da_tinta(110.0, 3.0, 34.0, fonte, 30, "Pausa", barras_110)
-	assert_lt(letra_maior + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA, "letra de 30: %.1f" % letra_maior)
+	assert_lt(letra_maior, FOLGA_DA_TINTA, "letra de 30: %.1f" % letra_maior)
 	var disco_menor := _folga_da_tinta(104.0, 3.0, 31.0, fonte, 26, "Pausa",
 		[Rect2(43, 16, 6, 18), Rect2(55, 16, 6, 18)])
-	assert_lt(disco_menor + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA, "disco de 104: %.1f" % disco_menor)
+	assert_lt(disco_menor, FOLGA_DA_TINTA, "disco de 104: %.1f" % disco_menor)
 	var palavra_baixa := _folga_da_tinta(110.0, 3.0, 42.0, fonte, 26, "Pausa", barras_110)
-	assert_lt(palavra_baixa + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA, "palavra 8 px abaixo: %.1f" % palavra_baixa)
+	assert_lt(palavra_baixa, FOLGA_DA_TINTA, "palavra 8 px abaixo: %.1f" % palavra_baixa)
 	var antes := _folga_da_tinta(96.0, 3.0, 40.0, fonte, 26, "Pausa", [Rect2(39, 18, 6, 22), Rect2(51, 18, 6, 22)])
-	assert_lt(antes + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA, "o disco de 96 de antes: %.1f" % antes)
+	assert_lt(antes, FOLGA_DA_TINTA, "o disco de 96 de antes: %.1f" % antes)

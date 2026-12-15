@@ -33,7 +33,7 @@ const BOTOES := ["Button", "OptionButton", "BotaoPrincipal", "BotaoSecundario", 
 const PAINEIS := ["PanelContainer", "Panel", "PopupPanel", "PopupMenu", "TooltipPanel"]
 ## Os botões redondos: [diâmetro, onde a palavra começa, contado do topo do disco].
 const DIAMETROS_REDONDOS := {
-	"BotaoVoltar": [108, 44], "BotaoPausa": [110, 34], "BotaoPausaNoturno": [110, 34],
+	"BotaoVoltar": [108, 40], "BotaoPausa": [110, 34], "BotaoPausaNoturno": [110, 34],
 }
 
 var t: Theme
@@ -479,7 +479,7 @@ func test_the_support_text_of_the_cards():
 func test_the_round_back_button_box():
 	var box := _flat("normal", "BotaoVoltar")
 	assert_eq([box.corner_radius_top_left, box.border_width_left], [54, 3])
-	assert_eq([box.content_margin_top, box.content_margin_bottom], [44.0, 28.0])
+	assert_eq([box.content_margin_top, box.content_margin_bottom], [40.0, 32.0])
 	assert_eq(t.get_font_size("font_size", "BotaoVoltar"), 26)
 	for item in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color",
 			"font_hover_pressed_color"]:

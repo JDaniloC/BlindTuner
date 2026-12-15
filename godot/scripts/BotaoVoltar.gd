@@ -15,8 +15,9 @@ const CANTO_X := 48.0
 const CANTO_Y := 16.0
 const CANTO := Vector2(CANTO_X, CANTO_Y)
 const SETA := 34.0
-## Onde a seta começa, contado do topo do disco: a tinta dela fica a 6 px da palavra.
-const SETA_Y := 16.0
+## Onde a seta começa, contado do topo do disco: 28 acima da palavra (que começa a 40 do topo, ver
+## VOLTAR_PALAVRA_EM no gerador do tema), com a tinta dela a 6 px da palavra.
+const SETA_Y := 12.0
 ## Quanto o desenho desce no toque (é o SINK do tema): a seta acompanha a palavra.
 const AFUNDA := 4.0
 

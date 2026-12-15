@@ -619,7 +619,7 @@ func test_the_round_back_button_is_a_108_circle_with_the_arrow_over_the_word() -
 	if icons.size() != 1:
 		return
 	assert_eq(icons[0].glifo, &"voltar")
-	assert_eq(icons[0].get_rect(), Rect2(37, 16, 34, 34), "a seta de 34 em cima da palavra")
+	assert_eq(icons[0].get_rect(), Rect2(37, 12, 34, 34), "a seta de 34 em cima da palavra")
 	assert_lte(icons[0].get_rect().end.y - 7.0, box.get_margin(SIDE_TOP),
 		"o traço da seta não encosta na palavra")
 	button.grab_focus()
@@ -673,11 +673,10 @@ func test_the_round_back_button_is_on_the_48_grid_and_as_wide_as_the_theme_says(
 	assert_eq(box.get_margin(SIDE_TOP) + box.get_margin(SIDE_BOTTOM) + linha, Voltar.LADO)
 	assert_eq(float(box.corner_radius_top_left), Voltar.LADO / 2.0, "o raio é metade do lado")
 
-## A folga de 14 px é a da régua de pixel (na tela real: 15,0 em repouso e 14,5 apertado). Os
-## contornos das letras, sem a grade de pixel nem o hinting da fonte, medem até 0,7 px a menos
-## que a régua, e esse desconto vale aqui.
+## A folga de 14 px é medida pelos contornos das letras, sem desconto nenhum: sem a grade de pixel
+## nem o hinting da fonte eles medem um pouco a menos que a régua de pixel da tela real, então o
+## piso daqui é o mais duro dos dois. Quem passa aqui passa lá.
 const FOLGA_DA_TINTA := 14.0
-const DESCONTO_DOS_CONTORNOS := 0.7
 ## O traço da seta "voltar" do UiIcon, na grade de 48 dele, e a largura do traço.
 const TRACO_DA_SETA := [Vector2(30, 9), Vector2(15, 24), Vector2(30, 39)]
 const LARGURA_DO_TRACO := 5.0
@@ -739,23 +738,24 @@ func test_the_ink_of_the_round_back_button_keeps_14_px_from_its_edge() -> void:
 		# O Button centra a linha dentro das margens do estilo.
 		var topo := caixa.get_margin(SIDE_TOP) + (lado - caixa.get_minimum_size().y - fonte.get_height(tamanho)) / 2.0
 		var folga := _folga_da_tinta(lado, topo, fonte, tamanho, button.text, seta.get_rect())
-		assert_gte(folga + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA,
-			"%s: a tinta chega a %.1f px da borda" % [estado, folga])
+		assert_gte(folga, FOLGA_DA_TINTA, "%s: a tinta chega a %.1f px da borda" % [estado, folga])
 	_finger(screen, button.get_global_rect().get_center(), false)
 
 ## A régua pega o defeito que ela existe para pegar: uma letra maior ou um disco menor com a
 ## mesma disposição já passam a menos de 14 px.
 func test_the_ink_ruler_fails_for_a_bigger_font_or_a_smaller_disc() -> void:
 	var fonte: Font = THEME.get_font("font", "BotaoVoltar")
-	var seta_108 := Rect2(37, 16, 34, 34)
-	var certo := _folga_da_tinta(108.0, 44.0, fonte, 26, "Voltar", seta_108)
-	assert_gte(certo + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA, "o desenho de hoje passa")
-	var letra_maior := _folga_da_tinta(108.0, 44.0, fonte, 30, "Voltar", seta_108)
-	assert_lt(letra_maior + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA, "letra de 30: %.1f" % letra_maior)
-	var disco_menor := _folga_da_tinta(104.0, 40.0, fonte, 26, "Voltar", Rect2(35, 12, 34, 34))
-	assert_lt(disco_menor + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA, "disco de 104: %.1f" % disco_menor)
-	var palavra_baixa := _folga_da_tinta(108.0, 52.0, fonte, 26, "Voltar", seta_108)
-	assert_lt(palavra_baixa + DESCONTO_DOS_CONTORNOS, FOLGA_DA_TINTA, "palavra 8 px abaixo: %.1f" % palavra_baixa)
+	var seta_108 := Rect2(37, 12, 34, 34)
+	var certo := _folga_da_tinta(108.0, 40.0, fonte, 26, "Voltar", seta_108)
+	assert_gte(certo, FOLGA_DA_TINTA, "o desenho de hoje passa: %.1f" % certo)
+	var letra_maior := _folga_da_tinta(108.0, 40.0, fonte, 30, "Voltar", seta_108)
+	assert_lt(letra_maior, FOLGA_DA_TINTA, "letra de 30: %.1f" % letra_maior)
+	var disco_menor := _folga_da_tinta(104.0, 36.0, fonte, 26, "Voltar", Rect2(35, 8, 34, 34))
+	assert_lt(disco_menor, FOLGA_DA_TINTA, "disco de 104: %.1f" % disco_menor)
+	var palavra_baixa := _folga_da_tinta(108.0, 48.0, fonte, 26, "Voltar", seta_108)
+	assert_lt(palavra_baixa, FOLGA_DA_TINTA, "palavra 8 px abaixo: %.1f" % palavra_baixa)
+	var antes_apertado := _folga_da_tinta(108.0, 48.0, fonte, 26, "Voltar", Rect2(37, 20, 34, 34))
+	assert_lt(antes_apertado, FOLGA_DA_TINTA, "a palavra a 44 de antes, apertada: %.1f" % antes_apertado)
 
 # --- Segmentado ---
 
