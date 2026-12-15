@@ -157,10 +157,20 @@ func _build_buttons() -> void:
 
 	_button("Button", _paper())
 	_button("BotaoSecundario", _paper())
-	_button("BotaoPrincipal", _paper({
+	var principal := {
 		"body": INK, "ink": PAPER, "pressed_body": INK_PRESSED, "pressed_ink": PAPER,
 		"width": 4, "pad": PAD_PRINCIPAL, "size": 40,
-	}))
+	}
+	_button("BotaoPrincipal", _paper(principal))
+	# O Começar da faixa escura da Prática Livre: o principal com o contorno de papel. O corpo de
+	# tinta é quase a cor do fundo do cenário (1,02:1) e sumia, deixando só a palavra e o
+	# triângulo; o contorno claro dá o limite do botão (papel sobre o mais claro dos fundos de
+	# mapa dá 13,4:1, o piso de componente é 3:1). Papel e não âmbar: o anel de foco é âmbar, e um
+	# contorno âmbar o esconderia. O principal das telas claras não muda.
+	_button("BotaoPrincipalNoturno", _paper(principal.merged({
+		"border": PAPER, "pressed_border": PAPER,
+		"off_body": OFF_NIGHT_BG, "off_ink": OFF_NIGHT_TEXT, "off_border": OFF_NIGHT_TEXT,
+	}, true)))
 	_button("BotaoPerigo", _paper(danger))
 	_button("BotaoPerigoArmado", _paper({
 		"body": WINE, "ink": PAPER, "border": WINE,

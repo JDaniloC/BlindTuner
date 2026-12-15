@@ -225,6 +225,18 @@ func test_the_support_line_sits_under_the_title_and_follows_the_state() -> void:
 	assert_eq(line.get_theme_color("font_color"), button.get_theme_color("font_disabled_color"),
 		"sobre o papel apagado a linha não pode continuar em papel")
 
+## O principal da faixa escura também tem corpo de tinta: a linha de apoio dele é a de papel.
+func test_the_support_line_of_the_night_principal_button_is_the_light_one() -> void:
+	var screen := _phone()
+	var button := _row(screen, "Começar", 96.0, &"BotaoPrincipalNoturno", &"play", "Com o controle escolhido")
+	if button == null:
+		return
+	await wait_frames(2)
+	var labels := _parts(button, "Label")
+	assert_eq(labels.size(), 1, "uma linha de apoio")
+	if labels.size() == 1:
+		assert_eq((labels[0] as Label).theme_type_variation, &"ApoioSobreTinta")
+
 func test_without_a_support_line_there_is_no_empty_label() -> void:
 	var screen := _phone()
 	var button := _row(screen, "Ajustes", 96.0, &"BotaoSecundario", &"", "", true)

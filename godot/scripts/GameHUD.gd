@@ -71,7 +71,8 @@ func _ready() -> void:
 	InputModeSettings.mode_changed.connect(_on_mode_changed_elsewhere)
 	_row2.add_child(_mode_seg)
 
-	_start_btn = BotaoLinha.new("Começar", STRIP_TARGET, &"BotaoPrincipal")
+	# O principal de tinta some no escuro da faixa: a variação noturna lhe dá o contorno de papel.
+	_start_btn = BotaoLinha.new("Começar", STRIP_TARGET, &"BotaoPrincipalNoturno")
 	_start_btn.icone = &"play"
 	_start_btn.centralizado = true
 	_start_btn.pressed.connect(_on_start_pressed)

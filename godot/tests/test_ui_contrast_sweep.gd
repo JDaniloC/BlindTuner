@@ -786,9 +786,9 @@ func test_the_sweep_measures_the_colour_samples_of_the_palette_screen():
 ## este continua porque pega um tipo do tema que nenhuma cena montada instancie.
 func test_the_theme_focus_ring_is_visible_against_the_button_it_marks():
 	var tema: Theme = load("res://assets/ui/blindtuner_theme.tres")
-	for tipo in ["Button", "OptionButton", "BotaoPrincipal", "BotaoPerigo", "Chave", "BotaoNoturno",
-			"BotaoNoturnoPartida", "ChaveNoturnaPartida", "BotaoPausa", "BotaoPausaNoturno",
-			"BotaoOuvir", "BotaoOuvirNoturno"]:
+	for tipo in ["Button", "OptionButton", "BotaoPrincipal", "BotaoPrincipalNoturno", "BotaoPerigo",
+			"Chave", "BotaoNoturno", "BotaoNoturnoPartida", "ChaveNoturnaPartida", "BotaoPausa",
+			"BotaoPausaNoturno", "BotaoOuvir", "BotaoOuvirNoturno"]:
 		assert_true(tema.has_stylebox("focus", tipo), "%s/focus definido" % tipo)
 		var anel := tema.get_stylebox("focus", tipo)
 		assert_true(anel.has_method("ring_layers"), "%s/focus precisa ser o anel duplo (só borda)" % tipo)

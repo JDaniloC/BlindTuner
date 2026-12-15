@@ -121,8 +121,9 @@ func _montar_apoio() -> void:
 		_linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_linha.modulate.a = APOIO_OPACIDADE
 		add_child(_linha)
+	# Os principais têm corpo de tinta (o da faixa escura também): a linha deles é a de papel.
 	_linha.theme_type_variation = &"ApoioSobreTinta" \
-		if theme_type_variation == &"BotaoPrincipal" else &"ApoioBotao"
+		if theme_type_variation in [&"BotaoPrincipal", &"BotaoPrincipalNoturno"] else &"ApoioBotao"
 	_linha.text = apoio
 
 ## A cada desenho do botão: as peças acompanham o tamanho, o afundar e a cor do estado.

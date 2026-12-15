@@ -28,7 +28,7 @@ const BOTOES := ["Button", "OptionButton", "BotaoPrincipal", "BotaoSecundario", 
 	"BotaoPartida", "ChavePartida", "OpcaoPratica", "BotaoNoturnoPartida", "ChaveNoturnaPartida",
 	"BotaoPausa", "BotaoPausaNoturno",
 	"BotaoOuvir", "BotaoOuvirNoturno",
-	"BotaoVoltar", "Segmento", "Aba",
+	"BotaoVoltar", "Segmento", "Aba", "BotaoPrincipalNoturno",
 	"CartaoMemoria", "CartaoProximo", "CartaoFechado", "CartaoAjuste"]
 const PAINEIS := ["PanelContainer", "Panel", "PopupPanel", "PopupMenu", "TooltipPanel"]
 
@@ -498,6 +498,35 @@ func test_tabs_and_segments():
 		assert_eq(t.get_font_size("font_size", type), 32, type)
 	assert_eq(_flat("normal", "Segmento").corner_radius_top_left, 12)
 	assert_eq(_flat("normal", "Aba").corner_radius_top_left, 16)
+
+## O Começar da faixa escura da Prática: o BotaoPrincipal com o contorno de papel. Só o contorno
+## muda (o corpo de tinta, a letra de papel, o tamanho e as margens são os do principal), porque o
+## corpo de tinta some no escuro. O BotaoPrincipal das telas claras fica como sempre foi.
+func test_the_principal_button_on_the_dark_strip_only_adds_the_paper_outline():
+	assert_eq(t.get_type_variation_base("BotaoPrincipalNoturno"), t.get_type_variation_base("BotaoPrincipal"))
+	for estado in ["normal", "hover", "pressed", "hover_pressed"]:
+		var claro := _flat(estado, "BotaoPrincipal")
+		var escuro := _flat(estado, "BotaoPrincipalNoturno")
+		var onde := "BotaoPrincipalNoturno/%s" % estado
+		assert_eq(escuro.border_color, PAPER, onde + ": contorno de papel")
+		assert_gte(escuro.border_width_left, claro.border_width_left, onde + ": contorno de 4 px ou mais")
+		assert_eq(escuro.bg_color, claro.bg_color, onde + ": o corpo é o do principal")
+		assert_eq(escuro.get_minimum_size(), claro.get_minimum_size(), onde + ": o mesmo tamanho")
+		assert_eq(escuro.shadow_size, claro.shadow_size, onde)
+		assert_eq(escuro.corner_radius_top_left, claro.corner_radius_top_left, onde)
+		assert_eq(escuro.content_margin_top, claro.content_margin_top, onde)
+	for item in ["font_color", "font_pressed_color", "font_hover_pressed_color"]:
+		assert_eq(_cor(item, "BotaoPrincipalNoturno"), _cor(item, "BotaoPrincipal"), item)
+	assert_eq(t.get_font_size("font_size", "BotaoPrincipalNoturno"), t.get_font_size("font_size", "BotaoPrincipal"))
+	# O desabilitado é o do escuro (o do papel de dia ficaria claro demais sobre a faixa).
+	var morto := _flat("disabled", "BotaoPrincipalNoturno")
+	assert_eq(morto.bg_color, _flat("disabled", "BotaoNoturno").bg_color, "desabilitado escuro")
+	assert_eq(morto.border_color, _flat("disabled", "BotaoNoturno").border_color)
+	# As telas claras não mudam: contorno e corpo de tinta, 4 px.
+	var comum := _flat("normal", "BotaoPrincipal")
+	assert_eq(comum.border_color, INK)
+	assert_eq(comum.bg_color, INK)
+	assert_eq(comum.border_width_left, 4)
 
 ## O texto secundário dentro dos cartões: 32 regular na tinta secundária.
 func test_the_support_text_of_the_cards():

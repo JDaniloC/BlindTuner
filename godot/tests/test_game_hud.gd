@@ -6,6 +6,7 @@ const HudScene := preload("res://scenes/GameHUD.tscn")
 const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
 const Modes := preload("res://scripts/InputModeSettings.gd")
 const SettingsScript := preload("res://scripts/SettingsScreen.gd")
+const ColorDistance := preload("res://scripts/ColorDistance.gd")
 
 ## A faixa da Prática: duas linhas de 96 com 8 de vão.
 const BAND := Rect2(16, 136, 688, 200)
@@ -225,11 +226,59 @@ func test_start_is_the_play_line_button_of_96():
 	assert_true(h._start_btn is BotaoLinha)
 	assert_eq(h._start_btn.text, "Começar")
 	assert_eq(h._start_btn.icone, &"play")
-	assert_eq(h._start_btn.theme_type_variation, &"BotaoPrincipal")
+	assert_eq(h._start_btn.theme_type_variation, &"BotaoPrincipalNoturno")
 	assert_null(h._start_btn.icon, "o ícone é o glifo desenhado, não o PNG de 17x16")
 	assert_eq(h._start_btn.size.y, 96.0)
 	assert_gte(h._start_btn.size.x, 200.0)
 	assert_false(h.get_script().get_script_constant_map().has("PLAY_ICON"))
+
+## Os fundos que o jogo pinta atrás da faixa: a faixa não tem cartão, então o que está sob o
+## Começar é a cor de fundo do mapa em que a Prática joga (e o preto do apagão). Todos os mapas,
+## porque a Prática pode jogar em qualquer um.
+func _strip_backdrops() -> Array[Color]:
+	var out: Array[Color] = [Color.BLACK, AmbientAtmosphere2D._backdrop_color_for("")]
+	for map in MapPresets.ALL:
+		var color: Color = AmbientAtmosphere2D._backdrop_color_for(map.id)
+		if not color in out:
+			out.append(color)
+	return out
+
+## A ação principal da tela precisa ter forma na faixa escura. O corpo dela é de tinta, quase a
+## cor do fundo, então quem desenha o limite do botão é o contorno: WCAG 1.4.11 pede 3:1 contra o
+## que está em volta. Com o contorno de tinta o Começar era só um triângulo e uma palavra, e os
+## segmentos desligados (escuro com contorno claro) pareciam mais botões do que ele.
+func test_start_has_an_outline_the_dark_strip_does_not_swallow():
+	var h = _hud()
+	var fundos := _strip_backdrops()
+	assert_gte(fundos.size(), 4, "os fundos de mapa diferentes, mais o preto: a medida não é vácua")
+	for estado in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var box := h._start_btn.get_theme_stylebox(estado) as StyleBoxFlat
+		assert_not_null(box, estado)
+		if box == null:
+			continue
+		assert_gte(box.border_width_left, 3, "%s: contorno de pelo menos 3 px" % estado)
+		for fundo in fundos:
+			var razao := ColorDistance.contrast_ratio(box.border_color, fundo)
+			assert_gte(razao, 3.0, "%s: contorno #%s sobre o fundo #%s a %.2f:1" % [
+				estado, box.border_color.to_html(false), fundo.to_html(false), razao])
+
+## Ganhar contorno não custa o alvo nem a leitura: continua com 96 de lado ou mais, letra de
+## pelo menos 26 e texto alto contra o corpo, em repouso e apertado.
+func test_start_keeps_its_96_target_and_26_px_text_with_the_outline():
+	var h = await _laid_out()
+	var b: Button = h._start_btn
+	var r := b.get_global_rect()
+	assert_gte(r.size.x, 96.0, "largura do alvo")
+	assert_gte(r.size.y, 96.0, "altura do alvo")
+	assert_gte(b.get_theme_font_size("font_size"), 26)
+	for par in [["normal", "font_color"], ["hover", "font_hover_color"],
+			["pressed", "font_pressed_color"], ["hover_pressed", "font_hover_pressed_color"]]:
+		var corpo := (b.get_theme_stylebox(par[0]) as StyleBoxFlat).bg_color
+		var razao := ColorDistance.contrast_ratio(b.get_theme_color(par[1]), corpo)
+		assert_gte(razao, 7.0, "%s: texto a %.2f:1 do corpo" % [par[0], razao])
+	for estado in ["normal", "pressed"]:
+		assert_lte(b.get_theme_stylebox(estado).get_minimum_size().y, 96.0,
+			"%s: o contorno e as margens cabem nos 96" % estado)
 
 ## Os nomes de cada segmento saem do mesmo lugar dos Ajustes.
 func test_the_strip_and_the_settings_say_the_controls_the_same_way():
