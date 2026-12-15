@@ -205,7 +205,7 @@ func test_the_switches_say_the_new_state_when_flipped():
 	await wait_frames(1)
 	_tap(_modal._cues_toggle)
 	assert_false(ColorSchemeSettings.shows_control_cues())
-	assert_eq(_modal._cues_toggle.estado_lbl.text, "Desligada")
+	assert_eq(_modal._cues_toggle.estado_lbl.text, "Desligadas")
 	assert_eq(AccessibleAnnouncer._last_announced_text, "Pistas nos controles, desligada.")
 	assert_true(FileAccess.file_exists(CUES_TEST_PATH), "o toque grava a preferência")
 	var before := AccessibleAnnouncer.is_tts_enabled()
@@ -335,7 +335,7 @@ func test_the_switches_follow_the_settings_when_they_close():
 	assert_true(_modal._talkback_toggle.button_pressed)
 	assert_eq(_modal._talkback_toggle.estado_lbl.text, "Ligada")
 	assert_false(_modal._cues_toggle.button_pressed)
-	assert_eq(_modal._cues_toggle.estado_lbl.text, "Desligada")
+	assert_eq(_modal._cues_toggle.estado_lbl.text, "Desligadas")
 	assert_signal_not_emitted(_modal._talkback_toggle, "toggled", "refletir não é tocar na chave")
 
 ## "Restaurar", na tela de Cores, religa as pistas: parada em "Desligada", o toque
@@ -344,7 +344,7 @@ func test_the_cues_switch_follows_restore_on_the_color_screen():
 	ColorSchemeSettings.set_control_cues(false)
 	await wait_frames(1)
 	assert_false(_modal._cues_toggle.button_pressed)
-	assert_eq(_modal._cues_toggle.estado_lbl.text, "Desligada")
+	assert_eq(_modal._cues_toggle.estado_lbl.text, "Desligadas")
 
 	_modal._settings_btn.pressed.emit()
 	await wait_frames(2)
@@ -358,7 +358,7 @@ func test_the_cues_switch_follows_restore_on_the_color_screen():
 
 	assert_true(ColorSchemeSettings.shows_control_cues(), "pré-condição: restaurar religa")
 	assert_true(_modal._cues_toggle.button_pressed)
-	assert_eq(_modal._cues_toggle.estado_lbl.text, "Ligada")
+	assert_eq(_modal._cues_toggle.estado_lbl.text, "Ligadas")
 
 ## Refletir não é o jogador tocando na chave: não grava a configuração dele.
 func test_reflecting_an_external_change_does_not_write_to_disk():

@@ -1,6 +1,6 @@
 extends Button
 ## Chave dos menus: um cartão de papel inteiro tocável, com o nome, o estado escrito
-## ("Ligada" ou "Desligada") e o trilho à direita. O cartão não inverte de cor: quem diz o
+## ("Ligada", "Desligados"…, concordando com o nome) e o trilho à direita. O cartão não inverte de cor: quem diz o
 ## estado são a palavra e o trilho, que acompanham também o set_pressed_no_signal. A fala
 ## fica com a tela dona. Sem class_name (usar por preload).
 
@@ -27,6 +27,9 @@ var rotulo := "":
 		rotulo_lbl.text = value
 		_arrumar()
 
+## A terminação que concorda com o nome: "a", "as" ou "os".
+var terminacao := "a"
+
 var rotulo_lbl: Label
 var estado_lbl: Label
 var trilho: Panel
@@ -36,7 +39,8 @@ var pino_desligada: Panel
 ## O check desenhado no pino da chave ligada.
 var marca: Control
 
-func _init(nome := "") -> void:
+func _init(nome := "", concorda := "a") -> void:
+	terminacao = concorda
 	toggle_mode = true
 	theme_type_variation = &"ChaveTrilho"
 	custom_minimum_size = Vector2(0, ALTURA)
@@ -69,7 +73,7 @@ func _notification(what: int) -> void:
 
 func atualizar() -> void:
 	var ligada := button_pressed
-	var palavra := "Ligada" if ligada else "Desligada"
+	var palavra := ("Ligad" if ligada else "Desligad") + terminacao
 	if estado_lbl.text != palavra:
 		estado_lbl.text = palavra
 	var caixa := &"TrilhoChaveLigado" if ligada else &"TrilhoChave"

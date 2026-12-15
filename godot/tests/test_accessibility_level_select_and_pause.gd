@@ -275,9 +275,10 @@ func test_pause_modal_initial_focus_and_focus_trap():
 	assert_eq(modal._talkback_toggle.focus_neighbor_bottom, modal._settings_btn.get_path(),
 		"Abaixo de talkback vêm os Ajustes")
 
-## O estado da chave vem escrito, sempre no singular e sem marca de certo ou errado.
+## O estado da chave vem escrito, concordando com o nome e sem marca de certo ou errado.
 func _assert_says_its_state(toggle: Button) -> void:
-	assert_eq(toggle.estado_lbl.text, "Ligada" if toggle.button_pressed else "Desligada")
+	var fim: String = {"Pistas nos controles": "as", "Efeitos de transição": "os"}.get(toggle.rotulo, "a")
+	assert_eq(toggle.estado_lbl.text, ("Ligad" if toggle.button_pressed else "Desligad") + fim)
 	for label: Label in toggle.find_children("*", "Label", true, false):
 		assert_false(label.text.contains("✓") or label.text.contains("✕"), label.text)
 

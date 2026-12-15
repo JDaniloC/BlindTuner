@@ -101,7 +101,7 @@ func _montar_som() -> void:
 func _montar_ver() -> void:
 	_secao("Ver")
 	_cues_toggle = _chave("Pistas nos controles", ColorSchemeSettings.shows_control_cues(),
-		_on_cues_toggled)
+		_on_cues_toggled, "as")
 
 	_colors_btn = CartaoCores.new()
 	_colors_btn.pressed.connect(_on_colors_pressed)
@@ -112,7 +112,7 @@ func _montar_ver() -> void:
 	_scroll.conteudo.add_child(_colors_btn)
 
 	_vision_toggle = _chave("Efeitos de transição", CueSettings.vision_effects_enabled,
-		_on_vision_effects_toggled)
+		_on_vision_effects_toggled, "os")
 
 func _montar_tocar() -> void:
 	_secao("Tocar")
@@ -174,8 +174,8 @@ func _cartao_parado() -> PanelContainer:
 	return cartao
 
 ## Chave com trilho: fala o que é e o estado, e entrega a mudança a `gravar`.
-func _chave(rotulo: String, ligada: bool, gravar: Callable) -> ChaveTrilho:
-	var chave := ChaveTrilho.new(rotulo)
+func _chave(rotulo: String, ligada: bool, gravar: Callable, concorda := "a") -> ChaveTrilho:
+	var chave := ChaveTrilho.new(rotulo, concorda)
 	chave.set_pressed_no_signal(ligada)
 	chave.toggled.connect(func(agora: bool):
 		gravar.call(agora)

@@ -902,7 +902,9 @@ func test_every_switch_inverts_when_on():
 				assert_lt(track.bg_color.get_luminance(), 0.2, "%s: ligada, trilho em tinta" % toggle.rotulo)
 			else:
 				assert_gt(track.bg_color.get_luminance(), 0.8, "%s: desligada, trilho em papel" % toggle.rotulo)
-			assert_eq(toggle.estado_lbl.text, "Ligada" if on else "Desligada", "o estado vem escrito")
+			# A palavra concorda com o nome: "Pistas nos controles: Ligadas".
+			var fim: String = {"Pistas nos controles": "as", "Efeitos de transição": "os"}.get(toggle.rotulo, "a")
+			assert_eq(toggle.estado_lbl.text, ("Ligad" if on else "Desligad") + fim, "o estado vem escrito")
 			shown[on] = toggle.estado_lbl.text
 		assert_eq(shown.size(), 2)
 	CueSettings.set_vision_effects_enabled(effects)

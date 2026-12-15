@@ -93,7 +93,7 @@ func _montar_botoes() -> void:
 	_restart_btn.pressed.connect(_on_restart_pressed)
 	_entrar(_restart_btn, func(): return "Recomeçar a memória do primeiro passo. Pede confirmação.")
 
-	_cues_toggle = ChaveTrilho.new("Pistas nos controles")
+	_cues_toggle = ChaveTrilho.new("Pistas nos controles", "as")
 	_cues_toggle.set_pressed_no_signal(ColorSchemeSettings.shows_control_cues())
 	_cues_toggle.toggled.connect(_on_cues_toggled)
 	# A tela de Cores abre por cima, e o "Restaurar" dela religa as pistas.
