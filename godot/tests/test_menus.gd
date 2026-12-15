@@ -155,6 +155,35 @@ func test_the_cover_opens_with_the_focus_on_continue_and_says_so():
 	assert_eq(AccessibleAnnouncer._last_announced_text,
 		"Começar: O Tempo da Partitura. Botão 1 de 4.")
 
+## As falas pedem "Pressione A": o A do controle aciona o botão em foco, e o teclado continua
+## acionando com Enter, Enter do teclado numérico e Espaço.
+func test_the_controller_a_presses_the_focused_button():
+	_fresh_save()
+	var menu = _cover()
+	await wait_frames(3)
+	var button: Button = menu._sandbox_btn
+	for connection: Dictionary in button.pressed.get_connections():
+		button.pressed.disconnect(connection.callable)
+	var presses := [0]
+	button.pressed.connect(func(): presses[0] += 1)
+	button.grab_focus()
+	var events: Array[InputEvent] = []
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_A
+	events.append(pad)
+	for code: Key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+		var key := InputEventKey.new()
+		key.keycode = code
+		key.physical_keycode = code
+		events.append(key)
+	for event: InputEvent in events:
+		presses[0] = 0
+		for down in [true, false]:
+			var copy: InputEvent = event.duplicate()
+			copy.set("pressed", down)
+			menu.get_viewport().push_input(copy)
+		assert_eq(presses[0], 1, event.as_text())
+
 func test_settings_screen_instantiation():
 	var settings = SettingsScene.instantiate()
 	add_child_autofree(settings)

@@ -11,8 +11,9 @@ const LINES := [
 	{ "quem": "Arthur", "texto": "Primeira." },
 	{ "quem": "Helena", "texto": "Segunda." },
 ]
-## Enter e Espaço são ui_accept; o Y do controle é ui_select.
-const ACIONAR: Array = [["Enter", KEY_ENTER], ["Espaço", KEY_SPACE], ["Y", -1]]
+## Enter, Espaço e o A do controle são ui_accept; o Y é ui_select.
+const ACIONAR: Array = [["Enter", KEY_ENTER, false], ["Espaço", KEY_SPACE, false],
+	["A", JOY_BUTTON_A, true], ["Y", JOY_BUTTON_Y, true]]
 
 var _level_before = null
 var _lines_before: Array = []
@@ -131,8 +132,8 @@ func test_accepting_on_any_item_of_the_pause_leaves_the_card_alone():
 				var what := "%s em \"%s\", %s falas" % [input[0], name,
 					"com" if not lines.is_empty() else "sem"]
 				button.grab_focus()
-				if input[1] == -1:
-					_pad(p, JOY_BUTTON_Y)
+				if input[2]:
+					_pad(p, input[1])
 				else:
 					_key(p, input[1])
 				await wait_frames(1)
