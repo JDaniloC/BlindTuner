@@ -155,6 +155,90 @@ func test_the_cover_opens_with_the_focus_on_continue_and_says_so():
 	assert_eq(AccessibleAnnouncer._last_announced_text,
 		"Começar: O Tempo da Partitura. Botão 1 de 4.")
 
+## Um dedo que encosta em `from`, anda `motion` em passos e levanta, ou tem o toque cancelado
+## pelo sistema (o gesto de voltar).
+func _finger_drag(screen: Viewport, from: Vector2, motion: Vector2, canceled := false) -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.button_mask = MOUSE_BUTTON_MASK_LEFT
+	press.pressed = true
+	press.position = from
+	press.global_position = from
+	screen.push_input(press)
+	var at := from
+	for i in 8 if motion != Vector2.ZERO else 0:
+		at += motion / 8.0
+		var move := InputEventMouseMotion.new()
+		move.button_mask = MOUSE_BUTTON_MASK_LEFT
+		move.position = at
+		move.global_position = at
+		move.relative = motion / 8.0
+		screen.push_input(move)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.canceled = canceled
+	release.position = at
+	release.global_position = at
+	screen.push_input(release)
+
+## O volume fica no alto da lista: o dedo que começa no trilho e sobe está rolando. O valor, o
+## que está gravado e o som ficam como estavam, e a lista anda.
+func test_dragging_up_from_the_volume_scrolls_the_list_and_keeps_the_volume():
+	var volume_before := db_to_linear(AudioServer.get_bus_volume_db(0))
+	var emulating := Input.is_emulating_touch_from_mouse()
+	Input.set_emulate_touch_from_mouse(true)  # sem toque o ScrollContainer ignora o arrasto
+	AudioManager.set_master_volume(1.0)
+	var settings = _settings_on_a_phone()
+	SaveManager.set_preference("master_volume", 1.0)
+	await wait_frames(4)
+	var slider: HSlider = settings._master_slider
+	var track := slider.get_global_rect()
+	for x: float in [track.position.x + 30.0, track.get_center().x, track.end.x - 20.0]:
+		settings._scroll.scroll_vertical = 0
+		await wait_frames(2)
+		var changes := []
+		var note := func(value: float): changes.append(value)
+		slider.value_changed.connect(note)
+		_finger_drag(settings.get_viewport(), Vector2(x, track.get_center().y), Vector2(6, -240))
+		slider.value_changed.disconnect(note)
+		var what := "arrasto a partir de x=%d" % x
+		assert_eq(changes, [], "%s: o valor não muda nem por um instante" % what)
+		assert_eq(SaveManager.get_preference("master_volume"), 1.0, what)
+		assert_gt(settings._scroll.scroll_vertical, 150, "%s: a lista rola" % what)
+	AudioManager.set_master_volume(volume_before)
+	Input.set_emulate_touch_from_mouse(emulating)
+
+## De lado, ou num toque parado, o volume muda e fica gravado; um toque que o sistema cancela
+## não muda nada.
+func test_a_sideways_drag_or_a_still_tap_sets_the_volume():
+	var volume_before := db_to_linear(AudioServer.get_bus_volume_db(0))
+	var emulating := Input.is_emulating_touch_from_mouse()
+	Input.set_emulate_touch_from_mouse(true)
+	AudioManager.set_master_volume(1.0)
+	var settings = _settings_on_a_phone()
+	await wait_frames(4)
+	var slider: HSlider = settings._master_slider
+	var track := slider.get_global_rect()
+	var middle := track.get_center()
+	var screen: Viewport = settings.get_viewport()
+
+	_finger_drag(screen, middle, Vector2.ZERO, true)
+	assert_eq(slider.value, 1.0, "toque cancelado")
+	_finger_drag(screen, middle, Vector2.ZERO)
+	assert_almost_eq(slider.value, 0.5, 0.026, "toque parado no meio")
+	assert_almost_eq(float(SaveManager.get_preference("master_volume")), slider.value, 0.001)
+	assert_true(slider.has_focus(), "o trilho tocado fica com o foco")
+
+	_finger_drag(screen, middle, Vector2(-track.size.x, -40))  # de lado, mesmo sem ir reto
+	assert_eq(slider.value, 0.0, "arrastado até o começo")
+	assert_eq(float(SaveManager.get_preference("master_volume")), 0.0)
+	assert_eq(settings._scroll.scroll_vertical, 0, "a lista não sai do lugar")
+	_finger_drag(screen, middle, Vector2(track.size.x, 0))
+	assert_eq(slider.value, 1.0, "e até o fim")
+
+	AudioManager.set_master_volume(volume_before)
+	Input.set_emulate_touch_from_mouse(emulating)
+
 ## As falas pedem "Pressione A": o A do controle aciona o botão em foco, e o teclado continua
 ## acionando com Enter, Enter do teclado numérico e Espaço.
 func test_the_controller_a_presses_the_focused_button():
