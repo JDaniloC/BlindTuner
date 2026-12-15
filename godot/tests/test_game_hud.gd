@@ -4,6 +4,7 @@ extends GutTest
 
 const HudScene := preload("res://scenes/GameHUD.tscn")
 const THEME := preload("res://assets/ui/blindtuner_theme.tres")
+const HudLayout := preload("res://scripts/HudLayout.gd")
 const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
 const Modes := preload("res://scripts/InputModeSettings.gd")
 const SettingsScript := preload("res://scripts/SettingsScreen.gd")
@@ -330,6 +331,15 @@ func test_the_strip_and_the_settings_say_the_controls_the_same_way():
 	assert_eq(SettingsScript.CONTROLES_FALADOS, Modes.SPOKEN)
 
 # --- A Pausa redonda ------------------------------------------------------------
+
+## Os lugares de quando ninguém diz outro são os do HudLayout, sem número copiado: a Pausa de 110 e a
+## faixa da Prática a 16 da base dela (126 + 16 = 142). Os dois mexeram no mesmo trecho ao mesmo tempo.
+func test_the_default_places_are_the_layouts():
+	var h = _hud()
+	var l := HudLayout.compute(Vector2(720, 1280), 0.0, 0.0, Modes.Mode.JOYSTICK, false, true)
+	assert_eq(h.PAUSE_RECT, l.pause, "Pausa")
+	assert_eq(h.PRACTICE_RECT, l.practice_bar, "faixa da Prática")
+	assert_eq(h.PRACTICE_RECT, BAND, "a faixa dos testes é a do layout")
 
 ## O disco é de 110, não de 96: a folga da tinta até a borda (ver mais abaixo) não cabe em 96.
 ## O alvo de toque continua acima de 96.
