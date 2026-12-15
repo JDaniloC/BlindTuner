@@ -71,15 +71,12 @@ func test_level_select_accessible_card_buttons():
 	_screen.add_child(screen)
 	await wait_frames(2)
 	
-	var buttons: Array = []
-	for child in screen._cards_container.find_children("*", "Button", true, false):
-		buttons.append(child)
-	
+	var buttons := _card_buttons(screen)
 	assert_gt(buttons.size(), 0, "Devem existir botões de fase no container")
-	for btn in buttons:
-		var text: String = btn.text
-		assert_true(text.begins_with("Reviver Memória") or text.begins_with("🔒 Memória"),
-			"Botão de fase deve ter nome acessível explícito identificando a memória, e não rótulo genérico solto: %s" % text)
+	for btn: Button in buttons:
+		var spoken: String = btn.accessibility_name
+		assert_true(spoken.begins_with("Reviver Memória ") or spoken.begins_with("Memória "),
+			"Cartão deve ter nome acessível que identifica a memória: %s" % spoken)
 		assert_eq(btn.focus_mode, Control.FOCUS_ALL, "Todos os cards (inclusive bloqueados) devem ser focáveis para leitura de tela")
 
 ## Diário na tela do jogo (720x1280), onde a lista já rola, tratada como tela de toque
@@ -121,15 +118,12 @@ func _finger(at: Vector2, down: bool) -> InputEventMouseButton:
 func test_dragging_over_a_card_scrolls_the_diary_and_opens_nothing():
 	var screen: Control = await _diary_on_a_touch_screen()
 	var button: Button = screen._first_focusable
-	var card: Control = button
-	while card.get_parent() != screen._cards_container:
-		card = card.get_parent()
 	var banner: Control = screen._cards_container.get_child(0)
 	watch_signals(button)
 	# Calculados já com a lista no topo: o foco inicial pode tê-la movido.
 	var starts := {
 		"no botão do cartão": func(): return button.get_global_rect().get_center(),
-		"no corpo do cartão": func(): return card.get_global_rect().position + Vector2(4, 4),
+		"no selo do cartão": func(): return button.selo.get_global_rect().get_center(),
 		"na frase do capítulo": func(): return banner.get_global_rect().get_center(),
 	}
 	for where: String in starts:
@@ -158,7 +152,7 @@ func _diary_gliding_after_a_flick() -> Control:
 	# lista chega ao fim antes de se olhar para ela: roda no ritmo de um aparelho.
 	Engine.max_fps = 60
 	var screen: Control = await _diary_on_a_touch_screen()
-	screen._populate_levels_for_chapter(101)
+	screen._mostrar_aba(1)
 	await wait_frames(3)
 	for button: Button in _card_buttons(screen):
 		for connection in button.pressed.get_connections():
@@ -386,7 +380,8 @@ func test_the_pause_of_free_practice_says_so():
 	p._on_resume_from_pause()
 	LevelManager.is_sandbox = sandbox_before
 
-func test_level_select_chapter_switch_shows_teasers():
+## Num save novo, só a primeira cena está aberta: as outras dizem o que falta.
+func test_the_cards_of_the_scenes_not_reached_say_what_is_missing():
 	var orig_path: String = SaveManager.save_file_path
 	var orig_data: Dictionary = SaveManager._data.duplicate(true)
 	SaveManager._data = SaveManager.get_default_data()
@@ -394,18 +389,13 @@ func test_level_select_chapter_switch_shows_teasers():
 	var screen: Control = LevelSelectScene.instantiate()
 	_screen.add_child(screen)
 	await wait_frames(2)
-	
-	# Seleciona Capítulo 2 (O Bairro e o Cotidiano)
-	screen._on_chapter_selected(1)
-	await wait_frames(2)
-	
-	var buttons: Array = []
-	for child in screen._cards_container.find_children("*", "Button", true, false):
-		buttons.append(child)
-	
-	assert_gt(buttons.size(), 0, "Capítulo 2 deve exibir botões de teasers acessíveis")
-	for btn in buttons:
-		assert_true(btn.text.begins_with("🔒 Memória"), "Teasers de memórias futuras devem iniciar com 🔒 Memória: %s" % btn.text)
+
+	var buttons := _card_buttons(screen)
+	assert_eq(buttons.size(), 10, "os três capítulos numa lista só")
+	assert_true(buttons[0].accessibility_name.begins_with("Reviver Memória 1.1"))
+	for btn: Button in buttons.slice(1):
+		assert_string_contains(btn.accessibility_name, "bloqueada. Afine ")
+		assert_string_contains(btn.text, "para abrir")
 
 	SaveManager.save_file_path = orig_path
 	SaveManager._data = orig_data
@@ -429,7 +419,7 @@ func _diary_of_the_first_notebook() -> Control:
 	var screen: Control = LevelSelectScene.instantiate()
 	_screen.add_child(screen)
 	await wait_frames(2)
-	screen._populate_levels_for_chapter(101)
+	screen._mostrar_aba(1)
 	await wait_frames(2)
 	screen._focus_initial_element()
 	await wait_frames(2)

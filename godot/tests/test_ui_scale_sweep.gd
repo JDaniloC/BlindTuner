@@ -116,14 +116,13 @@ func test_settings_and_the_armed_reset() -> void:
 	_measure(screen, "Ajustes com o apagar armado")
 	_assert_measured(16)
 
-func test_every_chapter_of_the_diary() -> void:
+func test_both_tabs_of_the_diary() -> void:
 	SaveManager.record_level_completion("ch1_tempo_partitura", 3, 42.0, 0, 5)
 	var diary := await _open("res://scenes/LevelSelectScreen.tscn")
-	for i in diary._chapter_opt.item_count:
-		diary._chapter_opt.select(i)
-		diary._on_chapter_selected(i)
+	for i in 2:
+		diary._mostrar_aba(i)
 		await wait_frames(3)
-		_measure(diary, "Diário, %s" % diary._chapter_opt.text)
+		_measure(diary, "Diário, %s" % diary._abas.botoes[i].text)
 	_assert_measured(80)
 
 func test_colour_screen_confirmation_and_editor() -> void:
@@ -261,7 +260,6 @@ func test_the_match_hud_of_the_campaign() -> void:
 func test_the_open_lists() -> void:
 	_phone.gui_embed_subwindows = true
 	var owners := {
-		"res://scenes/LevelSelectScreen.tscn": ["_chapter_opt"],
 		"res://scenes/SettingsScreen.tscn": ["_mode_opt"],
 		"res://scenes/ColorSchemeScreen.tscn": ["_scheme_opt"],
 		"res://scenes/GameHUD.tscn": ["_preset_opt", "_cue_opt", "_mode_opt"],

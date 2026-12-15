@@ -4,7 +4,6 @@ extends GutTest
 
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
 const MainMenuScene := preload("res://scenes/MainMenu.tscn")
-const LevelSelectScene := preload("res://scenes/LevelSelectScreen.tscn")
 
 const TEST_SAVE_PATH := "user://test_back_gesture_save.json"
 const HOUSE := "ch1_tempo_partitura"
@@ -403,8 +402,10 @@ func test_a_canceled_touch_plays_no_note_on_any_control():
 
 # As listas são subjanelas e a engine escolhe o item mesmo com o toque cancelado.
 func test_a_canceled_touch_does_not_pick_an_item_of_an_open_list():
-	var diary = _screen(LevelSelectScene)
-	var option: OptionButton = diary._chapter_opt
+	var p = _practice_on_top()
+	await wait_frames(2)
+	var option: OptionButton = p._hud._preset_opt
+	option.select(0)
 	var list := option.get_popup()
 	var second_item := func() -> Vector2:
 		return Vector2(list.position.x + 20, list.position.y + list.size.y * 1.5 / list.item_count)
@@ -417,6 +418,7 @@ func test_a_canceled_touch_does_not_pick_an_item_of_an_open_list():
 	_gesture()
 	assert_false(list.visible, "o gesto fecha a lista, e só")
 	assert_signal_not_emitted(SceneManager, "transition_started")
+	assert_null(p._pause_modal, "nem pausa a prática")
 	await wait_frames(2)
 	option.show_popup()
 	await wait_seconds(0.5)
@@ -424,6 +426,14 @@ func test_a_canceled_touch_does_not_pick_an_item_of_an_open_list():
 	assert_eq(option.selected, 1, "um toque de verdade escolhe")
 	if SceneManager._is_transitioning:
 		await _finish_transition()  # se o gesto vazar, a troca de cena não suja os outros testes
+
+## A Prática livre numa camada acima da interface do GUT: a barra dela tem as listas que
+## sobraram (os menus não têm mais nenhuma).
+func _practice_on_top() -> Node:
+	LevelManager.is_sandbox = true
+	var p = _screen(PlaygroundScene)
+	p.get_node("UI").layer = 200
+	return p
 
 # --------------------------------------------------------------------------
 # Voltar, voltar, voltar: retomar e pausar de novo antes de a contagem acabar
@@ -615,14 +625,16 @@ func test_escape_and_the_b_button_ask_before_leaving_too():
 	assert_eq(_quits, 0)
 
 func test_an_open_list_closes_before_the_screen_under_it():
-	var diary = _screen(LevelSelectScene)
-	diary._chapter_opt.show_popup()
-	var list: PopupMenu = diary._chapter_opt.get_popup()
+	var p = _practice_on_top()
+	await wait_frames(2)
+	p._hud._preset_opt.show_popup()
+	var list: PopupMenu = p._hud._preset_opt.get_popup()
 	assert_true(list.visible)
 	watch_signals(SceneManager)
 	_gesture()
 	assert_false(list.visible)
 	assert_signal_not_emitted(SceneManager, "transition_started")
+	assert_null(p._pause_modal, "a partida segue")
 
 func test_from_the_diary_to_the_menu_and_nothing_else_while_the_scene_changes():
 	SceneManager.go_to_level_select()

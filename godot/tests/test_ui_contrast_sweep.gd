@@ -583,10 +583,15 @@ func test_level_select_screen_contrast():
 	var falhas := _sweep(s)
 	assert_eq(falhas.size(), 0, _relato(falhas))
 
-func test_level_select_screen_popup_contrast():
+## O Diário não tem mais lista suspensa: são duas abas, e as duas se medem, com os cartões
+## abertos, o próximo e os fechados.
+func test_level_select_screen_second_tab_contrast():
 	var s := _mount(LevelSelectScreenScene)
 	await wait_frames(2)
-	var falhas := _sweep_popups(s)
+	assert_eq(s.find_children("*", "OptionButton", true, false), [])
+	s._mostrar_aba(1)
+	await wait_frames(3)
+	var falhas := _sweep(s)
 	assert_eq(falhas.size(), 0, _relato(falhas))
 
 func test_dialogue_modal_contrast():

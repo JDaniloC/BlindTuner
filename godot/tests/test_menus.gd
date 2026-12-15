@@ -237,12 +237,17 @@ func test_the_joystick_option_says_the_eight_directions_it_has():
 	assert_eq(settings._mode_opt.get_item_text(InputModeSettings.Mode.JOYSTICK), "Joystick (8 direções)")
 
 func test_level_select_screen_instantiation():
-	var select_screen = LevelSelectScene.instantiate()
-	add_child_autofree(select_screen)
-	assert_not_null(select_screen)
-	assert_not_null(select_screen._chapter_opt)
-	assert_not_null(select_screen._cards_container)
-	assert_gt(select_screen._cards_container.get_child_count(), 0)
+	var diary = LevelSelectScene.instantiate()
+	add_child_autofree(diary)
+	assert_eq(diary._abas.botoes.map(func(b): return b.text), ["Capítulos", "Cadernos"])
+	assert_eq(diary._abas.selecionado, 0, "abre em Capítulos")
+	assert_eq(diary._back_btn.theme_type_variation, &"BotaoVoltar")
+	assert_gt(diary._cards_container.get_child_count(), 0)
+	assert_eq(diary.find_children("*", "OptionButton", true, false), [], "o seletor virou abas")
+	var texts := _texts(diary)
+	assert_has(texts, "Diário de memórias")
+	for gone in ["Escolha uma recordação para afinar e praticar", "Voltar ao Menu Principal"]:
+		assert_does_not_have(texts, gone)
 
 ## Todos os textos de uma subárvore, fora os de nós já descartados.
 func _texts(node: Node) -> Array:
@@ -255,87 +260,239 @@ func _texts(node: Node) -> Array:
 		found.append_array(_texts(child))
 	return found
 
-## O Diário no tamanho do celular, aberto em cada item do seletor.
-func _diary_on_a_phone() -> Node:
+## O Diário no tamanho do celular, sobre o save de teste.
+func _diary_on_a_phone(height := 1280) -> Node:
 	var phone := SubViewport.new()
-	phone.size = Vector2i(720, 1280)
+	phone.size = Vector2i(720, height)
 	add_child_autofree(phone)
 	var diary = LevelSelectScene.instantiate()
 	phone.add_child(diary)
 	return diary
 
-func _open_chapter(diary, index: int) -> void:
-	diary._chapter_opt.select(index)
-	diary._on_chapter_selected(index)
-	await wait_frames(3)
+func _open_tab(diary, index: int) -> void:
+	_tap_at(diary.get_viewport(), diary._abas.botoes[index].get_global_rect().get_center())
+	await wait_frames(4)
 
-func test_no_chapter_of_the_diary_scrolls_sideways():
+func _tap_at(screen: Viewport, at: Vector2) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		event.pressed = down
+		event.position = at
+		event.global_position = at
+		screen.push_input(event)
+
+## Os cartões em cartaz, abertos e fechados, na ordem da lista.
+func _cards(diary) -> Array:
+	return diary._cards_container.get_children().filter(func(c): return c is Button)
+
+func _card(diary, level_id: String) -> Button:
+	var ids: Array = []
+	for chapter in diary.CAPITULOS_DA_ABA[diary._abas.selecionado]:
+		ids.append_array(LevelCatalog.by_chapter(chapter).map(func(l): return l.id))
+	var at := ids.find(level_id)
+	assert_gte(at, 0, "%s está na aba" % level_id)
+	return _cards(diary)[at]
+
+func _assert_in_view(diary, card: Control, when: String) -> void:
+	assert_true(diary._scroll.get_global_rect().encloses(card.get_global_rect()),
+		"%s: cartão %s fora da lista %s" % [when, card.get_global_rect(),
+			diary._scroll.get_global_rect()])
+
+func _tagged(diary) -> Array:
+	return _cards(diary).filter(func(c): return c.get("etiqueta") != null)
+
+func test_no_tab_of_the_diary_scrolls_sideways():
+	_fresh_save()
 	var diary = _diary_on_a_phone()
-	for i in diary._chapter_opt.item_count:
-		await _open_chapter(diary, i)
-		var chapter: String = diary._chapter_opt.get_item_text(i)
-		assert_lte(diary._cards_container.get_combined_minimum_size().x, diary._scroll.size.x,
-			"%s: os cartões cabem na lista" % chapter)
-		assert_false(diary._scroll.get_h_scroll_bar().visible, "%s: sem barra lateral" % chapter)
-		assert_lte(diary._scroll.get_global_rect().end.x, 720.0, "%s: a lista cabe na tela" % chapter)
+	for i in 2:
+		await _open_tab(diary, i)
+		var tab: String = diary._abas.botoes[i].text
+		assert_lte(diary._cards_container.get_combined_minimum_size().x, 624.0,
+			"%s: os cartões cabem na coluna" % tab)
+		assert_false(diary._scroll.get_h_scroll_bar().visible, "%s: sem barra lateral" % tab)
+		for card: Button in _cards(diary):
+			assert_eq([card.get_global_rect().position.x, card.size.x], [48.0, 624.0], tab)
 	assert_eq(diary._scroll.horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED,
 		"o dedo não arrasta a lista para os lados")
 
-## O foco inicial não pode rolar a lista para longe da primeira lembrança: os
-## textos com quebra de linha só têm a altura final depois de um quadro.
-func test_the_diary_opens_showing_the_first_memory():
-	var phone := SubViewport.new()
-	phone.size = Vector2i(720, 1280)
-	add_child_autofree(phone)
-	var diary = LevelSelectScene.instantiate()
-	phone.add_child(diary)
-	await wait_frames(4)
-	var first: Control = diary._first_focusable
-	assert_true(diary._scroll.get_global_rect().encloses(first.get_global_rect()),
-		"botão %s fora da lista %s" % [first.get_global_rect(), diary._scroll.get_global_rect()])
+func test_the_diary_follows_the_drawing():
+	_fresh_save()
+	for height in [1280, 1600]:
+		var diary = _diary_on_a_phone(height)
+		await wait_frames(4)
+		assert_eq(diary._back_btn.get_global_rect(), Rect2(16, 16, 96, 96))
+		var title: Label = diary.find_children("*", "Label", true, false).filter(
+			func(l: Label): return l.text == "Diário de memórias")[0]
+		assert_eq(title.get_global_rect(), Rect2(128, 16, 576, 96))
+		assert_eq(diary._abas.botoes.map(func(b): return b.get_global_rect()),
+			[Rect2(48, 136, 304, 96), Rect2(368, 136, 304, 96)])
+		assert_eq(diary._cards_container.get_global_rect().position, Vector2(48, 248),
+			"16 abaixo das abas")
+		assert_eq(diary._scroll.get_global_rect().end.y, float(height), "a lista vai até embaixo")
 
-## O botão vem logo abaixo do título: abrir um caderno já o mostra inteiro, sem rolar.
-func test_opening_a_notebook_shows_its_first_button_with_the_focus():
+func test_the_diary_opens_showing_the_first_memory():
+	_fresh_save()
 	var diary = _diary_on_a_phone()
-	var notebooks := 0
-	for i in diary._chapter_opt.item_count:
-		if int(diary._chapter_opt.get_item_metadata(i)) < 100:
-			continue
-		await _open_chapter(diary, i)
-		var notebook: String = diary._chapter_opt.get_item_text(i)
-		var first: Button = diary._first_focusable
-		var view: Rect2 = diary._scroll.get_global_rect().intersection(Rect2(0, 0, 720, 1280))
-		assert_true(view.encloses(first.get_global_rect()),
-			"%s: botão %s fora da lista %s" % [notebook, first.get_global_rect(), view])
-		assert_true(first.has_focus(), "%s: foco no primeiro botão" % notebook)
-		assert_eq(diary._scroll.scroll_vertical, 0, "%s: sem rolar" % notebook)
-		notebooks += 1
-	assert_eq(notebooks, 6)
+	await wait_frames(4)
+	var first: Button = _card(diary, "ch1_tempo_partitura")
+	assert_eq(diary._first_focusable, first)
+	assert_true(first.has_focus())
+	assert_eq(diary._scroll.scroll_vertical, 0, "o primeiro já está à vista")
+	_assert_in_view(diary, first, "ao abrir")
+	assert_eq(_tagged(diary), [first], "só o próximo leva a etiqueta")
+	assert_eq(first.etiqueta.find_children("*", "Label", true, false)[0].text, "PRÓXIMA")
+	assert_eq(first.theme_type_variation, &"CartaoProximo")
+	assert_eq(AccessibleAnnouncer._last_announced_text,
+		"Diário de memórias. Próxima lembrança: 1.1 O Tempo da Partitura. 10 lembranças.")
+
+func test_the_diary_opens_rolled_to_the_next_memory():
+	_fresh_save()
+	var campaign: Array = LevelCatalog.ALL.filter(func(l): return l.chapter <= 3)
+	for level in campaign.slice(0, 7):
+		_finish(level.id, 2)
+	var next = campaign[7]
+	var diary = _diary_on_a_phone()
+	await wait_frames(6)
+	var card: Button = _card(diary, next.id)
+	assert_eq(diary._first_focusable, card)
+	assert_true(card.has_focus())
+	assert_gt(diary._scroll.scroll_vertical, 0, "rolou até ele")
+	_assert_in_view(diary, card, "ao abrir")
+	assert_eq(_tagged(diary), [card])
+	assert_string_contains(AccessibleAnnouncer._last_announced_text,
+		"Próxima lembrança: %d.%d %s." % [next.chapter, next.level_number, next.title])
+
+func test_switching_to_the_notebooks_keeps_the_focus_on_the_tab_and_shows_the_next_memory():
+	_fresh_save()
+	var diary = _diary_on_a_phone()
+	await wait_frames(4)
+	diary._abas.botoes[1].grab_focus()
+	await _open_tab(diary, 1)
+	assert_eq(diary._abas.selecionado, 1)
+	assert_true(diary._abas.botoes[1].has_focus(), "o foco fica na aba")
+	var first: Button = _card(diary, "arcade_suzuki_1_1")
+	assert_eq(_tagged(diary), [first])
+	_assert_in_view(diary, first, "Cadernos")
+	var total: int = LevelCatalog.ALL.filter(func(l): return l.chapter > 100).size()
+	assert_eq(_cards(diary).size(), total)
+	assert_eq(AccessibleAnnouncer._last_announced_text,
+		"Cadernos. Próxima lembrança: S1.1 %s. %d lembranças." % [
+			LevelCatalog.by_id("arcade_suzuki_1_1").title, total])
+	await _open_tab(diary, 0)
+	assert_eq(_cards(diary).size(), 10, "e volta aos capítulos")
 
 func test_the_notebooks_show_display_names_and_never_map_ids():
+	_fresh_save()
+	for level in LevelCatalog.ALL.filter(func(l): return l.chapter > 100):
+		SaveManager.unlock_level(level.id)
 	var diary = _diary_on_a_phone()
-	for i in diary._chapter_opt.item_count:
-		var chapter := int(diary._chapter_opt.get_item_metadata(i))
-		if chapter < 100:
-			continue
-		await _open_chapter(diary, i)
-		var texts := _texts(diary._cards_container)
-		for text: String in texts:
-			assert_false(text.contains("Arcade"), "nome interno no cartão: %s" % text)
-		for lvl in LevelCatalog.by_chapter(chapter):
-			var place: String = diary._format_scenario_name(lvl.map_id)
-			var details: Array = texts.filter(
-				func(t: String): return t.contains(lvl.song_title) and t.contains("notas"))
-			assert_eq(details.size(), 1, "%s: uma linha de detalhes" % lvl.id)
-			if details.size() != 1:
-				continue
-			assert_false(details[0].contains(lvl.title), "%s: o título não se repete" % lvl.id)
-			if place != lvl.title:
-				assert_string_contains(details[0], "• %s •" % place)
+	await wait_frames(2)
+	await _open_tab(diary, 1)
+	var texts := _texts(diary._cards_container)
+	for text: String in texts:
+		assert_false(text.contains("Arcade"), "nome interno no cartão: %s" % text)
+	var headers := texts.filter(func(t: String): return t.begins_with("Suzuki "))
+	assert_eq(headers, ["Suzuki 1: Primeiros Passos", "Suzuki 2: A Casa em Movimento",
+		"Suzuki 3: Destreza e Encontros", "Suzuki 4: O Concerto e a Memória",
+		"Suzuki 5: Danças e Romarias", "Suzuki 6: Ecos e Catedrais"])
+	var Texto = load("res://scripts/TextoPeca.gd")
+	for level in LevelCatalog.ALL.filter(func(l): return l.chapter > 100):
+		var card = _card(diary, level.id)
+		assert_eq(card.titulo_lbl.text, level.title, level.id)
+		assert_eq(card.peca_lbl.text, Texto.sem_quebra(level.song_title), level.id)
+		assert_eq(card.notas_lbl.text, "%d notas" % level.notes.size(), level.id)
+		assert_eq(card.numero_lbl.text, "S%d.%d" % [level.chapter - 100, level.level_number])
 
-## O fundo de uma tela inteira é papel até a borda: com contorno e canto
-## arredondado, o cinza do motor aparecia nos quatro cantos.
-func test_full_screen_backgrounds_are_flat_paper():
+## Nenhum cartão pode cortar o que mostra: o selo, o título, a peça e a linha das estrelas
+## ficam dentro dele, em todas as lembranças.
+func test_every_card_of_the_diary_holds_what_it_shows():
+	_fresh_save()
+	for level in LevelCatalog.ALL:
+		SaveManager.unlock_level(level.id)
+	var diary = _diary_on_a_phone()
+	for i in 2:
+		await wait_frames(2)
+		await _open_tab(diary, i)
+		for card: Button in _cards(diary):
+			var rect := card.get_global_rect()
+			assert_gte(rect.size.y, 168.0, card.accessibility_name)
+			for part: Control in [card.selo, card.titulo_lbl, card.peca_lbl, card.notas_lbl]:
+				assert_true(rect.encloses(part.get_global_rect()), "%s: %s fora de %s" % [
+					card.accessibility_name, part.get_global_rect(), rect])
+			assert_lte(card.peca_lbl.get_line_count(), 2, card.accessibility_name)
+			assert_lte(card.numero_lbl.get_combined_minimum_size().x, 82.0,
+				"%s: o número cabe no selo" % card.accessibility_name)
+
+func test_a_closed_card_says_what_is_missing_and_opens_nothing():
+	_fresh_save()
+	var diary = _diary_on_a_phone()
+	await wait_frames(4)
+	var card: Button = _card(diary, "ch2_sem_baba")
+	assert_eq(card.text, "2.1 · Afine 1.3 para abrir")
+	assert_eq(card.theme_type_variation, &"CartaoFechado")
+	assert_eq(card.size, Vector2(624, 96))
+	assert_eq(card.focus_mode, Control.FOCUS_ALL)
+	assert_eq(card.accessibility_name, "Memória 2.1 bloqueada. Afine 1.3 para abrir.")
+	card.grab_focus()
+	await wait_frames(3)
+	assert_eq(AccessibleAnnouncer._last_announced_text, card.accessibility_name)
+	AccessibleAnnouncer.speak("")
+	watch_signals(SceneManager)
+	_tap_at(diary.get_viewport(), card.get_global_rect().get_center())
+	assert_signal_not_emitted(SceneManager, "transition_started")
+	assert_eq(AccessibleAnnouncer._last_announced_text, card.accessibility_name)
+
+func test_a_memory_still_to_come_says_so():
+	var diary = _diary_on_a_phone()
+	await wait_frames(2)
+	var card: Button = diary._cartao_em_breve({"num": "4.1", "title": "A Volta"})
+	assert_eq(card.text, "4.1 · Em breve")
+	assert_eq(card.theme_type_variation, &"CartaoFechado")
+	assert_eq(card.accessibility_name, "Memória 4.1, em breve.")
+
+func test_a_tap_on_an_open_card_starts_its_scene():
+	_fresh_save()
+	var diary = _diary_on_a_phone()
+	await wait_frames(4)
+	watch_signals(SceneManager)
+	SceneManager._is_transitioning = false
+	_tap_at(diary.get_viewport(), diary._first_focusable.get_global_rect().get_center())
+	assert_signal_emit_count(SceneManager, "transition_started", 1)
+	assert_eq(LevelManager.get_current_level().id, "ch1_tempo_partitura")
+	if SceneManager._is_transitioning:
+		await wait_for_signal(SceneManager.transition_finished, 3.0)
+	get_tree().unload_current_scene()
+
+func test_escape_the_b_button_and_the_round_button_leave_the_diary():
+	_fresh_save()
+	var escape := InputEventAction.new()
+	escape.action = &"ui_cancel"
+	escape.pressed = true
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_B
+	pad.pressed = true
+	var diary = _diary_on_a_phone()
+	await wait_frames(3)
+	for leave: Callable in [func(): diary.get_viewport().push_input(escape),
+			func(): diary.get_viewport().push_input(pad),
+			func(): _tap_at(diary.get_viewport(), diary._back_btn.get_global_rect().get_center())]:
+		watch_signals(SceneManager)
+		SceneManager._is_transitioning = false
+		var before: int = get_signal_emit_count(SceneManager, "transition_started")
+		leave.call()
+		assert_eq(get_signal_emit_count(SceneManager, "transition_started"), before + 1)
+		assert_eq(get_signal_parameters(SceneManager, "transition_started")[0],
+			SceneManager.MAIN_MENU_SCENE)
+		if SceneManager._is_transitioning:
+			await wait_for_signal(SceneManager.transition_finished, 3.0)
+		get_tree().unload_current_scene()
+
+## O fundo de uma tela inteira é chapado até a borda: com contorno e canto arredondado, o
+## cinza do motor aparecia nos quatro cantos. A Capa é de papel; o Diário é escuro.
+func test_full_screen_backgrounds_are_flat():
+	var dark := ["LevelSelectScreen"]
 	for path in ["MainMenu", "SettingsScreen", "LevelSelectScreen", "ColorSchemeScreen"]:
 		var screen = load("res://scenes/%s.tscn" % path).instantiate()
 		add_child_autofree(screen)
@@ -345,6 +502,7 @@ func test_full_screen_backgrounds_are_flat_paper():
 				var sb := child.get_theme_stylebox("panel") as StyleBoxFlat
 				assert_eq(sb.corner_radius_top_left, 0, "%s: sem canto arredondado" % path)
 				assert_eq(sb.border_width_left, 0, "%s: sem contorno" % path)
+				assert_eq(sb.bg_color, Color("#1b1821") if path in dark else Color("#f5efe4"), path)
 				found += 1
 		assert_eq(found, 1, "%s: um fundo de tela" % path)
 

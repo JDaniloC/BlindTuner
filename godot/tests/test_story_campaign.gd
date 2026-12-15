@@ -209,55 +209,51 @@ func test_a_new_save_opens_only_the_first_scene_of_the_story():
 	for i in range(SCENES.size()):
 		assert_eq(SaveManager.is_level_unlocked(SCENES[i].id), i == 0, SCENES[i].id)
 
-## Texto dos cards em cartaz (os do capítulo anterior ainda estão na fila para sair).
+## Tudo o que a lista do Diário escreve, e o que cada cartão fala.
 func _diary_text(screen: Control) -> String:
 	var out := ""
-	for card in screen._cards_container.get_children():
-		if card.is_queued_for_deletion():
-			continue
-		for label in card.find_children("*", "Label", true, false):
-			out += label.text + "\n"
+	for node: Control in screen._cards_container.find_children("*", "Control", true, false):
+		if node is Label or node is Button:
+			out += node.text + "\n" + node.accessibility_name + "\n"
 	return out
 
-func test_diary_keeps_the_bilhetes_of_locked_scenes_to_itself():
+## O bilhete é da cena: o Diário não o repete, nem o das cenas já abertas.
+func test_the_diary_keeps_the_bilhetes_to_itself():
 	var screen: Control = LevelSelectScene.instantiate()
 	add_child_autofree(screen)
-	for chapter in [1, 2, 3]:
-		screen._populate_levels_for_chapter(chapter)
-		var text := _diary_text(screen)
-		for s in SCENES.filter(func(s): return s.num.begins_with(str(chapter))):
-			assert_eq(text.contains(LevelCatalog.by_id(s.id).story_intro), s.num == "1.1", s.id)
-	SaveManager.unlock_level(SCENES[-1].id)
-	screen._populate_levels_for_chapter(3)
-	assert_string_contains(_diary_text(screen), LevelCatalog.by_id(SCENES[-1].id).story_intro)
+	for scene in SCENES:
+		SaveManager.unlock_level(scene.id)
+	screen._mostrar_aba(0)
+	var text := _diary_text(screen)
+	for s in SCENES:
+		assert_string_contains(text, LevelCatalog.by_id(s.id).title)
+		assert_false(text.contains(LevelCatalog.by_id(s.id).story_intro), s.id)
 
-func test_diary_does_not_name_the_provisional_maps_of_the_story():
+## Os cartões não dizem o cômodo do mapa: na história os mapas ainda são provisórios, e o
+## nome deles contradiria a cena.
+func test_the_diary_does_not_name_the_maps():
 	var screen: Control = LevelSelectScene.instantiate()
 	add_child_autofree(screen)
-	for chapter in [1, 2, 3]:
-		screen._populate_levels_for_chapter(chapter)
+	for tab in [0, 1]:
+		screen._mostrar_aba(tab)
 		var text := _diary_text(screen)
-		for lvl in _act(chapter):
-			assert_false(text.contains("• %s •" % screen._format_scenario_name(lvl.map_id)), lvl.id)
 		assert_false(text.contains("Padaria"), "a 2.4 é a mercearia de Dona Rosa")
-	screen._populate_levels_for_chapter(1)
+		assert_false(text.contains("Sala da Veneziana"))
+		assert_false(text.contains("Farol"), "o farol fica no bilhete")
+	screen._mostrar_aba(0)
 	screen._first_focusable.focus_entered.emit()
 	assert_false(AccessibleAnnouncer._last_announced_text.contains("Cenário"), "nem o leitor de tela")
-	screen._populate_levels_for_chapter(101)
-	# A 1.3 tem nome de cômodo próprio; na 1.1 o rótulo do mapa é o título e não se repete.
-	var suzuki = LevelCatalog.by_id("arcade_suzuki_1_3")
-	assert_eq(screen._format_scenario_name(suzuki.map_id), "Sala da Veneziana")
-	assert_string_contains(_diary_text(screen), "• Sala da Veneziana •")
 
 func test_chapters_carry_the_names_of_the_acts():
 	var names := ["A Casa Pesada", "O Bairro", "A Estação de Trem"]
 	var screen: Control = LevelSelectScene.instantiate()
 	add_child_autofree(screen)
+	var text := _diary_text(screen)
 	for i in range(names.size()):
 		var info: Dictionary = LevelCatalog.get_chapter_info(i + 1)
 		assert_string_contains(str(info.get("title")), names[i])
-		assert_eq(screen._chapter_opt.get_item_text(i), info.get("title"), "o seletor repete o título do catálogo")
-		assert_eq(screen._chapter_opt.get_item_metadata(i), i + 1)
+		assert_string_contains(text, "Capítulo %d · %s" % [i + 1, names[i]])
+		assert_string_contains(text, "“%s”" % info.get("subtitle"))
 		assert_false(info.has("teasers"), "capítulo com cenas não precisa de 'em breve'")
 
 func test_every_scene_can_be_finished_in_the_playground():

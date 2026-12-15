@@ -28,7 +28,8 @@ const BOTOES := ["Button", "OptionButton", "BotaoPrincipal", "BotaoSecundario", 
 	"BotaoPartida", "ChavePartida", "OpcaoPartida", "BotaoNoturnoPartida", "ChaveNoturnaPartida",
 	"BotaoPausa", "BotaoPausaNoturno",
 	"BotaoOuvir", "BotaoOuvirNoturno",
-	"BotaoVoltar", "Segmento", "Aba"]
+	"BotaoVoltar", "Segmento", "Aba",
+	"CartaoMemoria", "CartaoProximo", "CartaoFechado"]
 const PAINEIS := ["PanelContainer", "Panel", "PopupPanel", "PopupMenu", "TooltipPanel"]
 
 var t: Theme
@@ -474,3 +475,24 @@ func test_the_round_back_button_box():
 	assert_eq([box.content_margin_top, box.content_margin_bottom], [37.0, 23.0])
 	assert_eq(t.get_font_size("font_size", "BotaoVoltar"), 26)
 	assert_eq(_cor("font_color", "BotaoVoltar"), Color("#4e3d30"))
+
+## Os cartões do Diário: papel contornado (mais grosso no próximo) e, fechado, o escuro
+## apagado, com o contorno tracejado que o cartão desenha por código.
+func test_the_cards_of_the_diary():
+	for par in [["CartaoMemoria", 3], ["CartaoProximo", 4]]:
+		var box := _flat("normal", par[0])
+		assert_eq(box.bg_color, PAPER, par[0])
+		assert_eq([box.border_width_left, box.corner_radius_top_left], [par[1], 16], par[0])
+		assert_eq(box.border_color, INK, par[0])
+	var closed := _flat("normal", "CartaoFechado")
+	assert_eq(closed.bg_color, Color("#2e2620"))
+	assert_eq(closed.border_color, closed.bg_color, "o tracejado é desenhado por cima")
+	assert_eq(_cor("font_color", "CartaoFechado"), Color("#cfc4b2"))
+	for par in [["SeloNumero", PAPER], ["SeloProximo", Color("#ffd27a")]]:
+		var seal := _flat("panel", par[0])
+		assert_eq(t.get_type_variation_base(par[0]), &"PanelContainer", par[0])
+		assert_eq(seal.bg_color, par[1], par[0])
+		assert_eq([seal.border_width_left, seal.corner_radius_top_left], [3, 44], par[0])
+		assert_eq(seal.border_color, INK, par[0])
+	assert_eq(t.get_font_size("font_size", "LegendaPapel"), 26)
+	assert_eq(_cor("font_color", "LegendaPapel"), PAPER)

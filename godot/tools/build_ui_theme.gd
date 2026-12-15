@@ -52,8 +52,11 @@ const PAD_OUVIR := Vector2(24, 24)
 const LISTEN_RADIUS := 24
 const LISTEN_GLYPH_ROOM := 50.0  # o alto-falante de 38 e o vão de 12 (ReplayButton)
 const PAD_OPCAO_PARTIDA := Vector2(12, 8)
-## Em cima e embaixo dos segmentos e das abas: os 96 saem da altura mínima que a tela pede.
+## Em cima e embaixo dos segmentos, das abas e do cartão fechado: os 96 saem da altura mínima
+## que a tela pede.
 const PAD_SEGMENT := 24.0
+## Onde o texto do cartão fechado começa: a folga, o cadeado de 40 e o vão.
+const FOLGA_CADEADO := 24.0 + 40.0 + 16.0
 
 var _theme := Theme.new()
 var _forte := FontVariation.new()  # sem base_font: a fonte embutida do Godot
@@ -181,6 +184,19 @@ func _build_buttons() -> void:
 		"off_body": OFF_NIGHT_BG, "off_ink": OFF_NIGHT_TEXT, "off_border": OFF_NIGHT_TEXT,
 		"pad": Vector2(12, PAD_SEGMENT),
 	}))
+	# Os cartões do Diário: os filhos cuidam das margens. O fechado é o escuro apagado, com o
+	# tracejado desenhado por cima de um contorno da cor do corpo (CartaoFechado.gd).
+	_button("CartaoMemoria", _paper({"pad": Vector2.ZERO}))
+	_button("CartaoProximo", _paper({"pad": Vector2.ZERO, "width": OUTLINE + 1}))
+	_button("CartaoFechado", _paper({
+		"body": OFF_NIGHT_BG, "ink": INK_2_NIGHT, "border": OFF_NIGHT_BG,
+		"pressed_body": NIGHT_PRESSED, "pressed_ink": INK_2_NIGHT, "pressed_border": NIGHT_PRESSED,
+		"off_body": OFF_NIGHT_BG, "off_ink": OFF_NIGHT_TEXT, "off_border": OFF_NIGHT_BG,
+		"pad": Vector2(FOLGA_CADEADO, PAD_SEGMENT),
+	}))
+	# À direita do texto do cartão fechado fica só a folga, sem o lugar do cadeado.
+	for state in OWN_BOXES:
+		(_theme.get_stylebox(state, "CartaoFechado") as StyleBoxFlat).content_margin_right = 24
 	# O Voltar redondo: a palavra nos 36 px de baixo, a seta desenhada em cima (BotaoVoltar.gd).
 	_round_button("BotaoVoltar", _paper({"ink": INK_2, "pressed_ink": INK_2}), 7)
 	var partida := _paper(match_hud)
@@ -288,6 +304,7 @@ func _build_labels() -> void:
 	_label("RotuloPapel", 32, PAPER)
 	_label("RotuloPapel80", 32, PAPER_80)
 	_label("LegendaPapel80", 26, PAPER_80, _comum)
+	_label("LegendaPapel", 26, PAPER)
 	# O texto secundário dentro dos cartões de papel.
 	_label("ApoioCartao", 32, INK_2, _comum)
 
@@ -304,7 +321,12 @@ func _build_panels() -> void:
 		_panel(type, _box(PAPER, INK, OUTLINE, RADIUS, pad, true))
 	# Fundo de tela cheia: papel até a borda.
 	_panel("Tela", _box(PAPER, PAPER, 0, 0, pad, false), "PanelContainer")
-	_panel("TelaEscura", _box(VOID, VOID, 0, 0, pad, false), "PanelContainer")
+	_panel("TelaEscura", _box(VOID, VOID, 0, 0, Vector2.ZERO, false), "PanelContainer")
+	# O selo redondo do número de cada lembrança; âmbar na próxima.
+	for seal: Array in [["SeloNumero", PAPER], ["SeloProximo", AMBER]]:
+		var box := _box(seal[1], INK, OUTLINE, 44, Vector2.ZERO, false)
+		box.corner_detail = 16
+		_panel(seal[0], box, "PanelContainer")
 	_panel("Folha", _sheet_box(), "PanelContainer")
 	# A dica do farol no Bilhete e o fio de pauta que separa a peça da frase.
 	_panel("CaixaFarol", _box(PAPER_PRESSED, INK, 2, RADIUS, Vector2(18, 14), false),
