@@ -20,6 +20,8 @@ const AVISO := "Pausado: o jogo saiu da tela."
 ## Onde a pausa pegou ("1.3 O Cancelamento · nota 5 de 14"), dito pela partida antes de a
 ## folha entrar na tela.
 var subtitulo := ""
+## Segundos no mostrador parado de uma cena com relógio; 0 nas outras. A abertura os diz.
+var relogio := 0
 ## A pausa veio de o jogo ter saído da tela, e não de um toque: a folha diz por quê.
 var automatica := false
 ## Pausa depois da cena concluída (falas de fechamento): sair não desfaz nada.
@@ -148,7 +150,20 @@ func _focus_initial() -> void:
 	var abertura := "%s. Jogo pausado." % TITULO
 	if automatica:
 		abertura = "%s %s." % [AVISO, TITULO]
+	if relogio > 0:
+		abertura = "%s Relógio parado em %s." % [abertura, tempo_falado(relogio)]
 	AccessibleAnnouncer.announce("pause", "%s Foco em Voltar a tocar." % abertura)
+
+## "31 segundos", "1 minuto e 10 segundos": o "0:31" do mostrador a voz lê mal.
+static func tempo_falado(segundos: int) -> String:
+	var minutos := segundos / 60
+	var resto := segundos % 60
+	var partes: Array[String] = []
+	if minutos > 0:
+		partes.append("%d %s" % [minutos, "minuto" if minutos == 1 else "minutos"])
+	if resto > 0 or minutos == 0:
+		partes.append("%d %s" % [resto, "segundo" if resto == 1 else "segundos"])
+	return " e ".join(partes)
 
 func _on_cues_toggled(enabled: bool) -> void:
 	ColorSchemeSettings.set_control_cues(enabled)

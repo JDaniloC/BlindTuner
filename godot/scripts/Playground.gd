@@ -391,7 +391,10 @@ func _update_clock_label() -> void:
 	if not _clock_label.visible:
 		return
 	var seconds := ceili(_conductor.time_left_sec)
-	_clock_label.text = "O trem partiu" if seconds <= 0 else "%d:%02d" % [seconds / 60, seconds % 60]
+	_clock_label.text = "O trem partiu" if seconds <= 0 else _minutes(seconds)
+
+func _minutes(seconds: int) -> String:
+	return "%d:%02d" % [seconds / 60, seconds % 60]
 
 func _on_time_expired() -> void:
 	# O Conductor encerra a rodada em DONE, mas a cena não foi concluída.
@@ -782,16 +785,31 @@ func _is_something_running() -> bool:
 	var phases := [_conductor.Phase.PREVIEW, _conductor.Phase.CALL, _conductor.Phase.REPLAY]
 	return _conductor.phase in phases or (_time_up_restart != null and _time_up_restart.is_valid())
 
-## Onde a pausa pegou. A nota só entra depois da primeira pedida, e não nas falas.
+## Onde a pausa pegou. Nas cenas com relógio, o tempo que ficou parado; nas outras, a nota,
+## que só entra depois da primeira pedida. No bilhete e nas falas, só a cena.
 func _pause_subtitle() -> String:
 	var lvl = LevelManager.get_current_level()
 	if LevelManager.is_sandbox or lvl == null:
 		return "Prática livre"
-	var before_the_scene := _story_intro_modal != null and is_instance_valid(_story_intro_modal)
-	if before_the_scene or _dialogue_modal != null or _note_panel.note_index <= 0:
+	var clock := _stopped_clock()
+	if clock > 0:
+		return "%s · parado em %s" % [lvl.numbered_title(), _minutes(clock)]
+	if _is_outside_the_scene() or _note_panel.note_index <= 0:
 		return lvl.numbered_title()
 	return "%s · nota %d de %d" % [lvl.numbered_title(), _note_panel.note_index,
 		_conductor._preset.notes.size()]
+
+## No bilhete ou nas falas de depois.
+func _is_outside_the_scene() -> bool:
+	var before_the_scene := _story_intro_modal != null and is_instance_valid(_story_intro_modal)
+	return before_the_scene or _dialogue_modal != null
+
+## Os segundos do mostrador que a pausa parou; 0 sem relógio, fora da cena, na prática livre e
+## depois de o trem partir.
+func _stopped_clock() -> int:
+	if LevelManager.is_sandbox or _is_outside_the_scene() or _conductor.time_limit_sec() <= 0.0:
+		return 0
+	return ceili(_conductor.time_left_sec)
 
 ## `automatica`: o jogo saiu da tela, e a Pausa diz que foi por isso.
 func _on_pause_requested(automatica := false) -> void:
@@ -813,6 +831,7 @@ func _on_pause_requested(automatica := false) -> void:
 	_pause_modal = PAUSE_MODAL_SCENE.instantiate()
 	_pause_modal.progress_saved = _dialogue_modal != null
 	_pause_modal.subtitulo = _pause_subtitle()
+	_pause_modal.relogio = _stopped_clock()
 	_pause_modal.automatica = automatica
 	$UI.add_child(_pause_modal)
 	_pause_modal.resume_requested.connect(_on_resume_from_pause)

@@ -71,6 +71,43 @@ func test_station_has_a_limit_and_shows_the_clock():
 	assert_true(p._clock_label.visible)
 	assert_eq(p._clock_label.text, "1:10")
 
+## A Pausa de uma cena com relógio diz o tempo que ficou parado, escrito e falado; no
+## bilhete, antes de o relógio valer, não.
+func test_the_pause_of_a_timed_scene_says_the_stopped_time():
+	var level_before = LevelManager.current_level
+	LevelManager.is_sandbox = false
+	LevelManager.select_level("ch3_rumo_estacao")
+	var scene: String = LevelManager.get_current_level().numbered_title()
+	var p = PlaygroundScene.instantiate()
+	add_child_autofree(p)
+	await wait_frames(2)
+
+	p._on_pause_requested()
+	await get_tree().process_frame
+	assert_eq(p._pause_modal._subtitulo_lbl.text, scene)
+	assert_false(AccessibleAnnouncer._last_announced_text.contains("Relógio"))
+	p._on_resume_from_pause()
+
+	p._story_intro_modal._on_start_pressed()
+	if p._story_intro_modal != null and p._story_intro_modal.dialogue != null:
+		p._story_intro_modal.dialogue.skip()
+	_to_call(p._conductor)
+	p._conductor.time_left_sec = 31.0
+	p._on_pause_requested()
+	await get_tree().process_frame
+	assert_eq(p._pause_modal._subtitulo_lbl.text, "%s · parado em 0:31" % scene)
+	assert_eq(AccessibleAnnouncer._last_announced_text,
+		"Um instante de silêncio. Jogo pausado. Relógio parado em 31 segundos. Foco em Voltar a tocar.")
+	LevelManager.current_level = level_before
+
+func test_the_stopped_time_is_spoken_in_words():
+	var pause = load("res://scripts/PauseModal.gd")
+	assert_eq(pause.tempo_falado(1), "1 segundo")
+	assert_eq(pause.tempo_falado(31), "31 segundos")
+	assert_eq(pause.tempo_falado(60), "1 minuto")
+	assert_eq(pause.tempo_falado(70), "1 minuto e 10 segundos")
+	assert_eq(pause.tempo_falado(121), "2 minutos e 1 segundo")
+
 func test_levels_without_a_limit_show_no_clock():
 	var p = PlaygroundScene.instantiate()
 	add_child_autofree(p)
