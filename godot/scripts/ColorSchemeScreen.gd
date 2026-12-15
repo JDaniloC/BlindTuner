@@ -27,9 +27,10 @@ const TITULO := "Cores das notas"
 ## piano entrou no mesmo reset, calar sobre ela passou a ser mentir por omissão numa
 ## confirmação que existe justamente para não haver surpresa.
 const PERGUNTA := "Isso apaga as suas 12 cores personalizadas, religa a pintura das teclas do piano e volta tudo ao padrão. Continuar?"
-const PALETAS_EM := Rect2(48, 136, 624, 208)
+## Os segmentos 2x2 ficam a 16 da base do Voltar.
+const PALETAS_EM := Rect2(48, MolduraEscura.PRIMEIRO_BLOCO_EM, 624, 208)
 ## Onde a lista começa: 16 abaixo dos segmentos.
-const CONTEUDO_EM := 360.0
+const CONTEUDO_EM := PALETAS_EM.end.y + MolduraEscura.VAO
 ## O "Restaurar" fica fixo, a 24 da borda de baixo.
 const RODAPE := 96.0
 const FOLGA_DO_RODAPE := 24.0

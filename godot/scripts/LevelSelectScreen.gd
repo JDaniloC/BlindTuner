@@ -24,9 +24,10 @@ const NOMES_DOS_CADERNOS := {
 	105: "Suzuki 5: Danças e Romarias",
 	106: "Suzuki 6: Ecos e Catedrais",
 }
+## As abas ficam a 16 da base do Voltar.
+const ABAS_EM := Rect2(48, MolduraEscura.PRIMEIRO_BLOCO_EM, 624, 96)
 ## Onde o primeiro item da lista começa: 16 abaixo das abas.
-const CONTEUDO_EM := 248.0
-const ABAS_EM := Rect2(48, 136, 624, 96)
+const CONTEUDO_EM := ABAS_EM.end.y + MolduraEscura.VAO
 ## Quanto a etiqueta PRÓXIMA passa do cartão, com folga.
 const SOBRA_DA_ETIQUETA := 26
 

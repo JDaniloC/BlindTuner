@@ -92,7 +92,7 @@ func test_swapping_the_control_in_free_practice_shows_it_without_starting():
 	assert_eq(p._joystick.mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_eq(p._special_actions.mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_eq(p._conductor.phase, p._conductor.Phase.IDLE, "trocar o controle não começa nada")
-	assert_eq(p.board_rect(), Rect2(0, 336, 720, 492))
+	assert_eq(p.board_rect(), Rect2(0, 342, 720, 486))
 	assert_eq(p._replay_button.get_global_rect(), layout.replay, "o Ouvir sobe para cima do teclado")
 	# O braço: a faixa dele sai de baixo da faixa de escolhas.
 	_choose(p, Modes.Mode.PITCH_SCROLL)
@@ -100,11 +100,11 @@ func test_swapping_the_control_in_free_practice_shows_it_without_starting():
 	layout = _expected()
 	assert_true(p._pitch_scroll_input.visible)
 	assert_false(p._piano_input.visible)
-	assert_eq(p._pitch_scroll_input.get_global_rect(), Rect2(554, 352, 150, 780))
+	assert_eq(p._pitch_scroll_input.get_global_rect(), Rect2(554, 358, 150, 780))
 	assert_eq(p._pitch_scroll_input.get_global_rect(), layout.pitch)
 	assert_false(p._pitch_scroll_input.get_global_rect().intersects(p._hud._top_panel.get_global_rect()),
 		"o braço não cruza a faixa")
-	assert_eq(p.board_rect(), Rect2(0, 336, 538, 808))
+	assert_eq(p.board_rect(), Rect2(0, 342, 538, 802))
 	assert_eq(p._conductor.phase, p._conductor.Phase.IDLE)
 	# De volta à roda: o joystick devolve o toque que tinha.
 	_choose(p, Modes.Mode.JOYSTICK)
@@ -113,7 +113,7 @@ func test_swapping_the_control_in_free_practice_shows_it_without_starting():
 	assert_eq(p._joystick.mouse_filter, joystick_filter)
 	assert_false(p._pitch_scroll_input.visible)
 	assert_eq(p._pitch_scroll_input.mouse_filter, Control.MOUSE_FILTER_IGNORE)
-	assert_eq(p.board_rect(), Rect2(0, 336, 720, 498))
+	assert_eq(p.board_rect(), Rect2(0, 342, 720, 492))
 
 func test_swapping_in_a_tall_screen_moves_only_what_is_below():
 	var p = _practice(Vector2i(720, 1600))

@@ -291,7 +291,7 @@ func _settings_on_a_phone(height := 1280) -> Node:
 func test_the_settings_follow_the_drawing():
 	var settings = _settings_on_a_phone()
 	await wait_frames(4)
-	assert_eq(settings._close_btn.get_global_rect(), Rect2(16, 16, 96, 96))
+	assert_eq(settings._close_btn.get_global_rect(), Rect2(48, 16, 108, 108))
 	for node: Control in [settings._volume.get_parent().get_parent(), settings._narrator_toggle,
 			settings._cues_toggle, settings._colors_btn, settings._vision_toggle,
 			settings._vibration_toggle, settings._credits_btn, settings._reset_btn]:
@@ -506,7 +506,7 @@ func test_the_credits_open_from_the_settings_and_go_back_to_them():
 	assert_has(_texts(credits), "Créditos")
 	assert_eq(AccessibleAnnouncer._last_announced_text, "Créditos.")
 	assert_eq(credits._close_btn.theme_type_variation, &"BotaoVoltar")
-	assert_eq(credits._close_btn.get_global_rect(), Rect2(16, 16, 96, 96))
+	assert_eq(credits._close_btn.get_global_rect(), Rect2(48, 16, 108, 108))
 	assert_true(credits._close_btn.has_focus())
 	_tap_at(settings.get_viewport(), credits._close_btn.get_global_rect().get_center())
 	await wait_frames(2)
@@ -645,15 +645,58 @@ func test_the_diary_follows_the_drawing():
 	for height in [1280, 1600]:
 		var diary = _diary_on_a_phone(height)
 		await wait_frames(4)
-		assert_eq(diary._back_btn.get_global_rect(), Rect2(16, 16, 96, 96))
+		assert_eq(diary._back_btn.get_global_rect(), Rect2(48, 16, 108, 108))
 		var title: Label = diary.find_children("*", "Label", true, false).filter(
 			func(l: Label): return l.text == "Diário de memórias")[0]
-		assert_eq(title.get_global_rect(), Rect2(128, 16, 576, 96))
+		assert_eq(title.get_global_rect(), Rect2(172, 16, 532, 108))
+		assert_eq(title.get_theme_font_size("font_size"), 48, "o mais comprido cai para 48")
+		assert_eq(title.get_line_count(), 1, "e continua em uma linha")
 		assert_eq(diary._abas.botoes.map(func(b): return b.get_global_rect()),
-			[Rect2(48, 136, 304, 96), Rect2(368, 136, 304, 96)])
-		assert_eq(diary._cards_container.get_global_rect().position, Vector2(48, 248),
+			[Rect2(48, 140, 304, 96), Rect2(368, 140, 304, 96)])
+		assert_eq(diary._cards_container.get_global_rect().position, Vector2(48, 252),
 			"16 abaixo das abas")
 		assert_eq(diary._scroll.get_global_rect().end.y, float(height), "a lista vai até embaixo")
+
+## O título dos menus é de uma linha e só encolhe quando não cabe: dos quatro, só o do Diário
+## (540 px a 56) passa dos 532 da caixa, e cai para 48. Os outros ficam em 56 (o da moldura é o
+## mesmo de cada tela: a moldura monta o título de qualquer tela).
+func test_the_menu_titles_are_one_line_and_only_the_longest_drops_to_48():
+	var Moldura := preload("res://scripts/MolduraEscura.gd")
+	var telas := {
+		"Ajustes": [preload("res://scripts/SettingsScreen.gd").TITULO, 56],
+		"Créditos": [preload("res://scripts/CreditsScreen.gd").TITULO, 56],
+		"Cores das notas": [preload("res://scripts/ColorSchemeScreen.gd").TITULO, 56],
+		"Diário": [preload("res://scripts/LevelSelectScreen.gd").TITULO, 48],
+	}
+	for nome: String in telas:
+		var titulo: String = telas[nome][0]
+		var phone := SubViewport.new()
+		phone.size = Vector2i(720, 1280)
+		add_child_autofree(phone)
+		var tela := Control.new()
+		tela.set_anchors_preset(Control.PRESET_FULL_RECT)
+		phone.add_child(tela)
+		var moldura = Moldura.montar(tela, titulo)
+		await wait_frames(2)
+		var label: Label = moldura.titulo_lbl
+		assert_eq(label.text, titulo, nome)
+		assert_eq(label.get_theme_font_size("font_size"), telas[nome][1], "%s: o corpo" % nome)
+		assert_eq(label.get_line_count(), 1, "%s: uma linha só" % nome)
+		assert_eq(label.get_global_rect(), Rect2(172, 16, 532, 108), "%s: a caixa" % nome)
+		var largura := label.get_theme_font("font").get_string_size(
+			titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+		assert_lte(largura, label.size.x, "%s: cabe na caixa" % nome)
+	# Um título que nem a 48 cabe fica em uma linha e em 48: não quebra em duas.
+	var longo := SubViewport.new()
+	longo.size = Vector2i(720, 1280)
+	add_child_autofree(longo)
+	var tela_longa := Control.new()
+	tela_longa.set_anchors_preset(Control.PRESET_FULL_RECT)
+	longo.add_child(tela_longa)
+	var moldura_longa = Moldura.montar(tela_longa, "Diário de memórias de um velho afinador")
+	await wait_frames(2)
+	assert_eq(moldura_longa.titulo_lbl.get_line_count(), 1, "nunca duas linhas")
+	assert_eq(moldura_longa.titulo_lbl.get_theme_font_size("font_size"), 48)
 
 func test_the_diary_opens_showing_the_first_memory():
 	_fresh_save()

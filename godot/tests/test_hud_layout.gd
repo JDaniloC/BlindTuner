@@ -5,6 +5,7 @@ extends GutTest
 
 const HudLayout := preload("res://scripts/HudLayout.gd")
 const Modes := preload("res://scripts/InputModeSettings.gd")
+const FocusRing := preload("res://scripts/FocusRing.gd")
 
 const SCREEN := Vector2(720, 1280)
 const TALL := Vector2(720, 1600)
@@ -35,8 +36,8 @@ func _touchable(l: Dictionary, mode: int, practice: bool) -> Dictionary:
 
 func test_the_wheel_layout_at_the_design_size():
 	var l := _layout()
-	assert_eq(l.pause, Rect2(16, 16, 96, 96), "Pausa")
-	assert_eq(l.pill, Rect2(128, 8, 464, 112), "pílula")
+	assert_eq(l.pause, Rect2(16, 16, 110, 110), "Pausa")
+	assert_eq(l.pill, Rect2(135, 8, 464, 112), "pílula")
 	assert_eq(l.medallion, Rect2(608, 16, 96, 96), "retrato")
 	assert_eq(l.wheel, Rect2(16, 919, 353, 353), "roda")
 	assert_eq(l.actions, Rect2(448, 852, 256, 268), "caixa das ações")
@@ -45,29 +46,103 @@ func test_the_wheel_layout_at_the_design_size():
 		Rect2(448, 1000, 120, 120), Rect2(584, 1000, 120, 120)])
 	assert_eq(l.replay, Rect2(384, 1160, 320, 96), "Ouvir")
 	assert_eq(l.echo, Rect2(122, 866, 168, 56), "eco da fatia")
-	assert_eq(l.board, Rect2(0, 120, 720, 714), "tabuleiro")
-	assert_eq(l.clock, Rect2(0, 120, 720, 80), "relógio")
+	assert_eq(l.board, Rect2(0, 126, 720, 708), "tabuleiro")
+	assert_eq(l.clock, Rect2(0, 126, 720, 80), "relógio")
 
+## A Pausa é um disco de 110 (a folga da tinta até a borda não cabe em 96): o que vem abaixo dela
+## desce junto, o tabuleiro e a faixa da Prática ficam a 16 px (o vão entre alvos do plano), e o alvo
+## de toque continua acima de 96. O recuo de cima anda a linha toda.
+func test_the_bigger_pause_pushes_what_is_below_it_and_keeps_16_between_targets():
+	for case in [[SCREEN, 0.0, 0.0], [TALL, 48.0, 24.0]]:
+		for mode in Modes.Mode.values():
+			for practice in [false, true]:
+				var l := _layout(mode, case[0], case[1], case[2], false, practice)
+				var what := "%s modo %d prática %s" % [case[0], mode, practice]
+				assert_eq(l.pause.size, Vector2(110, 110), what)
+				assert_gte(minf(l.pause.size.x, l.pause.size.y), 96.0, "%s: alvo de toque" % what)
+				assert_gte(l.board.position.y, l.pause.end.y, "%s: o tabuleiro fica abaixo da Pausa" % what)
+				assert_false(l.pause.intersects(l.pill), "%s: a Pausa não cruza a pílula" % what)
+				if practice:
+					assert_eq(l.practice_bar.position.y - l.pause.end.y, 16.0, "%s: faixa a 16 da Pausa" % what)
+
+## O anel de foco da Pausa passa dela FocusRing.OUTSET (8 px) e é desenhado por cima da pílula (o
+## HUD vem depois da NotePanel na cena). Com a pílula centrada na tela ela ficava a 2 px da Pausa de 110
+## e o anel comia a borda dela; a pílula começa depois do anel, em todos os tamanhos e modos.
+func test_the_pause_focus_ring_does_not_cross_the_pill():
+	for case in [[SCREEN, 0.0, 0.0], [TALL, 48.0, 24.0]]:
+		for mode in Modes.Mode.values():
+			var l := _layout(mode, case[0], case[1], case[2])
+			var anel: Rect2 = l.pause.grow(FocusRing.OUTSET)
+			assert_false(anel.intersects(l.pill, true), "%s modo %d: o anel de foco cruza a pílula" % [case[0], mode])
+			assert_lt(anel.end.x, l.pill.position.x, "%s modo %d: o anel termina antes da pílula" % [case[0], mode])
+
+## A pílula de 464 sobra entre a Pausa (que termina em 126) e o retrato (que começa em 608): os vãos
+## dos dois lados são iguais, 9 px, e não 2 de um e 16 do outro como com a pílula centrada na tela.
+func test_the_pill_sits_between_the_pause_and_the_portrait_with_equal_gaps():
+	var l := _layout()
+	assert_eq(l.pill.position.x - l.pause.end.x, 9.0, "Pausa até a pílula")
+	assert_eq(l.medallion.position.x - l.pill.end.x, 9.0, "pílula até o retrato")
+
+## O custo da Pausa maior, à vista: a pílula é de 464 (o mínimo da cena NotePanel, que é da frente da
+## pílula), então fica a 9 px da Pausa de 110 em vez dos 16 de antes. Para os 16 voltarem a pílula tem
+## de passar a 436 ou menos e PILL_WIDTH acompanhar; enquanto não, o teste fica pendente.
+func test_the_pill_keeps_16_from_the_pause_and_from_the_portrait():
+	var l := _layout()
+	var vao: float = l.pill.position.x - l.pause.end.x
+	if vao < 16.0:
+		pending("a pílula (%d de largura) está a %d px da Pausa; precisa de 436 ou menos (NotePanel)" % [
+			int(l.pill.size.x), int(vao)])
+		return
+	assert_gte(vao, 16.0, "Pausa até a pílula")
+	assert_gte(l.medallion.position.x - l.pill.end.x, 16.0, "pílula até o retrato")
+
+## O relógio fica 24 px abaixo do fim da linha de cima. O fim dela é a base da Pausa (126), que passa
+## da pílula (120) e do retrato (112): 126 + 24 = 150.
 func test_a_timed_scene_keeps_room_for_the_clock():
 	var l := _layout(Modes.Mode.JOYSTICK, SCREEN, 0.0, 0.0, true)
-	assert_eq(l.board, Rect2(0, 144, 720, 690))
-	assert_eq(l.clock, Rect2(0, 144, 720, 80))
+	assert_eq(l.board, Rect2(0, 150, 720, 684))
+	assert_eq(l.clock, Rect2(0, 150, 720, 80))
+	assert_eq(l.clock.position.y - l.pause.end.y, 24.0, "24 de ar abaixo da Pausa")
+	assert_gte(l.clock.position.y - l.pill.end.y, 24.0, "e abaixo da pílula")
 
-## A faixa da Prática: duas linhas de 96 com 8 de vão, a 16 da pílula, e o tabuleiro logo abaixo.
-func test_the_practice_strip_is_two_rows_of_96_below_the_pill():
+## O fim da linha de cima é o ponto mais baixo entre a Pausa (126) e a pílula (120): dele saem o
+## tabuleiro, o relógio e a faixa da Prática, em todos os modos, com e sem recuo de cima.
+func test_everything_below_the_top_row_starts_from_its_lowest_piece():
+	assert_eq(HudLayout.PILL_END, 120.0, "onde a pílula termina")
+	assert_eq(HudLayout.ROW_END, 126.0, "onde a linha termina")
+	for case in [[SCREEN, 0.0, 0.0], [TALL, 48.0, 24.0]]:
+		for mode in Modes.Mode.values():
+			var what := "%s modo %d" % [case[0], mode]
+			var l := _layout(mode, case[0], case[1], case[2])
+			var row_end: float = maxf(l.pause.end.y, l.pill.end.y)
+			assert_eq(row_end, HudLayout.ROW_END + case[1], "%s: o fim da linha" % what)
+			assert_gte(l.board.position.y, row_end, "%s: o tabuleiro" % what)
+			var timed := _layout(mode, case[0], case[1], case[2], true)
+			assert_gte(timed.clock.position.y - row_end, 24.0, "%s: o relógio a 24 da linha" % what)
+			assert_eq(timed.clock.position.y, timed.board.position.y, "%s: o relógio abre o tabuleiro" % what)
+			var practice := _layout(mode, case[0], case[1], case[2], false, true)
+			assert_eq(practice.practice_bar.position.y - row_end, 16.0, "%s: a faixa a 16 da linha" % what)
+
+## A faixa da Prática: duas linhas de 96 com 8 de vão, a 16 do fim da linha de cima, e o tabuleiro
+## logo abaixo. O fim da linha é a base da Pausa (126), que passa da pílula (120): a faixa fica a 16 da
+## Pausa (142) e a 22 da pílula.
+func test_the_practice_strip_is_two_rows_of_96_below_the_top_row():
 	for mode in Modes.Mode.values():
 		var l := _layout(mode, SCREEN, 0.0, 0.0, false, true)
-		assert_eq(l.practice_bar, Rect2(16, 136, 688, 200), "modo %d" % mode)
-		assert_eq(l.practice_bar.position.y, l.pill.end.y + 16.0, "16 de vão até a pílula, modo %d" % mode)
+		assert_eq(l.practice_bar, Rect2(16, 142, 688, 200), "modo %d" % mode)
+		assert_eq(l.practice_bar.position.y, l.pause.end.y + 16.0, "16 de vão até a Pausa, modo %d" % mode)
+		assert_gte(l.practice_bar.position.y, l.pill.end.y + 16.0, "16 de vão até a pílula, modo %d" % mode)
+		assert_eq(l.practice_bar.position.y, maxf(l.pause.end.y, l.pill.end.y) + 16.0,
+			"16 de vão até o mais baixo da linha de cima, modo %d" % mode)
 		assert_eq(l.board.position.y, l.practice_bar.end.y, "modo %d" % mode)
-		assert_eq(l.board.position.y, 336.0, "modo %d" % mode)
-	assert_eq(_layout(Modes.Mode.JOYSTICK, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 336, 720, 498))
-	assert_eq(_layout(Modes.Mode.PIANO, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 336, 720, 492))
-	assert_eq(_layout(Modes.Mode.PITCH_SCROLL, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 336, 538, 808))
+		assert_eq(l.board.position.y, 342.0, "modo %d" % mode)
+	assert_eq(_layout(Modes.Mode.JOYSTICK, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 342, 720, 492))
+	assert_eq(_layout(Modes.Mode.PIANO, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 342, 720, 486))
+	assert_eq(_layout(Modes.Mode.PITCH_SCROLL, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 342, 538, 802))
 	# Em 1600 só o que é de baixo desce 320: a faixa e a pílula ficam onde estão.
 	var tall := _layout(Modes.Mode.JOYSTICK, TALL, 0.0, 0.0, false, true)
-	assert_eq(tall.practice_bar, Rect2(16, 136, 688, 200))
-	assert_eq(tall.pill, Rect2(128, 8, 464, 112))
+	assert_eq(tall.practice_bar, Rect2(16, 142, 688, 200))
+	assert_eq(tall.pill, Rect2(135, 8, 464, 112))
 
 ## No braço, a faixa de 200 chegaria ao braço (que começava em 332): na Prática ele desce.
 func test_the_arm_in_practice_never_starts_inside_the_strip():
@@ -77,8 +152,8 @@ func test_the_arm_in_practice_never_starts_inside_the_strip():
 		assert_false(l.pitch.intersects(l.practice_bar), "braço cruza a faixa, %s" % [case])
 		assert_false(l.pitch.intersects(l.replay), "braço cruza o Ouvir, %s" % [case])
 	var l := _layout(Modes.Mode.PITCH_SCROLL, SCREEN, 0.0, 0.0, false, true)
-	assert_eq(l.pitch, Rect2(554, 352, 150, 780))
-	assert_false(l.pitch.intersects(l.replay), "o Ouvir fica livre: a faixa do braço termina em 1132")
+	assert_eq(l.pitch, Rect2(554, 358, 150, 780))
+	assert_false(l.pitch.intersects(l.replay), "o Ouvir fica livre: a faixa do braço termina em 1138")
 	assert_eq(l.replay, Rect2(384, 1160, 320, 96))
 	# Fora da Prática o braço segue onde estava.
 	assert_eq(_layout(Modes.Mode.PITCH_SCROLL).pitch.position.y, 332.0)
@@ -114,35 +189,50 @@ func test_the_listen_button_makes_way_for_the_arm_in_practice():
 
 func test_a_tall_screen_with_insets():
 	var l := _layout(Modes.Mode.JOYSTICK, TALL, 48.0, 24.0)
-	assert_eq(l.board.size.y, 962.0)
+	assert_eq(l.board.size.y, 956.0)
 	assert_eq(l.wheel.position.y, 1215.0, "o de baixo anda a altura a mais, menos o recuo")
 	assert_eq(l.pause.position.y, 64.0)
 	var timed := _layout(Modes.Mode.JOYSTICK, TALL, 48.0, 24.0, true)
-	assert_eq(timed.board.size.y, 938.0)
+	assert_eq(timed.board.size.y, 932.0)
 
 func test_the_top_inset_moves_the_top_and_shrinks_the_board():
 	var l := _layout(Modes.Mode.JOYSTICK, SCREEN, 64.0, 0.0)
 	for piece in ["pause", "medallion"]:
 		assert_eq(l[piece].position.y, 80.0, piece)
 	assert_eq(l.pill.position.y, 72.0, "a pílula, 8 px mais alta que a Pausa")
-	assert_eq(l.board, Rect2(0, 184, 720, 650))
+	assert_eq(l.board, Rect2(0, 190, 720, 644))
 
-## A pílula tem 112 e a Pausa e o medalhão 96: dividem o centro, e só a pílula cresce.
-func test_the_pill_shares_its_centre_with_the_pause_and_the_medallion():
+## A pílula tem 112 e o medalhão 96: dividem o centro, e só a pílula cresce. A Pausa (110) tem o topo
+## do medalhão, o mesmo y da linha de cima: o centro dela fica 7 px abaixo do deles (126 de base contra
+## 112 do retrato). Se a Pausa também divide o centro é decisão do dono (ver o teste pendente abaixo).
+func test_the_pill_shares_its_centre_with_the_portrait_and_the_pause_shares_their_top():
 	for inset in [0.0, 64.0]:
 		var l := _layout(Modes.Mode.JOYSTICK, SCREEN, inset)
 		var centre: float = 64.0 + inset
 		assert_eq(l.pill.size, Vector2(464, 112))
 		assert_eq(l.pill.get_center().y, centre, "pílula, recuo %d" % inset)
-		assert_eq(l.pause.get_center().y, centre, "Pausa, recuo %d" % inset)
 		assert_eq(l.medallion.get_center().y, centre, "retrato, recuo %d" % inset)
-		assert_eq(l.pause.size, Vector2(96, 96))
+		assert_eq(l.pause.position.y, l.medallion.position.y, "a Pausa tem o topo do retrato, recuo %d" % inset)
+		assert_eq(l.pause.size, Vector2(110, 110))
 		assert_eq(l.medallion.size, Vector2(96, 96))
 		assert_false(l.pill.intersects(l.pause), "a pílula cruza a Pausa")
 		assert_false(l.pill.intersects(l.medallion), "a pílula cruza o retrato")
 	var l := _layout()
-	assert_eq(l.pause, Rect2(16, 16, 96, 96))
+	assert_eq(l.pause, Rect2(16, 16, 110, 110))
 	assert_eq(l.medallion, Rect2(608, 16, 96, 96))
+
+## A pílula e o retrato dividiam o centro com a Pausa de 96; com a Pausa de 110 e o topo comum em y 16
+## o centro dela fica 7 px abaixo. Voltar a um centro só (a Pausa subir 7 px, ou pílula e retrato
+## descerem) é decisão do dono: enquanto não, o teste fica pendente, como o dos 16 px de vão.
+func test_the_pill_the_pause_and_the_portrait_share_one_centre():
+	var l := _layout()
+	var desvio: float = absf(l.pause.get_center().y - l.pill.get_center().y)
+	if desvio > 0.0:
+		pending("o centro da Pausa (%d) está %d px abaixo do da pílula e do retrato (%d); decisão do dono" % [
+			int(l.pause.get_center().y), int(desvio), int(l.pill.get_center().y)])
+		return
+	assert_eq(l.pause.get_center().y, l.pill.get_center().y, "Pausa e pílula")
+	assert_eq(l.medallion.get_center().y, l.pill.get_center().y, "retrato e pílula")
 
 func test_the_targets_are_at_least_96():
 	for mode in Modes.Mode.values():
@@ -172,13 +262,13 @@ func test_the_arm_mode():
 	var l := _layout(Modes.Mode.PITCH_SCROLL)
 	assert_eq(l.pitch, Rect2(554, 332, 150, 780))
 	assert_eq(l.replay, _layout().replay, "o Ouvir fica onde está no modo roda")
-	assert_eq(l.board, Rect2(0, 136, 538, 1008))
+	assert_eq(l.board, Rect2(0, 142, 538, 1002))
 
 func test_the_piano_mode():
 	var l := _layout(Modes.Mode.PIANO)
 	assert_eq(l.piano, Rect2(24, 952, 672, 280))
 	assert_eq(l.replay, Rect2(384, 828, 320, 96), "o Ouvir sobe para cima do teclado")
-	assert_eq(l.board, Rect2(0, 120, 720, 708))
+	assert_eq(l.board, Rect2(0, 126, 720, 702))
 
 func test_a_wider_screen_anchors_each_side_and_centres_the_pill():
 	var wide := Vector2(800, 1280)

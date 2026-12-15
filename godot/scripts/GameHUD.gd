@@ -16,16 +16,21 @@ const TouchButton := preload("res://scripts/TouchButton.gd")
 const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
 const Segmentado := preload("res://scripts/Segmentado.gd")
 const Modes := preload("res://scripts/InputModeSettings.gd")
+const HudLayout := preload("res://scripts/HudLayout.gd")
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
-## Lugares de quando ninguém diz outro; o Playground escreve os do HudLayout.
-const PAUSE_RECT := Rect2(16, 16, 96, 96)
-const PRACTICE_RECT := Rect2(16, 136, 688, 200)
+## Lugares de quando ninguém diz outro; o Playground escreve os do HudLayout. A faixa começa a 16 da
+## base da linha de cima (a Pausa, que passa da pílula): ROW_END + PRACTICE_GAP, 142.
+const PAUSE_RECT := Rect2(HudLayout.MARGIN, HudLayout.MARGIN, HudLayout.PAUSE_SIDE, HudLayout.PAUSE_SIDE)
+const PRACTICE_RECT := Rect2(HudLayout.MARGIN, HudLayout.ROW_END + HudLayout.PRACTICE_GAP, 688.0,
+	HudLayout.PRACTICE_HEIGHT)
 ## Alvo de toque das peças da faixa, o vão entre as linhas e entre as peças de cada linha.
 const STRIP_TARGET := 96.0
 const STRIP_ROW_GAP := 8
 const STRIP_GAP := 16
-## As duas barras da Pausa, a partir do canto do botão, e o quanto descem no toque.
-const PAUSE_BARS: Array[Rect2] = [Rect2(39, 18, 6, 22), Rect2(51, 18, 6, 22)]
+## As duas barras da Pausa, a partir do canto do botão, e o quanto descem no toque. 6x18 com vão de
+## 6 no eixo do disco (55), terminando 6 px acima da tinta da palavra: a tinta mais perto da borda
+## curva é a das barras, e a folga de 14 px até ela é o pedido do dono (ver build_ui_theme.gd).
+const PAUSE_BARS: Array[Rect2] = [Rect2(46, 19, 6, 18), Rect2(58, 19, 6, 18)]
 const PRESSED_SINK := 4.0
 
 var _top_panel: VBoxContainer
@@ -183,11 +188,19 @@ func set_night(night: bool) -> void:
 
 ## As barras são desenho, não texto: a fonte do motor não traz o sinal de pausa.
 func _draw_pause_bars() -> void:
+	var color := _pause_btn.get_theme_color("glyph_color")
+	for bar in _pause_bar_rects():
+		_pause_btn.draw_rect(bar, color)
+
+## As barras onde estão agora, a partir do canto do botão: com o dedo em cima elas afundam o
+## mesmo que a palavra, e o desenho inteiro desce junto.
+func _pause_bar_rects() -> Array[Rect2]:
 	var mode := _pause_btn.get_draw_mode()
 	var sink := PRESSED_SINK if mode in [BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED] else 0.0
-	var color := _pause_btn.get_theme_color("glyph_color")
+	var out: Array[Rect2] = []
 	for bar in PAUSE_BARS:
-		_pause_btn.draw_rect(Rect2(bar.position + Vector2(0.0, sink), bar.size), color)
+		out.append(Rect2(bar.position + Vector2(0.0, sink), bar.size))
+	return out
 
 ## Começar leva o controle que está na tela: ele já vale desde que foi tocado.
 func _on_start_pressed() -> void:

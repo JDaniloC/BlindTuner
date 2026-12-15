@@ -275,10 +275,10 @@ func test_the_screen_follows_the_settings_pattern():
 		var s = _phone(height)
 		await wait_frames(4)
 		assert_eq(s._close_btn.theme_type_variation, &"BotaoVoltar")
-		assert_eq(s._close_btn.get_global_rect(), Rect2(16, 16, 96, 96))
+		assert_eq(s._close_btn.get_global_rect(), Rect2(48, 16, 108, 108))
 		assert_eq(s._scheme_seg.botoes.map(func(b): return b.get_global_rect()),
-			[Rect2(48, 136, 304, 96), Rect2(368, 136, 304, 96),
-			Rect2(48, 248, 304, 96), Rect2(368, 248, 304, 96)], "segmentos 2x2")
+			[Rect2(48, 140, 304, 96), Rect2(368, 140, 304, 96),
+			Rect2(48, 252, 304, 96), Rect2(368, 252, 304, 96)], "segmentos 2x2")
 		assert_eq(s._reset_btn.get_global_rect(), Rect2(48, height - 120, 624, 96), "fixo embaixo")
 		var line: Control = s._rows[0].button.get_parent()
 		assert_eq([line.get_global_rect().position.x, line.size.x, line.size.y], [48.0, 624.0, 96.0])
