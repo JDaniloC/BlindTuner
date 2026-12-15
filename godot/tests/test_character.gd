@@ -280,46 +280,42 @@ func test_interagir_returns_to_idle_after_attack_duration():
 	assert_true(c._animated_sprite.animation.begins_with("idle"),
 		"volta a idle; era %s" % c._animated_sprite.animation)
 
-func test_correr_armed_plays_run_animation_in_place():
+func test_correr_armed_stands_still():
 	var c = _make_character()
 	var start_pos = c.grid_position
 	c.handle_action("As4")  # correr arma
 	assert_true(c._run_next, "correr armado")
-	assert_true(c._animated_sprite.animation.begins_with("run"),
-		"anim 'run' enquanto armado; era %s" % c._animated_sprite.animation)
+	assert_true(c._animated_sprite.animation.begins_with("idle"),
+		"parado enquanto armado (o botão aceso avisa); era %s" % c._animated_sprite.animation)
 	assert_eq(c.grid_position, start_pos, "armar não move")
 
-func test_pular_armed_plays_jump_animation_in_place():
+func test_pular_armed_crouches_in_place():
 	var c = _make_character()
 	var start_pos = c.grid_position
 	c.handle_action("B4")  # pular arma
 	assert_true(c._jump_next, "pular armado")
-	assert_true(c._animated_sprite.animation.begins_with("jump"),
-		"anim 'jump' enquanto armado; era %s" % c._animated_sprite.animation)
+	assert_true(c._animated_sprite.animation.begins_with("crouch"),
+		"agachado enquanto armado; era %s" % c._animated_sprite.animation)
 	assert_eq(c.grid_position, start_pos, "armar não move")
-	# Confirma que a anim jump está loopando (não congela)
-	assert_true(c._animated_sprite.sprite_frames.get_animation_loop(c._animated_sprite.animation),
-		"jump anim deveria estar loopando enquanto armado")
 
 func test_jump_consumed_moves_2_tiles_with_jump_anim():
 	var c = _make_character()
 	c.handle_action("B4")  # pular arma
 	c.handle_note("C4")    # movimento consome
 	assert_eq(c.grid_position, Vector2i(3, 3))  # 2 tiles na direção (-1,-1)
-	assert_true(c._animated_sprite.animation.begins_with("jump"),
-		"anim 'jump' durante o movimento; era %s" % c._animated_sprite.animation)
 	assert_false(c._jump_next, "flag consumida")
-	assert_false(c._animated_sprite.sprite_frames.get_animation_loop(c._animated_sprite.animation),
-		"loop desativado após consumo (para tween_finished voltar ao idle)")
+	await get_tree().create_timer(c.JUMP_CROUCH_SEC + c.JUMP_AIR_SEC * 0.5).timeout
+	assert_true(c._animated_sprite.animation.begins_with("jump"),
+		"anim 'jump' no ar; era %s" % c._animated_sprite.animation)
 
-func test_jump_consumed_blocked_at_2nd_tile_moves_1():
-	# Jump solo: se o 2º tile estiver bloqueado, anda só 1 com anim jump.
+func test_jump_consumed_blocked_at_2nd_tile_trips_in_place():
+	# Não há "anda só 1": sem onde cair, não salta.
 	var c = _make_character()
 	c.blocked_tiles = { Vector2i(3, 3): true }  # 2º tile do (5,5)+C4(-1,-1) duplo bloqueado
 	c.handle_action("B4")
 	c.handle_note("C4")
-	assert_eq(c.grid_position, Vector2i(4, 4), "move só 1 tile (2º bloqueado)")
-	assert_true(c._animated_sprite.animation.begins_with("jump"))
+	assert_eq(c.state, c.State.TRIP)
+	assert_eq(c.grid_position, Vector2i(5, 5))
 
 func test_combo_run_plus_jump_moves_2_tiles_with_jump_anim():
 	var c = _make_character()
@@ -349,15 +345,14 @@ func test_trip_clears_both_armed_flags():
 	assert_false(c._animated_sprite.sprite_frames.get_animation_loop("jump_n"),
 		"loop de jump desativado para anim de trip não loopar")
 
-func test_combo_blocked_at_2nd_tile_moves_only_1():
+func test_combo_blocked_at_2nd_tile_trips_in_place():
 	var c = _make_character()
 	c.blocked_tiles = { Vector2i(3, 3): true }  # 2º tile bloqueado
 	c.handle_action("As4")
 	c.handle_action("B4")
 	c.handle_note("C4")
-	assert_eq(c.grid_position, Vector2i(4, 4), "move só 1 tile (2º bloqueado)")
-	assert_true(c._animated_sprite.animation.begins_with("run"),
-		"anim 'run' quando 2º bloqueado (sem trocar pra jump)")
+	assert_eq(c.state, c.State.TRIP)
+	assert_eq(c.grid_position, Vector2i(5, 5))
 
 func test_combo_blocked_at_1st_tile_trips():
 	var c = _make_character()
@@ -370,7 +365,7 @@ func test_combo_blocked_at_1st_tile_trips():
 func test_jump_solo_starts_arc_tween():
 	var c = _make_character()
 	c.handle_action("B4")  # pular arma
-	c.handle_note("C4")    # consume: 2 tiles com arco em cada
+	c.handle_note("C4")    # consume: 2 tiles num arco só
 	var has_arc = c._arc_tween != null and c._arc_tween.is_valid()
 	assert_true(has_arc, "arc tween ativo durante pular")
 
@@ -378,8 +373,8 @@ func test_jump_solo_arc_restores_sprite_y():
 	var c = _make_character()
 	c.handle_action("B4")
 	c.handle_note("C4")
-	# 2 segmentos a RUN_MOVE_DURATION cada = 0.22s + margem
-	await get_tree().create_timer(c.RUN_MOVE_DURATION * 2 + 0.1).timeout
+	# agacha, voa e aterrissa
+	await get_tree().create_timer(c.JUMP_CROUCH_SEC + c.JUMP_AIR_SEC + c.JUMP_LAND_SEC + 0.1).timeout
 	if not is_instance_valid(c):
 		return
 	assert_almost_eq(c._animated_sprite.position.y, c._sprite_base_y, 0.5,

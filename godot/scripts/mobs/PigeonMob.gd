@@ -1,7 +1,7 @@
 extends "res://scripts/mobs/BaseMob.gd"
 class_name PigeonMob
 ## Pombos da Praça — Aves urbanas ao redor do chafariz.
-## Arrulham suavemente; se o jogador se aproximar ou tatear, batem asas e voam.
+## Arrulham quando Arthur chega perto; se a bengala bate junto, saltam; ao tatear, voam.
 
 const PIGEON_TEXTURE_PATH := "res://assets/sprites/mobs/pigeon_24x24.png"
 
@@ -9,7 +9,6 @@ func _ready() -> void:
 	mob_name = "Pombo da Praça"
 	idle_sound_id = "pigeon_coo"
 	alert_sound_id = "pigeon_flutter"
-	idle_interval = 4.5
 	is_passable = true
 	base_scale = Vector2(1.5, 1.5)
 	super._ready()
@@ -33,9 +32,8 @@ func _animate_alert() -> void:
 func _on_cane_heard(dist: float, is_rhythmic: bool, _note_key: String) -> void:
 	super._on_cane_heard(dist, is_rhythmic, _note_key)
 	if dist < 45.0:
-		alert()
+		_animate_alert()
 	elif dist <= 130.0:
-		play_mob_sound("pigeon_coo")
 		_animate_head_bob()
 
 func _animate_head_bob() -> void:

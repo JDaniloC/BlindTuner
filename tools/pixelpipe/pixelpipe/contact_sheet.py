@@ -14,6 +14,7 @@ from pixelpipe.audit import load_legibility
 from pixelpipe.color import hex_to_rgb
 from pixelpipe.floor import TILE_H, TILE_W, Lattice, draw_outline, diamond_mask, sample_tile
 from pixelpipe.palette import Palette
+from pixelpipe.recipes.prop import footprint_span
 
 SWATCH = 20  # lado de cada amostra da paleta (px)
 SWATCH_GAP = 2
@@ -35,6 +36,17 @@ REVIEW_ZOOM = 3
 ARTHUR_VIEWS = ("s", "se", "e", "ne", "n", "sw", "w", "nw")
 ARTHUR_TILES = ((3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (4, 2), (4, 3), (4, 4))
 PROP_TILES = ((1, 5), (5, 1), (1, 1), (5, 5), (0, 3), (3, 0), (6, 3), (3, 6), (2, 2), (2, 4))
+PROP_LAYOUT = {
+    "coat_rack": (0, 0),
+    "wardrobe": (0, 2),
+    "dresser": (0, 4),
+    "armchair": (2, 5),
+    "mirror": (1, 0),
+    "blanket_folded": (1, 1),
+    "bed_single": (5, 0),
+    "radio": (5, 5),
+}
+SHADOW_RGB = (13, 8, 5)
 
 _font_cache: list = []
 
@@ -156,6 +168,13 @@ def iso_tile_center(row: int, col: int) -> tuple[int, int]:
     return width // 2 + (col - row) * (TILE_W // 2), MOCK_TOP + TILE_H // 2 + (row + col) * (TILE_H // 2)
 
 
+def iso_footprint_center(row: int, col: int, fu: int = 1, fv: int = 1) -> tuple[int, int]:
+    """Centro `(x, y)` da área de `fv` linhas x `fu` colunas a partir de `(row, col)`."""
+    x0, y0 = iso_tile_center(row, col)
+    x1, y1 = iso_tile_center(row + fv - 1, col + fu - 1)
+    return (x0 + x1) // 2, (y0 + y1) // 2
+
+
 def _blit(canvas: np.ndarray, rgba: np.ndarray, x0: int, y0: int) -> None:
     height, width = canvas.shape[:2]
     top, left = max(y0, 0), max(x0, 0)
@@ -199,12 +218,15 @@ def _character_frames(entry: dict, frame_h: int, rgba: np.ndarray) -> dict[str, 
     return frames
 
 
-def _objects(manifest: dict, assets_root: Path) -> list[tuple[tuple[int, int], np.ndarray, tuple[int, int]]]:
-    """(tile, sprite RGBA, pivô) do Arthur nas 8 vistas e dos props, em ordem de id."""
+def _objects(manifest: dict, assets_root: Path) -> list[tuple[str, tuple[int, int], tuple[int, int], np.ndarray, tuple[int, int]]]:
+    """`(kind, tile, footprint, sprite RGBA, pivô)` do Arthur nas 8 vistas e dos props, em ordem de id."""
     placed = []
-    props = 0
-    for asset_id in sorted(manifest.get("assets", {})):
-        entry = manifest["assets"][asset_id]
+    assets = manifest.get("assets", {})
+    used_tiles = {PROP_LAYOUT[aid] for aid in assets if aid in PROP_LAYOUT}
+    fallback_tiles = [t for t in PROP_TILES if t not in used_tiles]
+    fallback_idx = 0
+    for asset_id in sorted(assets):
+        entry = assets[asset_id]
         out = entry.get("output") or {}
         path = Path(assets_root) / out.get("path", "")
         if not out.get("path") or not path.is_file():
@@ -217,12 +239,68 @@ def _objects(manifest: dict, assets_root: Path) -> list[tuple[tuple[int, int], n
             slots = [(v, frames[v]) for v in ARTHUR_VIEWS if v in frames]
             for tile, (view, frame) in zip(ARTHUR_TILES, slots):
                 flipped = view in (entry.get("flip_for") or {})
-                placed.append((tile, frame, (frame.shape[1] - 1 - pivot[0] if flipped else pivot[0], pivot[1])))
-        elif entry.get("kind") == "prop" and props < len(PROP_TILES):
+                placed.append(("character", tile, (1, 1), frame, (frame.shape[1] - 1 - pivot[0] if flipped else pivot[0], pivot[1])))
+        elif entry.get("kind") == "prop":
+            if asset_id in PROP_LAYOUT:
+                tile = PROP_LAYOUT[asset_id]
+            elif fallback_idx < len(fallback_tiles):
+                tile = fallback_tiles[fallback_idx]
+                fallback_idx += 1
+            else:
+                continue
+            fp = entry.get("footprint") or [1, 1]
+            fu, fv = int(fp[0]), int(fp[1])
             pivot = entry.get("pivot") or {}
-            placed.append((PROP_TILES[props], rgba, (pivot.get("x", rgba.shape[1] // 2), pivot.get("y", rgba.shape[0] - 1))))
-            props += 1
+            placed.append(("prop", tile, (fu, fv), rgba, (pivot.get("x", rgba.shape[1] // 2), pivot.get("y", rgba.shape[0] - 1))))
     return placed
+
+
+def _draw_shadow(canvas: np.ndarray, floor_mask: np.ndarray, kind: str, sprite: np.ndarray, cx: int, cy: int) -> None:
+    """Desenha sombra de contato sutil sobre o piso (`floor_mask`) antes dos sprites."""
+    height, width = canvas.shape[:2]
+    if kind == "character":
+        scx, scy, rx, ry, alpha_val = cx, cy - 1, 14.0, 7.0, 92
+        x0, x1 = max(0, int(scx - rx - 1)), min(width, int(scx + rx + 2))
+        y0, y1 = max(0, int(scy - ry - 1)), min(height, int(scy + ry + 2))
+        if x0 >= x1 or y0 >= y1:
+            return
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        mask = (((xx - scx) / rx) ** 2 + ((yy - scy) / ry) ** 2) <= 1.0
+    else:
+        alpha = sprite[..., 3] > 0
+        if not alpha.any():
+            return
+        _, _, lu, lv, is_box = footprint_span(alpha)
+        scx, scy, alpha_val = cx, cy + 1, 78
+        if is_box:
+            hu, hv = lu + 3.0, lv + 3.0
+            half_w = int(np.ceil((hu + hv) * 0.5)) + 1
+            half_h = int(np.ceil((hu + hv) * 0.25)) + 1
+            x0, x1 = max(0, scx - half_w), min(width, scx + half_w + 1)
+            y0, y1 = max(0, scy - half_h), min(height, scy + half_h + 1)
+            if x0 >= x1 or y0 >= y1:
+                return
+            yy, xx = np.mgrid[y0:y1, x0:x1]
+            dx, dy = xx - scx, yy - scy
+            mask = (np.abs(dx + 2.0 * dy) <= hu) & (np.abs(-dx + 2.0 * dy) <= hv)
+        else:
+            rx = float(max(4, min(sprite.shape[1] // 2, 16)))
+            ry = float(max(2.0, rx * 0.5))
+            x0, x1 = max(0, int(scx - rx - 1)), min(width, int(scx + rx + 2))
+            y0, y1 = max(0, int(scy - ry - 1)), min(height, int(scy + ry + 2))
+            if x0 >= x1 or y0 >= y1:
+                return
+            yy, xx = np.mgrid[y0:y1, x0:x1]
+            mask = (((xx - scx) / rx) ** 2 + ((yy - scy) / ry) ** 2) <= 1.0
+
+    mask &= floor_mask[y0:y1, x0:x1]
+    if not mask.any():
+        return
+    rgba = np.zeros((y1 - y0, x1 - x0, 4), dtype=np.uint8)
+    rgba[..., :3] = SHADOW_RGB
+    rgba[mask, 3] = alpha_val
+    region = canvas[y0:y1, x0:x1]
+    region[...] = _over(rgba, region)
 
 
 def render_iso_mock(manifest: dict, assets_root: Path, *, palette: Palette) -> np.ndarray:
@@ -233,12 +311,27 @@ def render_iso_mock(manifest: dict, assets_root: Path, *, palette: Palette) -> n
     height = MOCK_TOP + MOCK_N * TILE_H + TILE_H // 2 + MOCK_PAD
     canvas = np.empty((height, width, 3), dtype=np.uint8)
     canvas[:] = void
+    floor_mask = np.zeros((height, width), dtype=bool)
     for r in range(MOCK_N):
         for c in range(MOCK_N):
             cx, cy = iso_tile_center(r, c)
-            _blit(canvas, tiles[(r * 3 + c * 5 + r * c) % len(tiles)], cx - TILE_W // 2, cy - TILE_H // 2)
-    for (r, c), sprite, (px, py) in sorted(_objects(manifest, assets_root), key=lambda o: (o[0][0] + o[0][1], o[0][0], o[0][1])):
-        cx, cy = iso_tile_center(r, c)
+            tile = tiles[(r * 3 + c * 5 + r * c) % len(tiles)]
+            x0, y0 = cx - TILE_W // 2, cy - TILE_H // 2
+            _blit(canvas, tile, x0, y0)
+            top, left = max(y0, 0), max(x0, 0)
+            bottom, right = min(y0 + tile.shape[0], height), min(x0 + tile.shape[1], width)
+            if top < bottom and left < right:
+                floor_mask[top:bottom, left:right] |= tile[top - y0 : bottom - y0, left - x0 : right - x0, 3] > 0
+
+    objects = sorted(
+        _objects(manifest, assets_root),
+        key=lambda o: (o[1][0] + o[2][1] - 1 + o[1][1] + o[2][0] - 1, o[1][0] + o[2][1] - 1, o[1][1] + o[2][0] - 1),
+    )
+    for kind, (r, c), (fu, fv), sprite, _ in objects:
+        cx, cy = iso_footprint_center(r, c, fu, fv)
+        _draw_shadow(canvas, floor_mask, kind, sprite, cx, cy)
+    for _, (r, c), (fu, fv), sprite, (px, py) in objects:
+        cx, cy = iso_footprint_center(r, c, fu, fv)
         _blit(canvas, sprite, cx - px, cy - py)
     return canvas
 

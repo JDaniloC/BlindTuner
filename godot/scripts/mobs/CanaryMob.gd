@@ -1,7 +1,7 @@
 extends "res://scripts/mobs/BaseMob.gd"
 class_name CanaryMob
 ## Canário da Varanda — Pássaro cantor na gaiola aberta perto da samambaia.
-## Canta melodiosamente em intervalos regulares, servindo de âncora musical.
+## Canta quando Arthur chega perto, servindo de âncora musical.
 
 const CANARY_TEXTURE_PATH := "res://assets/sprites/mobs/canary_24x24.png"
 
@@ -9,7 +9,6 @@ func _ready() -> void:
 	mob_name = "Canário da Varanda"
 	idle_sound_id = "canary_sing"
 	alert_sound_id = "canary_flap"
-	idle_interval = 4.0
 	is_passable = true
 	base_scale = Vector2(1.4, 1.4)
 	super._ready()
@@ -31,7 +30,6 @@ func _start_singing_animation() -> void:
 func _on_cane_heard(dist: float, is_rhythmic: bool, _note_key: String) -> void:
 	super._on_cane_heard(dist, is_rhythmic, _note_key)
 	if dist <= 160.0:
-		play_mob_sound("canary_sing")
 		_animate_hop()
 
 func _animate_hop() -> void:

@@ -1,28 +1,44 @@
 {
   "props": {
     "armchair": {
-      "height_px": 64
+      "height_px": 56,
+      "footprint": [1, 1],
+      "pivot": "footprint_center"
     },
     "bed_single": {
-      "height_px": 90
+      "height_px": 64,
+      "footprint": [2, 1],
+      "pivot": "footprint_center"
     },
     "blanket_folded": {
-      "height_px": 26
+      "height_px": 24,
+      "footprint": [1, 1],
+      "pivot": "footprint_center"
     },
     "coat_rack": {
-      "height_px": 54
+      "height_px": 58,
+      "footprint": [1, 1],
+      "pivot": "footprint_center"
     },
     "dresser": {
-      "height_px": 68
+      "height_px": 52,
+      "footprint": [1, 1],
+      "pivot": "footprint_center"
     },
     "mirror": {
-      "height_px": 67
+      "height_px": 58,
+      "footprint": [1, 1],
+      "pivot": "footprint_center"
     },
     "radio": {
-      "height_px": 20
+      "height_px": 20,
+      "footprint": [1, 1],
+      "pivot": "footprint_center"
     },
     "wardrobe": {
-      "height_px": 90
+      "height_px": 66,
+      "footprint": [1, 1],
+      "pivot": "footprint_center"
     }
   }
 }

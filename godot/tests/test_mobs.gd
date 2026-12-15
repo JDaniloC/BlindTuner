@@ -12,7 +12,6 @@ func test_base_mob_instantiation():
 	assert_eq(mob.grid_position, Vector2i(3, 4))
 	assert_eq(mob.mob_name, "Teste")
 	assert_not_null(mob._audio_player)
-	assert_not_null(mob._idle_timer)
 	assert_not_null(mob._sprite)
 
 func test_cat_mob_properties():
@@ -41,6 +40,12 @@ func test_pigeon_mob_properties():
 	assert_eq(pigeon.alert_sound_id, "pigeon_flutter")
 	assert_true(pigeon.is_passable)
 	assert_not_null(pigeon._sprite.texture)
+
+## No pacote exportado só o recurso importado existe: bicho lido do .png cru fica invisível.
+func test_mob_art_comes_from_the_imported_resource():
+	var cat = CatMobScript.new()
+	add_child_autofree(cat)
+	assert_eq(cat._sprite.texture.resource_path, CatMobScript.CAT_TEXTURE_PATH)
 
 func test_audio_manager_mob_streams():
 	var sounds := ["cat_purr", "cat_meow", "dog_pant", "dog_bark", "pigeon_coo", "pigeon_flutter"]
@@ -82,17 +87,17 @@ func test_stepping_on_mob_triggers_signals():
 	assert_signal_emitted(dog, "alerted")
 
 func test_catalog_levels_contain_mobs():
-	var lvl_1_2 = LevelCatalog.by_id("ch1_lullaby_dormir")
+	var lvl_1_2 = LevelCatalog.by_id("ch1_gaveta_trancada")
 	assert_not_null(lvl_1_2)
 	assert_gt(lvl_1_2.mobs_data.size(), 0, "1.2 deve ter o gato Mimi")
 	assert_eq(lvl_1_2.mobs_data[0].get("type"), "cat")
 	
-	var lvl_2_1 = LevelCatalog.by_id("ch2_portao_ferro")
+	var lvl_2_1 = LevelCatalog.by_id("ch2_sem_baba")
 	assert_not_null(lvl_2_1)
 	assert_gt(lvl_2_1.mobs_data.size(), 0, "2.1 deve ter o cão Thor")
 	assert_eq(lvl_2_1.mobs_data[0].get("type"), "dog")
 	
-	var lvl_2_3 = LevelCatalog.by_id("ch2_praca_chafariz")
+	var lvl_2_3 = LevelCatalog.by_id("ch2_treino_bairro")
 	assert_not_null(lvl_2_3)
 	assert_gt(lvl_2_3.mobs_data.size(), 0, "2.3 deve ter pombos")
 	assert_eq(lvl_2_3.mobs_data[0].get("type"), "pigeon")

@@ -1,176 +1,207 @@
 extends Control
-## Modal de vitória exibido após a conclusão com sucesso de um nível.
-## Apresenta as 3 estrelas categóricas (DEC-0005):
-##   1. 🏅 Memória Resgatada (conclusão do percurso)
-##   2. 👂 Ouvido Fino (afinação melódica de 1ª sem desafinar)
-##   3. 🦯 Passo Firme (navegação limpa sem esbarrões)
-## Exibe retrato emocional, citação poética, estatísticas e opções acessíveis.
+## A Vitória, numa folha de página: retrato, título e estrelas, a cena e a peça, a frase que
+## fecha a cena, os três critérios (DEC-0005) e os números. O conteúdo rola e as ações ficam
+## num rodapé fixo:
+##   1. Memória Resgatada (conclusão do percurso)
+##   2. Ouvido Fino (afinação melódica de 1ª sem desafinar)
+##   3. Passo Firme (navegação limpa sem esbarrões)
 
 signal next_level_requested
 signal restart_requested
 signal level_select_requested
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
+const PadScroll := preload("res://scripts/PadScroll.gd")
+const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
+const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
+const UiIcon := preload("res://scripts/UiIcon.gd")
+const TextoPeca := preload("res://scripts/TextoPeca.gd")
 const PORTRAIT_SCENE := preload("res://scenes/CharacterPortrait.tscn")
 
+const VEU_ALFA := 0.80
+const MARGEM := 48
+const LARGURA_UTIL := 624
+## A área que rola começa 28 abaixo do fio da folha e vai até a barra de rolagem.
+const TOPO_DO_CONTEUDO := 28
+const FIM_DA_BARRA := 708
+## O fim do conteúdo esmaece nesta altura: há mais para ler embaixo.
+const ESMAECIDO := 56
+const FIM_DO_ESMAECIDO := 690
+
 var _title_lbl: Label
+var _scene_lbl: Label
 var _song_lbl: Label
-var _portrait: Control
+var _composer_lbl: Label
+var _portrait: CharacterPortrait
+var _stars_box: HBoxContainer
+var _star_icons: Array = []
 var _stars_lbl: Label
 var _badges_container: VBoxContainer
 var _story_panel: PanelContainer
 var _story_lbl: Label
 var _stats_lbl: Label
-var _next_btn: Button
-var _retry_btn: Button
-var _menu_btn: Button
+var _next_btn: BotaoLinha
+var _retry_btn: BotaoLinha
+var _menu_btn: BotaoLinha
+var _sheet: PanelContainer
+var _footer: PanelContainer
+var _footer_margin: MarginContainer
+var _scroll: ScrollContainer
+var _content: VBoxContainer
+var _fade: TextureRect
 
 func _ready() -> void:
+	add_to_group(SceneManager.BACK_GROUP)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	theme = UI_THEME
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
-	# Fundo escurecido semitransparente para isolamento visual e foco
-	var dim := ColorRect.new()
-	dim.color = Color(0.04, 0.04, 0.07, 0.88)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
+	var veu := ColorRect.new()
+	veu.color = Color(FolhaInferior.VEU, VEU_ALFA)
+	veu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(veu)
 
-	var sparkles := VictorySparkles2D.new()
-	sparkles.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(sparkles)
+	var recuos := FolhaInferior.recuos(get_viewport_rect().size)
+	_sheet = PanelContainer.new()
+	_sheet.theme_type_variation = &"FolhaPagina"
+	_sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_sheet.offset_top = maxf(FolhaInferior.TOPO_LIVRE, recuos.x)
+	add_child(_sheet)
 
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 0)
+	_sheet.add_child(page)
+	_build_scrolling_area(page)
+	_build_footer(page, recuos.y)
 
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(480, 620)
-	center.add_child(panel)
+## O que se lê: rola pelo dedo, por PageUp/PageDown e pelo analógico direito.
+func _build_scrolling_area(page: VBoxContainer) -> void:
+	var area := Control.new()
+	area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	area.clip_contents = true
+	page.add_child(area)
 
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	scroll.custom_minimum_size = Vector2(460, 600)
-	panel.add_child(scroll)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
+	_scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_scroll.offset_left = MARGEM
+	_scroll.offset_top = TOPO_DO_CONTEUDO
+	_scroll.offset_right = FIM_DA_BARRA - FolhaInferior.LARGURA
+	area.add_child(_scroll)
+	_scroll.add_child(PadScroll.new(), false, Node.INTERNAL_MODE_BACK)
 
+	var bar := int(_scroll.get_v_scroll_bar().get_combined_minimum_size().x)
 	var margin := MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for s in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
-		margin.add_theme_constant_override(s, 20)
-	scroll.add_child(margin)
+	margin.add_theme_constant_override("margin_right", FIM_DA_BARRA - MARGEM - LARGURA_UTIL - bar)
+	# Rolado até o fim, o último texto sai de baixo do esmaecido.
+	margin.add_theme_constant_override("margin_bottom", ESMAECIDO)
+	_scroll.add_child(margin)
 
-	var col := VBoxContainer.new()
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 10)
-	margin.add_child(col)
+	_content = VBoxContainer.new()
+	_content.add_theme_constant_override("separation", 16)
+	margin.add_child(_content)
+	_build_header()
+	_build_scene()
 
-	# 1. Título do Nível / Conquista
-	_title_lbl = Label.new()
-	_title_lbl.text = "Memória Concluída!"
-	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_title_lbl.add_theme_font_size_override("font_size", 24)
-	_title_lbl.add_theme_color_override("font_color", Color(0.14, 0.11, 0.08))
-	col.add_child(_title_lbl)
-
-	# 2. Informação da Obra Musical e Compositor
-	_song_lbl = Label.new()
-	_song_lbl.text = ""
-	_song_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_song_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_song_lbl.add_theme_font_size_override("font_size", 16)
-	_song_lbl.add_theme_color_override("font_color", Color(0.10, 0.25, 0.38))
-	col.add_child(_song_lbl)
-
-	# 3. Retrato Emocional do Idoso Feliz
-	var portrait_box := CenterContainer.new()
-	col.add_child(portrait_box)
-	_portrait = PORTRAIT_SCENE.instantiate()
-	portrait_box.add_child(_portrait)
-	if _portrait.has_method("on_victory"):
-		_portrait.on_victory()
-
-	# 4. Resumo das Estrelas (★ ★ ★)
-	_stars_lbl = Label.new()
-	_stars_lbl.text = "★★★"
-	_stars_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stars_lbl.add_theme_font_size_override("font_size", 30)
-	_stars_lbl.add_theme_color_override("font_color", Color(0.30, 0.16, 0.04))
-	col.add_child(_stars_lbl)
-
-	# 5. Lista de Badges / Selos Categóricos (DEC-0005)
-	_badges_container = VBoxContainer.new()
-	_badges_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_badges_container.add_theme_constant_override("separation", 8)
-	col.add_child(_badges_container)
-
-	# 6. Painel Poético da Memória Desbloqueada
+	# A frase da cena vem antes dos critérios: embaixo deles ela ficaria atrás do rodapé em
+	# 720x1280, e com a voz desligada de fábrica é lendo que ela chega.
 	_story_panel = PanelContainer.new()
-	var story_sb := StyleBoxFlat.new()
-	story_sb.set_corner_radius_all(6)
-	story_sb.bg_color = Color(0.12, 0.10, 0.08, 0.94)
-	story_sb.border_width_left = 3
-	story_sb.border_color = Color(0.85, 0.65, 0.25, 0.95)
-	story_sb.content_margin_left = 14
-	story_sb.content_margin_right = 14
-	story_sb.content_margin_top = 10
-	story_sb.content_margin_bottom = 10
-	_story_panel.add_theme_stylebox_override("panel", story_sb)
-	col.add_child(_story_panel)
+	_story_panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	_story_panel.theme_type_variation = &"CaixaFala"
+	_content.add_child(_story_panel)
+	_story_lbl = _text(_story_panel, &"Label")
 
-	_story_lbl = Label.new()
-	_story_lbl.text = ""
-	_story_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_story_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_story_lbl.add_theme_font_size_override("font_size", 15)
-	_story_lbl.add_theme_color_override("font_color", Color(0.96, 0.93, 0.86))
-	_story_panel.add_child(_story_lbl)
+	_badges_container = VBoxContainer.new()
+	_badges_container.add_theme_constant_override("separation", 0)
+	_content.add_child(_badges_container)
+	_stats_lbl = _text(_content, &"LegendaForte")
 
-	# 7. Estatísticas de Telemetria (Tempo, Acertos, Tropeços)
-	_stats_lbl = Label.new()
-	_stats_lbl.text = ""
-	_stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stats_lbl.add_theme_font_size_override("font_size", 14)
-	_stats_lbl.add_theme_color_override("font_color", Color(0.26, 0.22, 0.18))
-	col.add_child(_stats_lbl)
+	_fade = _build_fade()
+	area.add_child(_fade)
 
-	# 8. Botão Principal: Seguir para a Próxima Lembrança
-	_next_btn = Button.new()
-	_next_btn.custom_minimum_size = Vector2(0, 50)
-	_next_btn.text = "Seguir para a Próxima Lembrança"
-	_next_btn.pressed.connect(func(): next_level_requested.emit())
-	_next_btn.focus_entered.connect(func():
-		AccessibleAnnouncer.announce("focus", "Seguir para a próxima lembrança. Botão principal.")
-	)
-	col.add_child(_next_btn)
+## Medalhão com a cara de Arthur e, ao lado, a frase e as estrelas.
+func _build_header() -> void:
+	var header := _row(_content, 20)
+	_portrait = PORTRAIT_SCENE.instantiate()
+	_portrait.medallion = true
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	header.add_child(_portrait)
 
-	# 9. Linha de Ações Secundárias (Tocar Outra Vez + Folhear Diário)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	col.add_child(row)
+	var column := _column(header, 0)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title_lbl = _text(column, &"TituloFolha")
 
-	_retry_btn = Button.new()
-	_retry_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_retry_btn.custom_minimum_size = Vector2(0, 46)
-	_retry_btn.text = "Tocar Outra Vez"
-	_retry_btn.pressed.connect(func(): restart_requested.emit())
-	_retry_btn.focus_entered.connect(func():
-		AccessibleAnnouncer.announce("focus", "Tocar outra vez. Repete esta memória para aperfeiçoar afinação e passos.")
-	)
-	row.add_child(_retry_btn)
+	var line := _row(column, 16)
+	_stars_box = _row(line, 8)
+	for i in 3:
+		var star := UiIcon.new(&"estrela_vazia", 44.0)
+		star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_stars_box.add_child(star)
+		_star_icons.append(star)
+	_stars_lbl = Label.new()
+	_stars_lbl.theme_type_variation = &"Apoio"
+	line.add_child(_stars_lbl)
 
-	_menu_btn = Button.new()
-	_menu_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_menu_btn.custom_minimum_size = Vector2(0, 46)
-	_menu_btn.text = "Folhear Diário"
-	_menu_btn.pressed.connect(func(): level_select_requested.emit())
-	_menu_btn.focus_entered.connect(func():
-		AccessibleAnnouncer.announce("focus", "Folhear Diário. Retorna à lista de memórias e capítulos.")
-	)
-	row.add_child(_menu_btn)
+func _build_scene() -> void:
+	var scene := _column(_content, 8)
+	_scene_lbl = _text(scene, &"TituloCartao")
+	var piece := _column(scene, 0)
+	_song_lbl = _text(piece, &"LegendaForte")
+	_composer_lbl = _text(piece, &"Legenda")
+
+func _build_fade() -> TextureRect:
+	var paper: Color = UI_THEME.get_stylebox("panel", "FolhaPagina").bg_color
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.85])
+	gradient.colors = PackedColorArray([Color(paper, 0.0), paper])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 4
+	texture.height = ESMAECIDO
+	texture.fill_to = Vector2(0, 1)
+	var fade := TextureRect.new()
+	fade.texture = texture
+	fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	fade.offset_top = -ESMAECIDO
+	fade.offset_right = FIM_DO_ESMAECIDO - FolhaInferior.LARGURA
+	return fade
+
+func _build_footer(page: VBoxContainer, recuo: float) -> void:
+	_footer = PanelContainer.new()
+	_footer.theme_type_variation = &"RodapeFolha"
+	page.add_child(_footer)
+	_footer_margin = MarginContainer.new()
+	for side: Array in [["left", MARGEM], ["right", MARGEM], ["top", 24], ["bottom", 24 + int(recuo)]]:
+		_footer_margin.add_theme_constant_override("margin_" + side[0], side[1])
+	_footer.add_child(_footer_margin)
+	var actions := _column(_footer_margin, 16)
+
+	_next_btn = _button("Próxima lembrança", 120.0, &"BotaoPrincipal",
+		"Seguir para a próxima lembrança. Botão principal.", next_level_requested)
+	_next_btn.icone = &"play"
+	actions.add_child(_next_btn)
+
+	var row := _row(actions, 16)
+	_retry_btn = _button("Tocar de novo", 96.0, &"BotaoSecundario",
+		"Tocar de novo. Repete esta memória para aperfeiçoar afinação e passos.", restart_requested)
+	_menu_btn = _button("Diário", 96.0, &"BotaoSecundario",
+		"Diário. Retorna à lista de memórias e capítulos.", level_select_requested)
+	for button: BotaoLinha in [_retry_btn, _menu_btn]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(button)
+
+func _button(title: String, height: float, variation: StringName, speech: String,
+		asked: Signal) -> BotaoLinha:
+	var button := BotaoLinha.new(title, height, variation)
+	button.centralizado = true
+	button.pressed.connect(func(): asked.emit())
+	button.focus_entered.connect(func(): AccessibleAnnouncer.announce("focus", speech))
+	return button
 
 func display_result(level_data, summary: Dictionary) -> void:
 	var stars: int = int(summary.get("stars", 1))
@@ -187,229 +218,159 @@ func display_result(level_data, summary: Dictionary) -> void:
 		total_notes = level_data.total_steps()
 		max_bumps = level_data.max_trips_for_three_stars
 
-	var has_mem: bool = true # Chegar ao fim sempre conquista a estrela de conclusão
 	var has_ear: bool = (total_notes > 0 and hits >= total_notes) if level_data != null else (stars >= 2)
 	var has_step: bool = (wall_bumps <= max_bumps) if level_data != null else (stars >= 3)
 
-	# Título e cabeçalho
-	if level_data != null:
-		if stars == 3:
-			_title_lbl.text = "%s Afinada com Afeto!" % level_data.title
-		else:
-			_title_lbl.text = "%s Guardada no Coração!" % level_data.title
-	else:
-		_title_lbl.text = "Memória Afinada com Afeto!" if stars == 3 else "Memória Guardada no Coração!"
+	# A frase não concorda com títulos como "O Cancelamento": a cena tem linha própria.
+	_title_lbl.text = "Memória Afinada com Afeto!" if stars == 3 else "Memória Guardada no Coração!"
+	var scene_name: String = level_data.numbered_title() if level_data != null else ""
+	_set_line(_scene_lbl, scene_name)
+	var song_title: String = level_data.song_title if level_data != null else ""
+	var composer: String = level_data.composer if level_data != null else ""
+	_set_line(_song_lbl, TextoPeca.sem_quebra(song_title))
+	_set_line(_composer_lbl, composer)
+	_show_stars(stars)
+	_portrait.on_victory()
 
-	# Metadados da obra musical
-	var song_title: String = str(level_data.get("song_title")) if level_data != null and ("song_title" in level_data) else ""
-	var composer: String = str(level_data.get("composer")) if level_data != null and ("composer" in level_data) else ""
-	if not song_title.is_empty():
-		_song_lbl.text = "Peça: %s • %s" % [song_title, composer]
-		_song_lbl.visible = true
-	else:
-		_song_lbl.visible = false
-
-	# Resumo em estrelas com celebração elástica
-	var stars_text := ""
-	for i in range(3):
-		stars_text += "★" if i < stars else "☆"
-	_stars_lbl.text = stars_text
-	if is_inside_tree() and stars >= 2:
-		_stars_lbl.pivot_offset = _stars_lbl.size * 0.5
-		var s_tw := create_tween()
-		s_tw.tween_property(_stars_lbl, "scale", Vector2(1.22, 1.22), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		s_tw.tween_property(_stars_lbl, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_SINE)
-
-	# Retrato
-	if _portrait != null and _portrait.has_method("on_victory"):
-		_portrait.on_victory()
-
-	# Recria os cartões com os 3 selos categóricos (DEC-0005)
 	for child in _badges_container.get_children():
+		_badges_container.remove_child(child)
 		child.queue_free()
+	# Chegar ao fim sempre conquista a estrela de conclusão.
+	_add_criterion("Memória Resgatada",
+		"Alcançou o objetivo final e completou o percurso.", true, "")
+	_add_criterion("Ouvido Fino",
+		"Afinação melódica de 1ª tentativa sem desafinar nenhuma nota.", has_ear,
+		"%d nota(s) desafinada(s)" % pitch_misses if pitch_misses > 0
+		else "%d/%d de 1ª" % [hits, total_notes])
+	_add_criterion("Passo Firme",
+		"Caminhada segura com a bengala sem esbarrar nas paredes ou quinas.", has_step,
+		"%d tropeço(s)" % wall_bumps)
 
-	var card_mem := _create_badge_card(
-		"🏅 Memória Resgatada",
-		"Alcançou o objetivo final e completou o percurso.",
-		has_mem,
-		"Conquistada"
-	)
-	_badges_container.add_child(card_mem)
+	var outro_text: String = level_data.story_outro if level_data != null else ""
+	_story_lbl.text = "“%s”" % outro_text
+	_story_panel.visible = not outro_text.is_empty()
+	_stats_lbl.text = "Afinação de 1ª: %d de %d · Tempo: %ds" % [hits, total_notes, roundi(elapsed)]
 
-	var ear_detail := "Conquistada" if has_ear else (
-		"%d nota(s) desafinada(s)" % pitch_misses if pitch_misses > 0 else "%d/%d de 1ª" % [hits, total_notes]
-	)
-	var card_ear := _create_badge_card(
-		"👂 Ouvido Fino",
-		"Afinação melódica de 1ª tentativa sem desafinar nenhuma nota.",
-		has_ear,
-		ear_detail
-	)
-	_badges_container.add_child(card_ear)
-
-	var step_detail := "Conquistada" if has_step else ("%d tropeço(s)" % wall_bumps)
-	var card_step := _create_badge_card(
-		"🦯 Passo Firme",
-		"Caminhada segura com a bengala sem esbarrar nas paredes ou quinas.",
-		has_step,
-		step_detail
-	)
-	_badges_container.add_child(card_step)
-
-	# Poema / Outro narrativo
-	var outro_text: String = str(level_data.get("story_outro")) if level_data != null and ("story_outro" in level_data) else ""
-	if not outro_text.is_empty():
-		_story_lbl.text = "\"%s\"" % outro_text
-		_story_panel.visible = true
-	else:
-		_story_panel.visible = false
-
-	# Estatísticas numéricas
-	var steps_desc: String = "Passos firmes e seguros" if wall_bumps == 0 else ("%d tropeço(s)" % wall_bumps)
-	_stats_lbl.text = "Afinação de 1ª: %d/%d  •  Passos: %s  •  Tempo: %.1fs" % [hits, total_notes, steps_desc, elapsed]
-
-	# Visibilidade e foco dos botões
 	_next_btn.visible = has_next
-	if has_next:
-		_next_btn.focus_neighbor_bottom = _retry_btn.get_path()
-		_retry_btn.focus_neighbor_top = _next_btn.get_path()
-		_retry_btn.focus_neighbor_right = _menu_btn.get_path()
-		_menu_btn.focus_neighbor_left = _retry_btn.get_path()
-		_menu_btn.focus_neighbor_top = _next_btn.get_path()
-		_next_btn.call_deferred("grab_focus")
-	else:
-		_retry_btn.focus_neighbor_top = NodePath("")
-		_retry_btn.focus_neighbor_right = _menu_btn.get_path()
-		_menu_btn.focus_neighbor_left = _retry_btn.get_path()
-		_menu_btn.focus_neighbor_top = NodePath("")
-		_retry_btn.call_deferred("grab_focus")
+	_link_focus(has_next)
+	_scroll.scroll_vertical = 0
 
-	# Narração TalkBack / Acessibilidade Plena
-	var earned_list: Array[String] = ["Memória Resgatada"]
-	if has_ear:
-		earned_list.append("Ouvido Fino")
-	if has_step:
-		earned_list.append("Passo Firme")
-
-	var stars_narrative: String
-	if stars == 3:
-		stars_narrative = "Todas as 3 estrelas conquistadas: Memória Resgatada, Ouvido Fino e Passo Firme."
-	elif stars == 2:
-		var missing_badge: String = "Passo Firme" if not has_step else "Ouvido Fino"
-		stars_narrative = "2 de 3 estrelas conquistadas: %s. Tente outra vez para conquistar %s." % [
-			" e ".join(earned_list),
-			missing_badge
-		]
-	else:
-		stars_narrative = "1 de 3 estrelas conquistada: Memória Resgatada. Tente outra vez para conquistar Ouvido Fino e Passo Firme."
-
+	# Narração: o resumo da cena e a ação que ficou em foco.
 	var song_extra: String = (" Peça musical: %s de %s." % [song_title, composer]) if not song_title.is_empty() else ""
 	var outro_speech: String = (" Memória resgatada: %s." % outro_text) if not outro_text.is_empty() else ""
-	var nav_hint: String = "Pressione Enter ou A para seguir para a próxima lembrança." if has_next else "Pressione Enter ou A para tocar outra vez."
-	var full_speech := "Vitória! %s.%s %s%s %s" % [_title_lbl.text, song_extra, stars_narrative, outro_speech, nav_hint]
-	AccessibleAnnouncer.announce("confirm", full_speech)
+	var primary := _next_btn if has_next else _retry_btn
+	var speech := "Vitória! %s %s.%s %s%s Foco em %s." % [_title_lbl.text, scene_name, song_extra,
+		_narrate_stars(stars, has_ear, has_step), outro_speech, primary.text]
+	_open.call_deferred(primary, speech)
 
-func _create_badge_card(badge_name: String, requirement: String, earned: bool, reason_detail: String) -> PanelContainer:
+## O foco vem antes da fala: a do botão seria cortada pelo resumo, e não o contrário.
+func _open(primary: Button, speech: String) -> void:
+	primary.grab_focus()
+	AccessibleAnnouncer.announce("confirm", speech)
+
+func _show_stars(stars: int) -> void:
+	for i in 3:
+		_star_icons[i].glifo = &"estrela" if i < stars else &"estrela_vazia"
+	_stars_lbl.text = "%d de 3" % stars
+	_stars_box.scale = Vector2.ONE
+	if is_inside_tree() and stars >= 2 and CueSettings.vision_effects_enabled:
+		_stars_box.pivot_offset = _stars_box.get_combined_minimum_size() * 0.5
+		var tween := create_tween()
+		tween.tween_property(_stars_box, "scale", Vector2(1.22, 1.22), 0.12) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_property(_stars_box, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_SINE)
+
+## Uma linha de critério: estrela, nome, estado por extenso e o que ele pede; quando não
+## foi desta vez, também o porquê.
+func _add_criterion(badge: String, requirement: String, earned: bool, detail: String) -> void:
 	var card := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.set_corner_radius_all(8)
-	sb.border_width_left = 2
-	sb.border_width_top = 2
-	sb.border_width_right = 2
-	sb.border_width_bottom = 2
-	sb.content_margin_left = 12
-	sb.content_margin_right = 12
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	card.theme_type_variation = &"LinhaCriterio"
+	_badges_container.add_child(card)
+	var row := _row(card, 16)
+	var star := UiIcon.new(&"estrela" if earned else &"estrela_vazia", 40.0)
+	star.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(star)
 
-	if earned:
-		sb.bg_color = Color(0.16, 0.13, 0.08, 0.96)
-		sb.border_color = Color(0.92, 0.76, 0.20, 0.98)
-	else:
-		sb.bg_color = Color(0.12, 0.12, 0.15, 0.94)
-		sb.border_color = Color(0.45, 0.45, 0.52, 0.75)
+	var column := _column(row, 0)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var line := _row(column, 16)
+	var name_lbl := _text(line, &"Label")
+	name_lbl.text = badge
+	var state := Label.new()
+	state.theme_type_variation = &"EstadoFeito" if earned else &"EstadoFalhou"
+	state.text = "Conquistada" if earned else "Não desta vez"
+	line.add_child(state)
+	_text(column, &"Legenda").text = requirement
+	if not earned:
+		_text(column, &"LegendaForte").text = detail
 
-	card.add_theme_stylebox_override("panel", sb)
+## Teclado e controle andam só entre as ações: o que ficou atrás da folha não recebe foco.
+func _link_focus(has_next: bool) -> void:
+	var lower := [_retry_btn, _menu_btn]
+	for i in 2:
+		var button: BotaoLinha = lower[i]
+		var other: BotaoLinha = lower[1 - i]
+		var above: Button = _next_btn if has_next else button
+		_neighbors(button, above, above, other, other)
+	if has_next:
+		_neighbors(_next_btn, _retry_btn, _retry_btn, _next_btn, _next_btn)
+	var ring: Array = [_next_btn, _retry_btn, _menu_btn] if has_next else lower
+	for i in ring.size():
+		ring[i].focus_next = ring[i].get_path_to(ring[(i + 1) % ring.size()])
+		ring[i].focus_previous = ring[i].get_path_to(ring[i - 1])
 
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 12)
-	card.add_child(hbox)
+func _neighbors(button: Control, top: Control, bottom: Control, left: Control, right: Control) -> void:
+	button.focus_neighbor_top = button.get_path_to(top)
+	button.focus_neighbor_bottom = button.get_path_to(bottom)
+	button.focus_neighbor_left = button.get_path_to(left)
+	button.focus_neighbor_right = button.get_path_to(right)
 
-	var star_lbl := Label.new()
-	star_lbl.text = "★" if earned else "☆"
-	star_lbl.custom_minimum_size = Vector2(32, 0)
-	star_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	star_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	star_lbl.add_theme_font_size_override("font_size", 22)
-	star_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.20) if earned else Color(0.80, 0.80, 0.86))
-	hbox.add_child(star_lbl)
+func _narrate_stars(stars: int, has_ear: bool, has_step: bool) -> String:
+	if stars == 3:
+		return "Todas as 3 estrelas conquistadas: Memória Resgatada, Ouvido Fino e Passo Firme."
+	if stars == 2:
+		var earned: Array[String] = ["Memória Resgatada"]
+		if has_ear:
+			earned.append("Ouvido Fino")
+		if has_step:
+			earned.append("Passo Firme")
+		return "2 de 3 estrelas conquistadas: %s. Tente outra vez para conquistar %s." % [
+			" e ".join(earned), "Passo Firme" if not has_step else "Ouvido Fino"]
+	return "1 de 3 estrelas conquistada: Memória Resgatada. Tente outra vez para conquistar Ouvido Fino e Passo Firme."
 
-	var text_vbox := VBoxContainer.new()
-	text_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text_vbox.add_theme_constant_override("separation", 2)
-	hbox.add_child(text_vbox)
+func _set_line(label: Label, text: String) -> void:
+	label.text = text
+	label.visible = not text.is_empty()
 
-	var title_lbl := Label.new()
-	title_lbl.text = badge_name
-	title_lbl.add_theme_font_size_override("font_size", 15)
-	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.88) if earned else Color(0.88, 0.88, 0.92))
-	text_vbox.add_child(title_lbl)
+## Texto que quebra em linhas e ocupa a largura que houver.
+func _text(parent: Control, variation: StringName) -> Label:
+	var label := Label.new()
+	label.theme_type_variation = variation
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(label)
+	return label
 
-	var req_lbl := Label.new()
-	req_lbl.text = requirement
-	req_lbl.add_theme_font_size_override("font_size", 13)
-	req_lbl.add_theme_color_override("font_color", Color(0.90, 0.86, 0.78) if earned else Color(0.76, 0.76, 0.82))
-	req_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text_vbox.add_child(req_lbl)
+func _row(parent: Control, separation: int) -> HBoxContainer:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", separation)
+	parent.add_child(box)
+	return box
 
-	var status_lbl := Label.new()
-	status_lbl.text = "✓ Conquistada" if earned else ("✗ " + reason_detail)
-	status_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	status_lbl.add_theme_font_size_override("font_size", 13)
-	status_lbl.add_theme_color_override("font_color", Color(0.45, 0.95, 0.55) if earned else Color(0.96, 0.72, 0.58))
-	hbox.add_child(status_lbl)
-
-	return card
+func _column(parent: Control, separation: int) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", separation)
+	parent.add_child(box)
+	return box
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+	if event.is_action_pressed("pause") or FolhaInferior.pede_voltar(event):
 		get_viewport().set_input_as_handled()
-		level_select_requested.emit()
+		handle_go_back()
 
-class VictorySparkles2D extends Control:
-	var _time: float = 0.0
-
-	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _process(delta: float) -> void:
-		_time += delta
-		queue_redraw()
-
-	func _draw() -> void:
-		var w := size.x
-		var h := size.y
-		if w <= 0 or h <= 0:
-			return
-		# 16 partículas douradas de celebração subindo suavemente
-		for i in range(16):
-			var speed := 0.18 + float(i % 5) * 0.04
-			var phase := fmod(_time * speed + float(i) * 0.0625, 1.0)
-			var seed_x := fmod(float(i * 97) + 33.0, w)
-			var x := seed_x + sin(_time * 1.5 + float(i)) * 18.0
-			var y := h - phase * (h + 40.0)
-			var alpha := sin(phase * PI) * 0.75
-			var is_gold := (i % 3) != 0
-			var col := Color(1.0, 0.88, 0.35, alpha) if is_gold else Color(0.40, 0.90, 1.0, alpha)
-			var d_size := 3.5 if is_gold else 2.5
-			# Desenha losango de celebração
-			var pts := PackedVector2Array([
-				Vector2(x, y - d_size),
-				Vector2(x + d_size, y),
-				Vector2(x, y + d_size),
-				Vector2(x - d_size, y)
-			])
-			draw_colored_polygon(pts, col)
+## A cena já foi gravada: voltar leva ao Diário.
+func handle_go_back() -> void:
+	level_select_requested.emit()

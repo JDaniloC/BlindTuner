@@ -1,6 +1,10 @@
 extends GutTest
 
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
+## Concluir uma sequência grava progresso: nunca no save de quem joga.
+const TEST_SAVE_PATH := "user://test_playground_loop_save.json"
+
+var _level_before = null
 
 func _playground() -> Node:
 	var p = PlaygroundScene.instantiate()
@@ -8,10 +12,18 @@ func _playground() -> Node:
 	return p
 
 func before_each():
+	_level_before = LevelManager.current_level
+	SaveManager.save_file_path = TEST_SAVE_PATH
+	SaveManager.load_data()
 	LevelManager.is_sandbox = true
 	InputModeSettings.set_mode(InputModeSettings.Mode.JOYSTICK)
 
 func after_each():
+	if FileAccess.file_exists(TEST_SAVE_PATH):
+		DirAccess.remove_absolute(TEST_SAVE_PATH)
+	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
+	SaveManager.load_data()
+	LevelManager.current_level = _level_before
 	# Vários testes deste arquivo trocam InputModeSettings.mode e resetam pro
 	# JOYSTICK manualmente na última linha; se um assert anterior falhar, esse
 	# reset nunca roda e o modo vaza pro próximo teste (cascata de falhas
@@ -78,7 +90,6 @@ func test_miss_trips_character_in_place():
 	assert_eq(p._character.grid_position, before)
 	assert_eq(p._character.state, p._character.State.TRIP)
 	assert_eq(p._conductor._index, 0)
-	assert_eq(p._shake_remaining, 0.0)
 	CueSettings.set_level(0)
 
 func test_note_miss_sfx_is_delayed_to_not_mask_wrong_note():
@@ -99,8 +110,8 @@ func test_note_miss_sfx_is_delayed_to_not_mask_wrong_note():
 	await get_tree().create_timer(p.COLLISION_SFX_DELAY + 0.1).timeout
 	stream = AudioManager._current_player.stream
 	duration_sec = (stream.data.size() / 2.0) / AudioManager.MIX_RATE
-	assert_almost_eq(duration_sec, AudioManager.NOTE_MISS_DURATION_SEC, 0.01,
-		"o SFX de erro deveria tocar depois do delay, como a colisão de parede")
+	assert_almost_eq(duration_sec, AudioManager.COLLISION_DURATION_SEC, 0.01,
+		"o SFX do erro (aqui, esbarrão na borda) deveria tocar depois do delay")
 	CueSettings.set_level(0)
 
 func test_full_run_replays_path_and_shows_stats():
@@ -117,6 +128,116 @@ func test_full_run_replays_path_and_shows_stats():
 	assert_eq(p._conductor.phase, p._conductor.Phase.DONE)
 	assert_true(p._hud._stats_panel.visible)
 	assert_eq(p._character.grid_position, Vector2i(6, 1))
+	CueSettings.set_level(0)
+
+func test_the_note_counter_is_full_when_the_scene_ends():
+	var p = _playground()
+	p._begin_preset("curto", 0)
+	for i in range(7):
+		p._conductor._advance()
+	for n in ["Cs4", "D4", "D4", "D4", "Ds4", "D4"]:
+		p._on_note_triggered(n)
+	p._conductor._advance()
+	assert_eq(p._note_panel._counter.text, "1 de 6", "a repetição conta a nota que toca")
+	for i in range(6):
+		p._conductor._advance()
+	assert_eq(p._conductor.phase, p._conductor.Phase.DONE)
+	assert_eq(p._note_panel._counter.text, "6 de 6")
+	CueSettings.set_level(0)
+
+## Na vez do jogador o contador diz qual nota se pede, de 1 até a última, mesmo para
+## quem toca antes de a próxima pista soar.
+func test_the_note_counter_runs_from_one_to_the_last_in_the_players_turn():
+	var p = _playground()
+	p._begin_preset("curto", 0)
+	for i in range(7):
+		p._conductor._advance()
+	assert_eq(p._note_panel._counter.text, "1 de 6", "pedindo a primeira")
+	var notes := ["Cs4", "D4", "D4", "D4", "Ds4", "D4"]
+	for i in range(notes.size()):
+		p._on_note_triggered(notes[i])
+		assert_eq(p._note_panel._counter.text, "%d de 6" % mini(i + 2, 6), "depois de %d acertos" % (i + 1))
+	assert_eq(p._conductor.phase, p._conductor.Phase.REPLAY)
+	CueSettings.set_level(0)
+
+func test_a_wrong_note_keeps_the_counter_on_the_same_note():
+	var p = _playground()
+	p._begin_preset("curto", 0)
+	for i in range(7):
+		p._conductor._advance()
+	p._on_note_triggered("C4")  # pedia Dó#
+	assert_eq(p._note_panel._counter.text, "1 de 6")
+	await wait_seconds(p._conductor.CUE_GAP_AFTER_USER_SEC + 0.1)
+	assert_eq(p._note_panel._counter.text, "1 de 6", "a pista repetida não avança")
+	CueSettings.set_level(0)
+
+## Carrega a cena, passa a prévia e acerta as `hits` primeiras notas (todas, sem dizer).
+func _play_the_turn(p: Node, preset_id: String, hits := -1) -> void:
+	p._begin_preset(preset_id, 0)
+	var c = p._conductor
+	while c.phase == c.Phase.PREVIEW:
+		c._advance()
+	var notes: Array = c._preset.notes
+	for i in range(notes.size() if hits < 0 else hits):
+		p._on_note_triggered(notes[i])
+
+## Nos cadernos o Si é só uma nota da melodia: o botão acende, como sempre, mas a pílula
+## não manda escolher uma direção que não muda nada.
+func test_in_the_notebooks_a_si_keeps_the_count_on_the_pill():
+	var p = _playground()
+	var notes: Array = LevelCatalog.by_id("arcade_suzuki_1_7").notes
+	var si: int = notes.find("B4")
+	assert_gt(si, -1, "pré-condição: o caderno tem um Si")
+	_play_the_turn(p, "arcade_suzuki_1_7", si + 1)
+	assert_true(p._special_actions._armed[3], "o botão Pular continua acendendo")
+	assert_false(p._note_panel._armed_row.visible, "nada a escolher")
+	assert_true(p._note_panel._counter.visible)
+	assert_eq(p._note_panel._counter.text, "%d de %d" % [si + 2, notes.size()])
+
+## Na campanha o Si salta: a pílula pede a direção, na vez do jogador e andando livre.
+func test_where_the_si_jumps_the_pill_asks_for_the_direction():
+	var p = _playground()
+	var si: int = LevelCatalog.by_id("ch2_sem_baba").notes.find("B4")
+	_play_the_turn(p, "ch2_sem_baba", si + 1)
+	assert_eq(p._conductor.phase, p._conductor.Phase.CALL, "pré-condição: ainda na vez")
+	assert_true(p._note_panel._armed_row.visible)
+	assert_eq(p._note_panel._armed_lbl.text, "Pular: escolha a direção")
+	CueSettings.set_level(0)
+
+func test_walking_free_a_si_still_asks_for_the_direction():
+	var p = _playground()
+	p._character.handle_action("B4")
+	assert_true(p._note_panel._armed_row.visible)
+	assert_eq(p._note_panel._armed_lbl.text, "Pular: escolha a direção")
+
+## Nos passos a nota e a contagem estão na mesma peça: andam juntas, e uma pausa deixa a
+## nota que soava.
+func test_during_the_replay_the_pill_shows_the_note_being_played():
+	var p = _playground()
+	_play_the_turn(p, "ch2_sem_baba")
+	var c = p._conductor
+	assert_eq(c.phase, c.Phase.REPLAY, "pré-condição")
+	c._timer.stop()
+	var notes: Array = c._preset.notes
+	for i in range(notes.size()):
+		p._on_replay_note(notes[i], i)
+		assert_eq(p._note_panel._label.text, NoteMapping.label_for(notes[i]), "passo %d" % (i + 1))
+		assert_eq(p._note_panel._counter.text, "%d de %d" % [i + 1, notes.size()])
+	p._on_replay_note("REST", notes.size())
+	assert_eq(p._note_panel._label.text, NoteMapping.label_for(notes[-1]), "pausa")
+	CueSettings.set_level(0)
+
+func test_arthur_waits_at_the_start_when_the_replay_begins():
+	var p = _playground()
+	p._begin_preset("curto", 0)
+	for i in range(7):
+		p._conductor._advance()
+	for n in ["Cs4", "D4", "D4", "D4", "Ds4", "D4"]:
+		p._on_note_triggered(n)
+	p._conductor._timer.stop()  # segura a repetição antes do 1º passo
+	await get_tree().create_timer(p._character.MOVE_DURATION + 0.2).timeout
+	assert_eq(p._character.position, p._character.grid_to_world(Vector2i(1, 6)),
+		"o passo da última nota não o arrasta até o objetivo")
 	CueSettings.set_level(0)
 
 func test_restart_resets_to_preset_start():
@@ -144,6 +265,47 @@ func test_restart_preserves_active_input_mode():
 	assert_eq(InputModeSettings.mode, InputModeSettings.Mode.PIANO)
 	assert_true(p._piano_input.visible)
 	InputModeSettings.set_mode(InputModeSettings.Mode.JOYSTICK)
+
+## O pause do Timer sobrevive a stop()/start(): recomeçar pela pausa tem de soltá-lo.
+func test_restart_from_the_pause_menu_lets_the_preview_play_again():
+	var p = _playground()
+	p._begin_preset("curto", 0)
+	p._on_pause_requested()
+	p._pause_modal.restart_requested.emit()
+	assert_eq(p._conductor.phase, p._conductor.Phase.PREVIEW)
+	assert_false(p._conductor._timer.paused)
+	await get_tree().create_timer(p._conductor.beat_sec() + 0.2).timeout
+	assert_gt(p._conductor._preview_index, 0, "a prévia anda sozinha")
+	CueSettings.set_level(0)
+
+## A pista mora num autoload: voltando do Ato III, o modo livre herdava o "só som".
+func test_free_play_opens_with_every_clue_after_a_sound_only_scene():
+	CueSettings.set_level(3)
+	var p = _playground()
+	assert_eq(CueSettings.cue_level, 0)
+	assert_eq(p._hud._cue_opt.selected, 0, "o mesmo que a lista do HUD mostra")
+	assert_true(p._note_panel._label.visible)
+	CueSettings.set_level(0)
+
+## O modo livre toca músicas soltas: terminar uma não conta como a cena da campanha
+## que estava selecionada.
+func test_finishing_a_song_in_free_play_leaves_the_campaign_alone():
+	LevelManager.current_level = LevelCatalog.get_first_level()
+	var next_id: String = LevelCatalog.get_next_level(SaveManager.FIRST_LEVEL_ID).id
+	var p = _playground()
+	p._begin_preset("curto", 0)
+	for i in range(7):
+		p._conductor._advance()
+	for n in ["Cs4", "D4", "D4", "D4", "Ds4", "D4"]:
+		p._on_note_triggered(n)
+	for i in range(7):
+		p._conductor._advance()
+	assert_eq(p._conductor.phase, p._conductor.Phase.DONE)
+	assert_eq(SaveManager.get_level_stars(SaveManager.FIRST_LEVEL_ID), 0)
+	assert_false(SaveManager.is_level_unlocked(next_id))
+	assert_null(p._victory_modal)
+	assert_true(p._hud._stats_panel.visible, "o resultado do modo livre fica no HUD")
+	CueSettings.set_level(0)
 
 func test_input_ignored_during_replay():
 	var p = _playground()
@@ -333,9 +495,11 @@ func test_apply_input_mode_mouse_filter_invariant_across_all_modes():
 	# Essa é exatamente a invariante "só um grupo visível E interativo" que
 	# _apply_input_mode() promete -- e cuja quebra (achado #1) nenhum teste
 	# detectava antes desta.
+	# Nas ações quem toca são os quatro botões: a raiz do painel é sempre IGNORE, para
+	# o vão entre os círculos não segurar o toque, e fora da roda o painel some.
 	var p = _playground()
 	var groups := {
-		InputModeSettings.Mode.JOYSTICK: [p._joystick, p._special_actions],
+		InputModeSettings.Mode.JOYSTICK: [p._joystick] + p._special_actions._buttons,
 		InputModeSettings.Mode.PIANO: [p._piano_input],
 		InputModeSettings.Mode.PITCH_SCROLL: [p._pitch_scroll_input],
 	}
@@ -347,6 +511,10 @@ func test_apply_input_mode_mouse_filter_invariant_across_all_modes():
 				if mode == active_mode:
 					assert_ne(node.mouse_filter, Control.MOUSE_FILTER_IGNORE,
 						"%s deveria ser clicável no modo %d" % [node.name, active_mode])
+					assert_true(node.is_visible_in_tree(), "%s no modo %d" % [node.name, active_mode])
+				elif node is Button:
+					assert_false(node.is_visible_in_tree(), "botão de ação à vista no modo %d" % active_mode)
 				else:
 					assert_eq(node.mouse_filter, Control.MOUSE_FILTER_IGNORE,
 						"%s deveria estar mouse_filter=IGNORE fora do modo %d (ativo: %d)" % [node.name, mode, active_mode])
+		assert_eq(p._special_actions.mouse_filter, Control.MOUSE_FILTER_IGNORE, "modo %d" % active_mode)

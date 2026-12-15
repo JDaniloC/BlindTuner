@@ -170,17 +170,17 @@ func test_audio_manager_new_mob_streams():
 	assert_gt(stream_baker.data.size(), 0)
 
 func test_level_catalog_neighborhood_mobs_registered():
-	var lvl_2_1: Resource = LevelCatalog.by_id("ch2_portao_ferro")
+	var lvl_2_1: Resource = LevelCatalog.by_id("ch2_sem_baba")
 	assert_not_null(lvl_2_1)
 	assert_gte(lvl_2_1.mobs_data.size(), 2)
 	assert_eq(lvl_2_1.mobs_data[0].get("type"), "dog")
 	assert_eq(lvl_2_1.mobs_data[1].get("type"), "postman")
 
-	var lvl_2_2: Resource = LevelCatalog.by_id("ch2_pao_esquina")
-	assert_not_null(lvl_2_2)
-	assert_gte(lvl_2_2.mobs_data.size(), 2)
-	assert_eq(lvl_2_2.mobs_data[0].get("type"), "pedestrian")
-	assert_eq(lvl_2_2.mobs_data[1].get("type"), "baker")
+	var lvl_2_4: Resource = LevelCatalog.by_id("ch2_ligacao_maestro")
+	assert_not_null(lvl_2_4)
+	assert_gte(lvl_2_4.mobs_data.size(), 2)
+	assert_eq(lvl_2_4.mobs_data[0].get("type"), "pedestrian")
+	assert_eq(lvl_2_4.mobs_data[1].get("type"), "baker")
 
 	var lvl_s3_1: Resource = LevelCatalog.by_id("arcade_suzuki_3_1")
 	assert_not_null(lvl_s3_1)

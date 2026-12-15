@@ -14,8 +14,23 @@ extends GutTest
 ## deixaria passar exatamente o transbordo do braço do Scroll, que era 30px.
 
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
+const HudLayout := preload("res://scripts/HudLayout.gd")
+## O tamanho de projeto e uma tela alta.
+const SIZES := [Vector2i(720, 1280), Vector2i(720, 1600)]
 
 var _screen: SubViewport
+var _level_before = null
+var _sandbox_before := true
+
+func before_each():
+	_level_before = LevelManager.current_level
+	_sandbox_before = LevelManager.is_sandbox
+
+func after_each():
+	LevelManager.current_level = _level_before
+	LevelManager.is_sandbox = _sandbox_before
+	CueSettings.set_level(0)
+	InputModeSettings.set_mode(InputModeSettings.Mode.JOYSTICK)
 
 func _design_size() -> Vector2i:
 	# Tipagem explícita: get_setting devolve Variant e ":=" não infere daí.
@@ -23,13 +38,26 @@ func _design_size() -> Vector2i:
 	var h: int = ProjectSettings.get_setting("display/window/size/viewport_height")
 	return Vector2i(w, h)
 
-func _playground_at_design_size() -> Node:
+func _playground_at(size: Vector2i) -> Node:
 	_screen = SubViewport.new()
-	_screen.size = _design_size()
+	_screen.size = size
 	add_child_autofree(_screen)
 	var p = PlaygroundScene.instantiate()
 	_screen.add_child(p)
 	return p
+
+func _playground_at_design_size() -> Node:
+	return _playground_at(_design_size())
+
+## A cena da campanha como o jogador a recebe, sem a faixa de escolhas da Prática.
+func _campaign_at(size: Vector2i, level_id: String) -> Node:
+	LevelManager.is_sandbox = false
+	LevelManager.select_level(level_id)
+	return _playground_at(size)
+
+func _expected(size: Vector2i, timed := false) -> Dictionary:
+	return HudLayout.compute(Vector2(size), 0.0, 0.0, InputModeSettings.mode,
+		timed, LevelManager.is_sandbox)
 
 func _assert_on_screen(rect: Rect2, what: String) -> void:
 	var screen := _screen.get_visible_rect()
@@ -106,23 +134,15 @@ func test_joystick_drawn_reach_is_fully_on_screen():
 	assert_true(j.get_global_rect().encloses(Rect2(centro - Vector2.ONE * alcance, Vector2.ONE * alcance * 2.0)),
 		"a área de toque do joystick precisa cobrir o desenho inteiro")
 
-func test_joystick_and_actions_sit_on_the_same_line():
-	# Relato do usuário: "a posição do joystick e dessas ações devem ficar uma ao
-	# lado da outra, um está acima do outro". Os dois já dividiam a faixa de baixo
-	# e nenhum teste reprovou -- "na tela" e "sem sobrepor" não dizem nada sobre
-	# altura relativa, então o desalinhamento crescia calado.
-	#
-	# Compara o centro do DESENHO do joystick, não o da caixa: a caixa tem 35px de
-	# folga de toque em volta do disco, e foi justamente essa folga que fez o
-	# joystick parecer mais alto que as placas mesmo com as duas caixas
-	# encostadas na mesma margem de baixo.
+## Regra do layout "ler em cima, tocar embaixo": a coluna da direita empilha as ações sobre
+## o Ouvir. Substitui a antiga, de centrar ações e roda na mesma linha.
+func test_actions_sit_in_the_right_column_above_the_listen_button():
 	var p = _playground_at_design_size()
 	await wait_frames(2)
-	var j: Control = p.get_node("UI/DirectionJoystick")
-	var disco := j.get_global_rect().get_center().y
-	var placas := (p.get_node("UI/SpecialActionPanel") as Control).get_global_rect().get_center().y
-	assert_almost_eq(disco, placas, 2.0,
-		"o joystick está centrado em y=%.1f e as placas em y=%.1f" % [disco, placas])
+	var actions := (p.get_node("UI/SpecialActionPanel") as Control).get_global_rect()
+	var listen: Rect2 = _expected(_design_size()).replay
+	assert_eq(actions.end.x, listen.end.x, "as ações encostam na mesma margem do Ouvir")
+	assert_lte(actions.end.y, listen.position.y, "as ações ficam acima do Ouvir")
 
 func test_joystick_does_not_overlap_the_note_panel_or_the_actions():
 	# O joystick cresceu na direção do painel de ações (mesma faixa de baixo) e
@@ -158,12 +178,128 @@ func test_joystick_is_on_the_left_and_actions_are_on_the_right():
 	assert_lt(j_rect.get_center().x, 360.0, "o joystick deve ficar no quadrante esquerdo")
 	assert_gt(a_rect.get_center().x, 360.0, "o painel de ações deve ficar no quadrante direito")
 
-func test_camera_viewport_offset_centers_character_in_useful_gameplay_window():
-	var p = _playground_at_design_size()
+
+# --- O Playground escreve os retângulos do HudLayout ---------------------------
+
+func _assert_controls_match(p: Node, layout: Dictionary, what: String) -> void:
+	for pair in [["UI/DirectionJoystick", "wheel"], ["UI/SpecialActionPanel", "actions"],
+			["UI/PianoInput", "piano"], ["UI/PitchScrollInput", "pitch"]]:
+		var control: Control = p.get_node(pair[0])
+		assert_eq(control.get_global_rect(), layout[pair[1]], "%s: %s" % [what, pair[0]])
+
+func test_every_control_gets_the_exact_rect_of_the_layout():
+	for size in SIZES:
+		var p = _playground_at(size)
+		await wait_frames(2)
+		_assert_controls_match(p, _expected(size), str(size))
+
+func test_resizing_the_screen_lays_it_out_again_without_gliding():
+	var p = _playground_at(SIZES[0])
 	await wait_frames(2)
-	assert_gt(p.CAMERA_VIEWPORT_OFFSET_Y, 0.0, "a câmera deve possuir offset vertical para compensar a UI")
-	var target_y: float = p._character.position.y + p.CAMERA_VIEWPORT_OFFSET_Y
-	assert_almost_eq(p._camera.position.y, target_y, 1.0,
-		"a câmera deve centrar o personagem na janela útil de jogo")
+	_screen.size = SIZES[1]
+	# Sem esperar quadro: a câmera vai direto ao lugar novo.
+	assert_eq(p._camera.position, p._camera_target())
+	_assert_controls_match(p, _expected(SIZES[1]), "depois de crescer")
+	assert_eq(p.board_rect(), _expected(SIZES[1]).board)
 
+func test_arthur_is_on_the_board_in_every_input_mode():
+	# Entre um teste e o outro o GUT segue dentro do passo de física, e a câmera nova que
+	# caia no endereço de um nó recém-liberado é pulada pelo call_group: fica sem ser a
+	# corrente, e a posição "na tela" sai igual à do mundo. Um quadro de processo sai disso.
+	await get_tree().process_frame
+	for size in SIZES:
+		var p = _playground_at(size)
+		p._camera.make_current()
+		for mode in InputModeSettings.Mode.values():
+			p._begin_preset("ch1_tempo_partitura", 0, mode, false)
+			await wait_frames(2)
+			var board: Rect2 = p.board_rect()
+			assert_eq(board, _expected(size).board, "%s modo %d" % [size, mode])
+			var at: Vector2 = p._character.get_global_transform_with_canvas().origin
+			assert_true(board.has_point(at), "%s modo %d: Arthur em %s fora de %s" % [size, mode, at, board])
+			if mode == InputModeSettings.Mode.PITCH_SCROLL:
+				assert_lt(at.x, 538.0, "%s: Arthur atrás do braço" % size)
 
+func test_the_board_makes_room_for_the_clock_only_in_timed_scenes():
+	var p = _campaign_at(SIZES[0], "ch1_tempo_partitura")
+	assert_eq(p.board_rect(), _expected(SIZES[0]).board, "sem relógio")
+	p._begin_preset("ch3_saguao_embarque", 3)
+	assert_eq(p.board_rect(), _expected(SIZES[0], true).board, "com relógio")
+	p._begin_preset("ch1_tempo_partitura", 0)
+	assert_eq(p.board_rect(), _expected(SIZES[0]).board, "de volta")
+
+func test_the_act_three_clock_stays_clear_of_the_top():
+	for size in SIZES:
+		var p = _campaign_at(size, "ch3_saguao_embarque")
+		# wait_frames conta quadros de física; o relógio só se atualiza no de processo.
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_true(p._clock_label.visible, "pré-condição: relógio na tela")
+		var clock: Rect2 = p._clock_label.get_global_rect()
+		var board: Rect2 = p.board_rect()
+		assert_gte(clock.position.y, board.position.y, "%s: acima do tabuleiro" % size)
+		assert_lt(clock.end.y, board.get_center().y, "%s: no alto dele" % size)
+		assert_eq(clock.size.x, float(size.x), "%s: na largura toda" % size)
+		assert_eq(clock.position.y, board.position.y, "%s: no alto do tabuleiro, sem remendo" % size)
+		for other: Control in [p._hud._pause_btn, p.get_node("UI/NotePanel"), p.get_node("UI/ReplayButton")]:
+			assert_false(clock.intersects(other.get_global_rect()), "%s: cruza %s" % [size, other.name])
+
+## A pílula, a Pausa e o Ouvir saem do mesmo HudLayout; na campanha não há barra.
+func test_the_top_row_and_the_listen_button_get_the_exact_rect_of_the_layout():
+	for size in SIZES:
+		var p = _campaign_at(size, "ch1_tempo_partitura")
+		await wait_frames(2)
+		var layout := _expected(size)
+		assert_eq((p.get_node("UI/NotePanel") as Control).get_global_rect(), layout.pill, "%s: pílula" % size)
+		assert_eq((p.get_node("UI/ReplayButton") as Control).get_global_rect(), layout.replay, "%s: Ouvir" % size)
+		assert_eq(p._hud._pause_btn.get_global_rect(), layout.pause, "%s: Pausa" % size)
+		assert_false(p._hud._top_panel.is_visible_in_tree(), "%s: sem barra" % size)
+
+func test_resizing_moves_the_top_row_and_the_listen_button_too():
+	var p = _campaign_at(SIZES[0], "ch1_tempo_partitura")
+	await wait_frames(2)
+	_screen.size = SIZES[1]
+	var layout := _expected(SIZES[1])
+	assert_eq((p.get_node("UI/ReplayButton") as Control).get_global_rect(), layout.replay)
+	assert_eq((p.get_node("UI/NotePanel") as Control).get_global_rect(), layout.pill)
+
+## Prática Livre: as escolhas ficam numa faixa abaixo da pílula, e o tabuleiro abaixo dela.
+func test_free_practice_keeps_its_choices_in_the_band_below_the_pill():
+	LevelManager.is_sandbox = true
+	var p = _playground_at(SIZES[0])
+	await wait_frames(2)
+	var layout := _expected(SIZES[0])
+	assert_eq(p._hud._top_panel.get_global_rect(), layout.practice_bar)
+	assert_false(p._hud._top_panel.get_global_rect().intersects(
+		(p.get_node("UI/NotePanel") as Control).get_global_rect()), "a faixa cruza a pílula")
+	assert_gte(p.board_rect().position.y, layout.practice_bar.end.y)
+
+## O retrato do HUD é o medalhão: no retângulo do HudLayout, sem cruzar a pílula nem pedir toque.
+func test_the_medallion_sits_exactly_where_the_layout_says():
+	for sandbox in [false, true]:
+		for size in SIZES:
+			LevelManager.is_sandbox = sandbox
+			LevelManager.select_level("ch1_tempo_partitura")
+			var p = _playground_at(size)
+			await wait_frames(2)
+			var where := "%s, prática %s" % [size, sandbox]
+			var portrait: Control = p.get_node("UI/CharacterPortrait")
+			var rect := portrait.get_global_rect()
+			assert_eq(rect.size, Vector2(96, 96), where)
+			assert_eq(rect, _expected(size).medallion, where)
+			assert_false(rect.intersects((p.get_node("UI/NotePanel") as Control).get_global_rect()), where)
+			assert_false(rect.intersects(p._hud._pause_btn.get_global_rect()), where)
+			if sandbox:
+				assert_false(rect.intersects(p._hud._top_panel.get_global_rect()), where)
+			for node: Control in [portrait] + portrait.find_children("*", "Control", true, false):
+				assert_eq(node.mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s: %s" % [where, node.name])
+
+## Atos II e III: o HUD escurece junto; a ação armada chega à pílula pelo personagem.
+func test_arming_an_action_reaches_the_pill():
+	var p = _campaign_at(SIZES[0], "ch1_tempo_partitura")
+	await wait_frames(2)
+	p._character.handle_action("B4")
+	assert_true(p._note_panel._armed_lbl.visible)
+	assert_eq(p._note_panel._armed_lbl.text, "Pular: escolha a direção")
+	p._character.handle_action("B4")
+	assert_false(p._note_panel._armed_lbl.visible)

@@ -18,16 +18,16 @@ func _build_all() -> Array:
             _banheiro_walls(), Vector2i(8, 8), Vector2i(3, 1), "banheiro"),
         _make("sala", "Sala", Vector2i(12, 12),
             _sala_walls(), Vector2i(10, 10), Vector2i(1, 1), "sala"),
-        _make("quarto_lullaby", "Quarto (Noite)", Vector2i(10, 10),
-            _quarto_lullaby_walls(), Vector2i(2, 2), Vector2i(3, 6), "quarto"),
-        _make("jardim_portao", "Jardim do Portão", Vector2i(10, 10),
-            _jardim_portao_walls(), Vector2i(1, 8), Vector2i(8, 2), "quarto"),
-        _make("padaria_calcada", "Calçada da Padaria", Vector2i(10, 10),
-            _padaria_calcada_walls(), Vector2i(2, 8), Vector2i(7, 2), "sala"),
-        _make("praca_chafariz", "Praça do Chafariz", Vector2i(12, 12),
-            _praca_chafariz_walls(), Vector2i(2, 9), Vector2i(9, 3), "banheiro"),
-        _make("largo_matriz", "Largo da Matriz", Vector2i(12, 12),
-            _largo_matriz_walls(), Vector2i(10, 10), Vector2i(2, 2), "sala"),
+        _make("quarto_lullaby", "Quarto (Noite)", Vector2i(14, 10),
+            _quarto_lullaby_walls(), Vector2i(2, 2), Vector2i(11, 7), "quarto"),
+        _make("jardim_portao", "Jardim do Portão", Vector2i(12, 17),
+            _jardim_portao_walls(), Vector2i(2, 14), Vector2i(9, 2), "quarto"),
+        _make("padaria_calcada", "Calçada da Padaria", Vector2i(11, 9),
+            _padaria_calcada_walls(), Vector2i(2, 6), Vector2i(8, 2), "sala"),
+        _make("praca_chafariz", "Praça do Chafariz", Vector2i(10, 10),
+            _praca_chafariz_walls(), Vector2i(3, 3), Vector2i(5, 7), "banheiro"),
+        _make("largo_matriz", "Largo da Matriz", Vector2i(8, 10),
+            _largo_matriz_walls(), Vector2i(5, 3), Vector2i(4, 6), "sala"),
         # Modo Arcade: Caderno Suzuki Volume 1 (17 Fases Canônicas)
 _make("arcade_s1_twinkle", "A Janela e as Estrelas da Noite", Vector2i(10, 10),
             _arcade_s1_twinkle_walls(), Vector2i(3, 2), Vector2i(6, 3), "quarto"),
@@ -111,28 +111,24 @@ _make("arcade_s1_twinkle", "A Janela e as Estrelas da Noite", Vector2i(10, 10),
         # Modo História: Capítulo 3 — As Últimas Paisagens
         _make("praia_mirante", "Praia do Mirante", Vector2i(12, 12),
             _praia_mirante_walls(), Vector2i(2, 9), Vector2i(9, 3), "quarto"),
-        _make("estacao_plataforma", "Plataforma da Estação", Vector2i(12, 12),
-            _estacao_plataforma_walls(), Vector2i(10, 10), Vector2i(3, 3), "sala"),
-        _make("estudio_conservatorio", "Estúdio do Conservatório", Vector2i(12, 12),
-            _estudio_conservatorio_walls(), Vector2i(2, 10), Vector2i(9, 2), "sala"),
-        _make("teatro_palco", "Palco do Grande Teatro", Vector2i(12, 12),
-            _teatro_palco_walls(), Vector2i(10, 2), Vector2i(2, 9), "sala"),
+        _make("estacao_plataforma", "Plataforma da Estação", Vector2i(10, 10),
+            _estacao_plataforma_walls(), Vector2i(2, 3), Vector2i(7, 7), "sala"),
+        _make("estudio_conservatorio", "Estúdio do Conservatório", Vector2i(10, 8),
+            _estudio_conservatorio_walls(), Vector2i(2, 4), Vector2i(6, 2), "sala"),
+        _make("teatro_palco", "Palco do Grande Teatro", Vector2i(9, 14),
+            _teatro_palco_walls(), Vector2i(5, 2), Vector2i(4, 10), "sala"),
+        # Cenas 1.1 e 1.3: mapas só da campanha; a Prática Livre segue no quarto e na sala.
+        _make("casa_estudio", "Sala de Ensaio", Vector2i(11, 12),
+            [] as Array[Vector2i], Vector2i(4, 2), Vector2i(8, 9), "quarto"),
+        _make("casa_cozinha", "Cozinha", Vector2i(8, 14),
+            [] as Array[Vector2i], Vector2i(3, 2), Vector2i(3, 11), "sala"),
     ]
 
-# Quarto de dormir no escuro (Lullaby): obstáculos em volta do caminho seguro.
+# Nas cenas da campanha não há parede interna: quem fecha o caminho é o corredor,
+# com objetos baixos, e um bloco liso no meio da sala esconderia Arthur.
+# 1.2: os móveis ficam no canto, fora do caminho.
 func _quarto_lullaby_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 2), Vector2i(1, 3), Vector2i(1, 4),
-        Vector2i(2, 3), Vector2i(2, 4),
-        Vector2i(5, 4), Vector2i(5, 5),
-        Vector2i(2, 5), Vector2i(2, 6),
-        Vector2i(3, 5),
-        Vector2i(4, 3),
-        Vector2i(2, 7), Vector2i(3, 7),
-        Vector2i(6, 6), Vector2i(6, 7),
-        Vector2i(5, 8),
-        Vector2i(3, 8),
-    ]
+    return []
 
 # Cama 2×3 no canto NW + criado-mudo.
 func _quarto_walls() -> Array[Vector2i]:
@@ -160,52 +156,21 @@ func _sala_walls() -> Array[Vector2i]:
         Vector2i(1,4),
     ]
 
-# Jardim do Portão: canteiros de flores e arbustos nas laterais
+# Jardim do Portão: canteiros e frades, postos pelo corredor.
 func _jardim_portao_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 6), Vector2i(2, 6),
-        Vector2i(4, 7),
-        Vector2i(5, 3), Vector2i(6, 3),
-        Vector2i(7, 5),
-        Vector2i(8, 4), Vector2i(8, 5),
-    ]
+    return []
 
-# Calçada da Padaria: meio-fio, poste e mesinhas externas
+# Calçada da Padaria: caixotes, sacos e barris, postos pelo corredor.
 func _padaria_calcada_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 5), Vector2i(1, 6),
-        Vector2i(2, 5),
-        Vector2i(4, 7),
-        Vector2i(5, 6),
-        Vector2i(6, 4),
-        Vector2i(7, 4),
-        Vector2i(8, 3),
-    ]
+    return []
 
-# Praça do Chafariz: canteiros de flores e bancos ao redor
+# Praça do Chafariz: canteiros, frades e lixeiras, postos pelo corredor.
 func _praca_chafariz_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(2, 7),
-        Vector2i(3, 6),
-        Vector2i(4, 5),
-        Vector2i(5, 8), Vector2i(6, 8),
-        Vector2i(8, 6),
-        Vector2i(9, 5),
-        Vector2i(10, 4),
-    ]
+    return []
 
-# Largo da Matriz: pilastras e balustradas da escadaria
+# 3.1 Largo da Matriz.
 func _largo_matriz_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(10, 8),
-        Vector2i(9, 7),
-        Vector2i(7, 9),
-        Vector2i(6, 8),
-        Vector2i(4, 6),
-        Vector2i(3, 5),
-        Vector2i(2, 4),
-        Vector2i(1, 3),
-    ]
+    return []
 
 # arcade_suzuki_1_1 A Janela e as Estrelas da Noite
 func _arcade_s1_twinkle_walls() -> Array[Vector2i]:
@@ -508,31 +473,17 @@ func _praia_mirante_walls() -> Array[Vector2i]:
         Vector2i(8, 5), Vector2i(9, 4), Vector2i(9, 5),
     ]
 
-# 3.2 Plataforma da Estação: pilares de ferro fundido e bancos da plataforma
+# 3.2 Plataforma da Estação.
 func _estacao_plataforma_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(10, 8), Vector2i(8, 10),
-        Vector2i(8, 7), Vector2i(7, 8),
-        Vector2i(6, 5), Vector2i(5, 6),
-        Vector2i(4, 3), Vector2i(3, 4),
-    ]
+    return []
 
-# 3.3 Estúdio do Conservatório: piano de cauda, estantes e armários
+# 2.2 Estúdio do Conservatório.
 func _estudio_conservatorio_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(2, 8), Vector2i(3, 8), Vector2i(3, 10),
-        Vector2i(5, 7), Vector2i(5, 8),
-        Vector2i(6, 4), Vector2i(7, 5),
-        Vector2i(8, 2), Vector2i(9, 3),
-    ]
+    return []
 
-# 3.4 Palco do Grande Teatro: ribalta do proscênio e pedestais dos sinos
+# 3.3 Porta do vagão.
 func _teatro_palco_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(9, 2), Vector2i(8, 3), Vector2i(8, 5),
-        Vector2i(7, 3), Vector2i(6, 6), Vector2i(5, 5),
-        Vector2i(4, 6), Vector2i(3, 7), Vector2i(2, 8),
-    ]
+    return []
 
 func _make(p_id: String, p_label: String, p_size: Vector2i,
         p_walls: Array[Vector2i], p_start: Vector2i, p_goal: Vector2i,

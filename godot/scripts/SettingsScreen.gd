@@ -1,168 +1,283 @@
 extends Control
-## Tela unificada de Configurações e Acessibilidade do BlindTuner.
-## Oferece controle de volumes, pistas visuais, modo de input e reset de progresso.
+## Os Ajustes, em seções: Som, Ver, Tocar, Sobre e Progresso, numa lista que rola. Cada mudança
+## é gravada na hora. Aberta pela Pausa (`em_partida`), não mostra o que mexeria na cena em
+## andamento. Apagar o progresso pede confirmação numa folha.
 
 signal closed
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
+const MolduraEscura := preload("res://scripts/MolduraEscura.gd")
+const ListaArrastavel := preload("res://scripts/ListaArrastavel.gd")
+const DeslizanteBotoes := preload("res://scripts/DeslizanteBotoes.gd")
+const Segmentado := preload("res://scripts/Segmentado.gd")
+const ChaveTrilho := preload("res://scripts/ChaveTrilho.gd")
+const CartaoCores := preload("res://scripts/CartaoCores.gd")
+const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
+const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
+const FocoPreso := preload("res://scripts/FocoPreso.gd")
 const COLOR_SCREEN_SCENE := preload("res://scenes/ColorSchemeScreen.tscn")
+const CREDITS_SCENE := preload("res://scenes/CreditsScreen.tscn")
 
+const TITULO := "Ajustes"
+const CONTROLES: Array = ["Roda", "Piano", "Braço"]
+const CONTROLES_FALADOS: Array = ["Roda de oito direções", "Piano", "Braço"]
+const APAGAR := "Apagar progresso…"
+const PERGUNTA := "Apagar todo o progresso? Não dá para desfazer."
+
+## Ligado pela Pausa antes de a tela entrar na árvore.
+var em_partida := false
+
+var _scroll: ListaArrastavel
+var _volume: DeslizanteBotoes
 var _master_slider: HSlider
-var _sfx_slider: HSlider
-var _cues_toggle: Button
-var _mode_opt: OptionButton
-var _reset_btn: Button
+var _narrator_toggle: ChaveTrilho
+var _cues_toggle: ChaveTrilho
+var _colors_btn: CartaoCores
+var _vision_toggle: ChaveTrilho
+var _mode_seg: Segmentado
+var _vibration_toggle: ChaveTrilho
+var _credits_btn: BotaoLinha
+var _reset_btn: BotaoLinha
 var _close_btn: Button
-var _colors_btn: Button
 var _sub_modal: Control = null
+## A pergunta de apagar o progresso, com os dois botões dela.
+var _sheet: FolhaInferior = null
+var _cancel_btn: BotaoLinha
+var _confirm_btn: BotaoLinha
 
 func _ready() -> void:
+	add_to_group(SceneManager.BACK_GROUP)
 	theme = UI_THEME
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
-	var bg := PanelContainer.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	var moldura := MolduraEscura.montar(self, TITULO)
+	_close_btn = moldura.voltar
+	_close_btn.pressed.connect(func(): closed.emit())
+	_scroll = moldura.lista
 
-	var margin := MarginContainer.new()
-	for side in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
-		margin.add_theme_constant_override(side, 24)
-	bg.add_child(margin)
+	_montar_som()
+	_montar_ver()
+	_montar_tocar()
+	_montar_sobre()
+	_montar_progresso()
 
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 20)
-	margin.add_child(col)
+	var foco := FocoPreso.new()
+	foco.livre = func() -> bool: return _sheet == null and _sub_modal == null
+	add_child(foco)
+	_apresentar.call_deferred()
 
-	var title := Label.new()
-	title.text = "Configurações & Acessibilidade"
-	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_color_override("font_color", Color(0.14, 0.11, 0.08))
-	col.add_child(title)
+## Um passo de cada vez: a folha, a tela por cima, os Ajustes.
+func handle_go_back() -> void:
+	if _sheet != null:
+		_cancelar_apagar()
+	elif _sub_modal != null:
+		_sub_modal.handle_go_back()
+	else:
+		closed.emit()
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(scroll)
+func _apresentar() -> void:
+	_scroll.focar_sem_rolar(_master_slider)
+	AccessibleAnnouncer.announce("focus", "%s. %s, %s." % [TITULO, _volume.nome, _volume.valor_lbl.text])
 
-	var content := VBoxContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 24)
-	scroll.add_child(content)
+# --- Seções ------------------------------------------------------------------
 
-	# --- Seção Áudio ---
-	_build_section_header(content, "Áudio")
-	
-	var vol_box := VBoxContainer.new()
-	vol_box.add_theme_constant_override("separation", 8)
-	content.add_child(vol_box)
-
-	var vol_label := Label.new()
-	vol_label.text = "Volume Geral:"
-	vol_box.add_child(vol_label)
-
-	_master_slider = HSlider.new()
-	_master_slider.min_value = 0.0
-	_master_slider.max_value = 1.0
-	_master_slider.step = 0.05
+func _montar_som() -> void:
+	_secao("Som")
+	var cartao := _cartao_parado()
+	cartao.custom_minimum_size.y = 120
+	var folga := MarginContainer.new()
+	for lado in ["margin_left", "margin_right"]:
+		folga.add_theme_constant_override(lado, 8)
+	cartao.add_child(folga)
+	_volume = DeslizanteBotoes.new("Volume geral")
+	folga.add_child(_volume)
+	_master_slider = _volume.deslizante
 	_master_slider.value = db_to_linear(AudioServer.get_bus_volume_db(0))
 	_master_slider.value_changed.connect(_on_master_volume_changed)
-	vol_box.add_child(_master_slider)
 
-	# --- Seção Visual & Acessibilidade ---
-	_build_section_header(content, "Acessibilidade Visual")
+	_narrator_toggle = _chave("Voz do narrador", AccessibleAnnouncer.is_tts_enabled(),
+		AccessibleAnnouncer.set_tts_enabled)
 
-	_cues_toggle = Button.new()
-	_cues_toggle.toggle_mode = true
-	_cues_toggle.text = "Pistas nos controles"
-	_cues_toggle.button_pressed = ColorSchemeSettings.shows_control_cues()
-	_cues_toggle.toggled.connect(_on_cues_toggled)
-	content.add_child(_cues_toggle)
+func _montar_ver() -> void:
+	_secao("Ver")
+	_cues_toggle = _chave("Pistas nos controles", ColorSchemeSettings.shows_control_cues(),
+		_on_cues_toggled, "as")
 
-	_colors_btn = Button.new()
-	_colors_btn.text = "Paleta de Cores das Notas..."
+	_colors_btn = CartaoCores.new()
 	_colors_btn.pressed.connect(_on_colors_pressed)
-	content.add_child(_colors_btn)
-
-	var vision_toggle := Button.new()
-	vision_toggle.toggle_mode = true
-	vision_toggle.text = "Efeitos de Transição Visual (Cores/Túnel)"
-	vision_toggle.button_pressed = CueSettings.vision_effects_enabled
-	vision_toggle.toggled.connect(func(pressed: bool): CueSettings.set_vision_effects_enabled(pressed))
-	content.add_child(vision_toggle)
-
-	var talkback_toggle := Button.new()
-	talkback_toggle.toggle_mode = true
-	talkback_toggle.button_pressed = AccessibleAnnouncer.is_tts_enabled()
-	_update_talkback_button_text(talkback_toggle)
-	talkback_toggle.toggled.connect(func(pressed: bool):
-		AccessibleAnnouncer.set_tts_enabled(pressed)
-		_update_talkback_button_text(talkback_toggle)
-		var earcon := "toggle_on" if pressed else "toggle_off"
-		var estado := "Ligada" if pressed else "Desligada"
-		AccessibleAnnouncer.announce(earcon, "Voz do narrador: %s" % estado)
+	_colors_btn.focus_entered.connect(func():
+		AccessibleAnnouncer.announce("focus", "%s. Paleta %s. Botão." % [CartaoCores.NOME,
+			_colors_btn.paleta()])
 	)
-	content.add_child(talkback_toggle)
+	_scroll.conteudo.add_child(_colors_btn)
 
-	# --- Seção Controles ---
-	_build_section_header(content, "Modo de Entrada Padrão")
+	_vision_toggle = _chave("Efeitos de transição", CueSettings.vision_effects_enabled,
+		_on_vision_effects_toggled, "os")
 
-	_mode_opt = OptionButton.new()
-	for m in ["Joystick (12 direções)", "Piano Virtual", "Scroll de Afinação"]:
-		_mode_opt.add_item(m)
-	_mode_opt.selected = InputModeSettings.mode
-	_mode_opt.item_selected.connect(_on_mode_selected)
-	content.add_child(_mode_opt)
+func _montar_tocar() -> void:
+	_secao("Tocar")
+	var cartao := _cartao_parado()
+	# No meio da partida o controle da cena não muda.
+	cartao.visible = not em_partida
+	var coluna := VBoxContainer.new()
+	coluna.add_theme_constant_override("separation", 10)
+	cartao.add_child(coluna)
+	var nome := Label.new()
+	nome.text = "Controle"
+	coluna.add_child(nome)
+	_mode_seg = Segmentado.new(CONTROLES)
+	_mode_seg.selecionar(InputModeSettings.mode)
+	_mode_seg.escolhido.connect(_on_mode_selected)
+	for i in CONTROLES.size():
+		_mode_seg.botoes[i].focus_entered.connect(_falar_controle.bind(i, "focus"))
+	coluna.add_child(_mode_seg)
 
-	# --- Botões de Ação Inferiores ---
-	var footer_box := HBoxContainer.new()
-	footer_box.add_theme_constant_override("separation", 16)
-	col.add_child(footer_box)
+	_vibration_toggle = _chave("Vibração", SaveManager.get_preference("vibration", true) != false,
+		func(ligada: bool): SaveManager.set_preference("vibration", ligada))
 
-	_reset_btn = Button.new()
-	_reset_btn.text = "Redefinir Progresso"
+func _montar_sobre() -> void:
+	_secao("Sobre")
+	_credits_btn = BotaoLinha.new("Créditos", 96.0)
+	_credits_btn.seta = true
+	_credits_btn.pressed.connect(_on_credits_pressed)
+	_credits_btn.focus_entered.connect(func():
+		AccessibleAnnouncer.announce("focus", "Créditos. Botão.")
+	)
+	_scroll.conteudo.add_child(_credits_btn)
+
+func _montar_progresso() -> void:
+	var secao := _secao("Progresso")
+	_reset_btn = BotaoLinha.new(APAGAR, 96.0, &"BotaoPerigo")
 	_reset_btn.pressed.connect(_on_reset_pressed)
-	footer_box.add_child(_reset_btn)
+	_reset_btn.focus_entered.connect(func():
+		AccessibleAnnouncer.announce("focus", "Apagar progresso. Botão. Pede confirmação.")
+	)
+	_scroll.conteudo.add_child(_reset_btn)
+	# Apagar no meio da partida trocaria a cena em andamento.
+	secao.visible = not em_partida
+	_reset_btn.visible = not em_partida
 
-	_close_btn = Button.new()
-	_close_btn.text = "Salvar e Voltar"
-	_close_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_close_btn.pressed.connect(func(): closed.emit())
-	footer_box.add_child(_close_btn)
+func _secao(nome: String) -> Control:
+	var folga := MarginContainer.new()
+	folga.add_theme_constant_override("margin_top", 8)
+	var titulo := Label.new()
+	titulo.text = nome
+	titulo.theme_type_variation = &"RotuloPapel80"
+	folga.add_child(titulo)
+	_scroll.conteudo.add_child(folga)
+	return folga
 
-func _build_section_header(parent: Control, header_text: String) -> void:
-	var lbl := Label.new()
-	lbl.text = "— %s —" % header_text
-	lbl.add_theme_font_size_override("font_size", 18)
-	lbl.add_theme_color_override("font_color", Color(0.30, 0.16, 0.04))
-	parent.add_child(lbl)
+func _cartao_parado() -> PanelContainer:
+	var cartao := PanelContainer.new()
+	cartao.theme_type_variation = &"CartaoPapel"
+	_scroll.conteudo.add_child(cartao)
+	return cartao
+
+## Chave com trilho: fala o que é e o estado, e entrega a mudança a `gravar`.
+func _chave(rotulo: String, ligada: bool, gravar: Callable, concorda := "a") -> ChaveTrilho:
+	var chave := ChaveTrilho.new(rotulo, concorda)
+	chave.set_pressed_no_signal(ligada)
+	chave.toggled.connect(func(agora: bool):
+		gravar.call(agora)
+		AccessibleAnnouncer.announce("toggle_on" if agora else "toggle_off", _fala(chave))
+	)
+	chave.focus_entered.connect(func():
+		AccessibleAnnouncer.announce("focus", "%s Pressione A ou Espaço para alterar." % _fala(chave))
+	)
+	_scroll.conteudo.add_child(chave)
+	return chave
+
+func _fala(chave: ChaveTrilho) -> String:
+	return "%s, %s." % [chave.rotulo, "ligada" if chave.button_pressed else "desligada"]
+
+# --- Mudanças ----------------------------------------------------------------
 
 func _on_master_volume_changed(val: float) -> void:
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(val, 0.0001)))
+	AudioManager.set_master_volume(val)
+	SaveManager.set_preference("master_volume", val)
+
+func _on_vision_effects_toggled(enabled: bool) -> void:
+	CueSettings.set_vision_effects_enabled(enabled)
+	SaveManager.set_preference("vision_effects", enabled)
 
 func _on_cues_toggled(enabled: bool) -> void:
 	ColorSchemeSettings.set_control_cues(enabled)
 	ColorSchemeSettings.save_to_disk()
 
-func _update_talkback_button_text(btn: Button) -> void:
-	var on := btn.button_pressed
-	btn.text = "Voz do Narrador (Talkback): %s [%s]" % [
-		"Ligada" if on else "Desligada",
-		"✓" if on else "✕"
-	]
-
-func _on_colors_pressed() -> void:
-	if _sub_modal != null:
-		return
-	var modal = COLOR_SCREEN_SCENE.instantiate()
-	_sub_modal = modal
-	add_child(modal)
-	modal.closed.connect(func():
-		_sub_modal.queue_free()
-		_sub_modal = null
-	)
-
 func _on_mode_selected(idx: int) -> void:
 	InputModeSettings.set_mode(idx)
+	_falar_controle(idx, "confirm")
+
+func _falar_controle(indice: int, som: String) -> void:
+	AccessibleAnnouncer.announce(som, "%s, %d de %d%s." % [CONTROLES_FALADOS[indice], indice + 1,
+		CONTROLES.size(), ", selecionado" if _mode_seg.selecionado == indice else ""])
+
+func _on_colors_pressed() -> void:
+	_abrir(COLOR_SCREEN_SCENE, _colors_btn, func():
+		_colors_btn.atualizar()
+		# "Restaurar", nas Cores, religa as pistas.
+		_cues_toggle.set_pressed_no_signal(ColorSchemeSettings.shows_control_cues())
+		_cues_toggle.atualizar()
+	)
+
+func _on_credits_pressed() -> void:
+	_abrir(CREDITS_SCENE, _credits_btn)
+
+## Uma tela por cima dos Ajustes. Ao fechar, o foco volta ao botão que a abriu.
+func _abrir(cena: PackedScene, botao: Button, ao_fechar := Callable()) -> void:
+	if _sub_modal != null:
+		return
+	var tela = cena.instantiate()
+	_sub_modal = tela
+	add_child(tela)
+	tela.closed.connect(func():
+		_sub_modal.queue_free()
+		_sub_modal = null
+		if ao_fechar.is_valid():
+			ao_fechar.call()
+		botao.grab_focus()
+	)
+
+# --- Apagar o progresso ------------------------------------------------------
 
 func _on_reset_pressed() -> void:
+	if _sheet != null:
+		return
+	_sheet = FolhaInferior.new(0.85, 16)
+	# O segundo toque de um toque duplo não apaga.
+	_sheet.guarda_toque = true
+	var pergunta := Label.new()
+	pergunta.text = PERGUNTA
+	pergunta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pergunta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sheet.corpo.add_child(pergunta)
+	_cancel_btn = BotaoLinha.new("Cancelar", 120.0, &"BotaoPrincipal")
+	_cancel_btn.centralizado = true
+	_cancel_btn.pressed.connect(_cancelar_apagar)
+	_sheet.rodape.add_child(_cancel_btn)
+	_confirm_btn = BotaoLinha.new("Apagar", 96.0, &"BotaoPerigo")
+	_confirm_btn.centralizado = true
+	_confirm_btn.pressed.connect(_apagar)
+	_sheet.rodape.add_child(_confirm_btn)
+	add_child(_sheet)
+	_cancel_btn.grab_focus()
+	AccessibleAnnouncer.announce("boundary", "%s Foco em Cancelar." % PERGUNTA)
+
+func _cancelar_apagar() -> void:
+	_fechar_folha()
+	AccessibleAnnouncer.announce("cancel", "Cancelado.")
+
+func _apagar() -> void:
 	SaveManager.reset_progress()
-	_reset_btn.text = "Progresso Redefinido!"
+	# A cena em que o jogador estava pode ter voltado a ficar trancada.
+	LevelManager.current_level = LevelCatalog.get_first_level()
+	_fechar_folha()
+	AccessibleAnnouncer.announce("confirm", "Progresso apagado.")
+
+## Antes de anunciar: o foco volta ao botão, e a fala dele é coberta pela do resultado.
+func _fechar_folha() -> void:
+	if _sheet == null:
+		return
+	_sheet.queue_free()
+	_sheet = null
+	_reset_btn.grab_focus()

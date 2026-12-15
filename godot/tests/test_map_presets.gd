@@ -1,7 +1,7 @@
 extends GutTest
 
 func test_all_maps_exist():
-    assert_eq(MapPresets.ALL.size(), 49)
+    assert_eq(MapPresets.ALL.size(), 51)
 
 func test_all_maps_have_unique_ids():
     var seen := {}
@@ -25,7 +25,8 @@ func test_known_map_ids():
         "arcade_s4_vento", "arcade_s4_duo", "arcade_s4_patio", "arcade_s4_tear",
         "arcade_s5_flores", "arcade_s5_sanfona", "arcade_s5_castanholas", "arcade_s5_ancoradouro",
         "arcade_s6_igreja", "arcade_s6_orgao", "arcade_s6_tamborim", "arcade_s6_catedral",
-        "praia_mirante", "estacao_plataforma", "estudio_conservatorio", "teatro_palco"
+        "praia_mirante", "estacao_plataforma", "estudio_conservatorio", "teatro_palco",
+        "casa_estudio", "casa_cozinha"
     ])
 
 func test_all_map_themes_resolve():

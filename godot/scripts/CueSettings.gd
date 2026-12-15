@@ -7,6 +7,11 @@ signal vision_effects_changed(enabled: bool)
 var cue_level: int = 0
 var vision_effects_enabled: bool = true
 
+## A chave dos efeitos visuais é do jogador e vale entre sessões; quem grava é a tela de Ajustes.
+func _ready() -> void:
+	var saved = SaveManager.get_preference("vision_effects", true)
+	vision_effects_enabled = saved if saved is bool else true
+
 func set_level(level: int) -> void:
 	var c := clampi(level, 0, 3)
 	if c == cue_level:

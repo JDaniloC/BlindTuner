@@ -3,31 +3,26 @@ extends Node
 ## Agrupa todos os níveis da campanha narrativa e didática.
 
 const LevelDataScript := preload("res://scripts/LevelData.gd")
+const Roteiro := preload("res://scripts/Roteiro.gd")
 
 const CHAPTER_INFO := {
 	1: {
-		"title": "Capítulo 1: A Casa Conhecida",
-		"subtitle": "Onde cada quina é gravada na ponta dos dedos e o silêncio tem voz.",
-		"description": "O refúgio seguro da residência. Pistas visuais altas, instrumentos familiares e a segurança dos objetos cotidianos.",
+		"title": "Capítulo 1: A Casa Pesada",
+		"subtitle": "Onde a cobrança pesa mais que o afeto e o silêncio tem voz.",
+		"description": "Ato I. A casa de Arthur, ainda inteira à vista, com as bordas se fechando cena a cena. Todas as pistas ativas.",
 		"status": "available"
 	},
 	2: {
-		"title": "Capítulo 2: O Bairro e o Cotidiano",
+		"title": "Capítulo 2: O Bairro",
 		"subtitle": "O mundo além do portão: ruídos que se cruzam e passos que exigem coragem.",
-		"description": "A travessia para o exterior. Calçadas, sons do comércio, praças e a transição para a percepção auditiva refinada.",
+		"description": "Ato II. O bairro visto só num cone à frente de Arthur. A pista perde primeiro os nomes e depois a frequência.",
 		"status": "available"
 	},
 	3: {
-		"title": "Capítulo 3: As Últimas Paisagens",
+		"title": "Capítulo 3: A Estação de Trem",
 		"subtitle": "Quando os olhos descansam, a música se torna a única luz.",
-		"description": "A escuta plena. O mundo se transforma em pura paisagem sonora com ecolocalização e violoncelo.",
-		"status": "available",
-		"teasers": [
-			{ "num": "3.1", "title": "O Sussurro da Maré", "beacon": "Ondas na areia", "icon": "🌊", "story": "O mar vem e vai, apagando minhas pegadas e afinando meus passos." },
-			{ "num": "3.2", "title": "A Neblina da Estação", "beacon": "Vapor de locomotiva", "icon": "🚂", "story": "Na névoa branca que tomou meus olhos, o apito do trem desenha a saída." },
-			{ "num": "3.3", "title": "A Melodia Guardada", "beacon": "Violoncelo solo", "icon": "🎻", "story": "As cordas de aço não envelhecem. O som de um ré continua límpido." },
-			{ "num": "3.4", "title": "O Recital no Vazio", "beacon": "Sinos de vento", "icon": "✨", "story": "Não preciso mais enxergar a sala. Aprendi a ver com os ouvidos." }
-		]
+		"description": "Ato III. Nenhuma visão do cenário, o relógio correndo e só o som para chegar até ela.",
+		"status": "available"
 	},
 	101: {
 		"title": "Caderno Suzuki: Vol. 1 — Primeiros Passos",
@@ -70,282 +65,303 @@ const CHAPTER_INFO := {
 # Array[LevelData] omitido de propósito: GUT requer compatibilidade com preload sem class_name.
 var ALL: Array = []
 
+## Visão por ato (docs/story.md): no Ato II (bairro) um cone frontal; no Ato III
+## (estação) o escuro e o relógio, que só corre na vez do jogador.
+## Ângulos e tempos são um primeiro chute para ajustar em playtest.
+const ACT_VISION := {
+	"ch2_sem_baba":           { "vision_mode": "cone", "cone_angle_deg": 50.0 },  # estreito
+	"ch2_gravacao_esquecida": { "vision_mode": "cone", "cone_angle_deg": 70.0 },  # médio
+	"ch2_treino_bairro":      { "vision_mode": "cone", "cone_angle_deg": 60.0, "cone_motion_boost_deg": 30.0 },  # dinâmico
+	"ch2_ligacao_maestro":    { "vision_mode": "cone", "cone_angle_deg": 100.0, "cone_softness": 0.45 },  # suave
+	# Folga para uns 3 erros a 4 s por resposta: errar não pode ser fim de cena.
+	"ch3_rumo_estacao":       { "vision_mode": "blackout", "time_limit_sec": 80.0 },
+	"ch3_saguao_embarque":    { "vision_mode": "blackout", "time_limit_sec": 70.0 },
+	"ch3_porta_vagao":        { "vision_mode": "blackout", "time_limit_sec": 85.0 },
+}
+
 func _ready() -> void:
 	if ALL.is_empty():
 		ALL = _build_all()
+		for lvl in ALL:
+			# Atos II e III: os controles deixam de dizer o nome das notas.
+			# Só a campanha (capítulos 2 e 3); os cadernos Suzuki são 101 em diante.
+			lvl.remove_control_names = lvl.chapter == 2 or lvl.chapter == 3
+			# Só na campanha o Si salta bueiros: nos cadernos ele é nota da melodia.
+			lvl.jumps_over_holes = lvl.chapter <= 3
+			var vision: Dictionary = ACT_VISION.get(lvl.id, {})
+			for key in vision:
+				lvl.set(key, vision[key])
+			_apply_script(lvl)
+
+## Título, bilhetes e falas das cenas da campanha (os cadernos não estão no roteiro).
+func _apply_script(lvl: Resource) -> void:
+	var cena: Dictionary = Roteiro.CENAS.get(lvl.id, {})
+	if cena.is_empty():
+		return
+	lvl.title = cena.get("titulo", lvl.title)
+	lvl.story_intro = cena.get("abertura", lvl.story_intro)
+	lvl.story_outro = cena.get("fechamento", lvl.story_outro)
+	lvl.dialogue_before = cena.get("antes", []).duplicate(true)
+	lvl.dialogue_after = cena.get("depois", []).duplicate(true)
 
 func _build_all() -> Array:
 	return [
-		# --- CAPÍTULO 1: O Refúgio Conhecido (A Casa) ---
-		# 1.1 Quarto: Introdução ao movimento 8 direções até o rádio vintage
+		# --- CAMPANHA DA HISTÓRIA (docs/story.md) ---
+		# Título, bilhetes e falas moram em Roteiro.gd (ver _apply_script); o andamento
+		# vem de docs/story.md.
+		# Melodias, peças, cenários e elenco (mobs) são PROVISÓRIOS. Ode à Alegria,
+		# Primavera e When the Saints são de domínio público; o resto é tema original.
+		# Só há de Dó4 a Si4, e de Sol# a Si são ações (interagir, pegar, correr, pular),
+		# então o tom do roteiro vale quando a melodia cabe nessa oitava.
+		# "Canção da Infância": a frase aparece na fita (2.2), a resposta no saguão (3.2)
+		# e as duas juntas na porta do vagão (3.3).
+		# Melodia e mapa andam juntos: o caminho sai das notas.
+
+		# --- CAPÍTULO 1 / ATO I: A Casa Pesada ---
+		# Visão completa, com a periferia se fechando cena a cena.
+		# 1.1 O Tempo da Partitura
 		_make(
-			"ch1_quarto_radio",
+			"ch1_tempo_partitura",
 			1, 1,
-			"O Despertar do Rádio",
-			"O som do rádio sobre a cômoda me orienta no quarto escuro.",
-			"Pelo som do rádio eu sei onde fica a porta e onde começa o dia.",
-			"quarto",
-			["Cs4", "D4", "D4", "D4", "Ds4", "D4"],
-			"piano",
+			"", "", "", # título e bilhetes: Roteiro.gd
+			"casa_estudio",
+			["F4", "F4", "G4", "A4", "A4", "G4", "F4", "E4", "D4", "D4", "E4", "F4", "F4", "E4", "E4"], # Ré menor; o Lá é Arthur pegando bengala e café
+			"cello",
 			0, # Pista 0: tudo visível (nome, Hz e cor)
 			0, # Joystick
-			25.0,
+			45.0,
 			"radio",
 			"Siga o som do rádio sobre a cômoda.",
-			0.0, 1.2, 0.0, 0.0,
+			0.0, 0.35, 0.65, 0.0, # Leve vinheta
 			true, true, true,
-			"Ode à Alegria",
-			"Ludwig van Beethoven (1824)"
+			"Ode à Alegria, em tom menor",
+			"Ludwig van Beethoven (1824)",
+			[],
+			false,
+			60.0,
+			[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2]
 		),
 
-		# 1.2 Quarto (Noite): A Canção de Ninar para ir dormir entre os obstáculos
+		# 1.2 A Gaveta Trancada
 		_make(
-			"ch1_lullaby_dormir",
+			"ch1_gaveta_trancada",
 			1, 2,
-			"A Canção de Ninar",
-			"Ao chegar em casa à noite, caminho no escuro em direção à cama, guiado por uma suave canção de ninar.",
-			"Mesmo sem enxergar as quinas dos móveis, a melodia de ninar me conduziu em segurança ao descanso.",
+			"", "", "", # título e bilhetes: Roteiro.gd
 			"quarto_lullaby",
-			["E4", "E4", "G4", "E4", "E4", "G4", "E4", "G4", "C4"],
-			"piano",
-			1, # Pista 1: freq + cor (nomes das notas somem)
+			["E4", "E4", "F4", "E4", "D4", "C4", "D4", "E4", "E4", "F4", "E4", "D4", "E4", "A4"], # Lá menor; o Lá final guarda a receita
+			"cello",
+			0,
 			0, # Joystick
-			30.0,
+			45.0,
 			"music_box",
-			"Siga a suave canção de ninar perto da cama.",
-			0.0, 0.95, 0.25, 0.35,
+			"Siga a caixinha de música até a gaveta.",
+			0.6, 0.25, 0.80, 0.20, # Perda periférica
 			true, true, true,
-			"Canção de Ninar (Wiegenlied)",
-			"Johannes Brahms (1868)",
-			[{"type": "cat", "grid": Vector2i(4, 8), "name": "Mimi"}]
+			"A Gaveta",
+			"Tema original",
+			[{"type": "cat", "grid": Vector2i(4, 6), "name": "Mimi"}],
+			false,
+			66.0,
+			[1, 0.5, 0.5, 1, 1, 2, 0.5, 0.5, 1, 0.5, 0.5, 1, 1, 2]
 		),
 
-		# 1.3 Banheiro: Passos com cautela e desvios
+		# 1.3 O Cancelamento
 		_make(
-			"ch1_banheiro_cautela",
+			"ch1_cancelamento",
 			1, 3,
-			"O Fio da Água",
-			"O gotejar na pia me ajuda a contar os passos até o banheiro.",
-			"A água pingando sempre esteve lá, mas agora eu realmente a escuto.",
-			"banheiro",
-			["C4", "Cs4", "C4", "Cs4", "C4", "Cs4", "G4", "Cs4", "G4"],
-			"piano",
-			2, # Pista 2: só cor (nomes e Hz somem)
+			"", "", "", # título e bilhetes: Roteiro.gd
+			"casa_cozinha",
+			["E4", "G4", "Fs4", "E4", "Ds4", "E4", "Fs4", "G4", "E4", "Fs4", "Ds4", "E4", "G4", "Fs4"], # Mi menor, sem resolução
+			"cello",
+			0,
 			0, # Joystick
-			35.0,
-			"drip",
-			"Siga o som da torneira pingando na pia.",
-			0.0, 0.70, 0.55, 0.75,
-			true, false, false, # Pistas visuais e contornos neon retirados
-			"Au Clair de la Lune",
-			"Folclore Francês (séc. XVIII)"
-		),
-
-		# 1.4 Sala de Estar: Caminho mais longo até a poltrona
-		_make(
-			"ch1_sala_poltrona",
-			1, 4,
-			"O Pêndulo da Sala",
-			"O tique-taque ritmado do relógio guia meus passos pela sala de estar.",
-			"Cada compasso do relógio marca a certeza de um passo firme.",
-			"sala",
-			["C4", "Cs4", "C4", "G4", "Cs4", "C4", "Cs4", "C4", "G4", "Cs4", "Cs4", "G4", "G4", "G4"],
-			"piano",
-			3, # Pista 3: só som (sem pistas visuais no HUD)
-			1, # Piano Virtual
 			45.0,
 			"clock",
-			"Siga o tique-taque ritmado do relógio de pêndulo.",
-			2.2, 0.85, 0.30, 0.35,
-			true, false, false, # Chão visível sob desfoque suave, percepção auditiva e tato
-			"Minueto em Sol Maior (BWV Anh. 114)",
-			"J.S. Bach / C. Petzold (1725)",
-			[{"type": "cat", "grid": Vector2i(4, 5), "name": "Mimi"}]
+			"Siga o relógio de pêndulo até a entrada.",
+			1.2, 0.12, 1.0, 0.40, # Bordas mais fechadas
+			true, true, true,
+			"O Cancelamento",
+			"Tema original",
+			[
+				{"type": "cat", "grid": Vector2i(5, 4), "name": "Mimi"},
+				{"type": "canary", "grid": Vector2i(2, 6), "name": "Piu-Piu"}
+			],
+			false,
+			72.0,
+			[1, 1, 0.5, 0.5, 1, 1, 0.5, 0.5, 1.5, 0.5, 1, 1, 1, 3]
 		),
 
-		# --- CAPÍTULO 2: O Bairro e o Cotidiano ---
-		# 2.1 Jardim e Portão: A travessia para o mundo exterior
+		# --- CAPÍTULO 2 / ATO II: O Bairro (cone frontal, ver ACT_VISION) ---
+		# 2.1 Sem Babá
 		_make(
-			"ch2_portao_ferro",
+			"ch2_sem_baba",
 			2, 1,
-			"O Portão de Ferro",
-			"A maçaneta fria é a fronteira entre o que conheço e o que aprendo a ouvir. O cão Thor vigia o jardim da frente.",
-			"O estalo metálico do trinco abriu o caminho para a rua. Com passo firme e ouvido atento, nada me intimida.",
+			"", "", "", # título e bilhetes: Roteiro.gd
 			"jardim_portao",
-			["D4", "D4", "D4", "Ds4", "D4", "D4", "D4"],
-			"piano",
+			["D4", "D4", "Ds4", "D4", "C4", "D4", "As4", "G4", "D4", "D4", "Ds4", "D4", "B4", "C4", "D4", "D4"], # Sol menor; Sib + Sol: corre. Si + Dó: salta o bueiro em (8,5)
+			"cello",
 			1, # Pista 1: freq + cor
 			0, # Joystick
-			30.0,
+			50.0,
 			"gate_latch",
-			"Siga o estalo metálico do trinco do portão.",
+			"Siga o estalo do trinco do portão.",
 			0.0, 1.0, 0.15, 0.3,
 			true, true, true,
-			"Musette em Ré Maior (BWV Anh. 126)",
-			"J.S. Bach (1725)",
+			"Marcha do Portão",
+			"Tema original",
 			[
-				{"type": "dog", "grid": Vector2i(7, 2), "name": "Thor"},
-				{"type": "postman", "grid": Vector2i(3, 4), "name": "Tiago o Carteiro"}
-			]
+				{"type": "dog", "grid": Vector2i(8, 6), "name": "Thor"},
+				{"type": "postman", "grid": Vector2i(3, 10), "name": "Tiago o Carteiro"}
+			],
+			false,
+			82.0,
+			[1, 0.5, 0.5, 1, 0.5, 0.5, 1, 1, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 2]
 		),
 
-		# 2.2 Calçada da Padaria: Aromas e o tilintar da porta
+		# 2.2 A Gravação Esquecida
 		_make(
-			"ch2_pao_esquina",
+			"ch2_gravacao_esquecida",
 			2, 2,
-			"O Pão da Esquina",
-			"O sino tilinta ao abrir da porta: cheiro de fermento, pão fresco e conversa baixa na padaria.",
-			"A sacola de papel pardo e o calor do pão francês recém-saído do forno aquecem a minha manhã.",
-			"padaria_calcada",
-			["D4", "D4", "G4", "D4", "D4", "Cs4", "D4", "Ds4"],
-			"piano",
-			2, # Pista 2: só cor
+			"", "", "", # título e bilhetes: Roteiro.gd
+			"estudio_conservatorio",
+			["Ds4", "G4", "F4", "Ds4", "D4", "D4", "C4", "E4", "G4", "F4", "E4", "D4", "D4", "C4"], # a mesma frase em Dó menor e depois em Dó maior
+			"cello",
+			1, # Pista 1: freq + cor
 			0, # Joystick
-			35.0,
-			"shop_bell",
-			"Siga o tinir alegre do sino na porta da padaria.",
-			0.0, 0.85, 0.35, 0.5,
+			45.0,
+			"cello_drone",
+			"Siga a corda grave que sai do toca-fitas.",
+			0.0, 1.0, 0.15, 0.3,
 			true, true, true,
-			"Ah! vous dirai-je, maman (K. 265)",
-			"W.A. Mozart (1781)",
-			[
-				{"type": "pedestrian", "grid": Vector2i(5, 3), "name": "Dona Rosa"},
-				{"type": "baker", "grid": Vector2i(7, 3), "name": "Seu Alberto"}
-			]
+			"Canção da Infância",
+			"Tema original",
+			[{"type": "cat", "grid": Vector2i(7, 5), "name": "Mimi"}],
+			false,
+			92.0,
+			[1, 1, 0.5, 0.5, 1, 1, 2, 1, 1, 0.5, 0.5, 1, 1, 2]
 		),
 
-		# 2.3 Praça Central: O chafariz de pedra e o arrulho dos pombos
+		# 2.3 O Treino no Bairro
 		_make(
-			"ch2_praca_chafariz",
+			"ch2_treino_bairro",
 			2, 3,
-			"O Banco da Praça",
-			"O vento balança as copas dos jacarandás; sigo o borbulhar do chafariz e os pombos na praça.",
-			"Sentei-me no banco de madeira polida. As asas dos pombos e o frescor da água lavam o cansaço.",
+			"", "", "", # título e bilhetes: Roteiro.gd
 			"praca_chafariz",
-			["D4", "D4", "D4", "Ds4", "D4", "D4", "D4"],
-			"piano",
+			["C4", "E4", "E4", "E4", "D4", "C4", "G4", "G4", "F4", "E4", "E4", "E4", "D4", "C4", "G4", "G4", "F4", "E4"], # Dó maior
+			"cello",
 			2, # Pista 2: só cor
 			0, # Joystick
-			35.0,
+			55.0,
 			"fountain_birds",
-			"Siga o borbulhar da água do chafariz e o canto dos pássaros.",
-			0.0, 0.65, 0.6, 0.75,
+			"Escute o cruzamento e siga o chafariz da praça.",
+			0.0, 1.0, 0.15, 0.3,
 			true, false, false, # Sem pistas visuais nem contornos de obstáculo
 			"Primavera: Allegro (Op. 8 nº 1)",
 			"Antonio Vivaldi (1725)",
 			[
-				{"type": "pigeon", "grid": Vector2i(7, 4), "name": "Pombos da Praça"},
-				{"type": "pigeon", "grid": Vector2i(8, 3), "name": "Pombos da Praça"}
-			]
+				{"type": "pigeon", "grid": Vector2i(6, 2), "name": "Pombos da Praça"},
+				{"type": "pigeon", "grid": Vector2i(7, 3), "name": "Pombos da Praça"},
+				{"type": "baker", "grid": Vector2i(2, 6), "name": "Seu Alberto"}
+			],
+			false,
+			104.0,
+			[1, 1, 1, 1, 0.5, 0.5, 3, 0.5, 0.5, 1, 1, 1, 0.5, 0.5, 3, 0.5, 0.5, 2]
 		),
 
-		# 2.4 Matriz: O eco sagrado do grande sino de bronze
+		# 2.4 A Ligação do Maestro
 		_make(
-			"ch2_igreja_carrilhao",
+			"ch2_ligacao_maestro",
 			2, 4,
-			"O Carrilhão da Matriz",
-			"As doze badaladas solenes vibram no meu peito. Sigo o eco profundo do bronze até a escadaria da Matriz.",
-			"Alcancei o patamar da grande igreja. O som sagrado do sino dissipa qualquer escuridão dos olhos.",
-			"largo_matriz",
-			["C4", "C4", "Cs4", "G4", "C4", "C4", "Cs4", "G4", "C4", "C4"],
-			"cello", # Violoncelo solo
-			3, # Pista 3: só som
-			1, # Piano Virtual
-			45.0,
-			"church_bell",
-			"Siga as solenes badaladas do sino da torre da Matriz.",
-			2.5, 0.80, 0.30, 0.45,
-			true, false, false, # Chão visível sob desfoque dinâmico
-			"See, the Conquering Hero Comes (Judas Macabeu)",
-			"G.F. Händel (1746)"
+			"", "", "", # título e bilhetes: Roteiro.gd
+			"padaria_calcada",
+			["D4", "F4", "Ds4", "D4", "C4", "D4", "As4", "F4", "G4", "F4", "Ds4", "D4", "C4", "D4", "Ds4", "F4", "D4"], # Si bemol maior; Sib + Fá: corre
+			"cello",
+			2, # Pista 2: só cor
+			0, # Joystick
+			55.0,
+			"shop_bell",
+			"Siga o sino da mercearia de Dona Rosa.",
+			0.0, 1.0, 0.15, 0.3,
+			true, false, false,
+			"A Ligação",
+			"Tema original",
+			[
+				{"type": "pedestrian", "grid": Vector2i(3, 3), "name": "Dona Rosa"},
+				{"type": "baker", "grid": Vector2i(7, 5), "name": "Seu Alberto"}
+			],
+			false,
+			114.0,
+			[1, 1, 0.5, 0.5, 1, 1, 2, 1, 1, 0.5, 0.5, 1, 1, 0.5, 0.5, 1, 2]
 		),
 
-		# --- CAPÍTULO 3: AS ÚLTIMAS PAISAGENS (A ESCUTA PLENA) ---
-		# 3.1 Praia do Mirante: O Sussurro da Maré
+		# --- CAPÍTULO 3 / ATO III: A Estação de Trem (escuro e relógio, ver ACT_VISION) ---
+		# 3.1 Rumo à Estação
 		_make(
-			"ch3_praia_mare",
+			"ch3_rumo_estacao",
 			3, 1,
-			"O Sussurro da Maré",
-			"O murmúrio das ondas vem e vai, apagando minhas pegadas na areia molhada. Sigo o sussurro da espuma até encontrar o banco do mirante.",
-			"Sento-me na madeira salgada do banco. O mar continua cantando a mesma canção que ouvi pela primeira vez há sessenta anos.",
-			"praia_mirante",
-			["D4", "D4", "Ds4", "D4", "D4", "D4", "D4"],
-			"cello", # Violoncelo solo
+			"", "", "", # título e bilhetes: Roteiro.gd
+			"largo_matriz",
+			["C4", "E4", "F4", "G4", "C4", "E4", "F4", "G4", "C4", "E4", "F4", "G4", "E4", "C4", "E4", "D4"], # Dó maior, marcha
+			"cello",
 			3, # Pista 3: só som
 			0, # Joystick
-			35.0,
-			"ocean_waves",
-			"Siga o murmúrio cadenciado das ondas quebrando na praia.",
-			2.6, 0.85, 0.28, 0.50,
-			true, false, true, # Chão visível sob névoa/desfoque, contornos no pulso da bengala
-			"Prélude da Suíte para Cello nº 1 (BWV 1007)",
-			"J.S. Bach (1720)"
-		),
-
-		# 3.2 Plataforma da Estação: A Neblina da Estação
-		_make(
-			"ch3_estacao_neblina",
-			3, 2,
-			"A Neblina da Estação",
-			"A névoa branca tomou a plataforma de embarque. Não vejo os trilhos nem as vigas de ferro, mas o apito grave da locomotiva desenha a saída na minha memória.",
-			"O calor da caldeira e o cheiro de carvão me alcançam. Encontrei o estribo do vagão sem vacilar um só passo.",
-			"estacao_plataforma",
-			["C4", "C4", "C4", "C4", "C4", "C4", "C4"],
-			"cello",
-			3,
-			0,
-			35.0,
+			55.0,
 			"train_whistle",
-			"Siga o apito grave e o vapor da locomotiva ao final do cais.",
-			2.8, 0.85, 0.30, 0.55,
-			true, false, true, # Chão e trilhos sob neblina/desfoque que clareia ao se mover
-			"O Cisne (Le Cygne)",
-			"Camille Saint-Saëns (1886)"
-		),
-
-		# 3.3 Estúdio do Conservatório: A Melodia Guardada
-		_make(
-			"ch3_estudio_violoncelo",
-			3, 3,
-			"A Melodia Guardada",
-			"As cordas de aço não envelhecem. Mesmo no silêncio da sala escura, a vibração do espigão de metal no assoalho guia meus dedos até a estante de partituras.",
-			"Minhas mãos tocam a voluta de madeira esculpida. O violoncelo ainda vibra com o calor de todas as sonatas que já tocamos juntos.",
-			"estudio_conservatorio",
-			["D4", "D4", "Cs4", "D4", "D4", "D4", "D4", "D4"],
-			"cello",
-			3,
-			0,
-			40.0,
-			"cello_drone",
-			"Siga a ressonância profunda da corda solta do violoncelo.",
-			3.0, 0.80, 0.32, 0.60,
-			true, false, true, # Chão visível sob desfoque suave
-			"Élégie, Op. 24",
-			"Gabriel Fauré (1880)",
-			[{"type": "cat", "grid": Vector2i(7, 3), "name": "Mimi"}]
-		),
-
-		# 3.4 Palco do Grande Teatro: O Recital no Vazio (Epílogo)
-		_make(
-			"ch3_teatro_recital",
-			3, 4,
-			"O Recital no Vazio",
-			"Não há mais luzes, nem plateia aos olhos, nem linhas no chão. Mas o ar do teatro respira comigo. Caminho até o centro do palco guiado pelos sinos da ribalta.",
-			"Pousei o arco sobre as quatro cordas. O teatro inteiro se encheu de luz sonora. Aprendi a ver com os ouvidos, e o mundo nunca foi tão belo.",
-			"teatro_palco",
-			["Fs4", "Fs4", "G4", "Fs4", "Fs4", "Fs4", "Fs4", "Fs4"],
-			"cello",
-			3,
-			1, # Piano Virtual
-			45.0,
-			"wind_chimes",
-			"Siga os sinos de cristal cintilando no centro do palco vazio.",
-			3.2, 0.75, 0.35, 0.65,
-			true, false, true, # Desfoque sensorial com chão visível e nitidez ao caminhar
-			"Largo da Sinfonia do Novo Mundo (Going Home)",
-			"Antonín Dvořák (1893)",
+			"Siga o apito distante dos trens.",
+			0.0, 1.2, 0.0, 0.0,
+			true, false, false,
+			"When the Saints Go Marching In",
+			"Spiritual tradicional",
 			[],
-			true # remove_control_colors: modo autêntico sem cores nos controles
+			true, # remove_control_colors: controles sem cores
+			122.0,
+			[1, 1, 1, 4, 1, 1, 1, 4, 1, 1, 1, 2, 2, 2, 2, 4]
+		),
+
+		# 3.2 O Saguão do Embarque
+		_make(
+			"ch3_saguao_embarque",
+			3, 2,
+			"", "", "", # título e bilhetes: Roteiro.gd
+			"estacao_plataforma",
+			["D4", "F4", "E4", "D4", "E4", "G4", "F4", "E4", "D4", "C4", "E4", "G4", "F4", "E4"], # a resposta da canção, em Dó maior
+			"cello",
+			3,
+			0, # Joystick
+			45.0,
+			"cello_drone",
+			"No meio do saguão, siga o violoncelo distante.",
+			0.0, 1.2, 0.0, 0.0,
+			true, false, false,
+			"Canção da Infância",
+			"Tema original",
+			[],
+			true,
+			130.0,
+			[1, 1, 0.5, 0.5, 1, 1, 0.5, 0.5, 1, 2, 1, 1, 1, 2]
+		),
+
+		# 3.3 A Porta do Vagão (fim da campanha)
+		_make(
+			"ch3_porta_vagao",
+			3, 3,
+			"", "", "", # título e bilhetes: Roteiro.gd
+			"teatro_palco",
+			["Fs4", "A4", "G4", "Fs4", "E4", "E4", "D4", "E4", "G4", "Fs4", "E4", "Fs4", "A4", "G4", "Fs4", "E4", "D4"], # a canção inteira, em Ré maior
+			"cello",
+			3,
+			0, # Joystick
+			55.0,
+			"cello_drone",
+			"Siga a melodia de Helena até a porta do vagão.",
+			0.0, 1.2, 0.0, 0.0,
+			true, false, false,
+			"Canção da Infância",
+			"Tema original",
+			[],
+			true,
+			136.0,
+			[1, 1, 0.5, 0.5, 1, 1, 2, 1, 1, 0.5, 0.5, 1, 1, 0.5, 0.5, 1, 3]
 		),
 
 		# --- MODO ARCADE: CADERNO SUZUKI VOLUME 1 (PRIMEIROS PASSOS) ---

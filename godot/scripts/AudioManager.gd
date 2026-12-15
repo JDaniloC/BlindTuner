@@ -34,6 +34,9 @@ const NOTE_MISS_DURATION_SEC := 0.2
 # slider no modo Scroll de Afinação. Curto o bastante pra não atrasar
 # perceptivelmente a resposta, longo o bastante pra evitar a descontinuidade.
 const PITCH_STOP_FADE_SEC := 0.012
+# A engine 4.6.2 não segura o AudioStreamGenerator enquanto a thread de áudio
+# mistura o som: liberá-lo junto com o player trava o jogo de vez em quando.
+const PITCH_STREAM_HOLD_SEC := 2.0
 const VIBRATO_RATE_HZ := 6.0
 const VIBRATO_DEPTH_CENTS := 18.0
 const TREMOLO_DEPTH := 0.12
@@ -73,6 +76,7 @@ var _cello_body_resonator = AcousticSynthScript.BodyResonatorBank.new()
 var _current_player: AudioStreamPlayer = null
 var _pitch_player: AudioStreamPlayer = null
 var _pitch_playback: AudioStreamGeneratorPlayback = null
+var _retiring_streams: Array[AudioStream] = []
 var _pitch_phase := 0.0
 var _pitch_freq := 0.0
 var _pitch_lfo_phase := 0.0
@@ -80,10 +84,18 @@ var _noise_lp := 0.0
 var _vibrato_sample_counter := 0
 var _beacon_stream_cache: Dictionary = {}
 var _mob_stream_cache: Dictionary = {}
+## Notas já sintetizadas. Teto folgado (12 notas e algumas durações); cheio, recomeça.
+const NOTE_CACHE_MAX := 64
+var _note_stream_cache: Dictionary = {}
 
 func _ready() -> void:
     _ensure_strings_bus()
     _ensure_beacon_bus()
+    set_master_volume(SaveManager._number(SaveManager.get_preference("master_volume"), 1.0))
+
+## Volume geral, de 0 a 1, no bus Master.
+func set_master_volume(linear: float) -> void:
+    AudioServer.set_bus_volume_db(0, linear_to_db(clampf(linear, 0.0001, 1.0)))
 
 ## Cria (se ainda não existir) o bus "Strings" com EQ + chorus, só pro tom
 ## contínuo do Scroll de Afinação -- fica separado do bus Master, onde tocam
@@ -323,9 +335,15 @@ func _fade_out_and_free(player: AudioStreamPlayer) -> void:
     tw.tween_property(player, "volume_db", -80.0, PITCH_STOP_FADE_SEC)
     tw.tween_callback(func():
         if is_instance_valid(player):
+            _hold_stream(player.stream)
             player.stop()
             player.queue_free()
     )
+
+func _hold_stream(stream: AudioStream) -> void:
+    _retiring_streams.append(stream)
+    get_tree().create_timer(PITCH_STREAM_HOLD_SEC).timeout.connect(
+        func(): _retiring_streams.erase(stream))
 
 func _process(_delta: float) -> void:
     if _pitch_playback != null:
@@ -388,12 +406,22 @@ func _string_harmonics(phase: float) -> float:
 func _play_synth(freq: float, harsh: bool, duration: float) -> AudioStreamPlayer:
     _stop_current()
     var player := AudioStreamPlayer.new()
-    player.stream = _make_stream(freq, harsh, duration)
+    player.stream = _make_stream(freq, harsh, duration) if harsh else _note_stream(freq, duration)
     add_child(player)
     _current_player = player
     player.finished.connect(_on_player_finished.bind(player))
     player.play()
     return player
+
+## A síntese roda na thread principal (65 a 76 ms num PC) e engole o começo da animação que
+## o toque dispara: cada nota é feita uma vez por instrumento e duração, e guardada.
+func _note_stream(freq: float, duration: float) -> AudioStreamWAV:
+    var key := "%s|%f|%f" % [_instrument, freq, duration]
+    if not _note_stream_cache.has(key):
+        if _note_stream_cache.size() >= NOTE_CACHE_MAX:
+            _note_stream_cache.clear()
+        _note_stream_cache[key] = _make_stream(freq, false, duration)
+    return _note_stream_cache[key]
 
 func _stop_current() -> void:
     if _current_player and is_instance_valid(_current_player):

@@ -31,7 +31,7 @@ const ICON_BOTTOM_MARGIN := 12.0
 const FOCUS_RING_PX := 4
 ## ColorDistance é RefCounted, não autoload -- precisa de preload pra ser usado.
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
-const ARMED_BRIGHTNESS := 1.6  # espelha SpecialActionPanel.ARMED_BRIGHTNESS
+const ARMED_BRIGHTNESS := 1.6  # multiplicador da cor da tecla com a ação armada
 const WHITE_KEY_COLOR := Color(0.92, 0.90, 0.85)
 const BLACK_KEY_COLOR := Color(0.12, 0.12, 0.14)
 
@@ -42,6 +42,7 @@ var _key_tweens: Array = []
 # Paralelo às notas armáveis (correr/pular); atualizado por on_armed_state_changed.
 var _armed: Array[bool] = [false, false, false, false]
 var _level_cues_allowed: bool = true
+var _level_names_allowed: bool = true
 
 ## Índices 1,3,6,8,10 (C#,D#,F#,G#,A#) são as teclas pretas de uma oitava --
 ## os únicos 5 "buracos" no padrão cromático de 12 semitons (não há preta
@@ -67,6 +68,8 @@ func _ready() -> void:
 		var note_key: String = keys[i]
 		var black := is_black_key(i)
 		var btn := Button.new()
+		# Nome da tecla no tamanho de antes: as teclas não mudam até a etapa 4.
+		btn.theme_type_variation = &"BotaoPartida"
 		btn.position = Vector2(key_x_position(i), 0)
 		btn.size = Vector2(BLACK_KEY_WIDTH, BLACK_KEY_HEIGHT) if black else Vector2(WHITE_KEY_WIDTH - 2, WHITE_KEY_HEIGHT)
 		btn.pivot_offset = Vector2(btn.size.x * 0.5, 0.0)
@@ -134,8 +137,19 @@ func set_level_cues_allowed(allowed: bool) -> void:
 	_level_cues_allowed = allowed
 	_apply_cue()
 
+## A cena pode tirar só os nomes (Ato II); a cor continua.
+func set_level_names_allowed(allowed: bool) -> void:
+	if _level_names_allowed == allowed:
+		return
+	_level_names_allowed = allowed
+	_apply_cue()
+
 func _effective_show_cues() -> bool:
 	return ColorSchemeSettings.shows_control_cues() and _level_cues_allowed
+
+## Nunca há nome sem pista: o interruptor desligado continua tirando tudo.
+func _effective_show_names() -> bool:
+	return _effective_show_cues() and _level_names_allowed
 
 func _on_scheme_changed(_id: String) -> void:
 	_apply_cue()
@@ -146,14 +160,15 @@ func _on_control_cues_changed(_enabled: bool) -> void:
 func _apply_cue() -> void:
 	# Cor E nome das teclas são o mesmo interruptor, e ele NÃO é o nível de
 	# pista: aquele governa o que o HUD conta sobre a nota tocada (a
-	# dificuldade), este aqui é material didático permanente sobre o controle.
-	# No "só som" com o interruptor ligado o teclado continua colorido e
-	# nomeado, de propósito -- o desafio é reconhecer a nota de ouvido, não
-	# adivinhar onde ela mora no teclado.
+	# dificuldade), este aqui é material didático sobre o controle. No "só som"
+	# do modo livre com o interruptor ligado o teclado continua colorido e
+	# nomeado, de propósito. Quem tira é a cena da campanha: primeiro os nomes,
+	# depois também a cor.
 	var show_cues := _effective_show_cues()
+	var show_names := _effective_show_names()
 	for i in range(_buttons.size()):
 		var note_key := _button_notes[i]
-		_buttons[i].text = NoteMapping.label_for(note_key) if show_cues else ""
+		_buttons[i].text = NoteMapping.label_for(note_key) if show_names else ""
 		var armed_idx := _armed_index_for(note_key)
 		var is_armed := armed_idx >= 0 and _armed[armed_idx]
 		var sb := StyleBoxFlat.new()
@@ -226,6 +241,7 @@ func _apply_cue() -> void:
 		_buttons[i].add_theme_stylebox_override("normal", sb)
 		_buttons[i].add_theme_stylebox_override("hover", sb)
 		_buttons[i].add_theme_stylebox_override("pressed", pressed_sb)
+		_buttons[i].add_theme_stylebox_override("hover_pressed", pressed_sb)
 		# Rede, não recurso: nada desabilita uma tecla hoje. Sem o override, uma
 		# que fosse desabilitada cairia na caixa cinza escura do tema padrão do
 		# Godot com a tinta calculada pra cor da NOTA -- 1,00:1.
@@ -270,8 +286,8 @@ func _apply_cue() -> void:
 ## sobre cores DIFERENTES. Medido nesse caso: 39,2:1 na conta contra 17,4:1 no
 ## que o olho vê.
 ##
-## Espelha SpecialActionPanel.armed_shade(): as duas superfícies armam as mesmas
-## duas notas (correr/pular) e têm que clarear igual.
+## As ações redondas armam as mesmas duas notas (correr/pular), mas clareiam o aro
+## misturando branco e ganham um halo (SpecialActionPanel.armed_shade).
 static func armed_shade(base: Color) -> Color:
 	return Color(minf(base.r * ARMED_BRIGHTNESS, 1.0),
 		minf(base.g * ARMED_BRIGHTNESS, 1.0),

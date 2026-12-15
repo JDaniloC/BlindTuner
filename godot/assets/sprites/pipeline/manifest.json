@@ -1,5 +1,66 @@
 {
   "assets": {
+    "armchair": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "armchair",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 58,
+        "path": "furniture/armchair_49x58.png",
+        "sha256": "56607159763378a1043841178f198fb70b0314cbf774adeb8fec9804e5cff9b2",
+        "w": 49
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 56,
+        "scale": 0.777778,
+        "subject_blocks": 72
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 24,
+        "y": 47
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/armchair.jpg",
+            "sha256": "b0e6931191e10e853eb6e7f917583e23571f07de58f151cd9c4e1cefd56d94b0"
+          }
+        ],
+        "grid": {
+          "bx": 17.226,
+          "by": 17.0148,
+          "cls": null,
+          "mode": "free",
+          "z_x": 4.8,
+          "z_y": 9.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "arthur": {
       "flip_for": {
         "nw": "ne",
@@ -81,7 +142,10 @@
             "aba da boina não visível de costas (style.md §3)"
           ],
           "status": "candidate",
-          "waiver": null
+          "waiver": {
+            "date": "2026-12-03",
+            "text": "Dono aceitou em 2026-12-03: a aba nao aparece de costas ('nem percebi isso, e tranquilo')."
+          }
         }
       ],
       "source": {
@@ -98,6 +162,1707 @@
           "mode": "prior",
           "z_x": 33.0,
           "z_y": 31.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_bengala_poses_diag": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_bengala_poses_diag",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_bengala_poses_diag_64x128.png",
+        "rows": 2,
+        "sha256": "19c0dcbc2889d19296c283e6b5d293affe4b9bf32138b6f29648a1a5df01e58b",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 60,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_bengala5.jpg",
+            "sha256": "771d1e4f63fa9cca419d40f7d1cd4b2f5bd650b89fc66bdd2fe99f3b745cfd00"
+          }
+        ],
+        "grid": {
+          "bx": 11.4661,
+          "by": 11.4678,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 41.2,
+          "z_y": 32.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_bengala_poses_e": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_bengala_poses_e",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_bengala_poses_e_64x128.png",
+        "rows": 2,
+        "sha256": "a209069c7831d3afc0d96ac311c5b48e7bdbaad99d15cc9b2dbe50179a2b6fc8",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 59,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_bengala_e.jpg",
+            "sha256": "5497348d450797844a73aa3ac6ffa47a7fc6f1d31afaec228bc8d928c1eabf52"
+          }
+        ],
+        "grid": {
+          "bx": 11.4679,
+          "by": 11.4683,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 37.2,
+          "z_y": 25.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_bengala_poses_ne": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_bengala_poses_ne",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 64,
+        "path": "character/arthur_bengala_poses_ne_64x64.png",
+        "rows": 1,
+        "sha256": "a3bc5deb2178fe68be5917dc1738fd399f8f86c49935c46ecb6d1aa34f28c392",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "se",
+          "ne"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 60,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_bengala_diag.jpg",
+            "sha256": "3590cf84f76755bbbe441fd285398b5e8a92f10fd134f6e6e94c8c24bdd944c1"
+          }
+        ],
+        "grid": {
+          "bx": 11.4643,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 29.9,
+          "z_y": 27.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_bengala_poses_sn": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_bengala_poses_sn",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_bengala_poses_sn_64x128.png",
+        "rows": 2,
+        "sha256": "92107b9eaacde71dda2fb3e01c5e642206034fce1d3c9a7b67115ede9c58330e",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 58,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_bengala_sn.jpg",
+            "sha256": "f93febd7cabdca4b3ed4d4e596ae48f8f089abee7e551fcb92fd53f6308327b2"
+          }
+        ],
+        "grid": {
+          "bx": 11.4646,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 32.0,
+          "z_y": 39.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_breath": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_breath",
+      "kind": "strip",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 3,
+        "h": 320,
+        "path": "character/arthur_breath_64x64.png",
+        "rows": 5,
+        "sha256": "f2436069a8d97b4a437d5c93110b44d3fd6ce109e94a01c5ceb4365c3ec7c05b",
+        "w": 192
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "animation": "breath",
+        "cut_rows": {
+          "e": 47,
+          "n": 47,
+          "ne": 47,
+          "s": 48,
+          "se": 48
+        }
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "breath_from_idle",
+      "rows": [
+        {
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "dir": "n",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "godot/assets/sprites/pipeline/character/arthur_idle_64x320.png",
+            "sha256": "002fd725842886af74fe5d883c13715fcbbbad517ee4a58946d67114bd2eb5d4"
+          }
+        ]
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_pegar_poses_diag": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_pegar_poses_diag",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_pegar_poses_diag_64x128.png",
+        "rows": 2,
+        "sha256": "41af4d6f29df9848ecc39141cc7a9db5220cf3c897710ab957f60c947de5ea54",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "se",
+          "ne"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 57,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 58,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_pegar_diag.jpg",
+            "sha256": "c00038e9e9ba155d08e72c3fcc41babe7ddaf2775bb07fce74368f6ab8a02e84"
+          }
+        ],
+        "grid": {
+          "bx": 11.4673,
+          "by": 11.4699,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 40.2,
+          "z_y": 32.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_pegar_poses_e": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_pegar_poses_e",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_pegar_poses_e_64x128.png",
+        "rows": 2,
+        "sha256": "27804aa47ceb47f03a571ad0a2ace7d9c19f6883be3406a6c384b5c8d9a1edee",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 59,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 56,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_pegar_e.jpg",
+            "sha256": "ccbe29b75aa15aa486c50acab01d431fc5bb9798531c1058047d565c23229e60"
+          }
+        ],
+        "grid": {
+          "bx": 11.4694,
+          "by": 11.4683,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 22.2,
+          "z_y": 24.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_pegar_poses_n": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_pegar_poses_n",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 64,
+        "path": "character/arthur_pegar_poses_n_64x64.png",
+        "rows": 1,
+        "sha256": "0965d98ed180fb18634ddd930905823f7e6366ffb6e53153bee615788ccf6287",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 50,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_pegar_n.jpg",
+            "sha256": "31e539994e1928345ff72a042a62dd2501a3b4e81b8df265eba71d4faebf5851"
+          }
+        ],
+        "grid": {
+          "bx": 11.4661,
+          "by": 11.4613,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 17.4,
+          "z_y": 29.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_pegar_poses_sn": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_pegar_poses_sn",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_pegar_poses_sn_64x128.png",
+        "rows": 2,
+        "sha256": "717e49994df9a9c7bfa1293ee82b5263db232307ad546fc773a83a5a17576ba6",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 53,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 58,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_pegar_sn.jpg",
+            "sha256": "19782104566d7afafd45cb5b7b49faf5e42f82d15149cbc12729ef9e9d926694"
+          }
+        ],
+        "grid": {
+          "bx": 11.464,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 21.9,
+          "z_y": 29.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_pulo_poses": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_pulo_poses",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 320,
+        "path": "character/arthur_pulo_poses_64x320.png",
+        "rows": 5,
+        "sha256": "24d9d30ea8eb60468c40b49a0c79670e8839bde1f744e1b3dc6232784e6ec5af",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 59,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 59,
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 61,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 61,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_pulo5.jpg",
+            "sha256": "ebffe2db9c7d14905c7336dc71f27456871547b6df008bf8803b5c8a1f227c09"
+          }
+        ],
+        "grid": {
+          "bx": 11.4664,
+          "by": 11.4672,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 34.1,
+          "z_y": 34.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_tropeco_poses_diag": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_tropeco_poses_diag",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_tropeco_poses_diag_64x128.png",
+        "rows": 2,
+        "sha256": "ef73a465bbd1e6c22490465711ea9b67458a67ed6ba697b116de3d071b17692b",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "se",
+          "ne"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 57,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_tropeco_diag.jpg",
+            "sha256": "f7e4a9be567e1b9e189005fc4a5ba6206c47bf5ccff8eebb025d4e3c4b5d75b8"
+          }
+        ],
+        "grid": {
+          "bx": 11.4658,
+          "by": 11.4678,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 31.4,
+          "z_y": 50.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_tropeco_poses_e": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_tropeco_poses_e",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_tropeco_poses_e_64x128.png",
+        "rows": 2,
+        "sha256": "2c2da834c9ab6c940ce3c53591e5db6d5fb4c876afc75154a90350175b0021cb",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 56,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 59,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_tropeco_e.jpg",
+            "sha256": "8a9cc11f2d8f5538c2bdce74ef6b01a759f1c22f470748bb74d34e8fa5fae455"
+          }
+        ],
+        "grid": {
+          "bx": 11.4652,
+          "by": 11.4672,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 23.3,
+          "z_y": 26.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_tropeco_poses_sn": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_tropeco_poses_sn",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_tropeco_poses_sn_64x128.png",
+        "rows": 2,
+        "sha256": "16d83ae608db65edefeb1d728013f8a18f9666f76361a6116ce2b71a03b8672e",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 60,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_tropeco_sn.jpg",
+            "sha256": "5d386b03728e6408845686a82fa9b018672c567e97ef0d277fe409aec22fccde"
+          }
+        ],
+        "grid": {
+          "bx": 11.4634,
+          "by": 11.4608,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 32.8,
+          "z_y": 33.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_walk": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_walk",
+      "kind": "strip",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 4,
+        "h": 320,
+        "path": "character/arthur_walk_64x64.png",
+        "rows": 5,
+        "sha256": "dc1e22dcb3169e1b7b137e95ddcf397960182497ad05cea1351e6e81a9536b4a",
+        "w": 256
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "animation": "walk",
+        "contact_frames": [
+          0,
+          2
+        ],
+        "poses": {
+          "e": "godot/assets/sprites/pipeline/character/arthur_walk_poses_e_64x128.png",
+          "ne": "godot/assets/sprites/pipeline/character/arthur_walk_poses_ne_64x128.png",
+          "s": "godot/assets/sprites/pipeline/character/arthur_walk_poses_s_64x128.png"
+        }
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "walk_from_idle",
+      "rows": [
+        {
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "dir": "n",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "godot/assets/sprites/pipeline/character/arthur_idle_64x320.png",
+            "sha256": "002fd725842886af74fe5d883c13715fcbbbad517ee4a58946d67114bd2eb5d4"
+          },
+          {
+            "path": "tools/pixelpipe/data/walk_rig_arthur.json",
+            "sha256": "02d2ec6f8ecfbff13ee9e9c8fcdf79af6d1f4c5b299b98e20d8ae275e8f7f405"
+          },
+          {
+            "path": "godot/assets/sprites/pipeline/character/arthur_walk_poses_s_64x128.png",
+            "sha256": "4cf8b86f89659e93658540d976ddfffca46f2f0340539db53b538e12978852c0"
+          },
+          {
+            "path": "godot/assets/sprites/pipeline/character/arthur_walk_poses_e_64x128.png",
+            "sha256": "f3b3a5a292758c163e4f56e0866ef823625cfe84e5ab8b576a0344cc72c20175"
+          },
+          {
+            "path": "godot/assets/sprites/pipeline/character/arthur_walk_poses_ne_64x128.png",
+            "sha256": "18fc4a72634bc6ddce7ae675f1a8379c9bd1ce24f436cb9936dfd77f86581498"
+          }
+        ]
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_walk_poses_e": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_walk_poses_e",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_walk_poses_e_64x128.png",
+        "rows": 2,
+        "sha256": "f3b3a5a292758c163e4f56e0866ef823625cfe84e5ab8b576a0344cc72c20175",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 59,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 59,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_walk_e.jpg",
+            "sha256": "4277d69f201578dbe88734b3ccd85d265e5ba845fb3a8620bc98f93189eb0e42"
+          }
+        ],
+        "grid": {
+          "bx": 11.4688,
+          "by": 11.4688,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 25.8,
+          "z_y": 25.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_walk_poses_ne": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_walk_poses_ne",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_walk_poses_ne_64x128.png",
+        "rows": 2,
+        "sha256": "18fc4a72634bc6ddce7ae675f1a8379c9bd1ce24f436cb9936dfd77f86581498",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 60,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_walk_ne.jpg",
+            "sha256": "84339723327687d030e901394dfe7f2765de8ebbfbb8943675a8a6a392a64c16"
+          }
+        ],
+        "grid": {
+          "bx": 11.4771,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 23.6,
+          "z_y": 18.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_walk_poses_s": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_walk_poses_s",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/arthur_walk_poses_s_64x128.png",
+        "rows": 2,
+        "sha256": "4cf8b86f89659e93658540d976ddfffca46f2f0340539db53b538e12978852c0",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 60,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/arthur_walk_s.jpg",
+            "sha256": "6f276d2481a872d946ec7737ec672efc3ac570222da99d6d834c636c3526ceca"
+          }
+        ],
+        "grid": {
+          "bx": 11.4685,
+          "by": 11.4678,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 22.4,
+          "z_y": 29.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "bed_single": {
+      "footprint": [
+        2,
+        1
+      ],
+      "id": "bed_single",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 66,
+        "path": "furniture/bed_single_79x66.png",
+        "sha256": "65699bce5eb97a934eedbb1b281cb83737f6ff2c8ebe9e8294ea073a3bac40c6",
+        "w": 79
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          2,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 64,
+        "scale": 0.481203,
+        "subject_blocks": 133
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 39,
+        "y": 47
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/bed_single.jpg",
+            "sha256": "0a62430406d97ccd827c4ff20169ece4aea6c93018a5d70776e7bafb9e9e7c3d"
+          }
+        ],
+        "grid": {
+          "bx": 11.4667,
+          "by": 11.4672,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 20.8,
+          "z_y": 64.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "blanket_folded": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "blanket_folded",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 26,
+        "path": "furniture/blanket_folded_36x26.png",
+        "sha256": "75d1eb20f7cfd79c5619a4773f5f172748a85f0df2f07417f377f2939a5097aa",
+        "w": 36
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 24,
+        "scale": 0.266667,
+        "subject_blocks": 90
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 18,
+        "y": 18
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/blanket_folded.jpg",
+            "sha256": "82717fce0e56095335be6ccb6754d486bf2a1fc0a1e152ac86f6637014a480a9"
+          }
+        ],
+        "grid": {
+          "bx": 11.4667,
+          "by": 11.4688,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 46.8,
+          "z_y": 73.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "coat_rack": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "coat_rack",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 60,
+        "path": "furniture/coat_rack_30x60.png",
+        "sha256": "d0404d75850c89af99a2a62667495fe4f2416fbbe5622be9d13daa409a9c6583",
+        "w": 30
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 58,
+        "scale": 0.95082,
+        "subject_blocks": 61
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 14,
+        "y": 54
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/coat_rack.jpg",
+            "sha256": "5f82d035fc7e6c064f1817b7c77c2e755f0cceb2d366faf6586df11e472d6886"
+          }
+        ],
+        "grid": {
+          "bx": 19.9235,
+          "by": 19.9245,
+          "cls": null,
+          "mode": "free",
+          "z_x": 5.9,
+          "z_y": 16.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "dresser": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "dresser",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 54,
+        "path": "furniture/dresser_48x54.png",
+        "sha256": "740bb2c67adfb405e9a28035473d0759c03e4041589330615a11181549a14989",
+        "w": 48
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 52,
+        "scale": 0.393939,
+        "subject_blocks": 132
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 24,
+        "y": 42
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/dresser.jpg",
+            "sha256": "1f215d85b49ae640113d3bcf5098f59890f44be2c237662eb202fad04f758991"
+          }
+        ],
+        "grid": {
+          "bx": 11.4643,
+          "by": 11.4672,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 21.4,
+          "z_y": 60.5
         }
       },
       "status": "candidate",
@@ -401,6 +2166,982 @@
           "row": 2
         }
       ],
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "mirror": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "mirror",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 60,
+        "path": "furniture/mirror_37x60.png",
+        "sha256": "568213623a91006bb1d26d37cc6497707f1dd5e253699acf1917bdd214c17a25",
+        "w": 37
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 58,
+        "scale": 0.43609,
+        "subject_blocks": 133
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 18,
+        "y": 50
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/mirror.jpg",
+            "sha256": "93c96aca8bbd8449f32abc776ba912c5826f5f4c93382466e49f9e9149d20ca5"
+          }
+        ],
+        "grid": {
+          "bx": 11.4664,
+          "by": 11.4683,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 38.1,
+          "z_y": 26.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_banqueta": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_banqueta",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 34,
+        "path": "obstacles/obst_banqueta_23x34.png",
+        "sha256": "d7a4a6c8e42989a1b5f63caede21ce51357ea7d1a15d9a060a0cd3eeaf053714",
+        "w": 23
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 32,
+        "scale": 0.290909,
+        "subject_blocks": 110
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 11,
+        "y": 28
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_banqueta.jpg",
+            "sha256": "affd640e1036e2eb247616af8aa166ff509e5ce59b1d0d48970d88838593bfec"
+          }
+        ],
+        "grid": {
+          "bx": 11.4732,
+          "by": 11.4662,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 13.4,
+          "z_y": 26.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_barril": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_barril",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 36,
+        "path": "obstacles/obst_barril_27x36.png",
+        "sha256": "2677e5acd44c45ee43bdf47853ef4503fde9b81175857d0d1ab802c87767fac3",
+        "w": 27
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 34,
+        "scale": 0.369565,
+        "subject_blocks": 92
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 13,
+        "y": 31
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_barril.jpg",
+            "sha256": "96ff33fbc8c2cccea7389d85c8e5abb1ff2b10f717e0a046d9a96260a8c52ccd"
+          }
+        ],
+        "grid": {
+          "bx": 11.4771,
+          "by": 11.4662,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 18.3,
+          "z_y": 35.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_bueiro": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_bueiro",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 32,
+        "path": "obstacles/obst_bueiro_58x32.png",
+        "sha256": "3023ada76b70618c3e4d6dcbc915e44ad7312ba82b4cc738b0bf5eb60b8afdad",
+        "w": 58
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 30,
+        "scale": 0.348837,
+        "subject_blocks": 86
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 34,
+        "y": 23
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_bueiro.jpg",
+            "sha256": "a1cf780582d014a7c30f0fefc541d530e8afe341000c72925944cfef407c7c7c"
+          }
+        ],
+        "grid": {
+          "bx": 11.4667,
+          "by": 11.4667,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 32.0,
+          "z_y": 30.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_cadeira": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_cadeira",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 40,
+        "path": "obstacles/obst_cadeira_26x40.png",
+        "sha256": "b689d9ed438c793a592489e89d9c11e3eff17d7b977beb6cbe2053c634b9d232",
+        "w": 26
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 38,
+        "scale": 0.316667,
+        "subject_blocks": 120
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 13,
+        "y": 33
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_cadeira.jpg",
+            "sha256": "be1eff9e9eb0f8e8f2f3974c9787bcb8fa8660aa85dbc26badcee2c2b286bf27"
+          }
+        ],
+        "grid": {
+          "bx": 11.4676,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 10.5,
+          "z_y": 29.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_caixa": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_caixa",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 28,
+        "path": "obstacles/obst_caixa_33x28.png",
+        "sha256": "c60f57b8533fb64beafba1a242a0b28f6d73b811895586d51a220ec247f748c7",
+        "w": 33
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 26,
+        "scale": 0.218487,
+        "subject_blocks": 119
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 16,
+        "y": 21
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_caixa.jpg",
+            "sha256": "fe5228a22ee6ad776f0b087f9d4de184e8f3c592ed5286411293948df74cd46a"
+          }
+        ],
+        "grid": {
+          "bx": 11.4691,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 54.7,
+          "z_y": 72.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_caixote": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_caixote",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 28,
+        "path": "obstacles/obst_caixote_34x28.png",
+        "sha256": "680d1dc840b248a58b21a46be4f1e988afa1a8c446ff1b024a0fcfff3b0137ac",
+        "w": 34
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 26,
+        "scale": 0.226087,
+        "subject_blocks": 115
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 16,
+        "y": 19
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_caixote.jpg",
+            "sha256": "fa5d10f52e92ba03d322facabd604beb61eba64ed22a004df9a8b9c4dd9eb899"
+          }
+        ],
+        "grid": {
+          "bx": 11.4673,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 31.9,
+          "z_y": 60.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_canteiro": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_canteiro",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 32,
+        "path": "obstacles/obst_canteiro_38x32.png",
+        "sha256": "c29d133fdde0cd5093311e565d2d6dc2f7e84aae96a80d8bf2f780f1282af085",
+        "w": 38
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 30,
+        "scale": 0.258621,
+        "subject_blocks": 116
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 18,
+        "y": 22
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_canteiro.jpg",
+            "sha256": "16a121eb6653ff37c1db95d8fcb0db51940419720c73ad58103aa08a52bb910f"
+          }
+        ],
+        "grid": {
+          "bx": 11.4679,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 31.5,
+          "z_y": 66.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_fitas": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_fitas",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 36,
+        "path": "obstacles/obst_fitas_32x36.png",
+        "sha256": "2ed1419914abff0ab38db400c8b22491b150e4c4bcd264b32003e70bea9dcb38",
+        "w": 32
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 34,
+        "scale": 0.278689,
+        "subject_blocks": 122
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 16,
+        "y": 28
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_fitas.jpg",
+            "sha256": "497d6e08459ea89815b70fed0a5e623a8af0500ebc32575f78efe549f2fecba2"
+          }
+        ],
+        "grid": {
+          "bx": 11.4703,
+          "by": 11.4646,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 27.3,
+          "z_y": 64.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_frade": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_frade",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 30,
+        "path": "obstacles/obst_frade_19x30.png",
+        "sha256": "28ca1900f7c0cc328c3aecc6ea62066184735eac79ec7d8a3f518fb60f9953e8",
+        "w": 19
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 28,
+        "scale": 0.269231,
+        "subject_blocks": 104
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 9,
+        "y": 27
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_frade.jpg",
+            "sha256": "1b717268ba192f71a175844a913b7725a6d84b4e205e3bd53c82d70646249f5b"
+          }
+        ],
+        "grid": {
+          "bx": 11.4753,
+          "by": 11.4683,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 14.8,
+          "z_y": 26.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_lixeira": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_lixeira",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 36,
+        "path": "obstacles/obst_lixeira_31x36.png",
+        "sha256": "a7395e0375c8de29493747707cfd607952f8d749f6f175e441a8243e2fc0f16f",
+        "w": 31
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 34,
+        "scale": 0.298246,
+        "subject_blocks": 114
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 15,
+        "y": 32
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_lixeira.jpg",
+            "sha256": "7f21288325eae608c5bbdc4e59977685a3f43f4e38df9e6068945b2a73249a7a"
+          }
+        ],
+        "grid": {
+          "bx": 11.4676,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 14.0,
+          "z_y": 29.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_partituras": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_partituras",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 28,
+        "path": "obstacles/obst_partituras_37x28.png",
+        "sha256": "c2d30266839dfd2f6472719b75ce3ed62520efb4cdd7086daf64727cbac9fd18",
+        "w": 37
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 26,
+        "scale": 0.230088,
+        "subject_blocks": 113
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 18,
+        "y": 21
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_partituras.jpg",
+            "sha256": "9f05764e12794127e34498f448e18260e7ebd188e65c1c8e46239e411fc9be63"
+          }
+        ],
+        "grid": {
+          "bx": 11.4673,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 89.7,
+          "z_y": 68.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_sacos": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_sacos",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 32,
+        "path": "obstacles/obst_sacos_34x32.png",
+        "sha256": "f0b7084a1686c5ab7bad36aaa0fd857db719d6923c8e8c153ddd14b06b2bd901",
+        "w": 34
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 30,
+        "scale": 0.306122,
+        "subject_blocks": 98
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 16,
+        "y": 26
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_sacos.jpg",
+            "sha256": "f7718c2f5b9a4c904559fc241c9ae20108fb691546260068f0b147873572b8ff"
+          }
+        ],
+        "grid": {
+          "bx": 11.4706,
+          "by": 11.4635,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 52.4,
+          "z_y": 28.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "obst_vaso": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "obst_vaso",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 38,
+        "path": "obstacles/obst_vaso_31x38.png",
+        "sha256": "d734ba8746858e60a28f624279240eecbb0d7c61310841d3531fdbf6399c33d9",
+        "w": 31
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 36,
+        "scale": 0.3,
+        "subject_blocks": 120
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 15,
+        "y": 35
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/obst_vaso.jpg",
+            "sha256": "4efe843722b55f8b9e992c989eb7dcac8b93188701398e18be6ae669f74e058d"
+          }
+        ],
+        "grid": {
+          "bx": 11.47,
+          "by": 11.4646,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 36.9,
+          "z_y": 36.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "radio": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "radio",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 22,
+        "path": "furniture/radio_21x22.png",
+        "sha256": "5c38a2f35fbc9d1542141f55bce27b102576ebb88e64c470e93175e957990679",
+        "w": 21
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 20,
+        "scale": 0.2,
+        "subject_blocks": 100
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 10,
+        "y": 16
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/radio.jpg",
+            "sha256": "0e3b0bd64851d124f9f388baf6fb49d3e795969b92775d015c67a22a29a8048a"
+          }
+        ],
+        "grid": {
+          "bx": 11.4676,
+          "by": 11.4694,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 25.4,
+          "z_y": 50.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "wardrobe": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "wardrobe",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 68,
+        "path": "furniture/wardrobe_48x68.png",
+        "sha256": "70346dc0bb61e158f075069450a9fe8befa00406437dec25a97a821c88601c01",
+        "w": 48
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 66,
+        "scale": 0.5,
+        "subject_blocks": 132
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 24,
+        "y": 56
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote01/raw/wardrobe.jpg",
+            "sha256": "f0e0828a506283634e4fa2e66fd922184745073e63b730a10fd6e363c860eb6f"
+          }
+        ],
+        "grid": {
+          "bx": 11.4676,
+          "by": 11.4683,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 22.4,
+          "z_y": 36.7
+        }
+      },
+      "status": "candidate",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",

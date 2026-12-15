@@ -33,6 +33,11 @@ PERIOD_TOL = 0.003  # |período / prior - 1| < 0,3%
 Z_ACCEPT = 6.0  # z mínimo; abaixo de Z_CLEAN aceita com aviso
 Z_CLEAN = 10.0
 Z_FREE = 10.0  # z mínimo nas buscas livre e local
+FREE_SQUARE_TOL = 0.03  # |bx/by - 1| <= 3% na confirmação acoplada de prop
+Z_FREE_MAX = 6.0
+Z_FREE_MIN = 3.5
+Z_FREE_SUM = 11.0
+FREE_EDGE_MIN = 1.35
 WINDOW_GRID = (4, 3)  # janelas (colunas, linhas) da consistência de fase
 WINDOWS_REQUIRED = 6  # de 12; menos, se a figura só ocupa poucas janelas
 WINDOW_PHASE_TOL = 0.5  # px
@@ -377,12 +382,28 @@ def detect_grid(
 
 
 def _detect_free(maps, box: Box, size, period_range, mode: str, source: str) -> GridResult:
-    fits = []
-    for axis in (0, 1):
-        sig, x0 = _profile(maps, axis, box)
-        fits.append(_fit_free_axis(sig, x0, *period_range))
+    profiles = [_profile(maps, axis, box) for axis in (0, 1)]
+    fits = [_fit_free_axis(sig, x0, *period_range) for sig, x0 in profiles]
     z = [f.z if f is not None else 0.0 for f in fits]
-    if any(f is None for f in fits) or min(z) < Z_FREE:
+    warnings: list[str] = []
+    if any(f is None for f in fits):
+        ok = False
+    elif min(z) >= Z_FREE:
+        ok = True
+    elif mode == "free":
+        fx, fy = fits[0], fits[1]
+        square_ok = abs(fx.b / fy.b - 1.0) <= FREE_SQUARE_TOL
+        z_ok = max(z) >= Z_FREE_MAX and min(z) >= Z_FREE_MIN and sum(z) >= Z_FREE_SUM
+        edge_ok = min(
+            _edge_ratio(profiles[0][0], profiles[0][1], fx.b, fx.phase),
+            _edge_ratio(profiles[1][0], profiles[1][1], fy.b, fy.phase),
+        ) >= FREE_EDGE_MIN
+        ok = square_ok and z_ok and edge_ok
+        if ok:
+            warnings.append(f"Z_BAIXO: z_x={z[0]:.1f}, z_y={z[1]:.1f} (< {Z_FREE:g}; grade quadrada confirmada)")
+    else:
+        ok = False
+    if not ok:
         raise GradeNaoDetectada(
             f"{_where(source)}sem grade na busca {mode} ({period_range[0]:g}-{period_range[1]:g} px): "
             f"z_x={z[0]:.1f}, z_y={z[1]:.1f} (mínimo {Z_FREE:g})",
@@ -392,7 +413,7 @@ def _detect_free(maps, box: Box, size, period_range, mode: str, source: str) -> 
             b_x=fits[0].b if fits[0] else None,
             b_y=fits[1].b if fits[1] else None,
         )
-    return _result(None, mode, (fits[0], fits[1]), size)
+    return _result(None, mode, (fits[0], fits[1]), size, warnings)
 
 
 def detect_grid_local(rgb: np.ndarray, bbox: Box, *, source: str = "") -> GridResult:

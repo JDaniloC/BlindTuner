@@ -11,6 +11,12 @@ uniform float darkness : hint_range(0.0, 1.0) = 0.0;
 uniform float contour_strength : hint_range(0.0, 1.0) = 0.55;
 uniform float motion_clarity : hint_range(0.0, 1.0) = 0.0;
 uniform bool is_effect_enabled = true;
+// Cone frontal (Ato II): ângulos em radianos, "facing" em direção de tela.
+uniform bool cone_enabled = false;
+uniform vec2 facing = vec2(1.0, 0.0);
+uniform float cone_half_angle = 0.52;
+uniform float cone_motion_boost = 0.0;
+uniform float cone_softness = 0.18;
 
 float luma(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
@@ -84,6 +90,17 @@ void fragment() {
 			float sketch_mask = edge * blur_factor * contour_strength * clamp(darkness + blur_amount * 0.25, 0.0, 1.0);
 			vec3 sketch_ink = vec3(0.92, 0.82, 0.60);
 			col.rgb = mix(col.rgb, sketch_ink, sketch_mask * 0.45);
+		}
+
+		// Cone frontal: fora do recorte à frente não se vê nada, salvo o próprio corpo.
+		if (cone_enabled) {
+			// O pivô de Arthur são os pés; o corpo está um pouco acima. Medidas para a câmera em 2x.
+			vec2 body = dist_uv + vec2(0.0, 0.0375);
+			float near = 1.0 - smoothstep(0.069, 0.094, length(body));
+			float angle = acos(clamp(dot(normalize(dist_uv + vec2(0.00001)), facing), -1.0, 1.0));
+			float half_angle = cone_half_angle + cone_motion_boost * motion_clarity;
+			float in_cone = 1.0 - smoothstep(half_angle, half_angle + cone_softness, angle);
+			col.rgb = mix(vec3(0.02, 0.018, 0.028), col.rgb, max(in_cone, near));
 		}
 
 		COLOR = col;

@@ -37,7 +37,7 @@ func test_all_15_scenery_prop_textures_exist():
 
 func test_chapter_2_goal_props_instantiated():
 	# 2.1 Jardim do Portão -> Portão de ferro
-	_pg._begin_preset("ch2_portao_ferro", 0, 0, false)
+	_pg._begin_preset("ch2_sem_baba", 0, 0, false)
 	assert_eq(_pg._current_map_id, "jardim_portao")
 	var has_gate := false
 	for child in _pg._goal_node.get_children():
@@ -46,7 +46,7 @@ func test_chapter_2_goal_props_instantiated():
 	assert_true(has_gate, "Portão de ferro deve estar no objetivo do jardim")
 
 	# 2.3 Praça do Chafariz -> Chafariz de pedra
-	_pg._begin_preset("ch2_praca_chafariz", 2, 0, false)
+	_pg._begin_preset("ch2_treino_bairro", 2, 0, false)
 	assert_eq(_pg._current_map_id, "praca_chafariz")
 	var has_fountain := false
 	for child in _pg._goal_node.get_children():
@@ -71,18 +71,19 @@ func test_suzuki_arcade_goal_props_and_furniture():
 			furniture_count += 1
 	assert_gt(furniture_count, 0, "Poltrona e mesa devem ser instanciadas na sala da veneziana")
 
-func test_chapter_3_goal_props_instantiated():
-	# 3.1 Praia do Mirante -> Banco marítimo
-	_pg._begin_preset("ch3_praia_mare", 3, 0, false)
-	assert_eq(_pg._current_map_id, "praia_mirante")
+func test_praia_mirante_goal_prop_instantiated():
+	# O mapa saiu da campanha, mas continua no jogo: nenhum nível o carrega.
+	_pg._current_map_id = "praia_mirante"
+	_pg._build_room()
 	var has_bench := false
 	for child in _pg._goal_node.get_children():
 		if child is Sprite2D and child.texture != null:
 			has_bench = true
 	assert_true(has_bench, "Banco do mirante deve estar no objetivo da praia")
 
-	# 3.4 Palco do Grande Teatro -> Sinos de vento
-	_pg._begin_preset("ch3_teatro_recital", 3, 1, false)
+func test_chapter_3_goal_props_instantiated():
+	# 3.3 Palco do Grande Teatro (cenário provisório) -> Sinos de vento
+	_pg._begin_preset("ch3_porta_vagao", 3, 0, false)
 	assert_eq(_pg._current_map_id, "teatro_palco")
 	var has_chimes := false
 	for child in _pg._goal_node.get_children():

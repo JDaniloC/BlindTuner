@@ -50,6 +50,11 @@ const PlaygroundScene := preload("res://scenes/Playground.tscn")
 const ColorSchemeScreenScene := preload("res://scenes/ColorSchemeScreen.tscn")
 const LevelSelectScreenScene := preload("res://scenes/LevelSelectScreen.tscn")
 const PauseModalScene := preload("res://scenes/PauseModal.tscn")
+const VictoryModalScene := preload("res://scenes/VictoryModal.tscn")
+const DialogueModalScene := preload("res://scenes/DialogueModal.tscn")
+const MainMenuScene := preload("res://scenes/MainMenu.tscn")
+const UiIconScript := preload("res://scripts/UiIcon.gd")
+const StoryIntroModalScene := preload("res://scenes/StoryIntroModal.tscn")
 
 var _screen: SubViewport
 var _saved_scheme: String
@@ -122,8 +127,13 @@ func _populate(root: Node) -> void:
 			node.show_stats({"first_try_hits": 1, "total_trips": 1, "elapsed_sec": 1.0})
 		if node.has_method("set_progress"):
 			node.set_progress(1, 8)
+		if node.has_method("set_phase"):
+			node.set_phase(Conductor.Phase.CALL)
 		if node.has_method("display_note"):
 			node.display_note("C4")
+		# O eco só aparece durante o arrasto: escondido e sem texto, escaparia.
+		if node.has_method("show_slice"):
+			node.show_slice("C4", true, true)
 
 func _all_nodes(root: Node) -> Array[Node]:
 	var out: Array[Node] = []
@@ -240,10 +250,16 @@ func _medir(node: CanvasItem, st: Dictionary, bg: Color, tint: Color, falhas: Ar
 		if node.text == "":
 			return
 		_conta(node, "texto")
-		var ink: Color = node.get_theme_color("font_color") * tint
+		var ink: Color = _tinta_da_label(node, st) * tint
 		var r := _worst(ink, bg, _outline_color(node, tint), _outline_px(node), true)
 		if r.ratio < Ruler.TEXT_MIN:
 			falhas.append(_falha(node, st.state, "texto", ink, r, Ruler.TEXT_MIN))
+	elif node.get_script() == UiIconScript:
+		_conta(node, "glifo")
+		var ink: Color = node.cor_no_estado(st.state) * tint
+		var r := _worst(ink, bg, Color(0, 0, 0, 0), 0, false)
+		if r.ratio < Ruler.GLYPH_MIN:
+			falhas.append(_falha(node, st.state, "glifo", ink, r, Ruler.GLYPH_MIN))
 	elif node.get_script() == ActionIconScript:
 		if node._texture == null:
 			return
@@ -254,6 +270,16 @@ func _medir(node: CanvasItem, st: Dictionary, bg: Color, tint: Color, falhas: Ar
 			falhas.append(_falha(node, st.state, "glifo", ink, r, Ruler.GLYPH_MIN))
 	elif node is ColorRect or node is Polygon2D:
 		_medir_superficie(node, st, falhas)
+
+## A tinta de uma Label. Dentro de um botão que troca a cor dela a cada estado (a linha
+## de apoio do BotaoLinha), vale a do estado que está sendo medido, que o botão informa.
+func _tinta_da_label(label: Label, st: Dictionary) -> Color:
+	var button := Ruler.owning_button(label)
+	if button != null and button.has_method(Ruler.INK_HOOK):
+		var declared: Variant = button.call(Ruler.INK_HOOK, label, st.state)
+		if declared is Color:
+			return declared
+	return label.get_theme_color("font_color")
 
 ## Superfície que informa pela PRÓPRIA COR (WCAG 1.4.11, mesmo piso do glifo): o
 ## chip da nota no HUD, o swatch da tela de esquemas, o preview do modal.
@@ -293,8 +319,12 @@ func _medir_superficie(node: CanvasItem, st: Dictionary, falhas: Array) -> void:
 ##
 ## Botão que não aceita foco não precisa de indicador, e é a única saída daqui.
 ## Fora isso a régua reprova mesmo sem conseguir medir (stylebox de foco que não
-## seja StyleBoxFlat devolve espessura 0): aprovar por não ter enxergado é o modo
-## de falha que este arquivo inteiro existe para acabar.
+## seja StyleBoxFlat nem o anel duplo devolve espessura 0): aprovar por não ter
+## enxergado é o modo de falha que este arquivo inteiro existe para acabar.
+##
+## No anel duplo basta uma camada se destacar do botão: a outra existe para o
+## fundo de fora. Para o anel do tema a comparação com o corpo não tem como reprovar
+## (ver o teste do tema, abaixo); ela pega o anel de uma cor só, feito à mão numa cena.
 func _medir_anel(btn: BaseButton, st: Dictionary, bg: Color, tint: Color, falhas: Array) -> void:
 	if btn.focus_mode == Control.FOCUS_NONE:
 		return
@@ -302,11 +332,17 @@ func _medir_anel(btn: BaseButton, st: Dictionary, bg: Color, tint: Color, falhas
 	_conta(btn, "anel")
 	if anel.px < Ruler.MIN_RING_PX:
 		falhas.append(_falha(btn, st.state, "anel(%s %dpx)" % [anel.tipo, anel.px],
-			anel.color, {"ratio": 0.0, "bg": bg}, Ruler.GLYPH_MIN))
+			Color(0, 0, 0, 0), {"ratio": 0.0, "bg": bg}, Ruler.GLYPH_MIN))
 		return
-	var r := _worst(anel.color, bg, Color(0, 0, 0, 0), 0, false)
-	if r.ratio < Ruler.GLYPH_MIN:
-		falhas.append(_falha(btn, st.state, "anel", anel.color, r, Ruler.GLYPH_MIN))
+	var melhor := {"ratio": -1.0, "bg": bg}
+	var tinta := Color(0, 0, 0, 0)
+	for cor: Color in anel.colors:
+		var r := _worst(cor, bg, Color(0, 0, 0, 0), 0, false)
+		if r.ratio > melhor.ratio:
+			melhor = r
+			tinta = cor
+	if melhor.ratio < Ruler.GLYPH_MIN:
+		falhas.append(_falha(btn, st.state, "anel", tinta, melhor, Ruler.GLYPH_MIN))
 
 ## Ícone de sprite (não glifo monocromático tingido): cobra o contraste que pelo
 ## menos um quinto da área do desenho alcança. Quando o fundo não fecha opaco,
@@ -374,10 +410,10 @@ func _relato(falhas: Array) -> String:
 # --------------------------------------------------------------------------
 
 ## Arma correr e pular em quem responde por isso (as teclas Lá#/Si do piano e as
-## placas correspondentes), e devolve quantos controles foram armados.
+## ações correspondentes), e devolve quantos controles foram armados.
 ##
 ## Existe porque a varredura montava o Playground e media só o estado inicial: o
-## ARMADO é outra cor de fundo (bg x1,6 clareado), e é o pior caso documentado em
+## ARMADO é outra cor de fundo (clareada), e é o pior caso documentado em
 ## ColorDistance -- 3,70:1 no azul do Clássico. Enquanto ele ficou de fora, tinta,
 ## halo e anel de foco podiam ser decididos contra a cor de REPOUSO e ninguém via.
 func _arma(root: Node) -> int:
@@ -487,6 +523,33 @@ func test_playground_contrast_with_the_worst_palette_a_player_can_build():
 	await wait_frames(1)
 	await _varre_montado(p, "paleta hostil %s" % [hostil])
 
+## Atos II e III: barra e faixa em papel noturno. A dica de afinação só tem texto
+## depois de um erro, e é a tinta mais escura do dia.
+func test_playground_contrast_on_night_paper():
+	var p := _mount(PlaygroundScene)
+	await wait_frames(2)
+	# [cena, pista]: com todos os textos da pílula e no "só som", em que ela fica sem pistas.
+	for caso in [["ch2_sem_baba", 0], ["ch3_rumo_estacao", 3]]:
+		p._begin_preset(caso[0], caso[1])
+		# Na vez do jogador: fora dela o Ouvir esmaece junto com os controles.
+		var conductor = p._conductor
+		while conductor.phase == conductor.Phase.PREVIEW:
+			conductor._advance()
+		_populate(p)
+		p._note_panel.display_miss("D4", "G4")
+		await wait_frames(1)
+		# O que escurece: o HUD de leitura, as ações, o eco e o miolo da roda. Só o que
+		# aparece. Cada _sweep recomeça o censo, daí a conferência logo depois de cada um.
+		var falhas := _sweep(p._special_actions)
+		assert_gt(int(_censo.get("SpecialActionPanel", 0)), 0, "as ações foram medidas")
+		falhas += _sweep(p._slice_echo)
+		assert_gt(int(_censo.get("SliceEcho", 0)), 0, "o eco foi medido")
+		falhas += _sweep(p._joystick._thumb)
+		falhas += _sweep(p._hud) + _sweep(p._replay_button) + _sweep(p._note_panel)
+		assert_gt(int(_censo.get("NotePanel", 0)), 0, "a pílula foi medida")
+		falhas = falhas.filter(func(f): return (_screen.get_node(f.path) as CanvasItem).is_visible_in_tree())
+		assert_eq(falhas.size(), 0, "%s\n%s" % [caso[0], _relato(falhas)])
+
 func test_playground_popup_lists_contrast():
 	var p := _mount(PlaygroundScene)
 	await wait_frames(2)
@@ -494,24 +557,36 @@ func test_playground_popup_lists_contrast():
 	assert_eq(falhas.size(), 0, _relato(falhas))
 
 func test_color_scheme_screen_contrast():
+	var effects := CueSettings.vision_effects_enabled
+	CueSettings.vision_effects_enabled = false
 	var s := _mount(ColorSchemeScreenScene)
-	await wait_frames(2)
-	# A tela abre com os "Editar" DESABILITADOS (o esquema inicial não é o
-	# personalizado) e com a confirmação e o modal escondidos -- os três estados
-	# que nenhum teste anterior olhava.
-	s._confirm_panel.visible = true
+	await wait_frames(3)
+	# Paleta pronta (sem "Editar"), a confirmação, o editor com o aviso e, por fim, a
+	# personalizada com os doze "Editar".
+	var falhas := _sweep(s)
+	s._on_reset_pressed()
+	await wait_frames(4)
+	falhas += _sweep(s._confirm_panel)
+	s._on_reset_cancelled()
 	s._modal.open_for(0)
 	s._modal._warning_label.text = "Essa cor está parecida com a de Ré"
 	s._modal._warning.visible = true
 	_populate(s)
-	await wait_frames(1)
-	var falhas := _sweep(s)
-	assert_eq(falhas.size(), 0, _relato(falhas))
-
-func test_color_scheme_screen_popup_contrast():
-	var s := _mount(ColorSchemeScreenScene)
 	await wait_frames(2)
-	var falhas := _sweep_popups(s)
+	falhas += _sweep(s._modal)
+	s._modal.handle_go_back()
+	ColorSchemeSettings.set_scheme(ColorSchemeSettings.CUSTOM_ID)
+	await wait_frames(3)
+	falhas += _sweep(s)
+	assert_eq(falhas.size(), 0, _relato(falhas))
+	assert_eq(s.find_children("*", "OptionButton", true, false), [], "sem lista suspensa")
+	CueSettings.vision_effects_enabled = effects
+
+func test_credits_screen_contrast():
+	var s := _mount(load("res://scenes/CreditsScreen.tscn"))
+	await wait_frames(3)
+	var falhas := _sweep(s)
+	assert_gte(int(_censo_tipo.get("texto", 0)), 80, "textos mal varridos: %s" % _censo_tipo)
 	assert_eq(falhas.size(), 0, _relato(falhas))
 
 func test_level_select_screen_contrast():
@@ -520,17 +595,110 @@ func test_level_select_screen_contrast():
 	var falhas := _sweep(s)
 	assert_eq(falhas.size(), 0, _relato(falhas))
 
-func test_level_select_screen_popup_contrast():
+## O Diário não tem mais lista suspensa: são duas abas, e as duas se medem, com os cartões
+## abertos, o próximo e os fechados.
+func test_level_select_screen_second_tab_contrast():
 	var s := _mount(LevelSelectScreenScene)
 	await wait_frames(2)
-	var falhas := _sweep_popups(s)
+	assert_eq(s.find_children("*", "OptionButton", true, false), [])
+	s._mostrar_aba(1)
+	await wait_frames(3)
+	var falhas := _sweep(s)
 	assert_eq(falhas.size(), 0, _relato(falhas))
 
-func test_pause_modal_contrast():
-	var s := _mount(PauseModalScene)
+func test_dialogue_modal_contrast():
+	var s := _mount(DialogueModalScene)
+	s.setup([{ "quem": "Helena", "texto": "Pai? Como você chegou até aqui sozinho?" }])
 	await wait_frames(2)
 	var falhas := _sweep(s)
 	assert_eq(falhas.size(), 0, _relato(falhas))
+
+func test_pause_modal_contrast():
+	var effects := CueSettings.vision_effects_enabled
+	CueSettings.vision_effects_enabled = false
+	var s := _mount(PauseModalScene)
+	await wait_frames(2)
+	# Com o subtítulo e a faixa da pausa automática, que numa pausa comum não aparecem.
+	s._subtitulo_lbl.text = "1.3 O Cancelamento · nota 5 de 14"
+	s._subtitulo_lbl.visible = true
+	s._aviso.visible = true
+	await wait_frames(3)
+	# Uma chave ligada e outra desligada: os dois trilhos e os dois pinos.
+	s._cues_toggle.set_pressed_no_signal(true)
+	s._talkback_toggle.set_pressed_no_signal(false)
+	await wait_frames(2)
+	var falhas := _sweep(s)
+	assert_eq(falhas.size(), 0, _relato(falhas))
+	s._on_menu_pressed()
+	await wait_frames(3)
+	falhas = _sweep(s)
+	assert_eq(falhas.size(), 0, "pergunta\n%s" % _relato(falhas))
+	CueSettings.vision_effects_enabled = effects
+
+## A Vitória com um critério cumprido e outro não: as duas tintas de estado, as estrelas
+## cheias e vazias, a caixa da frase e os três botões.
+func test_victory_modal_contrast():
+	var effects := CueSettings.vision_effects_enabled
+	CueSettings.vision_effects_enabled = false
+	var s := _mount(VictoryModalScene)
+	await wait_frames(2)
+	s.display_result(LevelCatalog.by_id("ch1_cancelamento"),
+		{"stars": 2, "wall_bumps": 3, "elapsed_sec": 48.0, "has_next_level": true})
+	await wait_frames(4)
+	var falhas := _sweep(s)
+	assert_eq(falhas.size(), 0, _relato(falhas))
+	assert_gt(_censo_tipo.get("texto", 0), 15, "a varredura precisa ter olhado a tela")
+	assert_gte(_censo_tipo.get("glifo", 0), 7, "três estrelas, três critérios e o play")
+	CueSettings.vision_effects_enabled = effects
+
+## Os Ajustes com a folha de apagar o progresso: os cartões sobre o escuro e a pergunta.
+func test_settings_screen_and_reset_sheet_contrast():
+	var effects := CueSettings.vision_effects_enabled
+	CueSettings.vision_effects_enabled = false
+	var s := _mount(load("res://scenes/SettingsScreen.tscn"))
+	await wait_frames(3)
+	var falhas := _sweep(s)
+	assert_eq(falhas.size(), 0, _relato(falhas))
+	s._reset_btn.pressed.emit()
+	await wait_frames(4)
+	falhas = _sweep(s._sheet)
+	assert_eq(falhas.size(), 0, _relato(falhas))
+	CueSettings.vision_effects_enabled = effects
+
+## A Capa e a pergunta antes de sair, com progresso gravado num save de teste. Os ícones
+## dos botões e a linha de apoio mudam de cor com o estado, e são medidos nos seis.
+func test_the_cover_and_its_exit_sheet_contrast():
+	SaveManager.save_file_path = "user://test_contrast_save.json"
+	SaveManager.load_data()
+	SaveManager.record_level_completion("ch1_tempo_partitura", 3, 42.0, 0, 5)
+	var menu := _mount(MainMenuScene)
+	await wait_frames(4)
+	var falhas := _sweep(menu)
+	assert_eq(falhas.size(), 0, "Capa\n%s" % _relato(falhas))
+	# Play e três setas em seis estados, mais a estrela do progresso.
+	assert_gte(int(_censo_tipo.get("glifo", 0)), 25, "ícones mal varridos: %s" % _censo_tipo)
+	# Quatro títulos e a linha de apoio em seis estados.
+	assert_gte(int(_censo_tipo.get("texto", 0)), 30, "textos mal varridos: %s" % _censo_tipo)
+	menu.handle_go_back()
+	await wait_frames(4)
+	assert_not_null(menu.get("_exit_sheet"))
+	if menu.get("_exit_sheet") != null:
+		falhas = _sweep(menu._exit_sheet)
+		assert_eq(falhas.size(), 0, "Sair do jogo\n%s" % _relato(falhas))
+		assert_gte(int(_censo_tipo.get("texto", 0)), 13, "a pergunta e os dois botões")
+	DirAccess.remove_absolute(SaveManager.save_file_path)
+	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
+	SaveManager.load_data()
+
+## O Bilhete de uma cena cronometrada, a que tem mais texto.
+func test_the_story_note_contrast():
+	var note := _mount(StoryIntroModalScene)
+	note.setup(LevelCatalog.by_id("ch3_rumo_estacao"))
+	await wait_frames(4)
+	var falhas := _sweep(note)
+	assert_eq(falhas.size(), 0, _relato(falhas))
+	# Sete textos soltos e o do botão nos seis estados.
+	assert_gte(int(_censo_tipo.get("texto", 0)), 13, "textos mal varridos: %s" % _censo_tipo)
 
 ## Uma varredura que não alcança nada passa com folga -- e passaria também com o
 ## defeito de volta. Este teste é a prova de que a régua está apontada pra alguma
@@ -549,14 +717,18 @@ func test_the_sweep_actually_measures_every_control():
 	_sweep(p)
 	# 12 teclas x (nome + glifo) x 6 estados de desenho, mais 1 anel de foco cada.
 	assert_gte(int(_censo.get("PianoInput", 0)), 156, "PianoInput mal varrido: %s" % _censo)
-	# 4 placas x (nome + glifo) x 6 estados, mais 1 anel cada.
-	assert_gte(int(_censo.get("SpecialActionPanel", 0)), 52, "SpecialActionPanel mal varrido: %s" % _censo)
-	# 8 fatias x (nome + seta).
-	assert_gte(int(_censo.get("DirectionJoystick", 0)), 16, "DirectionJoystick mal varrido: %s" % _censo)
-	# 3 dropdowns + 5 botões (x6 estados + anel) + o progresso + os stats.
-	assert_gte(int(_censo.get("GameHUD", 0)), 57, "GameHUD mal varrido: %s" % _censo)
-	# nome + frequência + o chip de cor.
-	assert_gte(int(_censo.get("NotePanel", 0)), 3, "NotePanel mal varrido: %s" % _censo)
+	# 4 ações x (palavra + ícone + nome no adesivo) x 6 estados, mais 1 anel cada.
+	assert_gte(int(_censo.get("SpecialActionPanel", 0)), 76, "SpecialActionPanel mal varrido: %s" % _censo)
+	# 8 fatias x (nome + seta), mais o ícone do miolo.
+	assert_gte(int(_censo.get("DirectionJoystick", 0)), 17, "DirectionJoystick mal varrido: %s" % _censo)
+	# O eco da fatia: o nome e a seta do chip.
+	assert_gte(int(_censo.get("SliceEcho", 0)), 2, "SliceEcho mal varrido: %s" % _censo)
+	# 6 botões/dropdowns (texto x 6 estados + anel), 4 ícones x 6 estados e os stats.
+	assert_gte(int(_censo.get("GameHUD", 0)), 67, "GameHUD mal varrido: %s" % _censo)
+	# O "Ouvir de novo": o texto nos 6 estados e o anel.
+	assert_gte(int(_censo.get("ReplayButton", 0)), 7, "ReplayButton mal varrido: %s" % _censo)
+	# nome + frequência + selo + contagem + o título, o chip de cor e a seta dele.
+	assert_gte(int(_censo.get("NotePanel", 0)), 7, "NotePanel mal varrido: %s" % _censo)
 
 ## Companheiro do teste acima, por TIPO de medição -- e é este que segura as duas
 ## classes que a varredura deixava passar inteiras.
@@ -571,14 +743,14 @@ func test_the_sweep_measures_every_class_of_element():
 	_populate(p)
 	await wait_frames(1)
 	_sweep(p)
-	# 12 teclas + 4 placas + 7 botões/dropdowns do HUD.
+	# 12 teclas + 4 ações + 6 botões/dropdowns do HUD + o "Ouvir de novo".
 	assert_gte(int(_censo_tipo.get("anel", 0)), 23, "anéis de foco mal varridos: %s" % _censo_tipo)
 	# O chip do NotePanel -- a única superfície de cor do Playground que a régua
 	# consegue enxergar o fundo (as fatias do joystick e o cenário são polígonos
 	# irmãos dentro de Node2D; ver _medir_superficie).
 	assert_gte(int(_censo_tipo.get("superfície", 0)), 1, "superfícies mal varridas: %s" % _censo_tipo)
-	assert_gte(int(_censo_tipo.get("glifo", 0)), 100, "glifos mal varridos: %s" % _censo_tipo)
-	assert_gte(int(_censo_tipo.get("texto", 0)), 140, "textos mal varridos: %s" % _censo_tipo)
+	assert_gte(int(_censo_tipo.get("glifo", 0)), 107, "glifos mal varridos: %s" % _censo_tipo)
+	assert_gte(int(_censo_tipo.get("texto", 0)), 177, "textos mal varridos: %s" % _censo_tipo)
 
 ## As 12 amostras de cor da lista mais o preview do modal. Mora aqui e não no
 ## teste de contraste da tela porque é pergunta diferente: lá é "as que foram
@@ -589,18 +761,23 @@ func test_the_sweep_measures_the_colour_samples_of_the_palette_screen():
 	s._modal.open_for(0)
 	await wait_frames(1)
 	_sweep(s)
-	assert_gte(int(_censo_tipo.get("superfície", 0)), 13,
-		"swatches/preview mal varridos: %s" % _censo_tipo)
+	# As doze amostras da lista. A prévia do editor é uma fatia desenhada: o contorno dela
+	# é medido em test_note_color_modal.
+	assert_gte(int(_censo_tipo.get("superfície", 0)), 12,
+		"amostras mal varridas: %s" % _censo_tipo)
 
 ## O foco NÃO é transitório num aparelho de toque: com emulate_mouse_from_touch,
 ## tocar um botão dá foco a ele e o foco fica até outro controle tomá-lo. Se o
 ## anel de foco for invisível, o jogador não tem como saber onde está -- e o
-## `focus` padrão do Godot é uma borda quase branca, feita pra skin escura, sobre
-## botões #FFFDF5.
+## `focus` padrão do Godot é uma borda quase branca, feita pra skin escura.
 ##
-## É contraste de elemento gráfico (WCAG 1.4.11), medido entre a borda do anel e
-## o preenchimento do próprio botão. A varredura de texto não alcança isto: ela
-## mede o miolo, e este anel é só borda.
+## É contraste de elemento gráfico (WCAG 1.4.11): 3:1. O âmbar sozinho some no
+## papel (1,24:1) e a tinta sozinha some no escuro; a garantia vem das duas cores
+## juntas. Se elas contrastam C:1 entre si, contra QUALQUER terceira cor uma das
+## duas alcança pelo menos a raiz de C. Com C de 9:1 para cima, isso é 3:1 sobre o
+## corpo de todo botão, no repouso ou apertado, e sobre qualquer fundo em volta.
+## Por isso não há comparação botão a botão aqui: ela passaria sempre. A varredura
+## de texto não alcança o anel: ela mede o miolo, e o anel é só borda.
 ##
 ## Este teste olha o RECURSO de tema, e sozinho ele nunca foi suficiente: os dois
 ## tipos daqui não cobrem as 12 teclas do piano nem as 4 placas de ação, que são
@@ -609,45 +786,43 @@ func test_the_sweep_measures_the_colour_samples_of_the_palette_screen():
 ## este continua porque pega um tipo do tema que nenhuma cena montada instancie.
 func test_the_theme_focus_ring_is_visible_against_the_button_it_marks():
 	var tema: Theme = load("res://assets/ui/blindtuner_theme.tres")
-	for tipo in ["Button", "OptionButton"]:
+	for tipo in ["Button", "OptionButton", "BotaoPrincipal", "BotaoPerigo", "Chave", "BotaoNoturno",
+			"BotaoNoturnoPartida", "ChaveNoturnaPartida", "BotaoPausa", "BotaoPausaNoturno",
+			"BotaoOuvir", "BotaoOuvirNoturno"]:
 		assert_true(tema.has_stylebox("focus", tipo), "%s/focus definido" % tipo)
-		var anel := tema.get_stylebox("focus", tipo) as StyleBoxFlat
-		assert_not_null(anel, "%s/focus precisa ser StyleBoxFlat (só borda)" % tipo)
-		assert_false(anel.draw_center, "%s/focus não pode pintar o miolo (tapa o estado normal)" % tipo)
-		assert_gte(anel.border_width_top, Ruler.MIN_RING_PX, "%s/focus com borda fina demais pra enxergar" % tipo)
-		var fundo := Ruler.stylebox_fill(tema.get_stylebox("normal", tipo))
-		var razao := ColorDistance.contrast_ratio(anel.border_color, fundo)
-		assert_gte(razao, Ruler.GLYPH_MIN,
-			"%s: anel de foco a %.2f:1 do próprio botão" % [tipo, razao])
+		var anel := tema.get_stylebox("focus", tipo)
+		assert_true(anel.has_method("ring_layers"), "%s/focus precisa ser o anel duplo (só borda)" % tipo)
+		if not anel.has_method("ring_layers"):
+			continue
+		var camadas: Array = anel.ring_layers()
+		var px := 0
+		for camada in camadas:
+			px += int(camada.px)
+		assert_gte(px, Ruler.MIN_RING_PX, "%s/focus com borda fina demais pra enxergar" % tipo)
+		assert_eq(camadas.size(), 2, "%s/focus: as duas cores" % tipo)
+		var entre := ColorDistance.contrast_ratio(camadas[0].color, camadas[1].color)
+		assert_gte(entre, Ruler.GLYPH_MIN * Ruler.GLYPH_MIN,
+			"%s: as camadas do anel a %.2f:1 uma da outra" % [tipo, entre])
 
-## PRÉ-CONDIÇÃO da régua, e o motivo dela reprovar alto: a medição de superfície de
-## botão é PIXEL DE TEXTURA, e textura que não abre não dá erro -- dá transparente.
-##
-## Com stylebox_fill() devolvendo transparente, todo texto de botão passa a ser
-## medido contra as cores do CENÁRIO em vez da superfície do botão, e a varredura
-## fica verde medindo a coisa errada. Não é hipótese: godot/**/*.import é
-## gitignored e nenhum CI roda esta suíte, então clone frio é o caso real e o
-## "537/537" é o número de uma máquina só.
-func test_the_theme_textures_hand_the_ruler_a_real_opaque_pixel():
+## PRÉ-CONDIÇÃO da régua, e o motivo dela reprovar alto: ela lê o corpo de cada
+## stylebox do tema, e um que não fosse lido daria transparente -- o texto passaria
+## a ser medido contra o CENÁRIO e a varredura ficaria verde medindo a coisa errada.
+## Só o anel de foco (borda) e as caixas vazias ficam de fora.
+func test_the_theme_boxes_hand_the_ruler_a_real_opaque_fill():
 	var tema: Theme = load("res://assets/ui/blindtuner_theme.tres")
 	var conferidas := 0
 	for tipo in tema.get_stylebox_type_list():
 		for nome in tema.get_stylebox_list(tipo):
 			var sb := tema.get_stylebox(nome, tipo)
-			if not (sb is StyleBoxTexture):
+			if nome == "focus" or sb is StyleBoxEmpty:
 				continue
-			var tex := (sb as StyleBoxTexture).texture
-			assert_not_null(tex, "%s/%s sem textura" % [tipo, nome])
-			assert_true(Ruler.texture_is_readable(tex),
-				"%s/%s: get_image() não devolveu imagem (clone sem .import?)" % [tipo, nome])
 			assert_gte(Ruler.stylebox_fill(sb).a, 0.999,
-				"%s/%s: o pixel que fica embaixo do texto não é opaco (%s)"
+				"%s/%s: o que fica embaixo do texto não é opaco (%s)"
 					% [tipo, nome, Ruler.hex(Ruler.stylebox_fill(sb))])
 			conferidas += 1
-	# Piso: as 4 do Button, as 4 do OptionButton (a de foco é Flat) e o quadro do
-	# PanelContainer. Sem isto, um tema que perdesse todas as StyleBoxTexture
+	# Piso: os 5 estados dos 12 tipos de botão. Sem isto, um tema esvaziado
 	# passaria com o laço vazio -- a aprovação-por-vacuidade de sempre.
-	assert_gte(conferidas, 9, "poucas texturas conferidas (%d)" % conferidas)
+	assert_gte(conferidas, 60, "poucas caixas conferidas (%d)" % conferidas)
 	var seta: Texture2D = tema.get_icon("arrow", "OptionButton")
 	assert_false(Ruler.icon_buckets(seta).is_empty(), "a seta do OptionButton não tem pixel opaco")
 	assert_eq(Ruler.unreadable_textures().size(), 0,

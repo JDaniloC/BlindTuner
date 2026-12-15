@@ -2,9 +2,8 @@ extends "res://scripts/mobs/BaseMob.gd"
 class_name PedestrianMob
 ## Dona Rosa — A vizinha atenciosa / pedestre da vizinhança.
 ## Caminha pela calçada com sua bolsa de feira.
-## Ao ouvir a batida cadenciada da bengala de orientação, vira-se cordialmente,
-## saúda o idoso com uma voz/sino acolhedor e, se estiver no caminho direto,
-## dá um passo cortês para o lado abrindo espaço na calçada.
+## Saúda o idoso quando ele chega perto. Ao ouvir a bengala, vira-se cordialmente
+## e, se estiver no caminho direto, dá um passo cortês para o lado.
 
 const PEDESTRIAN_TEXTURE_PATH := "res://assets/sprites/mobs/pedestrian_rosa_32x32.png"
 
@@ -15,7 +14,6 @@ func _ready() -> void:
 	mob_name = "Dona Rosa"
 	idle_sound_id = ""
 	alert_sound_id = "pedestrian_greeting"
-	idle_interval = 0.0
 	is_passable = true
 	base_scale = Vector2(2.0, 2.0)
 	super._ready()
@@ -36,9 +34,8 @@ func _on_cane_heard(dist: float, is_rhythmic: bool, _note_key: String) -> void:
 
 func _greet_player(dist: float, _is_rhythmic: bool) -> void:
 	var now := Time.get_ticks_msec()
-	if now - _last_alert_time_ms > ALERT_COOLDOWN_MS:
-		_last_alert_time_ms = now
-		play_mob_sound("pedestrian_greeting")
+	if now - _last_gesture_ms > ALERT_COOLDOWN_MS:
+		_last_gesture_ms = now
 		_animate_courtesy_nod()
 
 	if dist < 50.0 and not _is_stepping_aside:

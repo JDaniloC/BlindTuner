@@ -49,6 +49,15 @@ func test_hue_slider_is_a_large_touch_target():
 	var m = _make()
 	assert_gte(m._hue.custom_minimum_size.y, 44.0)
 
+## O HSlider desenha o trilho com a altura mínima da stylebox, não com a do
+## controle: sem margem de conteúdo ela é 0 e o espectro não aparece.
+func test_the_hue_track_has_a_visible_height():
+	var m = _make()
+	var track: StyleBox = m._hue.get_theme_stylebox("slider")
+	assert_eq(track.get_minimum_size().y, float(m.SLIDER_TRACK_H))
+	assert_lte(track.get_minimum_size().y, m._hue.custom_minimum_size.y,
+		"o trilho cabe na altura do slider")
+
 func test_changing_hue_updates_the_preview():
 	var m = _make()
 	m.open_for(0)
@@ -250,19 +259,101 @@ func test_warning_text_is_readable_against_the_warning_panel():
 	assert_gte(razao, 4.5,
 		"texto do aviso a %.2f:1 sobre o painel -- ilegível para o público do jogo" % razao)
 
-func test_warning_panel_is_visually_distinct_from_the_screen_background():
+## O aviso é a mesma faixa do aviso da Pausa: fundo próprio, contorno e letra de tinta.
+func test_the_warning_is_the_warning_strip_of_the_theme():
 	var m = _make()
-	var estilo = m._warning.get_theme_stylebox("panel")
-	assert_true(estilo is StyleBoxFlat, "o aviso precisa de fundo próprio, não o painel padrão")
-	assert_eq(estilo.bg_color, m.WARNING_BG)
+	assert_eq(m._warning.theme_type_variation, &"FaixaAviso")
+	assert_false(m._warning.has_theme_stylebox_override("panel"))
+	assert_false(m._warning_label.has_theme_color_override("font_color"))
+	var estilo := m._warning.get_theme_stylebox("panel") as StyleBoxFlat
+	var tinta: Color = m._warning_label.get_theme_color("font_color")
+	assert_gte(estilo.border_width_top, 2)
+	assert_eq(estilo.border_color, tinta)
 
-func test_preview_has_a_dark_frame_so_light_colors_stay_visible():
-	# Mesma razão dos swatches da lista: o Si do Pedagógico (#FFADFB) some contra
-	# um fundo claro, e o preview é a tela onde o jogador julga aquela cor.
+## O trilho do matiz tem 3 px de tinta em volta, que não esticam com ele: sem contorno, o
+## amarelo e o ciano somem no papel.
+func test_the_hue_track_has_an_ink_outline():
 	var m = _make()
-	var moldura = m._preview.get_parent()
-	assert_true(moldura is PanelContainer, "o preview precisa estar dentro da moldura")
-	assert_eq(moldura.get_theme_stylebox("panel").bg_color, m.BORDER)
+	var box := m._hue.get_theme_stylebox("slider") as StyleBoxTexture
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		assert_eq(box.get_texture_margin(side), 3.0, "lado %d" % side)
+	var image: Image = box.texture.get_image()
+	var w := image.get_width()
+	var h := image.get_height()
+	for at: Vector2i in [Vector2i(0, 0), Vector2i(w / 2, 2), Vector2i(w / 2, h - 3),
+			Vector2i(2, h / 2), Vector2i(w - 3, h / 2), Vector2i(w - 1, h - 1)]:
+		var pixel := image.get_pixelv(at)
+		for canal in 3:
+			assert_almost_eq(pixel[canal], m.BORDER[canal], 0.01, "tinta em %s" % at)
+	for x: int in [3, w / 2, w - 4]:
+		assert_gt(image.get_pixel(x, h / 2).s, 0.8, "espectro em x=%d" % x)
+
+## A prévia é a fatia da roda, de 45 graus, com contorno de tinta sobre o papel: é o que
+## segura as cores claras, como a moldura fazia.
+func test_the_preview_is_a_wheel_slice_with_an_ink_outline():
+	var m = _make()
+	assert_eq(m._preview.ABERTURA, 45.0)
+	assert_eq(m._preview.contorno, m.BORDER)
+	assert_gte(m._preview.ESPESSURA, 3.0)
+	var card: Node = m._preview.get_parent()
+	while card != m and not card is PanelContainer:
+		card = card.get_parent()
+	assert_true(card is PanelContainer, "a fatia fica num cartão de papel")
+	var paper: Color = card.get_theme_stylebox("panel").bg_color
+	assert_gte(CD.contrast_ratio(m._preview.contorno, paper), 3.0)
+
+func test_the_hue_grabber_is_56():
+	var m = _make()
+	for icon in ["grabber", "grabber_highlight"]:
+		assert_eq(m._hue.get_theme_icon(icon).get_size(), Vector2(56, 56), icon)
+
+## O HSlider não tem anel de foco: quem mostra onde o teclado está é o pegador destacado.
+func test_the_focused_hue_slider_is_told_apart():
+	var m = _make()
+	var normal: Image = m._hue.get_theme_icon("grabber").get_image()
+	var focused: Image = m._hue.get_theme_icon("grabber_highlight").get_image()
+	var middle := Vector2i(28, 28)
+	assert_ne(focused.get_pixelv(middle), normal.get_pixelv(middle))
+	assert_gte(CD.contrast_ratio(focused.get_pixelv(middle), m.BORDER), 3.0)
+
+## Menos e mais andam 5 graus, só no matiz, e dão a volta no círculo.
+func test_minus_and_plus_step_the_hue_by_five_degrees():
+	var m = _make()
+	m.open_for(0)
+	m._hue.value = 100.0
+	var before: Color = m._pending
+	m._plus_btn.pressed.emit()
+	assert_eq(m._hue.value, 105.0)
+	assert_almost_eq(m._pending.h * 360.0, 105.0, 1.0)
+	assert_almost_eq(m._pending.s, before.s, 0.02)
+	assert_almost_eq(m._pending.v, before.v, 0.02)
+	m._minus_btn.pressed.emit()
+	m._minus_btn.pressed.emit()
+	assert_eq(m._hue.value, 95.0)
+	m._hue.value = 2.0
+	m._minus_btn.pressed.emit()
+	assert_eq(m._hue.value, 357.0, "o matiz é um círculo")
+	m._plus_btn.pressed.emit()
+	assert_eq(m._hue.value, 2.0)
+
+func test_the_editor_controls_are_large():
+	var phone := SubViewport.new()
+	phone.size = Vector2i(720, 1280)
+	add_child_autofree(phone)
+	var m = ModalScene.instantiate()
+	phone.add_child(m)
+	m.open_for(0)
+	m._set_pending(NoteMapping.color_for("Cs4"))
+	await wait_frames(4)
+	for button: Button in [m._minus_btn, m._plus_btn]:
+		assert_eq(button.size, Vector2(96, 96), button.accessibility_name)
+	assert_eq(m._confirm_btn.size, Vector2(624, 120))
+	assert_eq(m._cancel_btn.size, Vector2(624, 96))
+	for button: Button in [m._auto_btn, m._keep_btn]:
+		assert_true(button.is_visible_in_tree())
+		assert_gte(button.size.y, 96.0, button.text)
+	assert_gte(m._preview.size.y, 200.0, "a fatia continua grande com o aviso")
+	assert_true(Rect2(0, 0, 720, 1280).encloses(m._cancel_btn.get_global_rect()))
 
 func test_hue_track_spectrum_is_not_covered_by_the_default_grabber_area():
 	# O tema do projeto não define HSlider: sem override, o "grabber_area" padrão

@@ -9,6 +9,9 @@ class_name LevelData
 @export var title: String = ""
 @export_multiline var story_intro: String = ""
 @export_multiline var story_outro: String = ""
+## Falas antes e depois da cena: [{ "quem": String, "texto": String }]. Ver Roteiro.gd.
+@export var dialogue_before: Array = []
+@export var dialogue_after: Array = []
 @export var beacon_sound_id: String = "" # "radio" | "music_box" | "drip" | "clock"
 @export var beacon_hint: String = ""     # Ex: "Siga o som do rádio sobre a cômoda."
 @export var song_title: String = ""      # Peça em domínio público (ex: "Ode à Alegria")
@@ -16,6 +19,8 @@ class_name LevelData
 
 @export var map_id: String = ""
 @export var notes: Array = []
+## Cenas da campanha: o Si seguido de uma nota de movimento salta um bueiro (SinglePath).
+@export var jumps_over_holes: bool = false
 @export var bpm: float = 90.0
 @export var note_durations: Array[float] = [] # Duração de cada nota em batidas (ex: 0.5=colcheia, 1.0=semínima, 2.0=mínima)
 @export var note_rests: Array[float] = []     # Pausa/silêncio em batidas após cada nota antes do próximo passo
@@ -25,6 +30,9 @@ class_name LevelData
 @export var allowed_input_modes: Array[int] = [0, 1, 2]
 
 @export var target_time_sec: float = 30.0
+## Relógio do Ato III: segundos para completar a vez do jogador. 0 = sem relógio.
+## (target_time_sec é outra coisa: a meta das estrelas, que não encerra nada.)
+@export var time_limit_sec: float = 0.0
 @export var max_trips_for_three_stars: int = 0
 
 @export var vision_blur: float = 0.0
@@ -32,10 +40,19 @@ class_name LevelData
 @export var vision_darkness: float = 0.0
 @export var vision_desaturation: float = 0.0
 
+## Visão por ato (docs/story.md). "cone": só um recorte à frente de Arthur.
+## "blackout": 0% do cenário, e vence show_floor; sobram os pulsos sonoros e a HUD.
+@export_enum("full", "cone", "blackout") var vision_mode: String = "full"
+@export var cone_angle_deg: float = 60.0
+@export var cone_motion_boost_deg: float = 0.0 # abre o cone enquanto Arthur anda
+@export var cone_softness: float = 0.18        # largura da borda, em radianos
+
 @export var show_floor: bool = true
 @export var show_visual_cues: bool = true
 @export var show_obstacle_outlines: bool = true
 @export var remove_control_colors: bool = false
+## Controles sem o nome das notas (docs/story.md, coluna HUD). Cor, seta e ícone ficam.
+@export var remove_control_names: bool = false
 @export var mobs_data: Array = [] # Array de Dictionary: [{ "type": "cat"|"dog"|"pigeon", "grid": Vector2i, "name": String }]
 
 func is_valid() -> bool:
@@ -49,6 +66,16 @@ func is_valid() -> bool:
 
 func total_steps() -> int:
 	return notes.size()
+
+## O número como o jogador o vê: "1.3"; nos cadernos (capítulos 101 a 106), "S1.3".
+func number_label() -> String:
+	if chapter >= 100:
+		return "S%d.%d" % [chapter - 100, level_number]
+	return "%d.%d" % [chapter, level_number]
+
+## Como a cena aparece nos menus: "1.3 O Cancelamento"; nos cadernos, "S1.3 ...".
+func numbered_title() -> String:
+	return "%s %s" % [number_label(), title]
 
 func get_note_duration_beats(idx: int) -> float:
 	if idx >= 0 and idx < note_durations.size():

@@ -19,13 +19,25 @@ const ARTHUR_SHEET := PIPELINE_BASE + "character/arthur_idle_64x320.png"
 const FLOOR_ATLAS := PIPELINE_BASE + "tilemap/floor_wood_atlas_64x32.png"
 const FLOOR_MANIFEST := PIPELINE_BASE + "manifest.json"
 const OLD_SHEET := "res://assets/sprites/character/16x32_elderly/16x32 Idle-Sheet.png"
+const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
+
+const FURNITURE_LAYOUT := {
+	"coat_rack": Vector2i(0, 0),
+	"wardrobe": Vector2i(2, 0),
+	"dresser": Vector2i(4, 0),
+	"armchair": Vector2i(5, 2),
+	"mirror": Vector2i(0, 1),
+	"blanket_folded": Vector2i(1, 1),
+	"bed_single": Vector2i(0, 5),
+	"radio": Vector2i(5, 5),
+}
 
 const ARTHUR_FRAME := Vector2i(64, 64)
 ## Pé do Arthur dentro do quadro (manifest: pivot x=32, y=60).
 const ARTHUR_PIVOT := Vector2(32, 60)
 const OLD_FRAME := Vector2i(32, 32)
 const OLD_SCALE := 2.0
-## Mesmo offset do AnimatedSprite em Character.tscn.
+## Offset do sprite antigo (o que Character.tscn usava antes do Arthur novo), só para comparar.
 const OLD_OFFSET := Vector2(0, -16)
 
 ## Ordem de giro (horário a partir do norte).
@@ -52,6 +64,7 @@ var arthur_grid: Vector2i = ARTHUR_START_TILE
 var floor_tile_count: int = 0
 
 var _floor_node: Node2D
+var _furniture_node: Node2D
 var _arthur: Node2D
 var _arthur_sprite: Sprite2D
 var _arthur_frames: Array[AtlasTexture] = []
@@ -65,6 +78,7 @@ var _move_tween: Tween
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_floor()
+	_build_furniture()
 	_build_old_character()
 	_build_arthur()
 	_build_camera()
@@ -92,6 +106,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				rotate_facing(1)
 			KEY_L:
 				toggle_old_character()
+			KEY_F:
+				toggle_furniture()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var tile := world_to_grid(get_global_mouse_position())
 		if is_tile_in_floor(tile):
@@ -180,6 +196,10 @@ func rotate_facing(step: int) -> void:
 func toggle_old_character() -> void:
 	_old_char.visible = not _old_char.visible
 
+func toggle_furniture() -> void:
+	if _furniture_node != null:
+		_furniture_node.visible = not _furniture_node.visible
+
 func move_arthur_to(tile: Vector2i) -> void:
 	if tile == arthur_grid:
 		return
@@ -210,6 +230,25 @@ func _build_floor() -> void:
 			tile.z_index = -100
 			_floor_node.add_child(tile)
 			floor_tile_count += 1
+
+func _build_furniture() -> void:
+	_furniture_node = Node2D.new()
+	_furniture_node.name = "Furniture"
+	add_child(_furniture_node)
+	var manifest := PipelineAssets.load_manifest()
+	for prop_id in FURNITURE_LAYOUT:
+		var origin: Vector2i = FURNITURE_LAYOUT[prop_id]
+		var info := PipelineAssets.prop_info(prop_id, manifest)
+		var tex := PipelineAssets.load_texture(info.path)
+		if tex == null:
+			continue
+		var center := PipelineAssets.footprint_world_center(origin, info.footprint, grid_to_world)
+		var z_idx := PipelineAssets.footprint_z_index(origin, info.footprint, grid_to_world)
+		var rx := 26.0 if prop_id == "bed_single" else (10.0 if prop_id == "radio" else 18.0)
+		_furniture_node.add_child(PipelineAssets.make_contact_shadow(center + Vector2(0, 1), rx, rx * 0.5, -95))
+		var sprite := PipelineAssets.make_prop_sprite(tex, info.pivot, center, z_idx)
+		sprite.name = prop_id
+		_furniture_node.add_child(sprite)
 
 ## { "dark": [Vector2i(col, row), ...], "mid": [...], "light": [...] } a partir do manifest.
 func _floor_pools_from_manifest() -> Dictionary:
@@ -327,17 +366,20 @@ func _build_ui() -> void:
 	_facing_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_facing_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_facing_label.add_theme_font_size_override("font_size", 22)
+	# Sobre o fundo escuro: sem isto herdaria a tinta do tema do projeto.
+	_facing_label.add_theme_color_override("font_color", Color.WHITE)
 	_facing_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	_facing_label.add_theme_constant_override("outline_size", 4)
 	ui.add_child(_facing_label)
 	var help := Label.new()
 	help.name = "HelpLabel"
-	help.text = "← / → gira   |   L mostra/esconde o atual   |   clique numa tile move o Arthur"
+	help.text = "← / → gira   |   L atual   |   F móveis   |   clique numa tile move o Arthur"
 	help.position = Vector2(16, 1200)
 	help.size = Vector2(688, 60)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	help.add_theme_font_size_override("font_size", 18)
+	help.add_theme_color_override("font_color", Color.WHITE)
 	help.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	help.add_theme_constant_override("outline_size", 4)
 	ui.add_child(help)

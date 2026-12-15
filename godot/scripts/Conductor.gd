@@ -11,6 +11,7 @@ signal replay_note(note_key: String, index: int)
 signal note_resolved(hit: bool, index: int)
 signal phase_changed(phase: int)
 signal sequence_complete(stats: Dictionary)
+signal time_expired
 
 enum Phase { IDLE, PREVIEW, CALL, REPLAY, DONE }
 
@@ -29,6 +30,8 @@ var _stats: Dictionary = {}
 var _start_ticks_ms: int = 0
 var _timer: Timer = null
 var _pending_cue_timer: SceneTreeTimer = null
+## Segundos restantes nos níveis com relógio.
+var time_left_sec: float = 0.0
 
 func _ready() -> void:
 	_reset_state()
@@ -39,6 +42,25 @@ func _ready() -> void:
 
 func beat_sec() -> float:
 	return 60.0 / bpm
+
+func time_limit_sec() -> float:
+	var limit = _preset.get("time_limit_sec") if _preset != null else null
+	return float(limit) if limit != null else 0.0
+
+func _process(delta: float) -> void:
+	tick_clock(delta)
+
+## O relógio só corre na vez do jogador: a demonstração e a pausa não contam.
+func tick_clock(delta: float) -> void:
+	if phase != Phase.CALL or time_limit_sec() <= 0.0:
+		return
+	if _timer != null and _timer.paused:
+		return
+	time_left_sec = maxf(0.0, time_left_sec - delta)
+	if time_left_sec <= 0.0:
+		_pending_cue_timer = null
+		_set_phase(Phase.DONE)
+		time_expired.emit()
 
 ## Carrega o preset e volta a IDLE. Não re-emite phase_changed se já estava em IDLE.
 func load_preset(preset: Resource) -> void:
@@ -57,6 +79,7 @@ func _reset_state() -> void:
 	_preview_index = 0
 	_replay_index = 0
 	_attempted_current = false
+	time_left_sec = time_limit_sec()
 	_stats = {
 		"first_try_hits": 0,
 		"pitch_misses": 0,

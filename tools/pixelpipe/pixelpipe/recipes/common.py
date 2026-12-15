@@ -9,7 +9,7 @@ import PIL
 import scipy
 
 import pixelpipe
-from pixelpipe.background import BgModel, estimate_bg, keyout
+from pixelpipe.background import BgModel, drop_edge_frame, estimate_bg, keyout
 from pixelpipe.errors import EscalaIndefinida, GradeNaoDetectada, Warn
 from pixelpipe.grid import GridResult, block_lattice, detect_grid, detect_grid_local
 from pixelpipe.io_utils import load_rgb
@@ -104,8 +104,8 @@ def target_height_px(item: dict) -> int | None:
 
 
 def _subject_box(native: np.ndarray, bg: BgModel) -> tuple[int, int, int, int] | None:
-    """Caixa `(x0, y0, x1, y1)` da figura (keyout em resolução cheia), ou None se não há sujeito."""
-    alpha = keyout(native, bg).alpha
+    """Caixa `(x0, y0, x1, y1)` da figura (keyout em resolução cheia, sem moldura fina), ou None se não há sujeito."""
+    alpha = drop_edge_frame(keyout(native, bg).alpha)
     rows, cols = np.flatnonzero(alpha.any(axis=1)), np.flatnonzero(alpha.any(axis=0))
     if rows.size == 0:
         return None

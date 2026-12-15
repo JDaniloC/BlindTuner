@@ -13,7 +13,7 @@ from pixelpipe.outline import add_outline, drop_orphans
 from pixelpipe.palette import normalize_outline, quantize_rgb
 from pixelpipe.recipes import RECIPES, RunContext
 from pixelpipe.recipes.common import auto_scale, ingest_image
-from pixelpipe.recipes.prop import run
+from pixelpipe.recipes.prop import footprint_pivot, run
 from tests.support import COARSE, FINE, legacy_sprite, make_ai_render, no_grid_render, palette_for
 
 SPRITE = legacy_sprite("reading_desk_56x48")
@@ -131,6 +131,13 @@ class SubjectComponentTests(PropBase):
                 self.assertIn("borda", str(err.exception))
                 self.assertFalse(self.ctx.out_dir.exists())
 
+    def test_unclipped_subject_near_border_mapping_to_row_zero_passes(self):
+        # Sujeito inteiro a y=5 px (>= EDGE_PX=2), mas que cai em r0=0 após snap_to_grid
+        img = make_ai_render(SUBJECT, period=(COARSE, COARSE), origin=(40, 0), phase=(0.0, 5.0))
+        src = self.save(img, "near_top.png")
+        result = run(self.item(src, id="near_top", target={"height_px": SUBJECT_H}), self.ctx)
+        self.assertEqual(result.entries["near_top"]["status"], "candidate")
+
 
 class RoundTripTests(PropBase):
     def test_recipe_is_registered(self):
@@ -179,6 +186,17 @@ class RoundTripTests(PropBase):
             run(item, self.ctx)
         self.assertIn("height_px", err.exception.hint)
         self.assertFalse(self.ctx.out_dir.exists(), "erro antes de gravar nada")
+
+    def test_free_grid_ignores_thin_generator_frame_on_edges(self):
+        arr = np.array(self.render((7.3, 7.3)), dtype=np.int16)
+        arr[-3:] -= 15
+        arr[:-3, -3:] -= 15
+        framed = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+        src = self.save(framed, "framed_prop.png")
+        result = run(self.item(src, id="framed_prop"), self.ctx)
+        entry = result.entries["framed_prop"]
+        self.assertEqual(entry["status"], "candidate")
+        self.assertEqual(entry["source"]["grid"]["mode"], "free")
 
 
 class OutputTests(PropBase):
@@ -245,6 +263,40 @@ class OutputTests(PropBase):
         with self.assertRaises(CaminhoProibido):
             run(self.item(self.src, output="furniture/mine.png"), self.ctx)
         self.assertEqual(foreign.read_bytes(), b"nao e nosso")
+
+    def test_footprint_center_pivot_and_footprint_metadata(self):
+        result = run(self.item(self.src, pivot="footprint_center", footprint=[2, 1]), self.ctx)
+        entry = result.entries["reading_desk"]
+        sprite = self.sprite_of(result)
+        rows = np.flatnonzero((sprite[..., 3] > 0).any(axis=1))
+        self.assertEqual(entry["pivot"]["anchor"], "footprint_center")
+        self.assertLess(entry["pivot"]["y"], int(rows[-1]))
+        self.assertEqual(entry["footprint"], [2, 1])
+        self.assertEqual(entry["params"]["footprint"], [2, 1])
+
+    def test_footprint_pivot_handles_iso_diamond_and_flat_tripod(self):
+        # Caixa isometrica 2:1 (canto frontal em (20, 29), esquerdo (4, 21), direito (36, 21))
+        box = np.zeros((32, 42), dtype=bool)
+        for y in range(6, 30):
+            for x in range(4, 37):
+                if abs(x - 20) + 2 * abs(y - 21) <= 16 or (y < 21 and 4 <= x <= 36 and abs(x - 20) <= 16):
+                    box[y, x] = True
+        self.assertEqual(footprint_pivot(box), (20, 21))
+
+        # Tripe de base plana (pes esquerdo e direito na mesma linha inferior y=28)
+        tripod = np.zeros((30, 23), dtype=bool)
+        tripod[2:28, 10:13] = True
+        tripod[28, 2:21] = True
+        px, py = footprint_pivot(tripod)
+        self.assertEqual(px, 11)
+        self.assertLess(py, 28)
+
+    def test_invalid_pivot_or_footprint_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            run(self.item(self.src, pivot="top_left"), self.ctx)
+        for bad in ([0, 1], [1], ["2", 1], [True, 1]):
+            with self.assertRaises(ValueError):
+                run(self.item(self.src, footprint=bad), self.ctx)
 
 
 class FallbackTests(PropBase):

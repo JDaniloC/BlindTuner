@@ -1,7 +1,7 @@
 extends "res://scripts/mobs/BaseMob.gd"
 class_name DogMob
 ## Thor o Cão Guardião — Cão leal do portão/vizinhança.
-## Respira suavemente e dá um latido amigável ao ouvir o toque da bengala.
+## Arfa quando Arthur chega perto e late quando ele tateia de propósito.
 
 const DOG_TEXTURE_PATH := "res://assets/sprites/mobs/dog_thor_32x32.png"
 
@@ -9,7 +9,6 @@ func _ready() -> void:
 	mob_name = "Thor"
 	idle_sound_id = "dog_pant"
 	alert_sound_id = "dog_bark"
-	idle_interval = 4.0
 	is_passable = true
 	base_scale = Vector2(1.8, 1.8)
 	super._ready()
@@ -21,12 +20,8 @@ func _ready() -> void:
 
 func _on_cane_heard(dist: float, is_rhythmic: bool, _note_key: String) -> void:
 	super._on_cane_heard(dist, is_rhythmic, _note_key)
-	if dist <= 150.0:
-		if is_rhythmic:
-			play_mob_sound("dog_pant")
-			_animate_tail_wag()
-		if dist <= 75.0:
-			play_mob_sound("dog_bark")
+	if dist <= 150.0 and is_rhythmic:
+		_animate_tail_wag()
 
 func _animate_tail_wag() -> void:
 	if _sprite == null:

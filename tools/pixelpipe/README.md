@@ -71,6 +71,27 @@ O Arthur do lote já vem de uma folha de **5 vistas** (`arthur_sheet5.jpg`: s, s
 
 `data/props_lote01.json` guarda a altura final de cada adereço (`height_px`), proporcional ao Arthur (61 px; na cena `01_01_a` ele mede 66 px nativos, fator 0,924). Os valores atuais são iniciais: conferir na maquete isométrica 7x7 da contact sheet e ajustar.
 
+### Animações do Arthur (`data/batch_walk.json`)
+
+`python -m pixelpipe run data/batch_walk.json` gera, nesta ordem:
+
+- `character/arthur_walk_poses_e_64x128.png` (`character_sheet`): as duas poses geradas da caminhada de lado (perna esticada, perna recuada), a partir de `art_in/lote01/raw/arthur_walk_e.jpg`. Sem a imagem bruta, só este item falha; os outros usam o PNG versionado.
+- `character/arthur_walk_64x64.png` (`walk_from_idle`): a caminhada. `poses` no item troca, por direção, o rig por um par de poses.
+- `character/arthur_breath_64x64.png` (`breath_from_idle`): a respiração parado, com colunas de 0, 1 e 2 px; o ritmo fica no jogo (`Character.BREATH_CYCLE`).
+- `character/arthur_{bengala,tropeco,pegar}_poses_e_64x128.png` (`character_sheet`): pares neutro/ação de lado. O jogo usa só a pose de ação (`Character.ACTION_POSE_SHEETS`); o neutro é o idle.
+- `character/arthur_bengala_poses_diag_64x128.png` (`character_sheet`): bengalada nas diagonais (linhas `se` e `ne`), da folha de 5 vistas `arthur_bengala5.jpg`; frente e costas ficaram iguais ao idle e não entram.
+- `character/arthur_walk_poses_s_64x128.png` (`character_sheet`): 2 poses de caminhada de frente (`arthur_walk_s.jpg`), usadas pelo `walk_from_idle` na linha `s`, como as de lado.
+- `character/arthur_walk_poses_ne_64x128.png` (`character_sheet`): idem para a diagonal de costas (`arthur_walk_ne.jpg`), linha `ne`.
+- `character/arthur_{bengala,pegar,tropeco}_poses_sn_64x128.png` (`character_sheet`): as mesmas ações de frente (linha 0) e de costas (linha 1), de `arthur_{bengala,pegar,tropeco}_sn.jpg`, geradas com `tools/flow/`. Na bengalada a ponta precisa ficar a menos de 32 px do meio dos pés, senão a figura não cabe no quadro de 64 px.
+- `character/arthur_bengala_poses_ne_64x64.png` e `character/arthur_pegar_poses_n_64x64.png` (`character_sheet`): refeitas de `arthur_bengala_diag.jpg` e `arthur_pegar_n.jpg`. `rows` pede só a vista que o jogo usa; a outra não é desenhada, então não precisa caber no quadro. Com um pé mais baixo que o outro, o quadro é centrado nele: peça os dois pés na mesma linha quando a bengala vai para o lado.
+- `character/arthur_pulo_poses_64x320.png` (`character_sheet`): pulo nas 5 vistas (`arthur_pulo5.jpg`). A vista `n` herda o `known_issue` da aba; o `waiver` é do dono.
+- `character/arthur_pegar_poses_diag_64x128.png` (`character_sheet`): pegar nas diagonais, no mesmo formato do tropeço abaixo.
+- `character/arthur_tropeco_poses_diag_64x128.png` (`character_sheet`): tropeço nas diagonais (linhas `se` e `ne`), de uma folha de 2 figuras gerada sobre a guia das colunas 2 e 4 da `arthur_sheet5.jpg`. Duas figuras por imagem dão largura para poses que não cabem em 5 colunas.
+
+### Caminhada do Arthur (`walk_from_idle`)
+
+`python -m pixelpipe run data/batch_walk.json` gera `character/arthur_walk_64x64.png` (4 quadros x 5 linhas) a partir da folha idle versionada, sem nada em `art_in/`. Recortes e deslocamentos inteiros por quadro ficam em `data/walk_rig_arthur.json`; os quadros 0 e 2 são os contatos, 1 e 3 as passagens (corpo 1 px acima). Se a folha idle mudar, os recortes do rig precisam ser conferidos.
+
 ## Testes
 
 Python (`unittest`; não há pytest). De `tools/pixelpipe`:

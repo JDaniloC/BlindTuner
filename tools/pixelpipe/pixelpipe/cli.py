@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 from pixelpipe.audit import audit_paths, make_baseline
-from pixelpipe.background import estimate_bg, keyout
+from pixelpipe.background import drop_edge_frame, estimate_bg, keyout
 from pixelpipe.batch import ID_PATTERN, load_batch, run_batch
 from pixelpipe.check_raw import DEFAULT_VIEWS, KINDS, check_raw
 from pixelpipe.contact_sheet import render_contact_sheet
@@ -101,7 +101,7 @@ def _probe_row(path: Path) -> dict:
     try:
         bg = estimate_bg(rgb)
         row["fundo"] = f"{_hex(bg.color)} s={bg.sigma:.1f}"
-        alpha = keyout(rgb, bg).alpha
+        alpha = drop_edge_frame(keyout(rgb, bg).alpha)
         rows, cols = np.flatnonzero(alpha.any(axis=1)), np.flatnonzero(alpha.any(axis=0))
         if rows.size:
             box = (int(cols[0]), int(rows[0]), int(cols[-1]) + 1, int(rows[-1]) + 1)

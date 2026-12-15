@@ -10,6 +10,7 @@ signal cane_heard(distance: float, is_rhythmic: bool, note_key: String)
 
 const TILE_WIDTH := 64
 const TILE_HEIGHT := 32
+const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
 
 @export var grid_position: Vector2i = Vector2i.ZERO
 @export var mob_name: String = "Mob"
@@ -19,16 +20,20 @@ const TILE_HEIGHT := 32
 @export var is_interactable: bool = false
 @export var can_radiate_waves: bool = false
 @export var base_scale: Vector2 = Vector2(2.0, 2.0)
-@export var idle_interval: float = 4.0
 @export var max_audio_distance: float = 600.0
 @export var audio_attenuation: float = 1.5
 
 var _shadow: Polygon2D
 var _sprite: Sprite2D
 var _audio_player: AudioStreamPlayer2D
-var _idle_timer: Timer
 var _last_alert_time_ms: int = 0
+var _last_gesture_ms: int = 0
 const ALERT_COOLDOWN_MS: int = 1200
+
+## Em casas (Chebyshev): até aqui Arthur "chegou perto".
+const NEAR_TILES := 2
+var muted := false     # a melodia está tocando: ninguém fala por cima
+var _greeted := false  # já se fez ouvir nesta visita
 
 var _cane_tap_history: Array[int] = []
 var _last_cane_reaction_time_ms: int = 0
@@ -40,19 +45,12 @@ var _anim_timer: float = 0.0
 var _anim_fps: float = 8.0
 
 static func load_texture_safe(res_path: String) -> Texture2D:
-	var global_path := ProjectSettings.globalize_path(res_path)
-	if FileAccess.file_exists(res_path):
-		var img := Image.load_from_file(global_path)
-		if img != null:
-			return ImageTexture.create_from_image(img)
-	return null
+	return PipelineAssets.load_texture(res_path)
 
 func _ready() -> void:
 	_setup_nodes()
 	position = grid_to_world(grid_position)
 	z_index = int(position.y)
-	if not idle_sound_id.is_empty():
-		start_idle_sound()
 
 func _setup_nodes() -> void:
 	if _audio_player == null:
@@ -62,13 +60,6 @@ func _setup_nodes() -> void:
 		_audio_player.attenuation = audio_attenuation
 		_audio_player.panning_strength = 1.0
 		add_child(_audio_player)
-
-	if _idle_timer == null:
-		_idle_timer = Timer.new()
-		_idle_timer.wait_time = maxf(0.1, idle_interval)
-		_idle_timer.one_shot = false
-		_idle_timer.timeout.connect(_on_idle_timeout)
-		add_child(_idle_timer)
 
 	if _shadow == null:
 		_shadow = Polygon2D.new()
@@ -128,26 +119,13 @@ func grid_to_world(g: Vector2i) -> Vector2:
 		(g.x + g.y) * (TILE_HEIGHT * 0.5)
 	)
 
-func start_idle_sound() -> void:
-	_setup_nodes()
-	if _idle_timer.is_stopped() and idle_interval > 0.0:
-		_idle_timer.start()
-
-func stop_idle_sound() -> void:
-	if _idle_timer != null and not _idle_timer.is_stopped():
-		_idle_timer.stop()
-
 func play_mob_sound(sound_key: String) -> void:
-	if sound_key.is_empty() or _audio_player == null:
+	if muted or sound_key.is_empty() or _audio_player == null:
 		return
 	_audio_player.stream = AudioManager.get_mob_stream(sound_key)
 	_audio_player.play()
 	if can_radiate_waves:
 		_spawn_acoustic_ring(Color(0.96, 0.78, 0.35, 0.75))
-
-func _on_idle_timeout() -> void:
-	if not idle_sound_id.is_empty():
-		play_mob_sound(idle_sound_id)
 
 ## Verifica se as batidas recentes da bengala formam uma cadência rítmica regular (passo firme)
 func is_rhythmic_cadence() -> bool:
@@ -201,21 +179,18 @@ func on_tactile_pulse(_world_pos: Vector2, pulse_grid: Vector2i) -> void:
 	if dist <= 2:
 		alert()
 
-## Reage à movimentação do jogador no grid
+## Reage à movimentação do jogador no grid: faz-se ouvir uma vez quando Arthur chega
+## perto, e só volta a soar depois de ele se afastar de verdade (mais de uma casa além).
 func on_player_moved(player_grid: Vector2i) -> void:
 	if player_grid == grid_position:
 		on_stepped_on()
 		return
 	var dist: int = maxi(abs(player_grid.x - grid_position.x), abs(player_grid.y - grid_position.y))
-	if dist == 1:
-		_on_player_adjacent()
-
-func _on_player_adjacent() -> void:
-	var now := Time.get_ticks_msec()
-	if now - _last_alert_time_ms > ALERT_COOLDOWN_MS:
-		_last_alert_time_ms = now
-		if not idle_sound_id.is_empty():
-			play_mob_sound(idle_sound_id)
+	if dist > NEAR_TILES + 1:
+		_greeted = false
+	elif dist <= NEAR_TILES and not _greeted and not muted:
+		_greeted = true
+		play_mob_sound(idle_sound_id if not idle_sound_id.is_empty() else alert_sound_id)
 
 func alert() -> void:
 	var now := Time.get_ticks_msec()

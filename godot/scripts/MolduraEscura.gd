@@ -1,0 +1,68 @@
+extends RefCounted
+## A moldura das telas escuras dos menus (Diário, Ajustes, Cores e Créditos): o fundo chapado
+## até a borda, a coluna de 720 no meio com as folgas do aparelho, o Voltar redondo, o título e
+## a lista que rola. Sem class_name (usar por preload).
+
+const ListaArrastavel := preload("res://scripts/ListaArrastavel.gd")
+const BotaoVoltar := preload("res://scripts/BotaoVoltar.gd")
+const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
+const FocusRing := preload("res://scripts/FocusRing.gd")
+
+const LARGURA := 720.0
+## Onde a lista começa e termina na coluna: o conteúdo fica em 48..672 e a barra em 692.
+const LISTA_DE := 40.0
+const LISTA_ATE := 704.0
+const TITULO := Rect2(128, 16, 576, 96)
+
+var voltar: Button
+var titulo_lbl: Label
+var coluna: Control
+var lista: ListaArrastavel
+
+## `conteudo_em` é a altura, na tela de 1280, do primeiro item da lista.
+static func montar(tela: Control, titulo: String, conteudo_em := 136.0) -> RefCounted:
+	var moldura = new()
+	moldura._montar(tela, titulo, conteudo_em)
+	return moldura
+
+func _montar(tela: Control, titulo: String, conteudo_em: float) -> void:
+	var fundo := PanelContainer.new()
+	fundo.theme_type_variation = &"TelaEscura"
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tela.add_child(fundo)
+
+	var recuos := FolhaInferior.recuos(tela.get_viewport_rect().size)
+	coluna = Control.new()
+	coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coluna.anchor_left = 0.5
+	coluna.anchor_right = 0.5
+	coluna.anchor_bottom = 1.0
+	coluna.offset_left = -LARGURA / 2.0
+	coluna.offset_right = LARGURA / 2.0
+	coluna.offset_top = recuos.x
+	coluna.offset_bottom = -recuos.y
+	# Dentro do fundo, para o que está na coluna estar de fato sobre o escuro. O nó do meio
+	# existe porque o PanelContainer estica o filho e desfaria as âncoras da coluna.
+	var area := Control.new()
+	area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fundo.add_child(area)
+	area.add_child(coluna)
+
+	voltar = BotaoVoltar.new()
+	coluna.add_child(voltar)
+
+	titulo_lbl = Label.new()
+	titulo_lbl.text = titulo
+	titulo_lbl.theme_type_variation = &"TituloPapel"
+	titulo_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	titulo_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	titulo_lbl.position = TITULO.position
+	titulo_lbl.size = TITULO.size
+	coluna.add_child(titulo_lbl)
+
+	lista = ListaArrastavel.new()
+	lista.anchor_bottom = 1.0
+	lista.offset_left = LISTA_DE
+	lista.offset_right = LISTA_ATE
+	lista.offset_top = conteudo_em - FocusRing.OUTSET
+	coluna.add_child(lista)

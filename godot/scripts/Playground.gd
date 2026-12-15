@@ -1,10 +1,11 @@
 extends Node2D
 ## Cena raiz. Chão/paredes procedurais + loop de jogo (Conductor + GameHUD).
 
-const COLOR_SCREEN_SCENE := preload("res://scenes/ColorSchemeScreen.tscn")
 const PAUSE_MODAL_SCENE := preload("res://scenes/PauseModal.tscn")
 const VICTORY_MODAL_SCENE := preload("res://scenes/VictoryModal.tscn")
 const STORY_INTRO_MODAL_SCENE := preload("res://scenes/StoryIntroModal.tscn")
+const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
+const DIALOGUE_MODAL_SCENE := preload("res://scenes/DialogueModal.tscn")
 const GOAL_AUDIO_BEACON_SCENE := preload("res://scenes/GoalAudioBeacon.tscn")
 const VISION_OVERLAY_SCENE := preload("res://scenes/VisionImpairmentOverlay.tscn")
 const TactileRippleScript := preload("res://scripts/TactileRipple.gd")
@@ -13,6 +14,15 @@ const AmbientAtmosphere2DScript := preload("res://scripts/AmbientAtmosphere2D.gd
 const CharacterPortraitScript := preload("res://scripts/CharacterPortrait.gd")
 const CaneAcousticPulseScript := preload("res://scripts/CaneAcousticPulse.gd")
 const ProceduralFurniture25DScript := preload("res://scripts/ProceduralFurniture25D.gd")
+const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
+const SinglePathScript := preload("res://scripts/SinglePath.gd")
+const CorridorSceneryScript := preload("res://scripts/CorridorScenery.gd")
+const CorridorLightScript := preload("res://scripts/CorridorLight.gd")
+const CameraFramingScript := preload("res://scripts/CameraFraming.gd")
+const HudLayoutScript := preload("res://scripts/HudLayout.gd")
+const SceneryLookScript := preload("res://scripts/SceneryLook.gd")
+const BackWallScript := preload("res://scripts/BackWall.gd")
+const Vibracao := preload("res://scripts/Vibracao.gd")
 const BaseMobScript := preload("res://scripts/mobs/BaseMob.gd")
 const CatMobScript := preload("res://scripts/mobs/CatMob.gd")
 const DogMobScript := preload("res://scripts/mobs/DogMob.gd")
@@ -23,9 +33,10 @@ const PostmanMobScript := preload("res://scripts/mobs/PostmanMob.gd")
 const BakerMobScript := preload("res://scripts/mobs/BakerMob.gd")
 const FLOOR_WOOD_OAK_A := preload("res://assets/sprites/tilemap/floor_wood_oak_a.png")
 const FLOOR_WOOD_OAK_B := preload("res://assets/sprites/tilemap/floor_wood_oak_b.png")
+const FLOOR_WOOD_ATLAS := preload("res://assets/sprites/pipeline/tilemap/floor_wood_atlas_64x32.png")
 const WALL_WOOD_QUARTO := preload("res://assets/sprites/tilemap/wall_wood_quarto.png")
-const RADIO_PROP := preload("res://assets/sprites/props/radio_vintage_48x48.png")
-const BED_PROP := preload("res://assets/sprites/furniture/bed_elderly_96x80.png")
+const RADIO_PROP := preload("res://assets/sprites/pipeline/furniture/radio_21x22.png")
+const BED_PROP := preload("res://assets/sprites/pipeline/furniture/bed_single_79x66.png")
 const NIGHTSTAND_PROP := preload("res://assets/sprites/furniture/nightstand_lamp_48x64.png")
 const SLIPPERS_PROP := preload("res://assets/sprites/obstacles/slippers_floor_36x32.png")
 const SINK_PROP := preload("res://assets/sprites/furniture/sink_bathroom_48x48.png")
@@ -34,14 +45,18 @@ const BATHTUB_PROP := preload("res://assets/sprites/furniture/bathtub_retro_80x6
 const BATH_MAT_PROP := preload("res://assets/sprites/obstacles/bath_mat_48x32.png")
 const CLOCK_PROP := preload("res://assets/sprites/furniture/clock_grandfather_32x80.png")
 const COFFEE_TABLE_PROP := preload("res://assets/sprites/furniture/coffee_table_64x48.png")
-const ARMCHAIR_PROP := preload("res://assets/sprites/furniture/armchair_cozy_64x64.png")
-const DRESSER_PROP := preload("res://assets/sprites/furniture/dresser_wood_96x80.png")
+const ARMCHAIR_PROP := preload("res://assets/sprites/pipeline/furniture/armchair_49x58.png")
+const DRESSER_PROP := preload("res://assets/sprites/pipeline/furniture/dresser_48x54.png")
+const WARDROBE_PROP := preload("res://assets/sprites/pipeline/furniture/wardrobe_48x68.png")
+const MIRROR_PROP := preload("res://assets/sprites/pipeline/furniture/mirror_37x60.png")
+const COAT_RACK_PROP := preload("res://assets/sprites/pipeline/furniture/coat_rack_30x60.png")
+const BLANKET_PROP := preload("res://assets/sprites/pipeline/furniture/blanket_folded_36x26.png")
 const RUG_FOLDED_PROP := preload("res://assets/sprites/obstacles/rug_folded_80x44.png")
 
-var _color_screen: Control = null
 var _pause_modal: Control = null
 var _victory_modal: Control = null
 var _story_intro_modal: Control = null
+var _dialogue_modal: Control = null  # falas "depois"; as de antes ficam no bilhete
 var _goal_beacon: Node2D = null
 var _goal_diamond_marker: Polygon2D = null
 var _vision_overlay: CanvasLayer = null
@@ -52,6 +67,7 @@ var _mobs: Array = []
 @onready var _joystick: Control = $UI/DirectionJoystick
 @onready var _character_portrait: Control = $UI/CharacterPortrait
 @onready var _note_panel: PanelContainer = $UI/NotePanel
+@onready var _replay_button: Button = $UI/ReplayButton
 @onready var _floor_node: Node2D = $Floor
 @onready var _walls_node: Node2D = $Walls
 @onready var _camera: Camera2D = $Camera2D
@@ -61,8 +77,15 @@ var _mobs: Array = []
 @onready var _special_actions: Control = $UI/SpecialActionPanel
 @onready var _piano_input: Control = $UI/PianoInput
 @onready var _pitch_scroll_input: Control = $UI/PitchScrollInput
+@onready var _slice_echo: Control = $UI/SliceEcho
 @onready var _goal_node: Node2D = $Goal
 var _current_map_id: String = ""
+## Melodia para a qual o corredor da sala atual foi montado (vazia: sala sem corredor).
+var _built_notes: Array = []
+## Casas ocupadas pelo corredor (não inclui as paredes do mapa nem a borda).
+var _corridor_cells: Array[Vector2i] = []
+## Casas com móvel da sala: no corredor, o móvel já é o obstáculo.
+var _furniture_cells: Dictionary = {}
 var _last_triggered_note: String = ""
 var _joystick_default_filter: int
 var _special_actions_default_filter: int
@@ -72,6 +95,31 @@ var _pitch_scroll_input_default_filter: int
 const TILE_WIDTH := 64
 const TILE_HEIGHT := 32
 const WALL_HEIGHT := 32
+## Cubo de reserva do corredor, para objeto sem arte. Baixo: cercando Arthur, um bloco
+## alto o esconderia.
+const OBSTACLE_HEIGHT := 10
+const OBSTACLE_SHADOW_Z := -95  # a mesma altura das sombras dos móveis
+## Bueiro: o perigo que se salta. Fica no chão, acima do piso (-100) e das costuras (-99)
+## e abaixo de Arthur.
+const HOLE_SPRITE_PATH := "res://assets/sprites/pipeline/obstacles/obst_bueiro_58x32.png"
+const HOLE_Z := -98
+## Pixel do PNG que cai no centro da casa: o meio da boca. A tampa puxada para o lado
+## faz o centro da imagem e o pivô do manifest ficarem fora dela.
+const HOLE_MOUTH := Vector2(22, 18)
+const HOLE_RADII := Vector2(22.0, 11.0)  # eco da bengala e boca de reserva, sem a arte
+## A tampa cai na casa logo atrás e à direita da boca, na tela. Ela fica fechada e sem
+## objeto: sem a tampa à vista, o anel parece uma bacia.
+const HOLE_LID := Vector2i(0, -1)
+## Pulso sem informação de nota, para os níveis "só som".
+const NEUTRAL_PULSE_COLOR := Color(0.75, 0.94, 1.0)
+## Pausa para o jogador entender que o tempo acabou antes de a cena recomeçar.
+const TIME_UP_RESTART_SEC := 2.0
+## Relógio provisório (o desenho em cartolina da HUD ainda é pendência).
+var _clock_label: Label = null
+## Esperas que a pausa precisa segurar: o recomeço depois de "O trem partiu" e a contagem de
+## retomada, que solta o jogo no fim.
+var _time_up_restart: Tween = null
+var _resume_countdown: Tween = null
 
 const SHAKE_INTENSITY := 8.0
 const SHAKE_DURATION := 0.25
@@ -81,17 +129,24 @@ const FLASH_DURATION := 0.18
 # A nota dura NOTE_DURATION_SEC=0.6s; 0.5s deixa o pitch ser percebido antes do "erro".
 const COLLISION_SFX_DELAY := 0.5
 
-## Deslocamento vertical da câmera para centralizar a visão do personagem na janela
-## útil da sala isométrica (entre a barra superior Y=252 e os controles da base Y=889).
-## Em zoom 1.6x, 42px no mundo correspondem a ~67px na tela (640 - 67 = 573px,
-## o centro exato da janela desobstruída).
-const CAMERA_VIEWPORT_OFFSET_Y := 42.0
+## Os retângulos das peças do HUD e do tabuleiro (ver HudLayout), na tela de agora.
+var _layout: Dictionary = {}
 
 var _wall_tiles: Dictionary = {}
+var _hazard_tiles: Dictionary = {}  # bueiros: não se pisa, salta-se por cima
+var _pipeline_manifest: Dictionary = {}
+var _floor_wood_pools: Dictionary = {}
+
+
+func _ensure_pipeline_data() -> void:
+	if _pipeline_manifest.is_empty():
+		_pipeline_manifest = PipelineAssets.load_manifest()
+		_floor_wood_pools = PipelineAssets.floor_pools_from_manifest(_pipeline_manifest)
 var _shake_remaining := 0.0
 var _flash_tween: Tween
 
 func _ready() -> void:
+	add_to_group(SceneManager.BACK_GROUP)
 	$UI.layer = 10
 	_joystick_default_filter = _joystick.mouse_filter
 	_special_actions_default_filter = _special_actions.mouse_filter
@@ -104,17 +159,24 @@ func _ready() -> void:
 	_build_room()
 	_character.grid_position = first_map.start_grid
 	_character.blocked_tiles = _wall_tiles
+	_character.hazard_tiles = _hazard_tiles
 	_character.position = _character.grid_to_world(first_map.start_grid)
-	_camera.position = _character.position + Vector2(0.0, CAMERA_VIEWPORT_OFFSET_Y)
+	_build_clock_label()
+	_apply_layout()
+	_camera.position = _camera_target()
+	get_viewport().size_changed.connect(_on_screen_resized)
 	_character.blocked.connect(_on_character_blocked)
 	_character.moved.connect(_on_character_moved)
 	_character.trip_state_changed.connect(_on_character_trip_state_changed)
 	_character.armed_state_changed.connect(_special_actions.on_armed_state_changed)
 	_character.armed_state_changed.connect(_piano_input.on_armed_state_changed)
+	_character.armed_state_changed.connect(_on_armed_state_changed)
 	_character.tactile_pulse_requested.connect(_on_tactile_pulse_requested)
 	_character.listening_focus_requested.connect(_on_listening_focus_requested)
 	_character.cane_tapped.connect(_on_cane_tapped)
+	CueSettings.vision_effects_changed.connect(_on_vision_effects_changed)
 	_joystick.note_triggered.connect(_on_note_triggered)
+	_joystick.slice_hovered.connect(_on_slice_hovered)
 	_special_actions.note_triggered.connect(_on_note_triggered)
 	_piano_input.note_triggered.connect(_on_note_triggered)
 	_pitch_scroll_input.note_triggered.connect(_on_note_triggered)
@@ -128,18 +190,11 @@ func _ready() -> void:
 	_conductor.note_resolved.connect(_on_note_resolved)
 	_conductor.phase_changed.connect(_on_phase_changed)
 	_conductor.sequence_complete.connect(_on_sequence_complete)
+	_conductor.time_expired.connect(_on_time_expired)
 	_hud.start_requested.connect(_on_start_requested)
 	_hud.restart_requested.connect(_on_restart_requested)
-	_hud.color_settings_requested.connect(_on_color_settings_requested)
 	_hud.pause_requested.connect(_on_pause_requested)
-	_note_panel.replay_cue_requested.connect(_on_replay_cue_requested)
-	# O NotePanel estava fixado em offset_top=140 no .tscn, e a barra do topo
-	# passou de ~134 para 150px quando "Cores" ganhou uma segunda linha: o painel
-	# opaco do HUD (irmão posterior na CanvasLayer) passou a desenhar 10px por
-	# cima do chip de pista. Posicionar pela altura MEDIDA da barra também
-	# sobrevive a um aumento de fonte por acessibilidade.
-	_hud.top_bar_resized.connect(_place_note_panel_below_hud)
-	_place_note_panel_below_hud()
+	_replay_button.pressed.connect(_on_replay_cue_requested)
 	# Garante a invariante de _apply_input_mode() (só um grupo visível+clicável)
 	# desde o frame zero, em vez de depender "por coincidência" dos defaults do
 	# .tscn até a 1ª chamada de _begin_preset().
@@ -153,13 +208,21 @@ func _ready() -> void:
 	if not LevelManager.is_sandbox:
 		var lvl = LevelManager.get_current_level()
 		if lvl != null:
-			_hud.set_campaign_mode(lvl.title)
+			_hud.set_campaign_mode()
 			_vision_overlay.setup_from_level_data(lvl)
 			_begin_preset(lvl.id, lvl.default_cue_level, lvl.default_input_mode, false)
 			_show_story_intro_modal(lvl)
 	else:
 		_hud.set_sandbox_mode()
+		# A pista mora num autoload: sem isto o modo livre herda a da última cena (no
+		# "só som", um botão de ouvir sem nada para repetir) e discorda da lista do
+		# HUD, que nasce em 0.
+		CueSettings.set_level(0)
 		_vision_overlay.set_parameters(0.0, 1.2, 0.0, 0.0)
+
+## O instrumento é da fase: menus e Prática Livre voltam ao piano.
+func _exit_tree() -> void:
+	AudioManager.set_instrument("piano")
 
 func _show_story_intro_modal(lvl_data) -> void:
 	if _story_intro_modal != null and is_instance_valid(_story_intro_modal):
@@ -169,36 +232,54 @@ func _show_story_intro_modal(lvl_data) -> void:
 	_story_intro_modal.setup(lvl_data)
 	_story_intro_modal.started.connect(func():
 		_story_intro_modal = null
+		# A cena começa: o título entra na pílula. Só a campanha numera as memórias.
+		var memory := "Memória %d.%d" % [lvl_data.chapter, lvl_data.level_number] \
+				if lvl_data.chapter <= 3 else ""
+		_note_panel.show_title(memory, lvl_data.title)
 		if _conductor != null:
 			_conductor.start()
 	)
+	_story_intro_modal.pause_requested.connect(_on_pause_requested)
+	# Bilhete e falas são narrados: o farol baixa. A fase da melodia o regula depois.
+	if _goal_beacon != null and is_instance_valid(_goal_beacon):
+		_goal_beacon.set_ducking(true)
 
-## Folga entre a barra do topo e o NotePanel. Preserva a altura autorada no
-## .tscn, só desloca o painel para baixo do HUD.
-const NOTE_PANEL_GAP := 8.0
+## Falas na tela agora (as de antes ou as de depois da cena), ou null.
+func _current_dialogue() -> Control:
+	if _story_intro_modal != null and is_instance_valid(_story_intro_modal) \
+			and _story_intro_modal.dialogue != null:
+		return _story_intro_modal.dialogue
+	return _dialogue_modal
 
-func _place_note_panel_below_hud() -> void:
-	var top_y: float = _hud.top_bar_height() + NOTE_PANEL_GAP
-	var altura := _note_panel.offset_bottom - _note_panel.offset_top
-	_note_panel.offset_top = top_y
-	_note_panel.offset_bottom = top_y + altura
-	if _character_portrait != null:
-		var port_altura := _character_portrait.offset_bottom - _character_portrait.offset_top
-		_character_portrait.offset_top = top_y
-		_character_portrait.offset_bottom = top_y + port_altura
+## Falas de depois da cena; a tela de vitória vem quando acabam.
+func _show_dialogue_after(lines: Array, on_finished: Callable) -> void:
+	_close_dialogue_after()
+	_dialogue_modal = DIALOGUE_MODAL_SCENE.instantiate()
+	_dialogue_modal.setup(lines)
+	_dialogue_modal.finished.connect(func():
+		_dialogue_modal = null
+		on_finished.call()
+	)
+	_dialogue_modal.pause_requested.connect(_on_pause_requested)
+	$UI.add_child(_dialogue_modal)
+
+func _close_dialogue_after() -> void:
+	if _dialogue_modal != null and is_instance_valid(_dialogue_modal):
+		_dialogue_modal.queue_free()
+	_dialogue_modal = null
 
 func _on_start_requested(preset_id: String, cue_level: int, input_mode: int) -> void:
 	_begin_preset(preset_id, cue_level, input_mode)
 
-## Abre a tela de paleta por cima do jogo. Uma instância por vez -- abrir duas
-## deixaria dois seletores disputando o mesmo esquema ativo.
-func _on_color_settings_requested() -> void:
-	if _color_screen != null and is_instance_valid(_color_screen):
-		return
-	_color_screen = COLOR_SCREEN_SCENE.instantiate()
-	$UI.add_child(_color_screen)
-
 func _on_restart_requested() -> void:
+	# Com o bilhete ou as falas de antes na tela a cena nem começou: o bilhete fica, as
+	# falas voltam à primeira e a melodia não toca por trás.
+	if _story_intro_modal != null and is_instance_valid(_story_intro_modal):
+		if _story_intro_modal.dialogue != null:
+			_story_intro_modal.dialogue.restart()
+		if _goal_beacon != null and is_instance_valid(_goal_beacon):
+			_goal_beacon.start()
+		return
 	if _conductor._preset != null:
 		_begin_preset(_conductor._preset.id, CueSettings.cue_level, InputModeSettings.mode)
 
@@ -211,18 +292,28 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 	if _vision_overlay != null:
 		_vision_overlay.setup_from_level_data(preset)
 	var map = MapPresets.by_id(preset.map_id)
+	if _time_up_restart != null:
+		_time_up_restart.kill()  # começar de novo cancela um recomeço pendente
+		_time_up_restart = null
+	_close_dialogue_after()
 	CueSettings.set_level(cue_level)
 	InputModeSettings.set_mode(input_mode)
 	_apply_input_mode()
 	_hud.hide_stats()
 	if _character_portrait != null:
 		_character_portrait.reset()
-	_note_panel.clear_guide()
+	_note_panel.reset()
 	_conductor.load_preset(preset)
+	_apply_layout()  # com ou sem relógio o tabuleiro começa em alturas diferentes
+	# A fase diz o instrumento; as sequências da Prática Livre não dizem: piano.
+	var instrument = preset.get("instrument")
+	AudioManager.set_instrument(instrument if instrument != null else "piano")
 	if _current_map_id != map.id:
 		_current_map_id = map.id
 		_build_room()
 	else:
+		if _built_notes != preset.notes:
+			_spawn_single_path_obstacles(map, SceneryThemes.by_id(map.theme_id))
 		_spawn_mobs()
 		if _goal_beacon != null and is_instance_valid(_goal_beacon):
 			var beacon_s = str(preset.get("beacon_sound_id"))
@@ -230,14 +321,16 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 				_goal_beacon.setup(beacon_s)
 				_goal_beacon.start()
 	_apply_level_visual_cues(preset)
+	_character._last_direction = _facing_into_room(map)
 	_character.reset()
 	_character.grid_position = map.start_grid
 	_character.blocked_tiles = _wall_tiles
+	_character.hazard_tiles = _hazard_tiles
 	_character.position = _character.grid_to_world(map.start_grid)
-	_camera.position = _character.position + Vector2(0.0, CAMERA_VIEWPORT_OFFSET_Y)
+	_camera.position = _camera_target()
 	if start_conductor:
 		_conductor.start()
-	_hud.set_progress(0, preset.notes.size())
+	_note_panel.set_progress(0, preset.notes.size())
 
 func _apply_level_visual_cues(preset: Resource) -> void:
 	if preset == null:
@@ -253,6 +346,82 @@ func _apply_level_visual_cues(preset: Resource) -> void:
 
 	var remove_colors: bool = bool(preset.get("remove_control_colors")) if preset.get("remove_control_colors") != null else false
 	_set_control_cues_level_allowed(not remove_colors)
+	var remove_names: bool = bool(preset.get("remove_control_names")) if preset.get("remove_control_names") != null else false
+	_set_control_names_level_allowed(not remove_names)
+	# Cone (Ato II) ou apagão (Ato III): a barra e a faixa da nota escurecem junto.
+	var night: bool = preset.get("vision_mode") in ["cone", "blackout"] \
+			and CueSettings.vision_effects_enabled
+	_hud.set_night(night)
+	_note_panel.set_night(night)
+	_replay_button.set_night(night)
+	_special_actions.set_night(night)
+	_joystick.set_night(night)
+	_slice_echo.set_night(night)
+	if _character_portrait != null:
+		_character_portrait.set_night(night)
+	var dark := _is_blackout()
+	for node: CanvasItem in [_walls_node, _goal_node, _character]:
+		node.visible = not dark
+	for mob in _mobs:
+		if mob != null and is_instance_valid(mob):
+			mob.visible = not dark
+	if dark:
+		_floor_node.visible = false
+		RenderingServer.set_default_clear_color(Color.BLACK)
+	else:
+		RenderingServer.set_default_clear_color(AmbientAtmosphere2DScript._backdrop_color_for(_current_map_id))
+
+func _build_clock_label() -> void:
+	_clock_label = Label.new()
+	_clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_clock_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_clock_label.add_theme_font_size_override("font_size", 56)
+	_clock_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.85))
+	_clock_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_clock_label.add_theme_constant_override("outline_size", 10)
+	_clock_label.visible = false
+	$UI.add_child(_clock_label)
+	# Atrás dos modais, que entram depois como irmãos na mesma camada.
+	$UI.move_child(_clock_label, 0)
+
+func _update_clock_label() -> void:
+	if _clock_label == null:
+		return
+	_clock_label.visible = _conductor.time_limit_sec() > 0.0
+	if not _clock_label.visible:
+		return
+	var seconds := ceili(_conductor.time_left_sec)
+	_clock_label.text = "O trem partiu" if seconds <= 0 else _minutes(seconds)
+
+func _minutes(seconds: int) -> String:
+	return "%d:%02d" % [seconds / 60, seconds % 60]
+
+func _on_time_expired() -> void:
+	# O Conductor encerra a rodada em DONE, mas a cena não foi concluída.
+	_note_panel.show_time_up()
+	_update_clock_label()
+	_flash_screen()
+	AccessibleAnnouncer.announce("focus", "Tempo esgotado. O trem partiu. A cena vai recomeçar.")
+	_time_up_restart = create_tween()
+	_time_up_restart.tween_interval(TIME_UP_RESTART_SEC)
+	_time_up_restart.tween_callback(_on_restart_requested)
+
+## Arthur começa virado para dentro do cômodo: é o que o cone mostra primeiro.
+## Virá-lo para o primeiro passo entregaria a resposta.
+func _facing_into_room(map) -> Vector2i:
+	var to_center: Vector2i = map.size / 2 - map.start_grid
+	var dir := Vector2i(signi(to_center.x), signi(to_center.y))
+	return dir if dir != Vector2i.ZERO else Vector2i(0, 1)
+
+## 0% de visão do cenário. A chave de acessibilidade dos efeitos visuais suspende.
+func _is_blackout() -> bool:
+	var preset = _conductor._preset if _conductor != null else null
+	return preset != null and preset.get("vision_mode") == "blackout" \
+			and CueSettings.vision_effects_enabled
+
+func _on_vision_effects_changed(_enabled: bool) -> void:
+	if _conductor != null and _conductor._preset != null:
+		_apply_level_visual_cues(_conductor._preset)
 
 func _set_control_cues_level_allowed(allowed: bool) -> void:
 	if _joystick != null and _joystick.has_method("set_level_cues_allowed"):
@@ -263,6 +432,12 @@ func _set_control_cues_level_allowed(allowed: bool) -> void:
 		_pitch_scroll_input.set_level_cues_allowed(allowed)
 	if _special_actions != null and _special_actions.has_method("set_level_cues_allowed"):
 		_special_actions.set_level_cues_allowed(allowed)
+
+## O braço de afinação fica de fora: ele só tem fitas de cor, não escreve nomes.
+func _set_control_names_level_allowed(allowed: bool) -> void:
+	for control in [_joystick, _piano_input, _special_actions]:
+		if control != null and control.has_method("set_level_names_allowed"):
+			control.set_level_names_allowed(allowed)
 
 func _apply_input_mode() -> void:
 	var joystick_active := InputModeSettings.mode == InputModeSettings.Mode.JOYSTICK
@@ -284,6 +459,48 @@ func _apply_input_mode() -> void:
 		# o tom contínuo tocando pra sempre. stop_continuous_pitch() já é no-op
 		# seguro se nada estiver tocando.
 		AudioManager.stop_continuous_pitch()
+	_apply_layout()
+
+## A faixa livre da tela, em que a sala é enquadrada. Os cenários se guiam por ela.
+func board_rect() -> Rect2:
+	return _layout.board
+
+## Escreve em cada controle o retângulo exato do HudLayout.
+func _apply_layout() -> void:
+	var insets := _safe_insets()
+	_layout = HudLayoutScript.compute(get_viewport_rect().size, insets.x, insets.y,
+		InputModeSettings.mode, _conductor.time_limit_sec() > 0.0, LevelManager.is_sandbox)
+	_place(_joystick, _layout.wheel)
+	_place(_special_actions, _layout.actions)
+	_place(_slice_echo, _layout.echo)
+	_place(_piano_input, _layout.piano)
+	_place(_pitch_scroll_input, _layout.pitch)
+	_place(_clock_label, _layout.clock)
+	_place(_note_panel, _layout.pill)
+	_place(_replay_button, _layout.replay)
+	_hud.place(_layout.pause, _layout.practice_bar)
+	_place(_character_portrait, _layout.medallion)
+	_update_clock_label()
+
+## O que o aparelho reserva em cima (x) e embaixo (y). Só no celular: no computador a área
+## segura é a do monitor, e não a da janela do jogo.
+func _safe_insets() -> Vector2:
+	if not OS.has_feature("mobile"):
+		return Vector2.ZERO
+	return HudLayoutScript.insets_from(DisplayServer.get_display_safe_area(),
+		DisplayServer.window_get_size(), get_viewport_rect().size)
+
+## Posição e tamanho escritos por inteiro: em filho direto do CanvasLayer o
+## custom_minimum_size não garante que a área de toque cubra o desenho.
+func _place(control: Control, rect: Rect2) -> void:
+	control.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	control.position = rect.position
+	control.size = rect.size
+
+## A tela mudou de tamanho: refaz o layout e leva a câmera direto, sem deslizar.
+func _on_screen_resized() -> void:
+	_apply_layout()
+	_camera.position = _camera_target()
 
 func _on_preview_note(note_key: String, _index: int) -> void:
 	# PREVIEW: só ouvir, personagem não se move.
@@ -299,7 +516,8 @@ func _on_call_cue(note_key: String, index: int) -> void:
 	# Toca o alvo + mostra a pista (conforme CueSettings, via NotePanel).
 	AudioManager.play_note(note_key)
 	_note_panel.display_note(note_key)
-	_hud.set_progress(index, _conductor._preset.notes.size())
+	# De 1 até o total: o número é o da nota que se pede.
+	_note_panel.set_progress(index + 1, _conductor._preset.notes.size())
 	if _character != null:
 		trigger_synesthesia_acoustic_wave(_character.position, note_key)
 	if _character_portrait != null:
@@ -311,22 +529,34 @@ func _on_replay_note(note_key: String, index: int) -> void:
 	AudioManager.play_note(note_key, dur_sec)
 	if _character != null:
 		trigger_synesthesia_acoustic_wave(_character.position, note_key)
-	if NoteMapping.is_rest(note_key):
-		pass
-	elif NoteMapping.is_action_note(note_key):
-		_character.handle_action(note_key)
-	else:
-		_character._try_walk(NoteMapping.direction_for(note_key))
-	_hud.set_progress(index, _conductor._preset.notes.size())
+	if not NoteMapping.is_rest(note_key):
+		# A nota e a contagem estão na mesma pílula: andam juntas.
+		_note_panel.display_note(note_key)
+		if NoteMapping.is_action_note(note_key):
+			_character.handle_action(note_key)
+		else:
+			# O passo termina antes da nota seguinte; senão Arthur corta as quinas.
+			_step_character(note_key, index, _conductor.get_replay_step_sec(index) * 0.9)
+	# Esta nota já foi tocada: depois da última, o contador fica cheio.
+	_note_panel.set_progress(index + 1, _conductor._preset.notes.size())
 
 func _on_phase_changed(phase: int) -> void:
 	if _goal_beacon != null and is_instance_valid(_goal_beacon):
 		var is_ducked: bool = (phase == _conductor.Phase.PREVIEW or phase == _conductor.Phase.CALL)
 		_goal_beacon.set_ducking(is_ducked)
+	# Na repetição a melodia toca sozinha: bicho, gente e objetivo não falam por cima.
+	for mob in _mobs:
+		if mob != null and is_instance_valid(mob):
+			mob.muted = phase == _conductor.Phase.REPLAY
+	if _goal_beacon != null and is_instance_valid(_goal_beacon):
+		_goal_beacon.muted = phase == _conductor.Phase.REPLAY
 	# Ao entrar no REPLAY, reposiciona o personagem no início do preset.
 	if phase == _conductor.Phase.REPLAY:
 		var preset = _conductor._preset
 		var sg: Vector2i = MapPresets.by_id(preset.map_id).start_grid
+		# A última nota certa ainda está andando: sem parar o passo, o tween
+		# arrasta Arthur do início até o objetivo antes de a repetição começar.
+		_character.reset()
 		_character.grid_position = sg
 		_character.position = _character.grid_to_world(sg)
 	# Modulação visual dos controles por fase (dim em PREVIEW/REPLAY)
@@ -334,12 +564,30 @@ func _on_phase_changed(phase: int) -> void:
 		_set_controls_alpha(0.65)
 	elif phase == _conductor.Phase.CALL or phase == _conductor.Phase.IDLE:
 		_set_controls_alpha(1.0)
-	if _hud != null:
-		_hud.set_phase(phase)
+	_note_panel.set_phase(phase)
+	_joystick.set_turn(phase)
 
 func _on_character_trip_state_changed(is_tripping: bool) -> void:
 	var alpha: float = 0.55 if is_tripping else 1.0
 	_set_controls_alpha(alpha)
+	if not is_tripping:
+		_rearm_pending_jump()
+
+## A pílula só pede a direção de um salto onde a direção salta: nos cadernos o Si é uma
+## nota da melodia, e a seguinte só anda. Andando livre, o salto sempre vale.
+func _on_armed_state_changed(running: bool, jumping: bool) -> void:
+	var jump_counts: bool = _conductor.phase == _conductor.Phase.IDLE \
+			or SinglePathScript.jumps_in(_conductor._preset)
+	_note_panel.on_armed_state_changed(running, jumping and jump_counts)
+
+## Um erro entre o Si e a direção apaga o salto, mas a melodia segue esperando a direção:
+## ao se recompor, Arthur volta a agachar e o botão Pular reacende. Não conta como nota.
+func _rearm_pending_jump() -> void:
+	if _conductor == null or _conductor.phase != _conductor.Phase.CALL:
+		return
+	var preset = _conductor._preset
+	if SinglePathScript.is_jump(preset.notes, _conductor._index, SinglePathScript.jumps_in(preset)):
+		_character.rearm_jump()
 
 func _set_controls_alpha(alpha: float) -> void:
 	if _joystick != null:
@@ -350,12 +598,15 @@ func _set_controls_alpha(alpha: float) -> void:
 		_piano_input.modulate.a = alpha
 	if _pitch_scroll_input != null:
 		_pitch_scroll_input.modulate.a = alpha
+	if _replay_button != null:
+		_replay_button.modulate.a = alpha
 
 ## Emite um pulso de ecolocalização musical e sinestesia no piso e ressoa nos móveis próximos.
 func trigger_synesthesia_acoustic_wave(center_world: Vector2, note_key: String) -> void:
 	if not NoteMapping.NOTES.has(note_key):
 		return
-	var col: Color = NoteMapping.color_for(note_key)
+	# "Só som": pintar a cor da nota pedida entregaria a resposta a quem só casa cores.
+	var col: Color = NoteMapping.color_for(note_key) if CueSettings.shows_color() else NEUTRAL_PULSE_COLOR
 	var pulse := CaneAcousticPulseScript.new()
 	pulse.setup(center_world, col)
 	add_child(pulse)
@@ -374,7 +625,7 @@ func _on_note_triggered(note_key: String) -> void:
 	if _character != null and _character.is_tripping():
 		AudioManager.play_trip_blocked_sfx()
 		if OS.has_feature("mobile"):
-			Input.vibrate_handheld(25)
+			Vibracao.vibrar(25)
 		return
 	_last_triggered_note = note_key
 	match _conductor.phase:
@@ -396,6 +647,10 @@ func _on_note_triggered(note_key: String) -> void:
 			# PREVIEW/REPLAY/DONE: feedback sonoro imediato sem dead click silencioso
 			AudioManager.play_trip_blocked_sfx()
 
+## O eco mostra o mesmo que a fatia sob o dedo.
+func _on_slice_hovered(note_key: String) -> void:
+	_slice_echo.show_slice(note_key, _joystick.shows_colors(), _joystick.shows_names())
+
 func _on_replay_cue_requested() -> void:
 	if _conductor != null and _conductor.phase == _conductor.Phase.CALL:
 		_conductor.replay_current_cue()
@@ -409,23 +664,42 @@ func _on_note_resolved(hit: bool, index: int) -> void:
 	var note_key: String = _conductor._preset.notes[index]
 	if hit:
 		_note_panel.clear_guide()
+		# Conta já a seguinte: quem toca antes da pista a cancela, e o número ficava parado.
+		var total: int = _conductor._preset.notes.size()
+		_note_panel.set_progress(mini(index + 2, total), total)
 	else:
 		_note_panel.display_miss(_last_triggered_note, note_key)
-	if NoteMapping.is_action_note(note_key):
-		# Acerto numa ação: dispara a ação; erro: tropeço com a última direção.
-		if hit:
-			_character.handle_action(note_key)
-		else:
-			_character._enter_trip(_character._last_direction, _character.TripReason.NOTE_MISS)
+	if not hit:
+		_punish_miss()
 		return
-	var dir: Vector2i = NoteMapping.direction_for(note_key)
-	if hit:
-		# Preset validado contra _wall_tiles; _try_walk não deveria tropeçar.
-		# Se tropeçar (preset com bug), Conductor já avançou _index — dessincronia visual.
-		_character._try_walk(dir)
+	if NoteMapping.is_action_note(note_key):
+		_character.handle_action(note_key)
+		return
+	_step_character(note_key, index)
+
+## Anda a nota certa, na vez do jogador e na demonstração. O salto e a corrida vêm da
+## melodia da cena e não da flag de armado, que um erro entre a ação e a direção apaga.
+## Preset validado contra paredes e bueiros: não deveria tropeçar. Se tropeçar (preset
+## com bug), o Conductor já avançou _index — dessincronia visual.
+func _step_character(note_key: String, index: int, max_sec := INF) -> void:
+	var preset = _conductor._preset
+	var dir := NoteMapping.direction_for(note_key)
+	if SinglePathScript.is_jump(preset.notes, index, SinglePathScript.jumps_in(preset)):
+		_character.leap(dir)
+		return
+	_character.disarm()  # um Si que a melodia não usou para saltar não fica armado
+	if index > 0 and NoteMapping.action_id_for(preset.notes[index - 1]) == "correr":
+		_character._try_run(dir, max_sec)
 	else:
-		# Erro de conhecimento: tropeço no lugar (cosmético, sem dano).
-		_character._enter_trip(dir, _character.TripReason.NOTE_MISS)
+		_character._try_walk(dir, max_sec)
+
+## Errar é físico: Arthur vai para onde o jogador mandou, nunca para onde era certo
+## (isso entregaria a resposta). Nota de ação não tem direção: vale a que ele encara.
+func _punish_miss() -> void:
+	var dir: Vector2i = _character._last_direction
+	if NoteMapping.is_movement_note(_last_triggered_note):
+		dir = NoteMapping.direction_for(_last_triggered_note)
+	_character._enter_trip(dir, _character.TripReason.NOTE_MISS)
 
 func _goal_reached() -> bool:
 	var map = MapPresets.by_id(_current_map_id)
@@ -438,12 +712,21 @@ func _on_sequence_complete(stats: Dictionary) -> void:
 		_character_portrait.on_victory()
 	if not _goal_reached():
 		push_warning("BlindTuner: sequence completed at %s but goal is %s (map=%s)" % [_character.grid_position, MapPresets.by_id(_current_map_id).goal_grid, _current_map_id])
-	_hud.show_stats(stats)
-	
+
+	# Prática Livre não é campanha: a música tocada ali não dá estrela, não libera
+	# cena e o resultado fica no painel do HUD.
 	var current_lvl = LevelManager.get_current_level()
-	if current_lvl != null:
-		var summary = LevelManager.complete_level(stats)
+	if current_lvl == null or LevelManager.is_sandbox:
+		_hud.show_stats(stats)
+		return
+	# Grava antes das falas: quem sai no meio delas não perde a cena.
+	var summary = LevelManager.complete_level(stats)
+	var show_result := func():
 		_show_victory_modal(current_lvl, summary)
+	if current_lvl.dialogue_after.is_empty():
+		show_result.call()
+	else:
+		_show_dialogue_after(current_lvl.dialogue_after, show_result)
 
 func _show_victory_modal(lvl_data, summary: Dictionary) -> void:
 	if _victory_modal != null and is_instance_valid(_victory_modal):
@@ -458,49 +741,135 @@ func _show_victory_modal(lvl_data, summary: Dictionary) -> void:
 		else:
 			SceneManager.go_to_level_select()
 	)
+	# "Tocar de novo" volta ao bilhete da cena; o recomeço no lugar é o da Pausa.
 	_victory_modal.restart_requested.connect(func():
-		_victory_modal.queue_free()
-		_victory_modal = null
-		_on_restart_requested()
+		SceneManager.start_level(lvl_data.id)
 	)
 	_victory_modal.level_select_requested.connect(func():
 		SceneManager.go_to_level_select()
 	)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+	# No bilhete o Esc (que também é a ação "pause") e o B voltam; P e Start pausam.
+	if _card_on_screen() and FolhaInferior.pede_voltar(event):
+		get_viewport().set_input_as_handled()
+		handle_go_back()
+	elif event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		if _pause_modal == null or not is_instance_valid(_pause_modal):
 			get_viewport().set_input_as_handled()
 			_on_pause_requested()
 
-func _on_pause_requested() -> void:
+## O bilhete está na tela, sem as falas nem a Pausa por cima: a cena ainda nem começou.
+func _card_on_screen() -> bool:
+	return _story_intro_modal != null and is_instance_valid(_story_intro_modal) \
+		and _story_intro_modal.dialogue == null \
+		and not (_pause_modal != null and is_instance_valid(_pause_modal))
+
+## Voltar: do bilhete, para a tela de onde a cena foi aberta; nas falas e na partida, pausa.
+func handle_go_back() -> void:
+	if _card_on_screen():
+		SceneManager.change_scene(SceneManager.level_origin)
+	else:
+		_on_pause_requested()
+
+## O jogo saiu da tela (ligação, notificação, troca de app). Só pausa o que está
+## andando, e voltar ao app não retoma sozinho.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if _is_something_running():
+			_on_pause_requested(true)
+
+func _is_something_running() -> bool:
+	if _conductor == null:
+		return false
+	var phases := [_conductor.Phase.PREVIEW, _conductor.Phase.CALL, _conductor.Phase.REPLAY]
+	return _conductor.phase in phases or (_time_up_restart != null and _time_up_restart.is_valid())
+
+## Onde a pausa pegou. Nas cenas com relógio, o tempo que ficou parado; nas outras, a nota,
+## que só entra depois da primeira pedida. No bilhete e nas falas, só a cena.
+func _pause_subtitle() -> String:
+	var lvl = LevelManager.get_current_level()
+	if LevelManager.is_sandbox or lvl == null:
+		return "Prática livre"
+	var clock := _stopped_clock()
+	if clock > 0:
+		return "%s · parado em %s" % [lvl.numbered_title(), _minutes(clock)]
+	if _is_outside_the_scene() or _note_panel.note_index <= 0:
+		return lvl.numbered_title()
+	return "%s · nota %d de %d" % [lvl.numbered_title(), _note_panel.note_index,
+		_conductor._preset.notes.size()]
+
+## No bilhete ou nas falas de depois.
+func _is_outside_the_scene() -> bool:
+	var before_the_scene := _story_intro_modal != null and is_instance_valid(_story_intro_modal)
+	return before_the_scene or _dialogue_modal != null
+
+## Os segundos do mostrador que a pausa parou; 0 sem relógio, fora da cena, na prática livre e
+## depois de o trem partir.
+func _stopped_clock() -> int:
+	if LevelManager.is_sandbox or _is_outside_the_scene() or _conductor.time_limit_sec() <= 0.0:
+		return 0
+	return ceili(_conductor.time_left_sec)
+
+## `automatica`: o jogo saiu da tela, e a Pausa diz que foi por isso.
+func _on_pause_requested(automatica := false) -> void:
 	if _pause_modal != null and is_instance_valid(_pause_modal):
 		return
 	if _goal_beacon != null and is_instance_valid(_goal_beacon):
 		_goal_beacon.stop()
 	if _conductor != null and _conductor._timer != null:
 		_conductor._timer.paused = true
+	# Pausar de novo antes do fim da contagem: ela não pode soltar o jogo atrás do menu.
+	if _resume_countdown != null:
+		_resume_countdown.kill()
+	if _time_up_restart != null:
+		_time_up_restart.pause()
+	_set_card_paused(true)
+	var dialogue := _current_dialogue()
+	if dialogue != null:
+		dialogue.paused = true
 	_pause_modal = PAUSE_MODAL_SCENE.instantiate()
+	_pause_modal.progress_saved = _dialogue_modal != null
+	_pause_modal.subtitulo = _pause_subtitle()
+	_pause_modal.relogio = _stopped_clock()
+	_pause_modal.automatica = automatica
 	$UI.add_child(_pause_modal)
 	_pause_modal.resume_requested.connect(_on_resume_from_pause)
 	_pause_modal.restart_requested.connect(_on_restart_from_pause)
 	_pause_modal.level_select_requested.connect(_on_level_select_from_pause)
 
+## O bilhete fica parado atrás da Pausa, e só volta a responder quando ela sai.
+func _set_card_paused(paused: bool) -> void:
+	if _story_intro_modal != null and is_instance_valid(_story_intro_modal):
+		_story_intro_modal.paused = paused
+
 func _on_resume_from_pause() -> void:
 	if _pause_modal != null:
 		_pause_modal.queue_free()
 		_pause_modal = null
-	if _goal_beacon != null and is_instance_valid(_goal_beacon):
+	_set_card_paused(false)
+	# Nas falas de depois a cena acabou e o farol já se calou.
+	if _goal_beacon != null and is_instance_valid(_goal_beacon) and _dialogue_modal == null:
 		_goal_beacon.start()
+	if _time_up_restart != null:
+		_time_up_restart.play()
+	var dialogue := _current_dialogue()
+	if dialogue != null:
+		# Nada está andando: sem contagem regressiva, só repete a fala.
+		if _conductor != null and _conductor._timer != null:
+			_conductor._timer.paused = false
+		dialogue.paused = false
+		dialogue.repeat()
+		return
 	AccessibleAnnouncer.announce("countdown_tick", "Retomando.")
 	if _conductor != null and _conductor._timer != null:
-		var tw := create_tween()
-		tw.tween_interval(0.3)
-		tw.tween_callback(func(): AccessibleAnnouncer.play_earcon("countdown_tick"))
-		tw.tween_interval(0.3)
-		tw.tween_callback(func(): AccessibleAnnouncer.play_earcon("countdown_go"))
-		tw.tween_interval(0.2)
-		tw.tween_callback(func():
+		_resume_countdown = create_tween()
+		_resume_countdown.tween_interval(0.3)
+		_resume_countdown.tween_callback(func(): AccessibleAnnouncer.play_earcon("countdown_tick"))
+		_resume_countdown.tween_interval(0.3)
+		_resume_countdown.tween_callback(func(): AccessibleAnnouncer.play_earcon("countdown_go"))
+		_resume_countdown.tween_interval(0.2)
+		_resume_countdown.tween_callback(func():
 			if _conductor != null and _conductor._timer != null:
 				_conductor._timer.paused = false
 		)
@@ -509,6 +878,11 @@ func _on_restart_from_pause() -> void:
 	if _pause_modal != null:
 		_pause_modal.queue_free()
 		_pause_modal = null
+	_set_card_paused(false)
+	# O pause do Timer sobrevive a stop()/start(): sem soltar aqui, a cena
+	# recomeçada fica parada em "Ouça".
+	if _conductor != null and _conductor._timer != null:
+		_conductor._timer.paused = false
 	_on_restart_requested()
 
 func _on_level_select_from_pause() -> void:
@@ -528,8 +902,9 @@ func _build_room() -> void:
 	atmo.name = "AmbientAtmosphere2D"
 	_floor_node.add_child(atmo)
 	atmo.setup(_current_map_id, room_center, room_extent)
-	for x in range(map.size.x):
-		for y in range(map.size.y):
+	# Quarto em corte: a borda da frente não ganha piso nem parede (ver _is_front_border).
+	for x in range(map.size.x - 1):
+		for y in range(map.size.y - 1):
 			_spawn_floor_tile(Vector2i(x, y), theme, map.size)
 	var all_walls: Array[Vector2i] = _border_walls(map.size)
 	# Manual append em vez de `+` concat porque GDScript 4 perde Array[Vector2i] no concat.
@@ -537,7 +912,8 @@ func _build_room() -> void:
 		all_walls.append(w)
 	for tile in all_walls:
 		_wall_tiles[tile] = true
-		_spawn_wall_visual(tile, theme)
+		if not _is_front_border(tile, map.size):
+			_spawn_wall_visual(tile, theme)
 	_spawn_goal_marker(map.goal_grid, theme)
 	if _current_map_id == "quarto" or _current_map_id == "quarto_lullaby":
 		_spawn_quarto_furniture()
@@ -547,9 +923,124 @@ func _build_room() -> void:
 		_spawn_sala_furniture()
 	else:
 		_spawn_thematic_scenery_furniture()
+	# Depois dos móveis: o corredor não põe um objeto em cima deles.
+	_spawn_single_path_obstacles(map, theme)
 	if _conductor._preset != null:
 		_apply_level_visual_cues(_conductor._preset)
 	_spawn_mobs()
+
+## Fecha tudo ao redor do caminho da melodia carregada, com os objetos do cenário
+## (CorridorScenery). Onde há um bicho ou um móvel, ele já é o obstáculo.
+func _spawn_single_path_obstacles(map, theme) -> void:
+	_clear_corridor()
+	var preset = _conductor._preset
+	_built_notes = preset.notes.duplicate() if preset != null else []
+	if preset == null:
+		return
+	var occupied := {}
+	var mobs = preset.get("mobs_data")
+	if mobs is Array:
+		for entry in mobs:
+			occupied[entry.get("grid", Vector2i.ZERO)] = true
+	var jumps: bool = SinglePathScript.jumps_in(preset)
+	var holes := {}
+	var lids := {}
+	for tile: Vector2i in SinglePathScript.holes(map.start_grid, preset.notes, jumps):
+		holes[tile] = true
+		lids[tile + HOLE_LID] = true
+		_hazard_tiles[tile] = true
+		_spawn_hole(tile)
+	var empty: Array[Vector2i] = []  # casas fechadas que pedem um objeto
+	for tile: Vector2i in SinglePathScript.obstacles(map, preset.notes, jumps):
+		_wall_tiles[tile] = true
+		_corridor_cells.append(tile)
+		if not occupied.has(tile) and not _furniture_cells.has(tile) and not lids.has(tile):
+			empty.append(tile)
+	# Onde Arthur pisa e onde há bicho: nada alto pode ficar na frente.
+	var watched := occupied.duplicate()
+	for tile: Vector2i in SinglePathScript.path_cells(map.start_grid, preset.notes, jumps):
+		watched[tile] = true
+	_ensure_pipeline_data()
+	var heights := {}
+	for id: String in CorridorSceneryScript.ids_for(map):
+		heights[id] = PipelineAssets.prop_info(id, _pipeline_manifest).pivot.y
+	var chosen := CorridorSceneryScript.choose(empty, watched, holes, heights)
+	for tile in empty:
+		_spawn_obstacle(tile, chosen[tile], theme)
+	var lit: Array = SinglePathScript.path_cells(map.start_grid, preset.notes, jumps)
+	lit.append_array(holes.keys())
+	_light_the_path(lit, preset.get("chapter"))
+
+func _spawn_obstacle(tile: Vector2i, prop_id: String, theme) -> void:
+	var center: Vector2 = _character.grid_to_world(tile)
+	var node := Node2D.new()
+	node.set_meta("obstacle_cell", tile)
+	node.set_meta("obstacle_prop", prop_id)
+	node.position = center
+	node.z_index = int(center.y)
+	var info := PipelineAssets.prop_info(prop_id, _pipeline_manifest)
+	var texture: Texture2D = null
+	if info.size != Vector2i.ZERO:
+		texture = PipelineAssets.load_texture(info.path)
+	if texture == null:
+		_add_cube(node, theme)
+	else:
+		var radius := minf(info.size.x * 0.45, 18.0)
+		var shadow := PipelineAssets.make_contact_shadow(
+			Vector2(0, 1), radius, radius * 0.5, OBSTACLE_SHADOW_Z)
+		shadow.z_as_relative = false
+		node.add_child(shadow)  # filha do objeto: sai junto com o corredor
+		node.add_child(PipelineAssets.make_prop_sprite(texture, info.pivot, Vector2.ZERO, 0))
+	_walls_node.add_child(node)
+
+func _add_cube(node: Node2D, theme) -> void:
+	var w := TILE_WIDTH * 0.35
+	var h := TILE_HEIGHT * 0.35
+	var up := Vector2(0, -OBSTACLE_HEIGHT)
+	_add_face(node, [Vector2(-w, 0) + up, Vector2(0, h) + up, Vector2(0, h), Vector2(-w, 0)], theme.wall_front)
+	_add_face(node, [Vector2(0, h) + up, Vector2(w, 0) + up, Vector2(w, 0), Vector2(0, h)], theme.wall_front.darkened(0.18))
+	_add_face(node, [Vector2(0, -h) + up, Vector2(w, 0) + up, Vector2(0, h) + up, Vector2(-w, 0) + up], theme.wall_top)
+
+func _clear_corridor() -> void:
+	for cell in _corridor_cells:
+		_wall_tiles.erase(cell)
+	_corridor_cells.clear()
+	for node in _walls_node.get_children():
+		if node.has_meta("obstacle_cell"):
+			node.queue_free()
+	_hazard_tiles.clear()
+	for node in _floor_node.get_children():
+		if node.has_meta("hole_cell"):
+			node.queue_free()
+		elif node.has_meta("floor_cell"):
+			node.modulate = Color.WHITE
+
+## Sem a arte do bueiro, uma boca escura com a borda de ferro.
+func _spawn_hole(tile: Vector2i) -> void:
+	var node := Node2D.new()
+	node.set_meta("hole_cell", tile)
+	node.position = _character.grid_to_world(tile)
+	node.z_index = HOLE_Z
+	var texture := PipelineAssets.load_texture(HOLE_SPRITE_PATH)
+	if texture != null:
+		node.add_child(PipelineAssets.make_prop_sprite(texture, HOLE_MOUTH, Vector2.ZERO, 0))
+	else:
+		_add_face(node, _ellipse(HOLE_RADII + Vector2(3.0, 1.5)), Color(0.45, 0.43, 0.40))
+		_add_face(node, _ellipse(HOLE_RADII), Color(0.04, 0.03, 0.04))
+	_floor_node.add_child(node)
+
+## Sem repetir o primeiro ponto: um Polygon2D assim não triangula e some sem erro.
+func _ellipse(radii: Vector2) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in range(24):
+		points.append(Vector2.from_angle(TAU * float(i) / 24.0) * radii)
+	return points
+
+func _add_face(parent: Node2D, points: Array, color: Color) -> void:
+	var face := Polygon2D.new()
+	face.polygon = PackedVector2Array(points)
+	face.color = color
+	parent.add_child(face)
 
 func _clear_room() -> void:
 	_goal_diamond_marker = null
@@ -561,6 +1052,8 @@ func _clear_room() -> void:
 			m.queue_free()
 	_mobs.clear()
 	_wall_tiles.clear()
+	_hazard_tiles.clear()
+	_furniture_cells.clear()
 
 func _spawn_mobs() -> void:
 	for m in _mobs:
@@ -601,6 +1094,11 @@ func _spawn_mobs() -> void:
 		add_child(mob_node)
 		_mobs.append(mob_node)
 
+## Bordas voltadas para a câmera (embaixo à esquerda e embaixo à direita na tela):
+## bloqueiam como parede, mas não são desenhadas para não cobrir o personagem.
+func _is_front_border(tile: Vector2i, map_size: Vector2i) -> bool:
+	return tile.x == map_size.x - 1 or tile.y == map_size.y - 1
+
 func _border_walls(s: Vector2i) -> Array[Vector2i]:
 	var arr: Array[Vector2i] = []
 	for x in range(s.x):
@@ -624,31 +1122,70 @@ func _spawn_contact_shadow(parent: Node2D, world_pos: Vector2, rx: float, ry: fl
 	parent.add_child(sh)
 	return sh
 
+## O retângulo do mundo que a sala desenha: piso, laje e a parede do fundo.
+func _room_rect() -> Rect2:
+	var map = MapPresets.by_id(_current_map_id)
+	var last := Vector2i(map.size.x - 2, map.size.y - 2)
+	var half := Vector2(TILE_WIDTH, TILE_HEIGHT) * 0.5
+	var top: float = _character.grid_to_world(Vector2i.ZERO).y - half.y - BackWallScript.HEIGHT
+	var bottom: float = _character.grid_to_world(last).y + half.y
+	var left: float = _character.grid_to_world(Vector2i(0, last.y)).x - half.x
+	var right: float = _character.grid_to_world(Vector2i(last.x, 0)).x + half.x
+	return Rect2(left, top, right - left, bottom - top)
+
+## A sala é enquadrada no tabuleiro, que não fica no meio da tela: a câmera se desloca o
+## mesmo tanto para o lado contrário.
+func _camera_target() -> Vector2:
+	var zoom := _camera.zoom
+	var board := board_rect()
+	var focus := CameraFramingScript.target(_character.position, _room_rect(), board.size / zoom)
+	return focus + (get_viewport_rect().size * 0.5 - board.get_center()) / zoom
+
+## Acende o caminho e escurece o resto do piso.
+func _light_the_path(path: Array, chapter) -> void:
+	var lit := {}
+	for cell: Vector2i in path:
+		lit[cell] = true
+	var factor := CorridorLightScript.factor_for(chapter if chapter != null else 0)
+	var dim := Color(factor, factor, factor)
+	for node in _floor_node.get_children():
+		if node.has_meta("floor_cell"):
+			node.modulate = Color.WHITE if lit.has(node.get_meta("floor_cell")) else dim
+
 func _spawn_floor_tile(tile: Vector2i, theme, map_size: Vector2i = Vector2i.ZERO) -> void:
 	var center: Vector2 = _character.grid_to_world(tile)
-	var checker := (tile.x + tile.y) % 2 == 0
-	if _current_map_id == "quarto" or _current_map_id == "quarto_lullaby":
+	if _current_map_id in ["quarto", "quarto_lullaby", "casa_estudio"]:
+		_ensure_pipeline_data()
+		var cell := PipelineAssets.floor_variant_for(tile.x, tile.y, _floor_wood_pools)
 		var sprite := Sprite2D.new()
-		sprite.texture = FLOOR_WOOD_OAK_A if checker else FLOOR_WOOD_OAK_B
+		sprite.texture = FLOOR_WOOD_ATLAS
+		sprite.region_enabled = true
+		sprite.region_rect = Rect2(cell.x * TILE_WIDTH, cell.y * TILE_HEIGHT, TILE_WIDTH, TILE_HEIGHT)
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.position = center
 		sprite.z_index = -100
+		sprite.set_meta("floor_cell", tile)
 		_floor_node.add_child(sprite)
 	else:
+		var base: Color = SceneryLookScript.floor_color(_current_map_id, theme.floor_a)
+		# Um material só, com uma variação leve e fixa por casa (sem xadrez).
+		var grain := float(((tile.x * 73856093) ^ (tile.y * 19349663)) & 3)
 		var poly := Polygon2D.new()
 		poly.polygon = _diamond_polygon(TILE_WIDTH, TILE_HEIGHT)
-		poly.color = theme.floor_a if checker else theme.floor_b
+		poly.color = base.darkened(grain * 0.012)
 		poly.position = center
 		poly.z_index = -100
+		poly.set_meta("floor_cell", tile)
 		_floor_node.add_child(poly)
 		# Costura sutil de ladrilho para dar leitura de grade isométrica 2:1
 		var seam := Line2D.new()
 		var dpts := _diamond_polygon(TILE_WIDTH, TILE_HEIGHT)
 		seam.points = PackedVector2Array([dpts[0], dpts[1], dpts[2]])
 		seam.width = 1.0
-		seam.default_color = theme.floor_b.darkened(0.14)
+		seam.default_color = base.darkened(0.14)
 		seam.position = center
 		seam.z_index = -99
+		seam.set_meta("floor_cell", tile)
 		_floor_node.add_child(seam)
 
 	# Espessura 3D de laje (diorama) nas bordas frontais externas da sala
@@ -656,7 +1193,7 @@ func _spawn_floor_tile(tile: Vector2i, theme, map_size: Vector2i = Vector2i.ZERO
 		var hw := TILE_WIDTH * 0.5
 		var hh := TILE_HEIGHT * 0.5
 		var slab_h := 10.0
-		if tile.y == map_size.y - 1:
+		if tile.y == map_size.y - 2:
 			var slab_sw := Polygon2D.new()
 			slab_sw.polygon = PackedVector2Array([
 				Vector2(-hw, 0.0),
@@ -668,7 +1205,7 @@ func _spawn_floor_tile(tile: Vector2i, theme, map_size: Vector2i = Vector2i.ZERO
 			slab_sw.position = center
 			slab_sw.z_index = -101
 			_floor_node.add_child(slab_sw)
-		if tile.x == map_size.x - 1:
+		if tile.x == map_size.x - 2:
 			var slab_se := Polygon2D.new()
 			slab_se.polygon = PackedVector2Array([
 				Vector2(0.0, hh),
@@ -689,63 +1226,50 @@ func _attach_procedural_furniture(host_sprite: Sprite2D, p_type: String, local_o
 	proc.visible = use_procedural_furniture
 	host_sprite.add_child(proc)
 
+func _spawn_pipeline_prop(parent: Node2D, prop_id: String, texture: Texture2D, origin: Vector2i, shadow_rx: float = 20.0, shadow_ry: float = 10.0) -> Sprite2D:
+	_ensure_pipeline_data()
+	var info := PipelineAssets.prop_info(prop_id, _pipeline_manifest)
+	var world_center := PipelineAssets.footprint_world_center(origin, info.footprint, _character.grid_to_world)
+	var z_idx := PipelineAssets.footprint_z_index(origin, info.footprint, _character.grid_to_world)
+	_spawn_contact_shadow(_floor_node, world_center + Vector2(0, 1), shadow_rx, shadow_ry, -95)
+	var sprite := PipelineAssets.make_prop_sprite(texture, info.pivot, world_center, z_idx)
+	sprite.name = "Prop_" + prop_id
+	parent.add_child(sprite)
+	for x in range(info.footprint.x):
+		for y in range(info.footprint.y):
+			_furniture_cells[origin + Vector2i(x, y)] = true
+	return sprite
+
 func _spawn_quarto_furniture() -> void:
 	if _current_map_id == "quarto_lullaby":
-		# Cama no destino (2, 7) e (3, 7)
-		var bed_center: Vector2 = (_character.grid_to_world(Vector2i(2, 7)) + _character.grid_to_world(Vector2i(3, 7))) * 0.5
-		var bed_z := int(_character.grid_to_world(Vector2i(3, 7)).y)
-		_spawn_contact_shadow(_floor_node, bed_center + Vector2(0, 4), 40.0, 20.0, -95)
-		var bed := Sprite2D.new()
-		bed.texture = BED_PROP
-		bed.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		bed.position = bed_center + Vector2(0, -12)
-		bed.z_index = bed_z
-		_attach_procedural_furniture(bed, "bed", Vector2(0, 12))
-		_walls_node.add_child(bed)
+		# Cama 2x1 no canto, em (1, 7) e (2, 7), longe do caminho da 1.2
+		var bed := _spawn_pipeline_prop(_walls_node, "bed_single", BED_PROP, Vector2i(1, 7), 34.0, 17.0)
+		_attach_procedural_furniture(bed, "bed", Vector2.ZERO)
 
-		# Criado-mudo com abajur em (2, 6)
-		var ns_pos: Vector2 = _character.grid_to_world(Vector2i(2, 6))
-		_spawn_contact_shadow(_floor_node, ns_pos + Vector2(0, 2), 20.0, 10.0, -95)
-		var ns := Sprite2D.new()
-		ns.texture = NIGHTSTAND_PROP
-		ns.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		ns.position = ns_pos + Vector2(0, -16)
-		ns.z_index = int(ns_pos.y)
-		_attach_procedural_furniture(ns, "nightstand", Vector2(0, 16))
-		_walls_node.add_child(ns)
+		# Cômoda ao lado da cama em (1, 6)
+		var dresser := _spawn_pipeline_prop(_walls_node, "dresser", DRESSER_PROP, Vector2i(1, 6), 20.0, 10.0)
+		_attach_procedural_furniture(dresser, "nightstand", Vector2.ZERO)
 
-		# Chinelos aos pés da cama em (3, 6)
+		# Chinelos aos pés da cama em (3, 7)
 		var slippers := Sprite2D.new()
 		slippers.texture = SLIPPERS_PROP
 		slippers.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		slippers.scale = Vector2(0.55, 0.55)
-		slippers.position = _character.grid_to_world(Vector2i(3, 6)) + Vector2(6, -6)
-		slippers.z_index = int(_character.grid_to_world(Vector2i(3, 6)).y) - 2
+		slippers.position = _character.grid_to_world(Vector2i(3, 7)) + Vector2(6, -6)
+		slippers.z_index = int(_character.grid_to_world(Vector2i(3, 7)).y) - 2
 		_floor_node.add_child(slippers)
+		_furniture_cells[Vector2i(3, 7)] = true
 		return
 
-	# Cama de solteiro do velhinho na área 2x3 (1,1)..(2,3)
-	var bed_center: Vector2 = (_character.grid_to_world(Vector2i(1, 1)) + _character.grid_to_world(Vector2i(2, 3))) * 0.5
-	_spawn_contact_shadow(_floor_node, bed_center + Vector2(0, 4), 40.0, 20.0, -95)
-	var bed := Sprite2D.new()
-	bed.texture = BED_PROP
-	bed.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	bed.position = bed_center + Vector2(0, -12)
-	# Profundidade isométrica: base inferior da cama está no tile (2, 3)
-	bed.z_index = int(_character.grid_to_world(Vector2i(2, 3)).y)
-	_attach_procedural_furniture(bed, "bed", Vector2(0, 12))
-	_walls_node.add_child(bed)
-
-	# Criado-mudo com abajur em (3,2)
-	var ns_pos: Vector2 = _character.grid_to_world(Vector2i(3, 2))
-	_spawn_contact_shadow(_floor_node, ns_pos + Vector2(0, 2), 20.0, 10.0, -95)
-	var ns := Sprite2D.new()
-	ns.texture = NIGHTSTAND_PROP
-	ns.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	ns.position = ns_pos + Vector2(0, -16)
-	ns.z_index = int(ns_pos.y)
-	_attach_procedural_furniture(ns, "nightstand", Vector2(0, 16))
-	_walls_node.add_child(ns)
+	# Móveis do quarto nos 8 tiles já bloqueados por _quarto_walls()
+	_spawn_pipeline_prop(_walls_node, "coat_rack", COAT_RACK_PROP, Vector2i(1, 1), 14.0, 7.0)
+	_spawn_pipeline_prop(_walls_node, "wardrobe", WARDROBE_PROP, Vector2i(2, 1), 22.0, 11.0)
+	_spawn_pipeline_prop(_walls_node, "dresser", DRESSER_PROP, Vector2i(3, 1), 20.0, 10.0)
+	_spawn_pipeline_prop(_walls_node, "armchair", ARMCHAIR_PROP, Vector2i(3, 2), 20.0, 10.0)
+	_spawn_pipeline_prop(_walls_node, "mirror", MIRROR_PROP, Vector2i(1, 2), 16.0, 8.0)
+	_spawn_pipeline_prop(_walls_node, "blanket_folded", BLANKET_PROP, Vector2i(2, 2), 16.0, 8.0)
+	var bed := _spawn_pipeline_prop(_walls_node, "bed_single", BED_PROP, Vector2i(1, 3), 34.0, 17.0)
+	_attach_procedural_furniture(bed, "bed", Vector2.ZERO)
 
 	# Chinelos aos pés da cama em (2, 4) com escala proporcional aos pés do velhinho
 	var slippers := Sprite2D.new()
@@ -755,6 +1279,7 @@ func _spawn_quarto_furniture() -> void:
 	slippers.position = _character.grid_to_world(Vector2i(2, 4)) + Vector2(6, -6)
 	slippers.z_index = int(_character.grid_to_world(Vector2i(2, 4)).y) - 2
 	_floor_node.add_child(slippers)
+	_furniture_cells[Vector2i(2, 4)] = true
 
 func _spawn_banheiro_furniture() -> void:
 	# Vaso Sanitário em (7, 1)
@@ -784,6 +1309,8 @@ func _spawn_banheiro_furniture() -> void:
 	mat.position = _character.grid_to_world(Vector2i(6, 4))
 	mat.z_index = int(_character.grid_to_world(Vector2i(6, 4)).y) - 2
 	_floor_node.add_child(mat)
+	for cell in [Vector2i(7, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2), Vector2i(2, 2), Vector2i(6, 4)]:
+		_furniture_cells[cell] = true
 
 func _spawn_sala_furniture() -> void:
 	# Poltrona aconchegante em (1, 4)
@@ -795,17 +1322,23 @@ func _spawn_sala_furniture() -> void:
 	# Tapete com ponta dobrada (obstáculo de tropeço) em (5, 7)
 	_spawn_rug(Vector2i(5, 7))
 
+func _spawn_back_wall(tile: Vector2i, theme) -> void:
+	var colors: Array = SceneryLookScript.wall_colors(_current_map_id, theme)
+	var opening: String = SceneryLookScript.opening(_current_map_id, tile)
+	var node := Node2D.new()
+	node.position = _character.grid_to_world(tile)
+	node.z_index = int(node.position.y)
+	node.set_meta("wall_cell", tile)
+	node.set_meta("wall_height", BackWallScript.HEIGHT)
+	BackWallScript.draw(node, "y" if tile.y == 0 else "x", colors, opening)
+	_walls_node.add_child(node)
+
 func _spawn_wall_visual(tile: Vector2i, theme) -> void:
-	if _current_map_id == "quarto_lullaby":
-		if tile in [Vector2i(2, 7), Vector2i(3, 7), Vector2i(2, 6)]:
-			return
-		var center: Vector2 = _character.grid_to_world(tile)
-		var wall_sprite := Sprite2D.new()
-		wall_sprite.texture = WALL_WOOD_QUARTO
-		wall_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		wall_sprite.position = center + Vector2(0, -20)
-		wall_sprite.z_index = int(center.y)
-		_walls_node.add_child(wall_sprite)
+	# As paredes do fundo se encontram no vértice do canto: a casa (0, 0) fica de fora.
+	if tile == Vector2i.ZERO:
+		return
+	if tile.x == 0 or tile.y == 0:
+		_spawn_back_wall(tile, theme)
 		return
 	if _current_map_id == "quarto":
 		# Cama e criado-mudo são desenhados com seus sprites em _spawn_quarto_furniture
@@ -837,12 +1370,12 @@ func _spawn_wall_visual(tile: Vector2i, theme) -> void:
 		return
 	if _current_map_id == "arcade_s2_chaves" and tile in [Vector2i(3, 5)]:
 		return
-	if _current_map_id == "estudio_conservatorio" and tile in [Vector2i(5, 7)]:
-		return
 	var center: Vector2 = _character.grid_to_world(tile)
 	var node := Node2D.new()
 	node.position = center
 	node.z_index = int(center.y)
+	node.set_meta("wall_cell", tile)
+	node.set_meta("wall_height", WALL_HEIGHT)
 	var hw := TILE_WIDTH * 0.5
 	var hh := TILE_HEIGHT * 0.5
 	var skirt_h := 5.0
@@ -937,6 +1470,7 @@ func _spawn_goal_marker(tile: Vector2i, theme) -> void:
 	tw.tween_property(poly, "modulate:a", 1.0, 1.0)
 	_spawn_goal_prop(center)
 	_spawn_goal_audio_beacon(center)
+	_goal_beacon.goal_grid = tile
 
 func _load_prop_texture(path: String) -> Texture2D:
 	if ResourceLoader.exists(path):
@@ -952,14 +1486,20 @@ func _load_prop_texture(path: String) -> Texture2D:
 
 func _spawn_goal_prop(center: Vector2) -> void:
 	_spawn_contact_shadow(_goal_node, center + Vector2(0, 2), 20.0, 10.0, int(center.y) - 1)
-	if _current_map_id == "quarto":
-		var radio := Sprite2D.new()
-		radio.texture = RADIO_PROP
-		radio.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		radio.position = center + Vector2(0, -12)
-		radio.z_index = int(center.y)
-		_attach_procedural_furniture(radio, "radio", Vector2(0, 12))
+	if _current_map_id in ["quarto", "casa_estudio"]:
+		_ensure_pipeline_data()
+		var dresser_info := PipelineAssets.prop_info("dresser", _pipeline_manifest)
+		var dresser := PipelineAssets.make_prop_sprite(DRESSER_PROP, dresser_info.pivot, center, int(center.y))
+		_goal_node.add_child(dresser)
+		var radio_info := PipelineAssets.prop_info("radio", _pipeline_manifest)
+		var radio := PipelineAssets.make_prop_sprite(RADIO_PROP, radio_info.pivot, center + Vector2(0, -30), int(center.y) + 1)
+		_attach_procedural_furniture(radio, "radio", Vector2(0, 30))
 		_goal_node.add_child(radio)
+		return
+	elif _current_map_id == "quarto_lullaby":  # 1.2: a gaveta da receita
+		_ensure_pipeline_data()
+		var drawer_info := PipelineAssets.prop_info("dresser", _pipeline_manifest)
+		_goal_node.add_child(PipelineAssets.make_prop_sprite(DRESSER_PROP, drawer_info.pivot, center, int(center.y)))
 		return
 	elif _current_map_id == "banheiro":
 		var sink := Sprite2D.new()
@@ -970,7 +1510,7 @@ func _spawn_goal_prop(center: Vector2) -> void:
 		_attach_procedural_furniture(sink, "sink", Vector2(0, 14))
 		_goal_node.add_child(sink)
 		return
-	elif _current_map_id == "sala":
+	elif _current_map_id in ["sala", "casa_cozinha"]:
 		var clock := Sprite2D.new()
 		clock.texture = CLOCK_PROP
 		clock.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1119,17 +1659,24 @@ func _spawn_thematic_scenery_furniture() -> void:
 		"arcade_s6_igreja":
 			_spawn_armchair(Vector2i(3, 5))
 		"estudio_conservatorio":
-			_spawn_armchair(Vector2i(5, 7))
+			_spawn_armchair(Vector2i(1, 2))
+		# 1.1 e 1.3: nos cantos, onde nada tapa quem anda
+		"casa_estudio":
+			_spawn_pipeline_prop(_walls_node, "coat_rack", COAT_RACK_PROP, Vector2i(1, 1), 14.0, 7.0)
+			_spawn_pipeline_prop(_walls_node, "wardrobe", WARDROBE_PROP, Vector2i(2, 1), 22.0, 11.0)
+			_spawn_pipeline_prop(_walls_node, "bed_single", BED_PROP, Vector2i(7, 2), 34.0, 17.0)
+			_spawn_armchair(Vector2i(8, 4))
+			_spawn_dresser(Vector2i(9, 4))
+			_spawn_pipeline_prop(_walls_node, "mirror", MIRROR_PROP, Vector2i(1, 10), 16.0, 8.0)
+			_spawn_pipeline_prop(_walls_node, "blanket_folded", BLANKET_PROP, Vector2i(1, 9), 16.0, 8.0)
+		"casa_cozinha":
+			_spawn_dresser(Vector2i(1, 2))
+			_spawn_coffee_table(Vector2i(6, 3))
+			_spawn_armchair(Vector2i(1, 8))
+			_spawn_rug(Vector2i(1, 11))
 
 func _spawn_armchair(grid: Vector2i) -> void:
-	var pos: Vector2 = _character.grid_to_world(grid)
-	_spawn_contact_shadow(_floor_node, pos + Vector2(0, 2), 24.0, 12.0, -95)
-	var chair := Sprite2D.new()
-	chair.texture = ARMCHAIR_PROP
-	chair.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	chair.position = pos + Vector2(0, -12)
-	chair.z_index = int(pos.y)
-	_walls_node.add_child(chair)
+	_spawn_pipeline_prop(_walls_node, "armchair", ARMCHAIR_PROP, grid, 20.0, 10.0)
 
 func _spawn_coffee_table(grid: Vector2i) -> void:
 	var pos: Vector2 = _character.grid_to_world(grid)
@@ -1140,16 +1687,10 @@ func _spawn_coffee_table(grid: Vector2i) -> void:
 	table.position = pos + Vector2(0, -8)
 	table.z_index = int(pos.y)
 	_walls_node.add_child(table)
+	_furniture_cells[grid] = true
 
 func _spawn_dresser(grid: Vector2i) -> void:
-	var pos: Vector2 = _character.grid_to_world(grid)
-	_spawn_contact_shadow(_floor_node, pos + Vector2(0, 3), 32.0, 16.0, -95)
-	var dresser := Sprite2D.new()
-	dresser.texture = DRESSER_PROP
-	dresser.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	dresser.position = pos + Vector2(0, -16)
-	dresser.z_index = int(pos.y)
-	_walls_node.add_child(dresser)
+	_spawn_pipeline_prop(_walls_node, "dresser", DRESSER_PROP, grid, 20.0, 10.0)
 
 func _spawn_rug(grid: Vector2i) -> void:
 	var rug := Sprite2D.new()
@@ -1158,6 +1699,7 @@ func _spawn_rug(grid: Vector2i) -> void:
 	rug.position = _character.grid_to_world(grid)
 	rug.z_index = int(_character.grid_to_world(grid).y) - 2
 	_floor_node.add_child(rug)
+	_furniture_cells[grid] = true
 
 func _spawn_goal_audio_beacon(pos: Vector2) -> void:
 	if _goal_beacon != null and is_instance_valid(_goal_beacon):
@@ -1191,13 +1733,17 @@ func _diamond_polygon(w: int, h: int) -> PackedVector2Array:
 	])
 
 func _process(delta: float) -> void:
+	_update_clock_label()
 	var alpha := 1.0 - pow(0.9, delta * 60.0)
-	var target_cam_pos := _character.position + Vector2(0.0, CAMERA_VIEWPORT_OFFSET_Y)
+	var target_cam_pos := _camera_target()
 	_camera.position = _camera.position.lerp(target_cam_pos, alpha)
 	if _vision_overlay != null and is_instance_valid(_vision_overlay):
 		var screen_pos: Vector2 = _character.get_global_transform_with_canvas().origin
 		var vp_size: Vector2 = get_viewport_rect().size
 		_vision_overlay.update_character_screen_position(screen_pos, vp_size)
+		var ahead: Vector2i = _character.grid_position + _character._last_direction
+		_vision_overlay.update_facing(
+			_character.grid_to_world(ahead) - _character.grid_to_world(_character.grid_position))
 		var is_moving: bool = (_character.state == _character.State.WALK or _character.state == _character.State.RUN or (_character._tween != null and _character._tween.is_valid() and _character._tween.is_running()))
 		_vision_overlay.update_motion(is_moving, delta)
 	if _shake_remaining > 0.0:
@@ -1208,7 +1754,7 @@ func _process(delta: float) -> void:
 	elif _camera.offset != Vector2.ZERO:
 		_camera.offset = Vector2.ZERO
 
-func _on_character_blocked(_dir: Vector2i, reason: int) -> void:
+func _on_character_blocked(dir: Vector2i, reason: int) -> void:
 	if _character_portrait != null:
 		if reason == _character.TripReason.NOTE_MISS:
 			_character_portrait.on_note_miss()
@@ -1217,17 +1763,15 @@ func _on_character_blocked(_dir: Vector2i, reason: int) -> void:
 	if reason == _character.TripReason.WALL:
 		if _conductor != null:
 			_conductor.record_wall_bump()
-	if reason == _character.TripReason.NOTE_MISS:
-		# Erro de conhecimento no CALL: só o SFX suave, sem shake/flash de colisão.
-		# Mesmo delay do WALL abaixo: a nota errada que o jogador tocou (play_note,
-		# 0.6s) precisa ser ouvida antes do SFX de erro, senão ele a mascara quase
-		# instantaneamente (AudioManager serializa playback a um único player ativo).
-		get_tree().create_timer(COLLISION_SFX_DELAY).timeout.connect(AudioManager.play_note_miss_sfx)
-		return
 	_shake_remaining = SHAKE_DURATION
 	_flash_screen()
-	# Delay no SFX para a nota do jogador ser ouvida antes (pista auditiva de cima/baixo).
-	get_tree().create_timer(COLLISION_SFX_DELAY).timeout.connect(AudioManager.play_collision_sfx)
+	var sfx: Callable = AudioManager.play_collision_sfx
+	if reason == _character.TripReason.NOTE_MISS \
+			and not _wall_tiles.get(_character.grid_position + dir, false):
+		sfx = AudioManager.play_note_miss_sfx  # não há nada ali: só perdeu o pé
+	# Delay no SFX: a nota que o jogador tocou (0,6s) precisa ser ouvida antes, senão
+	# ele a mascara (AudioManager serializa playback a um único player ativo).
+	get_tree().create_timer(COLLISION_SFX_DELAY).timeout.connect(sfx)
 
 func _flash_screen() -> void:
 	if _flash_tween:
@@ -1249,6 +1793,8 @@ func _on_cane_tapped(world_pos: Vector2, note_key: String) -> void:
 			mob.on_cane_tap(world_pos, note_key)
 
 func _on_character_moved(new_grid_pos: Vector2i) -> void:
+	if _goal_beacon != null and is_instance_valid(_goal_beacon):
+		_goal_beacon.on_player_moved(new_grid_pos)
 	for mob in _mobs:
 		if mob != null and is_instance_valid(mob):
 			mob.on_player_moved(new_grid_pos)
@@ -1264,19 +1810,24 @@ func _on_tactile_pulse_requested(world_pos: Vector2, grid_pos: Vector2i, _facing
 	var show_outlines: bool = true
 	if _conductor != null and _conductor._preset != null and _conductor._preset.get("show_obstacle_outlines") != null:
 		show_outlines = bool(_conductor._preset.get("show_obstacle_outlines"))
-	if show_outlines:
+	if show_outlines and not _is_blackout():
 		_highlight_nearby_obstacles(grid_pos, 3)
 
 func _highlight_nearby_obstacles(center_grid: Vector2i, radius: int) -> void:
 	for tile in _wall_tiles.keys():
 		if abs(tile.x - center_grid.x) <= radius and abs(tile.y - center_grid.y) <= radius:
 			_spawn_obstacle_highlight(tile)
+	for tile in _hazard_tiles.keys():
+		if abs(tile.x - center_grid.x) <= radius and abs(tile.y - center_grid.y) <= radius:
+			_spawn_obstacle_highlight(tile, true)
 
-func _spawn_obstacle_highlight(tile: Vector2i) -> void:
+## `floor_only`: o bueiro não tem altura, o eco contorna a boca, rente ao chão e sob Arthur.
+func _spawn_obstacle_highlight(tile: Vector2i, floor_only := false) -> void:
 	var center: Vector2 = _character.grid_to_world(tile)
 	var echo_node := Node2D.new()
+	echo_node.set_meta("echo_cell", tile)
 	echo_node.position = center
-	echo_node.z_index = int(center.y) + 50
+	echo_node.z_index = HOLE_Z + 1 if floor_only else int(center.y) + 50
 
 	var pts := _diamond_polygon(TILE_WIDTH, TILE_HEIGHT)
 	var pts_closed: Array[Vector2] = []
@@ -1284,30 +1835,34 @@ func _spawn_obstacle_highlight(tile: Vector2i) -> void:
 		pts_closed.append(p)
 	pts_closed.append(pts[0])
 
-	# Losango da base no piso
+	# Losango da base no piso (no bueiro, o contorno da boca)
 	var base_ring := Line2D.new()
-	base_ring.points = PackedVector2Array(pts_closed)
-	base_ring.width = 2.0
-	base_ring.default_color = Color(0.35, 0.92, 1.0, 0.65)
+	var outline := _ellipse(HOLE_RADII + Vector2(5.0, 2.5))
+	outline.append(outline[0])
+	base_ring.points = outline if floor_only else PackedVector2Array(pts_closed)
+	base_ring.width = 3.0 if floor_only else 2.0
+	base_ring.default_color = Color(0.55, 0.96, 1.0, 0.92) if floor_only else Color(0.35, 0.92, 1.0, 0.65)
 	echo_node.add_child(base_ring)
 
-	# Losango do topo elevado (silhueta 2D isométrica da parede/obstáculo)
-	var top_ring := Line2D.new()
-	top_ring.points = PackedVector2Array(pts_closed)
-	top_ring.width = 2.5
-	top_ring.default_color = Color(0.55, 0.96, 1.0, 0.92)
-	top_ring.position = Vector2(0, -WALL_HEIGHT)
-	echo_node.add_child(top_ring)
+	# Na borda da frente (sem parede desenhada) o eco fica só no chão, para não cobrir a visão.
+	if not floor_only and not _is_front_border(tile, MapPresets.by_id(_current_map_id).size):
+		# Losango do topo elevado (silhueta 2D isométrica da parede/obstáculo)
+		var top_ring := Line2D.new()
+		top_ring.points = PackedVector2Array(pts_closed)
+		top_ring.width = 2.5
+		top_ring.default_color = Color(0.55, 0.96, 1.0, 0.92)
+		top_ring.position = Vector2(0, -WALL_HEIGHT)
+		echo_node.add_child(top_ring)
 
-	# Arestas verticais frontais do prisma 2D (Oeste, Sul, Leste)
-	var hw := TILE_WIDTH * 0.5
-	var hh := TILE_HEIGHT * 0.5
-	for v_pt in [Vector2(-hw, 0.0), Vector2(0.0, hh), Vector2(hw, 0.0)]:
-		var pillar := Line2D.new()
-		pillar.points = PackedVector2Array([v_pt, v_pt + Vector2(0.0, -WALL_HEIGHT)])
-		pillar.width = 1.8
-		pillar.default_color = Color(0.45, 0.94, 1.0, 0.75)
-		echo_node.add_child(pillar)
+		# Arestas verticais frontais do prisma 2D (Oeste, Sul, Leste)
+		var hw := TILE_WIDTH * 0.5
+		var hh := TILE_HEIGHT * 0.5
+		for v_pt in [Vector2(-hw, 0.0), Vector2(0.0, hh), Vector2(hw, 0.0)]:
+			var pillar := Line2D.new()
+			pillar.points = PackedVector2Array([v_pt, v_pt + Vector2(0.0, -WALL_HEIGHT)])
+			pillar.width = 1.8
+			pillar.default_color = Color(0.45, 0.94, 1.0, 0.75)
+			echo_node.add_child(pillar)
 
 	add_child(echo_node)
 	var tw := echo_node.create_tween()

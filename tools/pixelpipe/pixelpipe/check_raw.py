@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage as ndi
 
-from pixelpipe.background import estimate_bg, keyout
+from pixelpipe.background import FRAME_BAND_PX, drop_edge_frame, estimate_bg, keyout
 from pixelpipe.errors import FundoNaoPlano, GradeNaoDetectada, ResolucaoInsuficiente
 from pixelpipe.grid import (
     ACTIVE_FRACTION,
@@ -39,7 +39,6 @@ MIN_SUBJECT_FRACTION = 0.02  # caixa do sujeito abaixo de 2% da imagem: pequeno 
 MIN_LONG_SIDE = 2000  # "2K": lado maior >= 2000 px (os geradores entregam 2048 ou 2752)
 EDGE_PX = 2  # faixa da borda da imagem onde o sujeito não pode tocar
 EDGE_MIN_PIXELS = 20  # pixels de sujeito na faixa para contar como "tocando" (ruído isolado não conta)
-FRAME_BAND_PX = 8  # moldura escurecida que o gerador deixa nas bordas (folha de 5 vistas do Arthur: até 5 px)
 SUBJECT_MIN_LINE_PIXELS = 8  # linha/coluna com menos pixels de sujeito é ruído, não entra na caixa
 PARITY_BAD = 6.0  # linhas pares/ímpares da malha com energia 6x diferente: blocos mais grossos que a malha (folhas reais: <= 1,4)
 PARITY_GOOD = 2.0  # ... e janela que concorda com a malha
@@ -61,19 +60,7 @@ def _regen(reason: str, instruction: str) -> CheckResult:
     return CheckResult(False, f"REGENERAR: {reason}. {instruction}")
 
 
-def _drop_edge_frame(alpha: np.ndarray) -> np.ndarray:
-    """`alpha` sem os componentes (8-conexos) que cabem inteiros na faixa de `FRAME_BAND_PX` da borda.
-
-    São a moldura fina do gerador, não um sujeito. Uma figura cortada entra muito além da faixa,
-    então continua inteira na máscara e segue reprovada por tocar a borda.
-    """
-    labels, count = ndi.label(alpha, structure=np.ones((3, 3), dtype=bool))
-    if count == 0:
-        return alpha
-    reaches_inside = np.zeros(count + 1, dtype=bool)
-    reaches_inside[np.unique(labels[FRAME_BAND_PX:-FRAME_BAND_PX, FRAME_BAND_PX:-FRAME_BAND_PX])] = True
-    reaches_inside[0] = False
-    return reaches_inside[labels]
+_drop_edge_frame = drop_edge_frame
 
 
 def _subject_box(alpha: np.ndarray) -> tuple[int, int, int, int] | None:
@@ -141,11 +128,11 @@ def has_mixed_scales(rgb: np.ndarray, box: tuple[int, int, int, int], grid: Grid
         active, r_mid, r_par = _window_ratios(maps, axis, box, b, phase)
         with np.errstate(invalid="ignore"):
             checks = (
-                (active & (r_par >= PARITY_BAD), active & (r_par <= PARITY_GOOD)),
-                (active & (r_mid < MID_BAD), active & (r_mid >= MID_GOOD)),
+                (active & (r_par >= PARITY_BAD), active & (r_par <= PARITY_GOOD), 1),
+                (active & (r_mid < MID_BAD), active & (r_mid >= MID_GOOD), MIN_BAD_WINDOWS),
             )
-        for bad, good in checks:
-            if int(bad.sum()) >= MIN_BAD_WINDOWS and bool(good.any()):
+        for bad, good, min_good in checks:
+            if int(bad.sum()) >= MIN_BAD_WINDOWS and int(good.sum()) >= min_good:
                 return True
     return False
 

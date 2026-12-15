@@ -7,9 +7,11 @@ extends RefCounted
 ## ficava sem imagem). test_beacon_art.gd agora cobra que todo farol do catálogo
 ## resolva para um arquivo real ou esteja listado em SEM_ARTE.
 ##
-## Carrega por Image.load_from_file, como BaseMob.load_texture_safe: a maioria
-## dos PNGs gerados por script não tem .import, então load() falharia no
-## headless e no export.
+## Carrega por PipelineAssets.load_texture, como BaseMob.load_texture_safe: o
+## recurso importado primeiro, porque no pacote exportado o .png de origem não
+## existe.
+
+const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
 
 const PATHS := {
 	"radio": "res://assets/sprites/props/radio_vintage_48x48.png",
@@ -57,9 +59,7 @@ static func texture_for(beacon_id: String) -> Texture2D:
 		return _cache[beacon_id]
 	var tex: Texture2D = null
 	var p := path_for(beacon_id)
-	if not p.is_empty() and FileAccess.file_exists(p):
-		var img := Image.load_from_file(ProjectSettings.globalize_path(p))
-		if img != null:
-			tex = ImageTexture.create_from_image(img)
+	if not p.is_empty():
+		tex = PipelineAssets.load_texture(p)
 	_cache[beacon_id] = tex
 	return tex

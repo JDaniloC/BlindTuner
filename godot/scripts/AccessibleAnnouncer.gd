@@ -19,11 +19,12 @@ func _ready() -> void:
 	_ui_player.bus = UI_BUS_NAME
 	add_child(_ui_player)
 	_init_tts()
-	tts_enabled = SaveManager.get_preference("talkback_enabled", false)
+	# Desligada de fábrica: só fala para quem a ligou.
+	tts_enabled = SaveManager.get_preference("narrator_enabled", false)
 
 func set_tts_enabled(enabled: bool) -> void:
 	tts_enabled = enabled
-	SaveManager.set_preference("talkback_enabled", enabled)
+	SaveManager.set_preference("narrator_enabled", enabled)
 	if not enabled:
 		stop_speech()
 	else:

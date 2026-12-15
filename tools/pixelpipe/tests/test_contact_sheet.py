@@ -188,6 +188,31 @@ class ContactSheetTests(unittest.TestCase):
         mock = render_iso_mock(m, self.root, palette=self.palette)  # sem atlas: losangos de piso aceso
         self.assertTrue((mock.reshape(-1, 3) == LIT).all(axis=1).any())
 
+    def test_iso_mock_multitile_footprint_and_floor_clipped_shadows(self):
+        m = self.manifest(prop=False, arthur=True)
+        bed = np.zeros((20, 40, 4), dtype=np.uint8)
+        bed[2:18, 2:38] = (*PROP_COLORS[0], 255)
+        save(self.root / "furniture/bed_single_40x20.png", bed)
+        m["assets"]["bed_single"] = entry(
+            "bed_single",
+            "prop",
+            "furniture/bed_single_40x20.png",
+            bed,
+            footprint=[2, 1],
+            pivot={"anchor": "footprint_center", "x": 20, "y": 12},
+        )
+        mock = render_iso_mock(m, self.root, palette=self.palette)
+        for corner in (mock[0, 0], mock[0, -1], mock[-1, 0], mock[-1, -1]):
+            self.assertEqual(tuple(corner), VOID)
+        self.assertTrue((mock.reshape(-1, 3) == PROP_COLORS[0]).all(axis=1).any())
+        # Centro entre (5, 0) e (5, 1) recebe o pivô (20, 12) do sprite
+        cx0, cy0 = iso_tile_center(5, 0)
+        cx1, cy1 = iso_tile_center(5, 1)
+        cx, cy = (cx0 + cx1) // 2, (cy0 + cy1) // 2
+        self.assertEqual(tuple(mock[cy, cx]), PROP_COLORS[0])
+        again = render_iso_mock(m, self.root, palette=self.palette)
+        np.testing.assert_array_equal(mock, again)
+
 
 class FloorReviewSheetTests(unittest.TestCase):
     def setUp(self):

@@ -10,6 +10,18 @@ func test_play_note_for_all_12_notes_does_not_crash():
         var player = AudioManager.play_note(key)
         assert_not_null(player, "play_note('%s') retornou null" % key)
 
+## A síntese roda na thread principal (65 a 76 ms num PC) e engole o começo da animação
+## que o toque dispara: a mesma nota não paga duas vezes.
+func test_a_note_is_synthesized_only_once_per_instrument_and_duration():
+    var first: AudioStream = AudioManager.play_note("D4").stream
+    assert_same(AudioManager.play_note("D4").stream, first, "mesma nota, mesmo som")
+    assert_not_same(AudioManager.play_note("D4", 0.35).stream, first, "outra duração")
+    assert_not_same(AudioManager.play_note("E4").stream, first, "outra nota")
+    AudioManager.set_instrument("cello")
+    var cello: AudioStream = AudioManager.play_note("D4").stream
+    AudioManager.set_instrument("piano")
+    assert_not_same(cello, first, "outro instrumento")
+
 func test_play_collision_sfx_returns_a_player_node():
     var player = AudioManager.play_collision_sfx()
     assert_not_null(player)
