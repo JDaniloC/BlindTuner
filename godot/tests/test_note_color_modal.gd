@@ -259,11 +259,34 @@ func test_warning_text_is_readable_against_the_warning_panel():
 	assert_gte(razao, 4.5,
 		"texto do aviso a %.2f:1 sobre o painel -- ilegível para o público do jogo" % razao)
 
-func test_warning_panel_is_visually_distinct_from_the_screen_background():
+## O aviso é a mesma faixa do aviso da Pausa: fundo próprio, contorno e letra de tinta.
+func test_the_warning_is_the_warning_strip_of_the_theme():
 	var m = _make()
-	var estilo = m._warning.get_theme_stylebox("panel")
-	assert_true(estilo is StyleBoxFlat, "o aviso precisa de fundo próprio, não o painel padrão")
-	assert_eq(estilo.bg_color, m.WARNING_BG)
+	assert_eq(m._warning.theme_type_variation, &"FaixaAviso")
+	assert_false(m._warning.has_theme_stylebox_override("panel"))
+	assert_false(m._warning_label.has_theme_color_override("font_color"))
+	var estilo := m._warning.get_theme_stylebox("panel") as StyleBoxFlat
+	var tinta: Color = m._warning_label.get_theme_color("font_color")
+	assert_gte(estilo.border_width_top, 2)
+	assert_eq(estilo.border_color, tinta)
+
+## O trilho do matiz tem 3 px de tinta em volta, que não esticam com ele: sem contorno, o
+## amarelo e o ciano somem no papel.
+func test_the_hue_track_has_an_ink_outline():
+	var m = _make()
+	var box := m._hue.get_theme_stylebox("slider") as StyleBoxTexture
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		assert_eq(box.get_texture_margin(side), 3.0, "lado %d" % side)
+	var image: Image = box.texture.get_image()
+	var w := image.get_width()
+	var h := image.get_height()
+	for at: Vector2i in [Vector2i(0, 0), Vector2i(w / 2, 2), Vector2i(w / 2, h - 3),
+			Vector2i(2, h / 2), Vector2i(w - 3, h / 2), Vector2i(w - 1, h - 1)]:
+		var pixel := image.get_pixelv(at)
+		for canal in 3:
+			assert_almost_eq(pixel[canal], m.BORDER[canal], 0.01, "tinta em %s" % at)
+	for x: int in [3, w / 2, w - 4]:
+		assert_gt(image.get_pixel(x, h / 2).s, 0.8, "espectro em x=%d" % x)
 
 ## A prévia é a fatia da roda, de 45 graus, com contorno de tinta sobre o papel: é o que
 ## segura as cores claras, como a moldura fazia.

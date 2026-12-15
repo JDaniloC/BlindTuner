@@ -26,11 +26,8 @@ const PEGADOR := Color(0.98, 0.97, 0.94)
 const PEGADOR_EM_FOCO := Color(1.0, 0.82, 0.48)
 ## Quanto os botões de menos e mais andam no matiz, em graus.
 const PASSO_DO_MATIZ := 5.0
-const WARNING_BG := Color(0.32, 0.24, 0.06)
-## O Label do aviso herdava a fonte escura do tema (0.16, 0.13, 0.10) sobre o
-## oliva escuro do painel: 1,53:1, abaixo até do piso de 3:1 de texto grande. É
-## a única frase que explica POR QUE o aviso apareceu, num jogo para baixa visão.
-const WARNING_TEXT := Color(0.98, 0.97, 0.94)
+## O contorno de tinta do trilho do matiz.
+const BORDA_DO_TRILHO := 3
 
 ## ΔE de piora a partir do qual um conflito que já existia passa a ser culpa do
 ## jogador. Abaixo do JND (~2,3) a diferença nem é perceptível, então acusá-lo
@@ -133,18 +130,13 @@ func _ready() -> void:
 
 	_warning = PanelContainer.new()
 	_warning.visible = false
-	var wbox := StyleBoxFlat.new()
-	wbox.bg_color = WARNING_BG
-	for lado in ["content_margin_left", "content_margin_top", "content_margin_right", "content_margin_bottom"]:
-		wbox.set(lado, 10)
-	_warning.add_theme_stylebox_override("panel", wbox)
+	_warning.theme_type_variation = &"FaixaAviso"
 	col.add_child(_warning)
 	var wcol := VBoxContainer.new()
 	wcol.add_theme_constant_override("separation", 8)
 	_warning.add_child(wcol)
 	_warning_label = Label.new()
 	_warning_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_warning_label.add_theme_color_override("font_color", WARNING_TEXT)
 	wcol.add_child(_warning_label)
 	# Um sobre o outro: lado a lado os dois rótulos passam da largura da tela.
 	var wbtns := VBoxContainer.new()
@@ -195,7 +187,8 @@ func _fala_do_matiz() -> String:
 	return "Matiz: %d graus" % roundi(_hue.value)
 
 ## Trilho com o espectro de matiz desenhado nele -- o jogador vê para onde está
-## arrastando, em vez de adivinhar num trilho cinza.
+## arrastando, em vez de adivinhar num trilho cinza. A StyleBoxTexture não desenha borda:
+## o contorno de tinta vai pintado na textura, nas margens que não esticam.
 func _make_hue_track() -> StyleBoxTexture:
 	var grad := Gradient.new()
 	grad.offsets = PackedFloat32Array([0.0, 1.0 / 6.0, 2.0 / 6.0, 3.0 / 6.0, 4.0 / 6.0, 5.0 / 6.0, 1.0])
@@ -205,14 +198,14 @@ func _make_hue_track() -> StyleBoxTexture:
 		Color.from_hsv(4.0 / 6.0, 0.85, 0.95), Color.from_hsv(5.0 / 6.0, 0.85, 0.95),
 		Color.from_hsv(1.0, 0.85, 0.95),
 	])
-	var tex := GradientTexture2D.new()
-	tex.gradient = grad
-	tex.width = 256
-	tex.height = SLIDER_TRACK_H
-	tex.fill_from = Vector2(0, 0)
-	tex.fill_to = Vector2(1, 0)
+	var img := Image.create(256, SLIDER_TRACK_H, false, Image.FORMAT_RGBA8)
+	img.fill(BORDER)
+	for x in range(BORDA_DO_TRILHO, img.get_width() - BORDA_DO_TRILHO):
+		var cor := grad.sample(x / float(img.get_width() - 1))
+		img.fill_rect(Rect2i(x, BORDA_DO_TRILHO, 1, SLIDER_TRACK_H - 2 * BORDA_DO_TRILHO), cor)
 	var sb := StyleBoxTexture.new()
-	sb.texture = tex
+	sb.texture = ImageTexture.create_from_image(img)
+	sb.set_texture_margin_all(BORDA_DO_TRILHO)
 	# O HSlider desenha o trilho com a altura mínima da stylebox, que sem margem é 0.
 	sb.content_margin_top = SLIDER_TRACK_H * 0.5
 	sb.content_margin_bottom = SLIDER_TRACK_H * 0.5
