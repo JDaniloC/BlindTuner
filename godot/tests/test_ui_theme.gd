@@ -33,7 +33,7 @@ const BOTOES := ["Button", "OptionButton", "BotaoPrincipal", "BotaoSecundario", 
 const PAINEIS := ["PanelContainer", "Panel", "PopupPanel", "PopupMenu", "TooltipPanel"]
 ## Os botões redondos: [diâmetro, onde a palavra começa, contado do topo do disco].
 const DIAMETROS_REDONDOS := {
-	"BotaoVoltar": [108, 44], "BotaoPausa": [96, 40], "BotaoPausaNoturno": [96, 40],
+	"BotaoVoltar": [108, 44], "BotaoPausa": [110, 34], "BotaoPausaNoturno": [110, 34],
 }
 
 var t: Theme
@@ -487,18 +487,39 @@ func test_the_round_back_button_box():
 
 ## O contorno de tinta de um disco sobre o escuro some (1,06 para 1 contra o fundo dos menus),
 ## e o disco leria menos do que o alvo de toque. Os redondos têm contorno de papel, que lê
-## o diâmetro inteiro sobre o escuro (o do Voltar é de papel nos quatro estados).
+## o diâmetro inteiro sobre o escuro. O Voltar e a Pausa de dia são de papel (o do repouso e o do
+## apertado); a Pausa noturna já tinha o anel de papel nos quatro estados e fica como estava.
 func test_the_round_buttons_outline_is_paper_and_reads_against_the_dark_backgrounds():
 	var fundos := [VOID, Color("#1c140f"), Color.BLACK]
-	for tipo in ["BotaoVoltar"]:
-		for par: Array in [["normal", PAPER], ["hover", PAPER], ["pressed", PAPER_PRESSED],
-				["hover_pressed", PAPER_PRESSED]]:
+	var de_dia := [["normal", PAPER], ["hover", PAPER], ["pressed", PAPER_PRESSED],
+		["hover_pressed", PAPER_PRESSED]]
+	var de_noite := [["normal", PAPER], ["hover", PAPER], ["pressed", PAPER], ["hover_pressed", PAPER]]
+	for tipo: String in ["BotaoVoltar", "BotaoPausa", "BotaoPausaNoturno"]:
+		for par: Array in (de_noite if tipo == "BotaoPausaNoturno" else de_dia):
 			var box := _flat(par[0], tipo)
 			var onde := "%s/%s" % [tipo, par[0]]
 			assert_eq(box.border_color, par[1], onde)
 			for fundo: Color in fundos:
 				assert_gte(ColorDistance.contrast_ratio(box.border_color, fundo), 3.0,
 					"%s sobre %s" % [onde, fundo.to_html()])
+
+## A Pausa de dia é um disco de papel inteiro (corpo e contorno da mesma cor, tinta por cima); a
+## noturna é o corpo escuro com o anel de papel e a tinta clara. Os dois com a tinta no piso de
+## 7:1 do plano contra o corpo, nos estados soltos.
+func test_the_pause_disc_is_paper_by_day_and_a_ringed_dark_body_by_night():
+	var dia := _flat("normal", "BotaoPausa")
+	assert_eq([dia.bg_color, dia.border_color, dia.border_width_left], [PAPER, PAPER, 3])
+	assert_eq(_cor("font_color", "BotaoPausa"), INK)
+	assert_eq(t.get_color("glyph_color", "BotaoPausa"), INK)
+	var noite := _flat("normal", "BotaoPausaNoturno")
+	assert_lt(noite.bg_color.get_luminance(), 0.2, "corpo escuro")
+	assert_eq([noite.border_color, noite.border_width_left], [PAPER, 3])
+	assert_gt(_cor("font_color", "BotaoPausaNoturno").get_luminance(), 0.6, "tinta clara")
+	assert_eq(t.get_color("glyph_color", "BotaoPausaNoturno"), PAPER, "as barras no anel de papel")
+	for tipo in ["BotaoPausa", "BotaoPausaNoturno"]:
+		assert_gte(ColorDistance.contrast_ratio(_cor("font_color", tipo), _flat("normal", tipo).bg_color), 7.0, tipo)
+		assert_gte(ColorDistance.contrast_ratio(t.get_color("glyph_color", tipo), _flat("normal", tipo).bg_color),
+			7.0, "%s: as barras" % tipo)
 
 ## As margens de cima e de baixo mais a linha de 26 px somam o diâmetro: o botão não cresce
 ## nem encolhe com o texto, e a palavra fica a `palavra_em` do topo do disco.

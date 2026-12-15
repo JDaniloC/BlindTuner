@@ -8,13 +8,16 @@ signal restart_requested
 signal pause_requested
 
 const TouchButton := preload("res://scripts/TouchButton.gd")
+const HudLayout := preload("res://scripts/HudLayout.gd")
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const PLAY_ICON := preload("res://assets/ui/flat/UI_Flat_ButtonPlay01a.png")
 ## Lugares de quando ninguém diz outro; o Playground escreve os do HudLayout.
-const PAUSE_RECT := Rect2(16, 16, 96, 96)
+const PAUSE_RECT := Rect2(HudLayout.MARGIN, HudLayout.MARGIN, HudLayout.PAUSE_SIDE, HudLayout.PAUSE_SIDE)
 const PRACTICE_RECT := Rect2(16, 128, 688, 112)
-## As duas barras da Pausa, a partir do canto do botão, e o quanto descem no toque.
-const PAUSE_BARS: Array[Rect2] = [Rect2(39, 18, 6, 22), Rect2(51, 18, 6, 22)]
+## As duas barras da Pausa, a partir do canto do botão, e o quanto descem no toque. 6x18 com vão de
+## 6 no eixo do disco (55), terminando 6 px acima da tinta da palavra: a tinta mais perto da borda
+## curva é a das barras, e a folga de 14 px até ela é o pedido do dono (ver build_ui_theme.gd).
+const PAUSE_BARS: Array[Rect2] = [Rect2(46, 19, 6, 18), Rect2(58, 19, 6, 18)]
 const PRESSED_SINK := 4.0
 
 var _top_panel: PanelContainer
@@ -104,11 +107,19 @@ func set_night(night: bool) -> void:
 
 ## As barras são desenho, não texto: a fonte do motor não traz o sinal de pausa.
 func _draw_pause_bars() -> void:
+	var color := _pause_btn.get_theme_color("glyph_color")
+	for bar in _pause_bar_rects():
+		_pause_btn.draw_rect(bar, color)
+
+## As barras onde estão agora, a partir do canto do botão: com o dedo em cima elas afundam o
+## mesmo que a palavra, e o desenho inteiro desce junto.
+func _pause_bar_rects() -> Array[Rect2]:
 	var mode := _pause_btn.get_draw_mode()
 	var sink := PRESSED_SINK if mode in [BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED] else 0.0
-	var color := _pause_btn.get_theme_color("glyph_color")
+	var out: Array[Rect2] = []
 	for bar in PAUSE_BARS:
-		_pause_btn.draw_rect(Rect2(bar.position + Vector2(0.0, sink), bar.size), color)
+		out.append(Rect2(bar.position + Vector2(0.0, sink), bar.size))
+	return out
 
 func _on_start_pressed() -> void:
 	if _preset_opt.selected < 0 or _preset_opt.selected >= SequencePresets.ALL.size():

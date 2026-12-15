@@ -52,9 +52,12 @@ const SINK := 4
 const ROUND_LINE := 36
 const VOLTAR_DIAMETRO := 108
 const VOLTAR_PALAVRA_EM := 44
-## A Pausa segue como era (disco de 96, palavra a 40) até receber o mesmo tratamento.
-const PAUSA_DIAMETRO := 96
-const PAUSA_PALAVRA_EM := 40
+## A Pausa cresceu de 96 para 110: dentro de 96 a tinta só chega a 10,4 px da borda de dia e a 7,4 à
+## noite, e 110 é o menor disco que dá 14 nos dois (108 dá 13,4 à noite). As barras ficam acima da
+## palavra (GameHUD.PAUSE_BARS), que sobe para a linha do centro e começa a 34 do topo. A face que se
+## lê à noite é a de dentro do anel de papel de 3 px.
+const PAUSA_DIAMETRO := 110
+const PAUSA_PALAVRA_EM := 34
 ## Margem de conteúdo dos botões de menu: com a letra, dá o alvo de 96 px (120 no
 ## principal) sem cada tela ter de pedir altura. A partida tem margens próprias.
 const PAD := Vector2(24, 26)
@@ -229,7 +232,9 @@ func _build_buttons() -> void:
 	_button("ChaveNoturnaPartida", noturno)
 	_listen_button("BotaoOuvir", _paper())
 	_listen_button("BotaoOuvirNoturno", _paper(night))
-	_pause_button("BotaoPausa", _paper(), INK)
+	# De dia a Pausa é um disco de papel sobre o escuro do topo: o contorno de tinta tinha 1,02 para 1
+	# contra o fundo e o disco lia 90 px. O contorno de papel lê o diâmetro inteiro.
+	_pause_button("BotaoPausa", _paper({"border": PAPER, "pressed_border": PAPER_PRESSED}), INK)
 	_pause_button("BotaoPausaNoturno", _paper({
 		"body": NIGHT, "ink": INK_2_NIGHT, "border": PAPER,
 		"pressed_body": NIGHT_PRESSED, "pressed_ink": INK_2_NIGHT, "pressed_border": PAPER,

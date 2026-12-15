@@ -17,6 +17,14 @@ const DESIGN_HEIGHT := 1280.0
 const MARGIN := 16.0
 ## Menor alvo de toque.
 const TARGET := 96.0
+## A Pausa é um disco de 110, maior que o alvo: a folga de 14 px da tinta até a borda curva não cabe
+## em 96. Tudo o que vem abaixo dela, o tabuleiro e a faixa da Prática, sai de ROW_END, e não mais de
+## 112: desce 14 px.
+const PAUSE_SIDE := 110.0
+const ROW_END := MARGIN + PAUSE_SIDE
+## A pílula tem de ser tão larga quanto o mínimo da cena NotePanel (464, e quem muda isso é a frente
+## da pílula). Centrada, ela fica a 2 px da Pausa de 110; os 16 de antes voltam quando a pílula passar
+## a 436 ou menos, e este valor a acompanha (test_hud_layout deixa pendente a conta dos 16).
 const PILL_WIDTH := 464.0
 const ACTION_SIDE := 120.0
 ## Caixa exata das quatro ações e o canto de cada uma dentro dela, na ordem de
@@ -47,7 +55,7 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 
 	# O que muda com o modo: onde o Ouvir fica e quanto sobra para o tabuleiro.
 	var replay_y := 1160.0
-	var board_top := 112.0
+	var board_top := ROW_END
 	var board_bottom := 834.0
 	var board_right := width
 	match mode:
@@ -61,12 +69,12 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 	if timed:
 		board_top = maxf(board_top, 136.0)  # o lugar do relógio
 	if practice:
-		board_top = maxf(board_top, 240.0)  # a faixa de escolhas
+		board_top = maxf(board_top, ROW_END + MARGIN + PRACTICE_HEIGHT)  # a faixa de escolhas
 	var board := Rect2(0.0, board_top + top_inset,
 		board_right, board_bottom + drop - board_top - top_inset)
 
 	return {
-		"pause": Rect2(MARGIN, top_row, TARGET, TARGET),
+		"pause": Rect2(MARGIN, top_row, PAUSE_SIDE, PAUSE_SIDE),
 		"pill": Rect2((width - PILL_WIDTH) * 0.5, top_row, PILL_WIDTH, TARGET),
 		"medallion": Rect2(right - TARGET, top_row, TARGET, TARGET),
 		"wheel": Rect2(MARGIN, 919.0 + drop, wheel_side, wheel_side),
@@ -76,7 +84,7 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 		"echo": Rect2(ECHO_RECT.position + Vector2(0.0, drop), ECHO_RECT.size),
 		"pitch": Rect2(Vector2(right - PitchScroll.BOARD_SIZE.x, 332.0 + drop), PitchScroll.BOARD_SIZE),
 		"piano": Rect2(Vector2((width - piano_size.x) * 0.5, 952.0 + drop), piano_size),
-		"practice_bar": Rect2(MARGIN, 128.0 + top_inset, width - 2.0 * MARGIN, PRACTICE_HEIGHT),
+		"practice_bar": Rect2(MARGIN, ROW_END + MARGIN + top_inset, width - 2.0 * MARGIN, PRACTICE_HEIGHT),
 		"board": board,
 		"clock": Rect2(0.0, board.position.y, width, CLOCK_HEIGHT),
 	}
