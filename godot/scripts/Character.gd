@@ -72,6 +72,12 @@ var _trip_pending := false
 var _facing_before_trip := Vector2i(0, 1)
 ## O que chegou durante o salto e espera o chão (grid_position já vale na hora).
 var _after_jump: Array[Callable] = []
+## A marca do gesto e a do tropeço em curso: o timer de fim só age se a marca ainda é a dele
+## (outro gesto, outro tropeço ou o reset a fizeram subir). Duas marcas, e não uma, porque
+## tatear() e escutar() não olham is_tripping(): um gesto no meio do tropeço não pode
+## deixar a saída do tropeço sem dono.
+var _gesture_gen := 0
+var _trip_gen := 0
 var _tween: Tween
 var _arc_tween: Tween
 var _sprite_base_y: float = 0.0  # position.y do AnimatedSprite na cena (o arco de pulo parte daqui)
@@ -489,6 +495,9 @@ func clear_tuning_sweep() -> void:
 
 ## Reseta o estado do personagem para início ou repetição de fase.
 func reset() -> void:
+	# O fim do gesto e a saída do tropeço que estavam marcados não valem mais.
+	_gesture_gen += 1
+	_trip_gen += 1
 	_land_now()
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
@@ -785,7 +794,14 @@ func _show_trip(dir: Vector2i) -> void:
 	_play_animation("trip", dir)
 	# Tropeço em cima de tropeço: recomeça, senão o tremor aparece pela metade (ou nada).
 	_animated_sprite.set_frame_and_progress(0, 0.0)
-	get_tree().create_timer(TRIP_DURATION_SEC).timeout.connect(_exit_trip)
+	_trip_gen += 1
+	get_tree().create_timer(TRIP_DURATION_SEC).timeout.connect(_on_trip_timeout.bind(_trip_gen))
+
+## Só o timer do tropeço em curso encerra o tropeço (o de um tropeço anterior ou de antes
+## do reset acorda e não faz nada).
+func _on_trip_timeout(gen: int) -> void:
+	if gen == _trip_gen:
+		_exit_trip()
 
 func _exit_trip() -> void:
 	if not is_instance_valid(self):
@@ -827,8 +843,10 @@ func _do_pegar() -> void:
 func _show_pegar() -> void:
 	# Gesto de "pegar": anim interact (pose desenhada ou avanço curto por offset).
 	_play_animation("interact", _last_direction)
+	# Gesto sobre o mesmo gesto: play() só retoma de onde estava, então o 2º toque recomeça à mão.
+	_animated_sprite.set_frame_and_progress(0, 0.0)
 	listening_focus_requested.emit(position)
-	get_tree().create_timer(INTERACT_DURATION_SEC).timeout.connect(_return_to_idle_if_static)
+	_start_gesture_timer(INTERACT_DURATION_SEC)
 
 func _do_interagir() -> void:
 	_when_grounded(_show_interagir)
@@ -836,8 +854,19 @@ func _do_interagir() -> void:
 func _show_interagir() -> void:
 	# "Varredura com a bengala": anim attack (5 dirs, 7 frames @ 12fps), avanço por offset.
 	_play_animation("attack", _last_direction)
+	_animated_sprite.set_frame_and_progress(0, 0.0)
 	tactile_pulse_requested.emit(get_cane_tip_world_position(true), grid_position, _last_direction)
-	get_tree().create_timer(ATTACK_DURATION_SEC).timeout.connect(_return_to_idle_if_static)
+	_start_gesture_timer(ATTACK_DURATION_SEC)
+
+## A marca sobe quando o gesto é executado (não quando entra na fila), então só o timer do
+## último gesto mostrado volta ao repouso.
+func _start_gesture_timer(sec: float) -> void:
+	_gesture_gen += 1
+	get_tree().create_timer(sec).timeout.connect(_on_gesture_timeout.bind(_gesture_gen))
+
+func _on_gesture_timeout(gen: int) -> void:
+	if gen == _gesture_gen:
+		_return_to_idle_if_static()
 
 func _do_tatear() -> void:
 	_do_interagir()
