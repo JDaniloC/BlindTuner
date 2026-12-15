@@ -169,11 +169,14 @@ func test_both_tabs_of_the_diary() -> void:
 	_assert_measured(80)
 
 func test_colour_screen_confirmation_and_editor() -> void:
+	var scheme := ColorSchemeSettings.scheme_id
+	ColorSchemeSettings.config_path = "user://test_scale_colors.cfg"
+	ColorSchemeSettings.set_scheme(ColorSchemeSettings.CUSTOM_ID)  # com os "Editar"
 	var screen := await _open("res://scenes/ColorSchemeScreen.tscn")
 	_measure(screen, "Cores")
 	screen._on_reset_pressed()
-	await wait_frames(3)
-	_measure(screen, "Cores, confirmação")
+	await wait_seconds(0.3)
+	_measure(screen._confirm_panel, "Cores, confirmação")
 	screen._on_reset_cancelled()
 	screen._modal.open_for(0)
 	screen._modal._warning_label.text = "Essa cor está parecida com a de Ré#"
@@ -181,6 +184,10 @@ func test_colour_screen_confirmation_and_editor() -> void:
 	await wait_frames(3)
 	_measure(screen._modal, "Editor de cor")
 	_assert_measured(40)
+	ColorSchemeSettings.reset_to_defaults()
+	ColorSchemeSettings.set_scheme(scheme)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ColorSchemeSettings.config_path))
+	ColorSchemeSettings.config_path = ColorSchemeSettings.CONFIG_PATH
 
 # --- Modais ---
 
@@ -303,7 +310,6 @@ func test_the_match_hud_of_the_campaign() -> void:
 func test_the_open_lists() -> void:
 	_phone.gui_embed_subwindows = true
 	var owners := {
-		"res://scenes/ColorSchemeScreen.tscn": ["_scheme_opt"],
 		"res://scenes/GameHUD.tscn": ["_preset_opt", "_cue_opt", "_mode_opt"],
 	}
 	for path: String in owners:

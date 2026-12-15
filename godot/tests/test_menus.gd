@@ -606,10 +606,10 @@ func test_escape_the_b_button_and_the_round_button_leave_the_diary():
 		get_tree().unload_current_scene()
 
 ## O fundo de uma tela inteira é chapado até a borda: com contorno e canto arredondado, o
-## cinza do motor aparecia nos quatro cantos. A Capa é de papel; o Diário e os Ajustes são
-## escuros.
+## cinza do motor aparecia nos quatro cantos. A Capa é de papel; o Diário, os Ajustes e as
+## Cores são escuros.
 func test_full_screen_backgrounds_are_flat():
-	var dark := ["LevelSelectScreen", "SettingsScreen"]
+	var dark := ["LevelSelectScreen", "SettingsScreen", "ColorSchemeScreen"]
 	for path in ["MainMenu", "SettingsScreen", "LevelSelectScreen", "ColorSchemeScreen"]:
 		var screen = load("res://scenes/%s.tscn" % path).instantiate()
 		add_child_autofree(screen)
@@ -698,6 +698,10 @@ func test_the_focus_ring_has_room_inside_the_scrolling_lists():
 	for layer in theme.get_stylebox("focus", "Button").ring_layers():
 		outset += layer.px
 	assert_eq(outset, float(load("res://scripts/FocusRing.gd").OUTSET))
+	# Nas Cores só há o que focar na lista com a paleta personalizada.
+	var scheme := ColorSchemeSettings.scheme_id
+	ColorSchemeSettings.config_path = "user://test_menus_cues.cfg"
+	ColorSchemeSettings.set_scheme(ColorSchemeSettings.CUSTOM_ID)
 	for path in ["SettingsScreen", "ColorSchemeScreen"]:
 		var phone := SubViewport.new()
 		phone.size = Vector2i(720, 1280)
@@ -723,6 +727,10 @@ func test_the_focus_ring_has_room_inside_the_scrolling_lists():
 					"%s: anel %s cortado no começo ou no fim da lista %s" % [what, ring, whole])
 				measured += 1
 		assert_gte(measured, 5, "%s: controles na lista" % path)
+	ColorSchemeSettings.reset_to_defaults()
+	ColorSchemeSettings.set_scheme(scheme)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ColorSchemeSettings.config_path))
+	ColorSchemeSettings.config_path = ColorSchemeSettings.CONFIG_PATH
 
 ## A folga do anel não pode entortar o alinhamento: lista, título e rodapé na mesma margem. Os
 ## Ajustes não têm mais rodapé: a coluna deles é a de 624 a partir de 48 (teste do desenho).

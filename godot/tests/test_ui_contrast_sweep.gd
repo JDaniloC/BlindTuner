@@ -557,25 +557,30 @@ func test_playground_popup_lists_contrast():
 	assert_eq(falhas.size(), 0, _relato(falhas))
 
 func test_color_scheme_screen_contrast():
+	var effects := CueSettings.vision_effects_enabled
+	CueSettings.vision_effects_enabled = false
 	var s := _mount(ColorSchemeScreenScene)
-	await wait_frames(2)
-	# A tela abre com os "Editar" DESABILITADOS (o esquema inicial não é o
-	# personalizado) e com a confirmação e o modal escondidos -- os três estados
-	# que nenhum teste anterior olhava.
-	s._confirm_panel.visible = true
+	await wait_frames(3)
+	# Paleta pronta (sem "Editar"), a confirmação, o editor com o aviso e, por fim, a
+	# personalizada com os doze "Editar".
+	var falhas := _sweep(s)
+	s._on_reset_pressed()
+	await wait_frames(4)
+	falhas += _sweep(s._confirm_panel)
+	s._on_reset_cancelled()
 	s._modal.open_for(0)
 	s._modal._warning_label.text = "Essa cor está parecida com a de Ré"
 	s._modal._warning.visible = true
 	_populate(s)
-	await wait_frames(1)
-	var falhas := _sweep(s)
-	assert_eq(falhas.size(), 0, _relato(falhas))
-
-func test_color_scheme_screen_popup_contrast():
-	var s := _mount(ColorSchemeScreenScene)
 	await wait_frames(2)
-	var falhas := _sweep_popups(s)
+	falhas += _sweep(s._modal)
+	s._modal.handle_go_back()
+	ColorSchemeSettings.set_scheme(ColorSchemeSettings.CUSTOM_ID)
+	await wait_frames(3)
+	falhas += _sweep(s)
 	assert_eq(falhas.size(), 0, _relato(falhas))
+	assert_eq(s.find_children("*", "OptionButton", true, false), [], "sem lista suspensa")
+	CueSettings.vision_effects_enabled = effects
 
 func test_level_select_screen_contrast():
 	var s := _mount(LevelSelectScreenScene)
@@ -749,8 +754,10 @@ func test_the_sweep_measures_the_colour_samples_of_the_palette_screen():
 	s._modal.open_for(0)
 	await wait_frames(1)
 	_sweep(s)
-	assert_gte(int(_censo_tipo.get("superfície", 0)), 13,
-		"swatches/preview mal varridos: %s" % _censo_tipo)
+	# As doze amostras da lista. A prévia do editor é uma fatia desenhada: o contorno dela
+	# é medido em test_note_color_modal.
+	assert_gte(int(_censo_tipo.get("superfície", 0)), 12,
+		"amostras mal varridas: %s" % _censo_tipo)
 
 ## O foco NÃO é transitório num aparelho de toque: com emulate_mouse_from_touch,
 ## tocar um botão dá foco a ele e o foco fica até outro controle tomá-lo. Se o

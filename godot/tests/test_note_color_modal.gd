@@ -265,13 +265,72 @@ func test_warning_panel_is_visually_distinct_from_the_screen_background():
 	assert_true(estilo is StyleBoxFlat, "o aviso precisa de fundo próprio, não o painel padrão")
 	assert_eq(estilo.bg_color, m.WARNING_BG)
 
-func test_preview_has_a_dark_frame_so_light_colors_stay_visible():
-	# Mesma razão dos swatches da lista: o Si do Pedagógico (#FFADFB) some contra
-	# um fundo claro, e o preview é a tela onde o jogador julga aquela cor.
+## A prévia é a fatia da roda, de 45 graus, com contorno de tinta sobre o papel: é o que
+## segura as cores claras, como a moldura fazia.
+func test_the_preview_is_a_wheel_slice_with_an_ink_outline():
 	var m = _make()
-	var moldura = m._preview.get_parent()
-	assert_true(moldura is PanelContainer, "o preview precisa estar dentro da moldura")
-	assert_eq(moldura.get_theme_stylebox("panel").bg_color, m.BORDER)
+	assert_eq(m._preview.ABERTURA, 45.0)
+	assert_eq(m._preview.contorno, m.BORDER)
+	assert_gte(m._preview.ESPESSURA, 3.0)
+	var card: Node = m._preview.get_parent()
+	while card != m and not card is PanelContainer:
+		card = card.get_parent()
+	assert_true(card is PanelContainer, "a fatia fica num cartão de papel")
+	var paper: Color = card.get_theme_stylebox("panel").bg_color
+	assert_gte(CD.contrast_ratio(m._preview.contorno, paper), 3.0)
+
+func test_the_hue_grabber_is_56():
+	var m = _make()
+	for icon in ["grabber", "grabber_highlight"]:
+		assert_eq(m._hue.get_theme_icon(icon).get_size(), Vector2(56, 56), icon)
+
+## O HSlider não tem anel de foco: quem mostra onde o teclado está é o pegador destacado.
+func test_the_focused_hue_slider_is_told_apart():
+	var m = _make()
+	var normal: Image = m._hue.get_theme_icon("grabber").get_image()
+	var focused: Image = m._hue.get_theme_icon("grabber_highlight").get_image()
+	var middle := Vector2i(28, 28)
+	assert_ne(focused.get_pixelv(middle), normal.get_pixelv(middle))
+	assert_gte(CD.contrast_ratio(focused.get_pixelv(middle), m.BORDER), 3.0)
+
+## Menos e mais andam 5 graus, só no matiz, e dão a volta no círculo.
+func test_minus_and_plus_step_the_hue_by_five_degrees():
+	var m = _make()
+	m.open_for(0)
+	m._hue.value = 100.0
+	var before: Color = m._pending
+	m._plus_btn.pressed.emit()
+	assert_eq(m._hue.value, 105.0)
+	assert_almost_eq(m._pending.h * 360.0, 105.0, 1.0)
+	assert_almost_eq(m._pending.s, before.s, 0.02)
+	assert_almost_eq(m._pending.v, before.v, 0.02)
+	m._minus_btn.pressed.emit()
+	m._minus_btn.pressed.emit()
+	assert_eq(m._hue.value, 95.0)
+	m._hue.value = 2.0
+	m._minus_btn.pressed.emit()
+	assert_eq(m._hue.value, 357.0, "o matiz é um círculo")
+	m._plus_btn.pressed.emit()
+	assert_eq(m._hue.value, 2.0)
+
+func test_the_editor_controls_are_large():
+	var phone := SubViewport.new()
+	phone.size = Vector2i(720, 1280)
+	add_child_autofree(phone)
+	var m = ModalScene.instantiate()
+	phone.add_child(m)
+	m.open_for(0)
+	m._set_pending(NoteMapping.color_for("Cs4"))
+	await wait_frames(4)
+	for button: Button in [m._minus_btn, m._plus_btn]:
+		assert_eq(button.size, Vector2(96, 96), button.accessibility_name)
+	assert_eq(m._confirm_btn.size, Vector2(624, 120))
+	assert_eq(m._cancel_btn.size, Vector2(624, 96))
+	for button: Button in [m._auto_btn, m._keep_btn]:
+		assert_true(button.is_visible_in_tree())
+		assert_gte(button.size.y, 96.0, button.text)
+	assert_gte(m._preview.size.y, 200.0, "a fatia continua grande com o aviso")
+	assert_true(Rect2(0, 0, 720, 1280).encloses(m._cancel_btn.get_global_rect()))
 
 func test_hue_track_spectrum_is_not_covered_by_the_default_grabber_area():
 	# O tema do projeto não define HSlider: sem override, o "grabber_area" padrão

@@ -8,15 +8,24 @@ signal color_confirmed(chromatic_index: int, color: Color)
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
+const FatiaCor := preload("res://scripts/FatiaCor.gd")
+const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
+const UiIcon := preload("res://scripts/UiIcon.gd")
+const FocoPreso := preload("res://scripts/FocoPreso.gd")
 
-const PREVIEW_MIN := Vector2(160, 140)
+const PREVIEW_MIN := Vector2(160, 200)
 ## Altura do trilho do slider. O padrão do tema desenha um fio de ~8px com
 ## pegador de 16x16 -- alvo pequeno demais para o público do jogo, que tem
 ## baixa visão e pode ter motricidade reduzida.
-const SLIDER_TRACK_H := 56
-const GRABBER_PX := 44
+const SLIDER_TRACK_H := 40
+const GRABBER_PX := 56
+const ANEL_DO_PEGADOR := 5.0
 const BORDER := Color(0.12, 0.10, 0.09)
-const BORDER_PX := 3
+const PEGADOR := Color(0.98, 0.97, 0.94)
+## O pegador com o foco: o mesmo âmbar do tema.
+const PEGADOR_EM_FOCO := Color(1.0, 0.82, 0.48)
+## Quanto os botões de menos e mais andam no matiz, em graus.
+const PASSO_DO_MATIZ := 5.0
 const WARNING_BG := Color(0.32, 0.24, 0.06)
 ## O Label do aviso herdava a fonte escura do tema (0.16, 0.13, 0.10) sobre o
 ## oliva escuro do painel: 1,53:1, abaixo até do piso de 3:1 de texto grande. É
@@ -40,14 +49,16 @@ var _baseline_conflicts: Dictionary = {}
 var _warning_dismissed := false
 
 var _title: Label
-var _preview: ColorRect
+var _preview: FatiaCor
 var _hue: HSlider
+var _minus_btn: Button
+var _plus_btn: Button
 var _warning: PanelContainer
 var _warning_label: Label
 var _auto_btn: Button
 var _keep_btn: Button
-var _confirm_btn: Button
-var _cancel_btn: Button
+var _confirm_btn: BotaoLinha
+var _cancel_btn: BotaoLinha
 
 func _ready() -> void:
 	add_to_group(SceneManager.BACK_GROUP)
@@ -59,9 +70,12 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
+	# O fundo "Tela" já recua 16: com mais 32 os botões ficam na coluna de 624.
 	var margin := MarginContainer.new()
-	for lado in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
-		margin.add_theme_constant_override(lado, 20)
+	for lado in ["margin_left", "margin_right"]:
+		margin.add_theme_constant_override(lado, 32)
+	for lado in ["margin_top", "margin_bottom"]:
+		margin.add_theme_constant_override(lado, 16)
 	bg.add_child(margin)
 
 	var col := VBoxContainer.new()
@@ -70,40 +84,52 @@ func _ready() -> void:
 
 	_title = Label.new()
 	_title.theme_type_variation = &"TituloFolha"
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_title)
 
-	# Moldura escura em volta do preview, igual à dos swatches da lista: sem ela
-	# as cores claras da paleta somem contra um fundo claro e não dá pra ver
-	# onde o quadrado começa.
-	var moldura := PanelContainer.new()
-	var borda := StyleBoxFlat.new()
-	borda.bg_color = BORDER
-	for lado in ["content_margin_left", "content_margin_top", "content_margin_right", "content_margin_bottom"]:
-		borda.set(lado, BORDER_PX)
-	moldura.add_theme_stylebox_override("panel", borda)
-	moldura.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(moldura)
+	# A fatia e o matiz no mesmo cartão de papel: o contorno de tinta dela precisa do papel
+	# para as cores claras aparecerem.
+	var cartao := PanelContainer.new()
+	cartao.theme_type_variation = &"CartaoPapel"
+	cartao.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(cartao)
+	var dentro := VBoxContainer.new()
+	dentro.add_theme_constant_override("separation", 16)
+	cartao.add_child(dentro)
 
-	_preview = ColorRect.new()
+	_preview = FatiaCor.new()
+	_preview.contorno = BORDER
 	_preview.custom_minimum_size = PREVIEW_MIN
 	_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	moldura.add_child(_preview)
+	dentro.add_child(_preview)
 
+	var matiz := HBoxContainer.new()
+	matiz.add_theme_constant_override("separation", 16)
+	dentro.add_child(matiz)
+	_minus_btn = _passo(&"menos", "Diminuir matiz", -PASSO_DO_MATIZ)
+	matiz.add_child(_minus_btn)
 	_hue = HSlider.new()
 	_hue.min_value = 0.0
 	_hue.max_value = 360.0
 	_hue.step = 1.0
 	_hue.custom_minimum_size = Vector2(0, maxi(SLIDER_TRACK_H + 8, 96))
+	_hue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hue.accessibility_name = "Matiz da cor"
 	_hue.add_theme_stylebox_override("slider", _make_hue_track())
 	# "grabber_area" é a parte preenchida, desenhada POR CIMA do trilho: em tinta,
 	# ela taparia justamente a parte do espectro para onde o jogador arrasta.
 	_hue.add_theme_stylebox_override("grabber_area", StyleBoxEmpty.new())
 	_hue.add_theme_stylebox_override("grabber_area_highlight", StyleBoxEmpty.new())
-	var grabber := _make_grabber()
-	_hue.add_theme_icon_override("grabber", grabber)
-	_hue.add_theme_icon_override("grabber_highlight", grabber)
+	# O HSlider não desenha anel de foco: é o pegador destacado que mostra onde se está.
+	_hue.add_theme_icon_override("grabber", _make_grabber(PEGADOR))
+	_hue.add_theme_icon_override("grabber_highlight", _make_grabber(PEGADOR_EM_FOCO))
 	_hue.value_changed.connect(_on_hue_changed)
-	col.add_child(_hue)
+	_hue.focus_entered.connect(func():
+		AccessibleAnnouncer.announce("focus", "%s. Use esquerda e direita." % _fala_do_matiz())
+	)
+	matiz.add_child(_hue)
+	_plus_btn = _passo(&"mais", "Aumentar matiz", PASSO_DO_MATIZ)
+	matiz.add_child(_plus_btn)
 
 	_warning = PanelContainer.new()
 	_warning.visible = false
@@ -135,21 +161,38 @@ func _ready() -> void:
 	_keep_btn.pressed.connect(_on_keep_pressed)
 	wbtns.add_child(_keep_btn)
 
-	var botoes := HBoxContainer.new()
-	botoes.add_theme_constant_override("separation", 16)
-	col.add_child(botoes)
-	_confirm_btn = Button.new()
-	_confirm_btn.text = "Confirmar"
-	_confirm_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_confirm_btn = BotaoLinha.new("Confirmar", 120.0, &"BotaoPrincipal")
+	_confirm_btn.centralizado = true
 	_confirm_btn.pressed.connect(_on_confirm_pressed)
-	botoes.add_child(_confirm_btn)
-	_cancel_btn = Button.new()
-	_cancel_btn.text = "Cancelar"
-	_cancel_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(_confirm_btn)
+	_cancel_btn = BotaoLinha.new("Cancelar", 96.0, &"BotaoSecundario")
+	_cancel_btn.centralizado = true
 	_cancel_btn.pressed.connect(_on_cancel_pressed)
-	botoes.add_child(_cancel_btn)
+	col.add_child(_cancel_btn)
 
+	add_child(FocoPreso.new())
 	visible = false
+
+func _passo(glifo: StringName, fala: String, graus: float) -> Button:
+	var botao := Button.new()
+	botao.custom_minimum_size = Vector2(96, 96)
+	botao.accessibility_name = fala
+	var sinal := UiIcon.new(glifo, 40.0)
+	sinal.position = Vector2(28, 28)
+	botao.add_child(sinal)
+	botao.pressed.connect(_andar.bind(graus))
+	botao.focus_entered.connect(func():
+		AccessibleAnnouncer.announce("focus", "%s. Botão." % fala)
+	)
+	return botao
+
+## O matiz é um círculo: passar de uma ponta volta pela outra.
+func _andar(graus: float) -> void:
+	_hue.value = fposmod(_hue.value + graus, 360.0)
+	AccessibleAnnouncer.announce("focus", "%s." % _fala_do_matiz())
+
+func _fala_do_matiz() -> String:
+	return "Matiz: %d graus" % roundi(_hue.value)
 
 ## Trilho com o espectro de matiz desenhado nele -- o jogador vê para onde está
 ## arrastando, em vez de adivinhar num trilho cinza.
@@ -177,15 +220,15 @@ func _make_hue_track() -> StyleBoxTexture:
 
 ## Pegador circular grande, gerado em código (o projeto não usa asset de imagem
 ## para UI). O padrão do tema é 16x16, menos da metade do alvo de toque mínimo.
-func _make_grabber() -> ImageTexture:
+func _make_grabber(miolo: Color) -> ImageTexture:
 	var img := Image.create(GRABBER_PX, GRABBER_PX, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	var raio := GRABBER_PX * 0.5
 	for y in range(GRABBER_PX):
 		for x in range(GRABBER_PX):
 			var d := Vector2(x - raio + 0.5, y - raio + 0.5).length()
-			if d <= raio - 1.0:
-				img.set_pixel(x, y, Color(0.98, 0.97, 0.94))
+			if d <= raio - ANEL_DO_PEGADOR:
+				img.set_pixel(x, y, miolo)
 			elif d <= raio:
 				img.set_pixel(x, y, BORDER)
 	return ImageTexture.create_from_image(img)
@@ -205,6 +248,15 @@ func open_for(chromatic_index: int) -> void:
 	_set_pending(original, false)
 	_hue.set_value_no_signal(_pending.h * 360.0)
 	visible = true
+	_apresentar.call_deferred()
+
+## Ao abrir: o foco no matiz, e o editor diz de que nota é.
+func _apresentar() -> void:
+	if not is_visible_in_tree():
+		return
+	_hue.grab_focus()
+	AccessibleAnnouncer.announce("focus", "%s. %s. Use esquerda e direita." % [
+		_title.text, _fala_do_matiz()])
 
 ## Conflitos que NÃO são culpa do jogador -- só a cor DE FÁBRICA da nota dá álibi.
 ##

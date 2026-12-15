@@ -40,8 +40,12 @@ func test_each_row_shows_the_note_label():
 
 func test_scheme_selector_lists_all_schemes_plus_custom():
 	var s = _make()
-	assert_eq(s._scheme_opt.item_count, ColorSchemes.SCHEME_IDS.size() + 1,
+	var names: Array = ColorSchemes.SCHEME_IDS.map(ColorSchemes.display_name)
+	names.append("Personalizado")
+	assert_eq(s._scheme_seg.botoes.map(func(b): return b.text), names,
 		"3 esquemas fixos + personalizado")
+	assert_eq(s._scheme_seg.selecionado, ColorSchemes.SCHEME_IDS.find("pedagogico"))
+	assert_eq(s.find_children("*", "OptionButton", true, false), [], "a lista virou segmentos")
 
 func test_choosing_a_scheme_updates_the_swatches():
 	var s = _make()
@@ -52,20 +56,28 @@ func test_swatches_follow_the_default_scheme_on_open():
 	var s = _make()
 	assert_eq(s._rows[0].swatch.color, Color("#9C000A"), "abre mostrando o esquema ativo")
 
-func test_edit_buttons_only_enabled_in_custom_scheme():
+## Nas paletas prontas não há o que editar: o botão some, em vez de ficar apagado.
+func test_edit_only_shows_in_the_custom_palette():
 	var s = _make()
-	assert_true(s._rows[0].button.disabled, "esquema fixo não é editável")
+	for row in s._rows:
+		assert_false(row.button.visible, "paleta pronta não é editável")
 	s._on_scheme_selected(ColorSchemes.SCHEME_IDS.size())  # Personalizado
-	assert_false(s._rows[0].button.disabled, "personalizado é editável")
+	for row in s._rows:
+		assert_true(row.button.visible, "personalizada é editável")
+		assert_false(row.button.disabled)
+	s._on_scheme_selected(0)
+	assert_false(s._rows[0].button.visible)
 
 func test_reset_asks_for_confirmation_before_wiping():
-	# O botão fica colado no "Fechar" e apagava as 12 cores personalizadas na
-	# hora, gravando em disco. Agora só abre a confirmação.
+	# O botão apagava as 12 cores personalizadas na hora, gravando em disco. Agora só abre a
+	# folha de confirmação.
 	var s = _make()
 	ColorSchemeSettings.set_scheme("alto_contraste")
-	assert_false(s._confirm_panel.visible, "confirmação começa escondida")
+	assert_null(s._confirm_panel, "nada de folha antes de pedir")
 	s._on_reset_pressed()
-	assert_true(s._confirm_panel.visible, "deveria pedir confirmação")
+	assert_not_null(s._confirm_panel, "deveria pedir confirmação")
+	assert_eq([s._confirm_yes.text, s._confirm_no.text], ["Restaurar", "Cancelar"])
+	assert_true(s._confirm_no.has_focus(), "o foco começa no Cancelar")
 	assert_eq(ColorSchemeSettings.scheme_id, "alto_contraste", "nada muda antes de confirmar")
 
 func test_reset_confirmed_restores_defaults():
@@ -74,14 +86,15 @@ func test_reset_confirmed_restores_defaults():
 	s._on_reset_pressed()
 	s._on_reset_confirmed()
 	assert_eq(ColorSchemeSettings.scheme_id, "pedagogico")
-	assert_false(s._confirm_panel.visible)
+	assert_eq(s._scheme_seg.selecionado, ColorSchemes.SCHEME_IDS.find("pedagogico"))
+	assert_null(s._confirm_panel)
 
 func test_reset_cancelled_keeps_everything():
 	var s = _make()
 	ColorSchemeSettings.set_scheme("alto_contraste")
 	s._on_reset_pressed()
 	s._on_reset_cancelled()
-	assert_false(s._confirm_panel.visible)
+	assert_null(s._confirm_panel)
 	assert_eq(ColorSchemeSettings.scheme_id, "alto_contraste", "cancelar não pode restaurar")
 
 func test_peeking_at_custom_in_the_dropdown_does_not_freeze_the_palette():
@@ -96,33 +109,13 @@ func test_peeking_at_custom_in_the_dropdown_does_not_freeze_the_palette():
 	assert_eq(s._rows[0].swatch.color, Color("#0D4A74"),
 		"o editor tem que partir do Alto Contraste, o esquema que estava na tela")
 
-func test_edit_buttons_have_readable_disabled_text():
-	# Estado em que a tela SEMPRE abre (esquema fixo): o padrão do tema deixava
-	# o rótulo em 1,14:1 contra o fundo do botão.
-	#
-	# O defeito era a RAZÃO de contraste, não a ausência de override -- a versão
-	# anterior comparava a constante do script com ela mesma, e passava com
-	# DISABLED_TEXT trocada por um cinza claro ilegível. O fundo aqui é o corpo
-	# do próprio stylebox "disabled" do tema.
-	var s = _make()
-	var botao: Button = s._rows[0].button
-	assert_true(botao.disabled, "pré-condição: a tela abre com os botões desabilitados")
-	var estilo := botao.get_theme_stylebox("disabled") as StyleBoxFlat
-	assert_not_null(estilo, "o tema desenha o botão desabilitado com corpo")
-	assert_true(estilo.draw_center and estilo.bg_color.a >= 0.999, "e o corpo é opaco")
-	var razao: float = CD.contrast_ratio(botao.get_theme_color("font_disabled_color"), estilo.bg_color)
-	assert_gte(razao, 4.5,
-		"rótulo 'Editar' desabilitado a %.2f:1 sobre o fundo do botão" % razao)
-
 func test_sync_selector_matches_the_active_scheme():
 	var s = _make()
 	ColorSchemeSettings.set_scheme("alto_contraste")
-	s._sync_selector()
-	assert_eq(s._scheme_opt.selected, ColorSchemes.SCHEME_IDS.find("alto_contraste"))
+	assert_eq(s._scheme_seg.selecionado, ColorSchemes.SCHEME_IDS.find("alto_contraste"))
 	ColorSchemeSettings.set_scheme(ColorSchemeSettings.CUSTOM_ID)
-	s._sync_selector()
-	assert_eq(s._scheme_opt.selected, ColorSchemes.SCHEME_IDS.size(),
-		"personalizado é o último item da lista")
+	assert_eq(s._scheme_seg.selecionado, ColorSchemes.SCHEME_IDS.size(),
+		"personalizado é o último segmento")
 
 func test_swatch_has_dark_border_so_light_colors_stay_visible():
 	# O Si do Pedagógico (#FFADFB) e o Lá# do Alto Contraste (#A5EEFE) somem
@@ -140,13 +133,12 @@ func test_opening_the_editor_closes_a_pending_reset_confirmation():
 	var s = _make()
 	ColorSchemeSettings.set_scheme(ColorSchemeSettings.CUSTOM_ID)
 	s._on_reset_pressed()
-	assert_true(s._confirm_panel.visible, "pré-condição: a confirmação está aberta")
+	assert_not_null(s._confirm_panel, "pré-condição: a confirmação está aberta")
 	s._on_edit_pressed(1)
-	assert_false(s._confirm_panel.visible, "abrir o editor tem que fechar a confirmação")
+	assert_null(s._confirm_panel, "abrir o editor tem que fechar a confirmação")
 	s._modal._set_pending(Color("#123456"))
 	s._modal._on_confirm_pressed()
-	assert_false(s._confirm_panel.visible,
-		"confirmar a cor não pode devolver o botão Restaurar para a tela")
+	assert_null(s._confirm_panel, "confirmar a cor não pode devolver o botão Restaurar para a tela")
 
 func test_editing_a_color_updates_the_row_swatch():
 	# Caminho de integração completo: Editar -> modal abre -> confirma -> o
@@ -257,3 +249,107 @@ func test_action_buttons_stay_on_screen_with_all_twelve_rows():
 		"botão de restaurar fora da tela: %s" % s._reset_btn.get_global_rect())
 	assert_true(visivel.encloses(s._close_btn.get_global_rect()),
 		"botão de fechar fora da tela: %s" % s._close_btn.get_global_rect())
+
+# --- O desenho: paleta em segmentos, linhas em cartões, rodapé fixo -------------
+
+func _phone(height := 1280) -> Node:
+	_screen_vp = SubViewport.new()
+	_screen_vp.size = Vector2i(720, height)
+	add_child_autofree(_screen_vp)
+	var s = ScreenScene.instantiate()
+	_screen_vp.add_child(s)
+	return s
+
+func _tap_on(control: Control) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		event.pressed = down
+		event.position = control.get_global_rect().get_center()
+		event.global_position = event.position
+		control.get_viewport().push_input(event)
+
+func test_the_screen_follows_the_settings_pattern():
+	for height in [1280, 1600]:
+		var s = _phone(height)
+		await wait_frames(4)
+		assert_eq(s._close_btn.theme_type_variation, &"BotaoVoltar")
+		assert_eq(s._close_btn.get_global_rect(), Rect2(16, 16, 96, 96))
+		assert_eq(s._scheme_seg.botoes.map(func(b): return b.get_global_rect()),
+			[Rect2(48, 136, 304, 96), Rect2(368, 136, 304, 96),
+			Rect2(48, 248, 304, 96), Rect2(368, 248, 304, 96)], "segmentos 2x2")
+		assert_eq(s._reset_btn.get_global_rect(), Rect2(48, height - 120, 624, 96), "fixo embaixo")
+		var line: Control = s._rows[0].button.get_parent()
+		assert_eq([line.get_global_rect().position.x, line.size.x, line.size.y], [48.0, 624.0, 96.0])
+		assert_lte(s._scroll.get_global_rect().end.y, float(height - 128), "o rodapé fica fora da rolagem")
+		assert_false(s._scroll.is_ancestor_of(s._reset_btn))
+
+func test_the_screen_opens_on_the_chosen_palette_and_says_so():
+	var s = _phone()
+	await wait_frames(3)
+	assert_true(s._scheme_seg.botoes[1].has_focus())
+	assert_eq(AccessibleAnnouncer._last_announced_text,
+		"Cores das notas. Paleta Pedagógico, selecionada.")
+
+func test_tapping_a_segment_changes_the_palette():
+	var s = _phone()
+	await wait_frames(3)
+	_tap_on(s._scheme_seg.botoes[2])
+	assert_eq(ColorSchemeSettings.scheme_id, "alto_contraste")
+	assert_eq(s._rows[0].swatch.color, Color("#0D4A74"))
+	assert_eq(AccessibleAnnouncer._last_announced_text, "Paleta Alto Contraste, selecionada.")
+
+func test_custom_rows_keep_their_height_with_the_edit_button():
+	ColorSchemeSettings.set_scheme(ColorSchemeSettings.CUSTOM_ID)
+	var s = _phone()
+	await wait_frames(4)
+	for i in 12:
+		var button: Button = s._rows[i].button
+		var line: Control = button.get_parent()
+		assert_eq(line.size, Vector2(624, 96), "linha %d" % i)
+		assert_gte(button.size.x, 96.0)
+		assert_eq(button.size.y, 96.0)
+		assert_eq(button.accessibility_name, "Editar a cor de %s" % s._rows[i].label.text)
+
+func test_the_reset_sheet_has_cancel_first_and_a_guard():
+	ColorSchemeSettings.set_scheme("alto_contraste")
+	var s = _phone()
+	await wait_frames(3)
+	_tap_on(s._reset_btn)
+	await wait_seconds(0.25)
+	assert_eq(s._confirm_no.size, Vector2(624, 120))
+	assert_eq(s._confirm_no.theme_type_variation, &"BotaoPrincipal")
+	assert_eq(s._confirm_yes.size, Vector2(624, 96))
+	assert_eq(s._confirm_yes.theme_type_variation, &"BotaoPerigo")
+	_tap_on(s._confirm_yes)
+	assert_eq(ColorSchemeSettings.scheme_id, "alto_contraste", "o toque dentro da guarda não passa")
+	await wait_seconds(0.4)
+	_tap_on(s._confirm_yes)
+	assert_eq(ColorSchemeSettings.scheme_id, "pedagogico")
+
+func test_go_back_closes_the_editor_then_the_sheet_then_the_screen():
+	ColorSchemeSettings.set_scheme(ColorSchemeSettings.CUSTOM_ID)
+	var s = _phone()
+	watch_signals(s)
+	await wait_frames(3)
+	s._on_edit_pressed(0)
+	s.handle_go_back()
+	assert_false(s._modal.visible)
+	s._on_reset_pressed()
+	s.handle_go_back()
+	assert_null(s._confirm_panel)
+	assert_signal_not_emitted(s, "closed")
+	s.handle_go_back()
+	assert_signal_emitted(s, "closed")
+
+func test_the_focus_returns_to_the_row_after_editing():
+	ColorSchemeSettings.set_scheme(ColorSchemeSettings.CUSTOM_ID)
+	var s = _phone()
+	await wait_frames(3)
+	s._on_edit_pressed(3)
+	await wait_frames(2)
+	assert_true(s._modal.is_ancestor_of(s.get_viewport().gui_get_focus_owner()), "o foco entra no editor")
+	s._modal._on_cancel_pressed()
+	await wait_frames(2)
+	assert_true(s._rows[3].button.has_focus())

@@ -232,7 +232,7 @@ func test_in_the_pause_it_closes_one_panel_at_a_time():
 	assert_eq(settings._sub_modal, colors)
 	colors._on_reset_pressed()
 	_gesture()
-	assert_false(colors._confirm_panel.visible, "fecha a confirmação das cores")
+	assert_null(colors._confirm_panel, "fecha a confirmação das cores")
 	assert_eq(settings._sub_modal, colors)
 	_gesture()
 	assert_null(settings._sub_modal, "fecha as cores")
