@@ -706,6 +706,53 @@ func test_switching_to_the_notebooks_keeps_the_focus_on_the_tab_and_shows_the_ne
 	await _open_tab(diary, 0)
 	assert_eq(_cards(diary).size(), 10, "e volta aos capítulos")
 
+## Quem sai de uma lembrança dos cadernos volta aos cadernos, no cartão dela. Vale uma vez: da
+## próxima, e para quem vem da Capa, o Diário abre nos capítulos.
+func test_coming_back_from_a_notebook_reopens_the_notebooks_on_it():
+	_fresh_save()
+	for level in LevelCatalog.ALL.filter(func(l): return l.chapter > 100):
+		SaveManager.unlock_level(level.id)
+	SceneManager.set("level_left", "arcade_suzuki_4_3")
+	var diary = _diary_on_a_phone()
+	# A rolagem até o cartão espera dois quadros de desenho, e `wait_frames` conta os de física.
+	for i in 4:
+		await get_tree().process_frame
+	assert_eq(diary._abas.selecionado, 1, "Cadernos")
+	var card := _card(diary, "arcade_suzuki_4_3")
+	assert_eq(diary._first_focusable, card)
+	assert_true(card.has_focus())
+	_assert_in_view(diary, card, "na volta")
+	assert_string_starts_with(AccessibleAnnouncer._last_announced_text,
+		"Diário de memórias, Cadernos. ")
+	var again = _diary_on_a_phone()
+	await wait_frames(2)
+	assert_eq(again._abas.selecionado, 0, "a volta não se repete")
+
+func test_coming_back_from_a_story_scene_stays_on_the_chapters():
+	_fresh_save()
+	SceneManager.set("level_left", "ch1_tempo_partitura")
+	_finish("ch1_tempo_partitura", 2)
+	var diary = _diary_on_a_phone()
+	await wait_frames(4)
+	assert_eq(diary._abas.selecionado, 0)
+	assert_eq(diary._first_focusable, _card(diary, "ch1_gaveta_trancada"), "na próxima a afinar")
+
+## Da partida para o Diário (vitória, Sair da Pausa ou o Voltar do Bilhete).
+func test_leaving_a_notebook_scene_for_the_diary_remembers_where_from():
+	_fresh_save()
+	LevelManager.is_sandbox = false
+	LevelManager.select_level("arcade_suzuki_1_1")
+	var scene = load("res://scenes/Playground.tscn").instantiate()
+	get_tree().root.add_child(scene)
+	get_tree().current_scene = scene
+	SceneManager._is_transitioning = false
+	SceneManager.go_to_level_select()
+	await wait_for_signal(SceneManager.transition_finished, 3.0)
+	var diary: Node = get_tree().current_scene
+	assert_eq(diary.scene_file_path, SceneManager.LEVEL_SELECT_SCENE)
+	assert_eq(diary._abas.selecionado, 1)
+	get_tree().unload_current_scene()
+
 func test_the_notebooks_show_display_names_and_never_map_ids():
 	_fresh_save()
 	for level in LevelCatalog.ALL.filter(func(l): return l.chapter > 100):

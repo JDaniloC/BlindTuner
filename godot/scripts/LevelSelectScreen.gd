@@ -1,6 +1,7 @@
 extends Control
 ## O Diário de memórias: duas abas, os capítulos da história e os cadernos, cada uma numa lista
-## única com um cartão por lembrança. Abre nos capítulos, rolado até a próxima a afinar.
+## única com um cartão por lembrança. Abre nos capítulos, rolado até a próxima a afinar; quem
+## volta de uma lembrança dos cadernos cai nos cadernos, no cartão dela.
 ## Teclado, controle e voz andam pelos mesmos cartões.
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
@@ -58,8 +59,16 @@ func _ready() -> void:
 	for i in ABAS.size():
 		_abas.botoes[i].focus_entered.connect(_falar_aba.bind(i))
 
-	_mostrar_aba(0)
+	var volta := _caderno_de_volta()
+	_mostrar_aba(0 if volta == null else 1, volta)
 	_apresentar.call_deferred()
+
+## A lembrança dos cadernos de que se acabou de sair, ou null: quem vem da Capa, ou de uma
+## cena da história, cai nos capítulos.
+func _caderno_de_volta() -> LevelData:
+	var lvl: LevelData = LevelCatalog.by_id(SceneManager.level_left)
+	SceneManager.level_left = ""
+	return lvl if lvl != null and lvl.chapter >= 100 else null
 
 func _unhandled_input(event: InputEvent) -> void:
 	if FolhaInferior.pede_voltar(event):
@@ -72,7 +81,8 @@ func handle_go_back() -> void:
 ## Ao abrir: o foco vai para a próxima lembrança, e a tela se apresenta por cima do aviso dele.
 func _apresentar() -> void:
 	_focus_initial_element()
-	AccessibleAnnouncer.announce("focus", _resumo(TITULO))
+	var titulo := TITULO if _abas.selecionado == 0 else "%s, %s" % [TITULO, ABAS[_abas.selecionado]]
+	AccessibleAnnouncer.announce("focus", _resumo(titulo))
 
 func _focus_initial_element() -> void:
 	if _first_focusable != null:
@@ -95,12 +105,14 @@ func _ao_escolher_aba(indice: int) -> void:
 	_mostrar_aba(indice)
 	AccessibleAnnouncer.announce("confirm", _resumo(ABAS[indice]))
 
-func _mostrar_aba(indice: int) -> void:
+## `alvo`: a lembrança em que a aba abre; sem ele, a próxima a afinar.
+func _mostrar_aba(indice: int, alvo: LevelData = null) -> void:
 	_abas.selecionar(indice)
 	for child in _cards_container.get_children():
 		_cards_container.remove_child(child)
 		child.queue_free()
 	_proximo = _proxima_de(indice)
+	var foco := _proximo if alvo == null else alvo
 	_first_focusable = null
 	var primeiro: Button = null
 	for capitulo: int in CAPITULOS_DA_ABA[indice]:
@@ -113,8 +125,8 @@ func _mostrar_aba(indice: int) -> void:
 				_texto_solto("Novas memórias serão desbloqueadas em breve.", &"LegendaPapel80")
 		if primeiro == null and not cartoes.is_empty():
 			primeiro = cartoes[0]
-		if _proximo != null and _proximo.chapter == capitulo:
-			_first_focusable = cartoes[LevelCatalog.by_chapter(capitulo).find(_proximo)]
+		if foco != null and foco.chapter == capitulo:
+			_first_focusable = cartoes[LevelCatalog.by_chapter(capitulo).find(foco)]
 	if _first_focusable == null:
 		_first_focusable = primeiro
 	_scroll.scroll_vertical = 0

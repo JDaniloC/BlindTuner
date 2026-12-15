@@ -18,6 +18,9 @@ var _is_transitioning: bool = false
 var _back_repeat_ms: int = -BACK_REPEAT_GUARD_MS
 ## De que tela a cena em curso foi aberta (a Capa ou o Diário): é para lá que o Bilhete volta.
 var level_origin := LEVEL_SELECT_SCENE
+## A lembrança de que se saiu da partida para o Diário, para ele reabrir no lugar dela. O
+## Diário a apaga ao ler.
+var level_left := ""
 ## Sai do app. Variável para o teste não encerrar a suíte.
 var quit_app: Callable
 
@@ -80,7 +83,12 @@ func change_scene(scene_path: String, fade_duration: float = 0.25) -> void:
 	if not is_inside_tree() or get_tree() == null:
 		_is_transitioning = false
 		return
-	
+
+	var leaving: Node = get_tree().current_scene
+	if scene_path == LEVEL_SELECT_SCENE and leaving != null \
+			and leaving.scene_file_path == GAMEPLAY_SCENE and not LevelManager.is_sandbox:
+		level_left = LevelManager.get_current_level().id
+
 	_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	var tw := create_tween()
 	tw.tween_property(_overlay, "modulate:a", 1.0, fade_duration)
