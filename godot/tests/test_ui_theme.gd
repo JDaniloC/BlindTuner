@@ -7,6 +7,8 @@ const ColorDistance := preload("res://scripts/ColorDistance.gd")
 const PAPER := Color("#f5efe4")
 const PAPER_PRESSED := Color("#e6dbc8")
 const INK := Color("#1a120c")
+const AMBER := Color("#ffd27a")
+const AMBER_PRESSED := Color("#e6b85c")
 # O escuro do Diário, dos Ajustes, das Cores e dos Créditos, e o texto secundário nele.
 const VOID := Color("#1b1821")
 const PAPER_80 := Color("#c9c4bd")
@@ -499,24 +501,28 @@ func test_tabs_and_segments():
 	assert_eq(_flat("normal", "Segmento").corner_radius_top_left, 12)
 	assert_eq(_flat("normal", "Aba").corner_radius_top_left, 16)
 
-## O Começar da faixa escura da Prática: o BotaoPrincipal com o contorno de papel. Só o contorno
-## muda (o corpo de tinta, a letra de papel, o tamanho e as margens são os do principal), porque o
-## corpo de tinta some no escuro. O BotaoPrincipal das telas claras fica como sempre foi.
-func test_the_principal_button_on_the_dark_strip_only_adds_the_paper_outline():
+## O Começar da faixa escura da Prática: o BotaoPrincipal com o corpo âmbar e o contorno de tinta.
+## O corpo de tinta do principal é quase a cor do fundo do cenário (1,02:1) e também a dos segmentos
+## desligados (1,06:1): o Começar parecia mais um deles. O âmbar com letra de tinta o destaca e,
+## com o contorno de tinta, o par âmbar e tinta (13:1) dá o limite do botão sobre qualquer fundo:
+## o âmbar sobre o escuro, a tinta sobre o claro. Só a cor muda: o tamanho, as margens, o raio e a
+## sombra são os do principal, que nas telas claras fica como sempre foi.
+func test_the_principal_button_on_the_dark_strip_is_amber_with_an_ink_outline():
 	assert_eq(t.get_type_variation_base("BotaoPrincipalNoturno"), t.get_type_variation_base("BotaoPrincipal"))
 	for estado in ["normal", "hover", "pressed", "hover_pressed"]:
 		var claro := _flat(estado, "BotaoPrincipal")
 		var escuro := _flat(estado, "BotaoPrincipalNoturno")
 		var onde := "BotaoPrincipalNoturno/%s" % estado
-		assert_eq(escuro.border_color, PAPER, onde + ": contorno de papel")
+		var apertado: bool = estado.ends_with("pressed")
+		assert_eq(escuro.bg_color, AMBER_PRESSED if apertado else AMBER, onde + ": corpo âmbar")
+		assert_eq(escuro.border_color, INK, onde + ": contorno de tinta")
 		assert_gte(escuro.border_width_left, claro.border_width_left, onde + ": contorno de 4 px ou mais")
-		assert_eq(escuro.bg_color, claro.bg_color, onde + ": o corpo é o do principal")
 		assert_eq(escuro.get_minimum_size(), claro.get_minimum_size(), onde + ": o mesmo tamanho")
 		assert_eq(escuro.shadow_size, claro.shadow_size, onde)
 		assert_eq(escuro.corner_radius_top_left, claro.corner_radius_top_left, onde)
 		assert_eq(escuro.content_margin_top, claro.content_margin_top, onde)
-	for item in ["font_color", "font_pressed_color", "font_hover_pressed_color"]:
-		assert_eq(_cor(item, "BotaoPrincipalNoturno"), _cor(item, "BotaoPrincipal"), item)
+	for item in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		assert_eq(_cor(item, "BotaoPrincipalNoturno"), INK, item + ": letra de tinta sobre o âmbar")
 	assert_eq(t.get_font_size("font_size", "BotaoPrincipalNoturno"), t.get_font_size("font_size", "BotaoPrincipal"))
 	# O desabilitado é o do escuro (o do papel de dia ficaria claro demais sobre a faixa).
 	var morto := _flat("disabled", "BotaoPrincipalNoturno")

@@ -7,6 +7,7 @@ const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
 const Modes := preload("res://scripts/InputModeSettings.gd")
 const SettingsScript := preload("res://scripts/SettingsScreen.gd")
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
+const SceneryLook := preload("res://scripts/SceneryLook.gd")
 
 ## A faixa da Prática: duas linhas de 96 com 8 de vão.
 const BAND := Rect2(16, 136, 688, 200)
@@ -232,35 +233,65 @@ func test_start_is_the_play_line_button_of_96():
 	assert_gte(h._start_btn.size.x, 200.0)
 	assert_false(h.get_script().get_script_constant_map().has("PLAY_ICON"))
 
-## Os fundos que o jogo pinta atrás da faixa: a faixa não tem cartão, então o que está sob o
-## Começar é a cor de fundo do mapa em que a Prática joga (e o preto do apagão). Todos os mapas,
-## porque a Prática pode jogar em qualquer um.
+## Os fundos lisos que o jogo pinta atrás da faixa, que não tem cartão: a cor de fundo de cada mapa
+## (a Prática pode jogar em qualquer um) e o preto do apagão, e as paredes e os pisos do cenário, que
+## aparecem sob a borda de baixo dela (em 1280, a parede clara do quarto).
 func _strip_backdrops() -> Array[Color]:
 	var out: Array[Color] = [Color.BLACK, AmbientAtmosphere2D._backdrop_color_for("")]
 	for map in MapPresets.ALL:
-		var color: Color = AmbientAtmosphere2D._backdrop_color_for(map.id)
-		if not color in out:
-			out.append(color)
+		out.append(AmbientAtmosphere2D._backdrop_color_for(map.id))
+	out.append_array(SceneryLook.FLOOR.values())
+	for pair: Array in SceneryLook.WALLS.values():
+		out.append_array(pair)
+	for look in SceneryThemes.ALL:
+		out.append_array([look.floor_a, look.floor_b, look.wall_top, look.wall_front, look.wall_outline])
 	return out
 
-## A ação principal da tela precisa ter forma na faixa escura. O corpo dela é de tinta, quase a
-## cor do fundo, então quem desenha o limite do botão é o contorno: WCAG 1.4.11 pede 3:1 contra o
-## que está em volta. Com o contorno de tinta o Começar era só um triângulo e uma palavra, e os
-## segmentos desligados (escuro com contorno claro) pareciam mais botões do que ele.
-func test_start_has_an_outline_the_dark_strip_does_not_swallow():
+## A ação principal da tela precisa ter limite visível na faixa, seja o que for que o jogo pinte
+## atrás dela. Nenhuma das duas cores do botão basta sozinha (a tinta some no escuro; o âmbar e o
+## papel somem na parede clara), mas o par basta: se duas cores contrastam C:1 entre si, contra
+## QUALQUER terceira uma das duas alcança a raiz de C, e com C de 9:1 isso é 3:1 (WCAG 1.4.11), como
+## no anel de foco. Medir só o contorno contra o fundo escuro, como este teste fazia, dava verde
+## sem ver a parede clara. O Começar é tinta e âmbar: o âmbar mostra o limite no escuro e a tinta, no claro.
+func test_start_has_a_boundary_every_backdrop_shows():
 	var h = _hud()
 	var fundos := _strip_backdrops()
-	assert_gte(fundos.size(), 4, "os fundos de mapa diferentes, mais o preto: a medida não é vácua")
+	var claros := fundos.filter(func(c: Color): return c.get_luminance() > 0.5)
+	var escuros := fundos.filter(func(c: Color): return c.get_luminance() < 0.2)
+	assert_gte(claros.size(), 3, "paredes e pisos claros entram na medida")
+	assert_gte(escuros.size(), 3, "os fundos escuros entram na medida")
 	for estado in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var box := h._start_btn.get_theme_stylebox(estado) as StyleBoxFlat
 		assert_not_null(box, estado)
 		if box == null:
 			continue
 		assert_gte(box.border_width_left, 3, "%s: contorno de pelo menos 3 px" % estado)
-		for fundo in fundos:
-			var razao := ColorDistance.contrast_ratio(box.border_color, fundo)
-			assert_gte(razao, 3.0, "%s: contorno #%s sobre o fundo #%s a %.2f:1" % [
-				estado, box.border_color.to_html(false), fundo.to_html(false), razao])
+		# O desabilitado é o desenho apagado do escuro (o par não chega a 9:1) e o Começar nunca fica
+		# assim na faixa: ele só é medido contra os fundos escuros, onde o contorno claro o limita.
+		var onde: Array = fundos
+		if estado == "disabled":
+			onde = escuros
+		else:
+			var par := ColorDistance.contrast_ratio(box.border_color, box.bg_color)
+			assert_gte(par, 9.0, "%s: o contorno e o corpo a %.2f:1 um do outro" % [estado, par])
+		for fundo: Color in onde:
+			var do_corpo := ColorDistance.contrast_ratio(box.bg_color, fundo)
+			var do_contorno := ColorDistance.contrast_ratio(box.border_color, fundo)
+			assert_gte(maxf(do_corpo, do_contorno), 3.0,
+				"%s sobre #%s: corpo %.2f:1, contorno %.2f:1" % [estado, fundo.to_html(false), do_corpo, do_contorno])
+
+## O Começar não pode passar por mais um segmento desligado: com o corpo de tinta ele era da mesma
+## cor que eles (1,06:1) e a fileira "Roda, Piano, Braço, Começar" lia-se como quatro abas, uma só
+## marcada. A ação principal tem de se separar do corpo do segmento desligado em todos os estados.
+func test_start_does_not_pass_for_an_off_segment():
+	var h = _hud()
+	var piano: Button = h._mode_seg.botoes[Modes.Mode.PIANO]
+	assert_false(piano.button_pressed, "pré-condição: o Piano está desligado (a roda é o controle)")
+	var desligado := (piano.get_theme_stylebox("normal") as StyleBoxFlat).bg_color
+	for estado in ["normal", "hover", "pressed", "hover_pressed"]:
+		var corpo := (h._start_btn.get_theme_stylebox(estado) as StyleBoxFlat).bg_color
+		var razao := ColorDistance.contrast_ratio(corpo, desligado)
+		assert_gte(razao, 3.0, "%s: corpo do Começar a %.2f:1 do segmento desligado" % [estado, razao])
 
 ## Ganhar contorno não custa o alvo nem a leitura: continua com 96 de lado ou mais, letra de
 ## pelo menos 26 e texto alto contra o corpo, em repouso e apertado.
