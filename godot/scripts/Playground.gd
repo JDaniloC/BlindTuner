@@ -275,7 +275,9 @@ func _on_start_requested(preset_id: String, cue_level: int, input_mode: int) -> 
 
 ## O segmento da Prática troca o controle na hora, sem começar nada: a melodia, o índice e a
 ## pílula ficam como estão, o esmaecer da fase já vale nos quatro controles e a câmera segue o
-## tabuleiro novo sozinha. Correr e Pular armados só existem na roda: soltam-se.
+## tabuleiro novo sozinha. Correr e Pular armados soltam-se na troca: é uma decisão conservadora,
+## não uma necessidade (o Piano, e até o braço, também chegam a Lá# e Si e armam), para o
+## controle novo começar sem ação pendente do antigo.
 func _on_control_chosen(mode: int) -> void:
 	if mode == InputModeSettings.mode:
 		return

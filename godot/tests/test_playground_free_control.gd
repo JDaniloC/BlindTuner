@@ -126,15 +126,17 @@ func test_swapping_in_a_tall_screen_moves_only_what_is_below():
 	assert_eq(p._note_panel.get_global_rect(), pill)
 	assert_eq(p._piano_input.get_global_rect(), _expected(Vector2i(720, 1600)).piano)
 
-func test_swapping_during_a_run_keeps_the_melody_and_drops_the_armed_action():
+## Soltar a ação armada ao trocar de controle é uma decisão (conservadora), não uma necessidade:
+## o Piano também arma Lá# e Si. Quem muda de controle recomeça sem ação pendente do antigo.
+func test_swapping_during_a_run_keeps_the_melody_and_releases_the_armed_action_by_decision():
 	var p = _practice()
 	await wait_frames(2)
-	# Correr armado antes de Começar: trocar para um controle sem ação o solta.
+	# Correr armado antes de Começar: trocar de controle o solta, mesmo no Piano, que também o arma.
 	p._character.handle_action("As4")
 	assert_true(p._note_panel._armed_row.visible, "pré-condição: Correr armado na pílula")
 	_choose(p, Modes.Mode.PIANO)
 	await wait_frames(2)
-	assert_false(p._note_panel._armed_row.visible, "a ação armada não existe no piano")
+	assert_false(p._note_panel._armed_row.visible, "trocar de controle solta a ação armada (decisão)")
 	# Começar, e trocar no meio da vez de ouvir: a melodia segue.
 	p._hud._start_btn.pressed.emit()
 	await wait_frames(2)
