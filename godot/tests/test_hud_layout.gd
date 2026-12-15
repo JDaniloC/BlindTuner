@@ -49,11 +49,34 @@ func test_a_timed_scene_keeps_room_for_the_clock():
 	assert_eq(l.board, Rect2(0, 144, 720, 690))
 	assert_eq(l.clock, Rect2(0, 144, 720, 80))
 
-func test_practice_has_its_own_strip_above_the_board():
+## A faixa da Prática: duas linhas de 96 com 8 de vão, a 16 da pílula, e o tabuleiro logo abaixo.
+func test_the_practice_strip_is_two_rows_of_96_below_the_pill():
 	for mode in Modes.Mode.values():
 		var l := _layout(mode, SCREEN, 0.0, 0.0, false, true)
-		assert_eq(l.practice_bar, Rect2(16, 128, 688, 112), "modo %d" % mode)
-		assert_eq(l.board.position.y, 240.0, "modo %d" % mode)
+		assert_eq(l.practice_bar, Rect2(16, 136, 688, 200), "modo %d" % mode)
+		assert_eq(l.practice_bar.position.y, l.pill.end.y + 16.0, "16 de vão até a pílula, modo %d" % mode)
+		assert_eq(l.board.position.y, l.practice_bar.end.y, "modo %d" % mode)
+		assert_eq(l.board.position.y, 336.0, "modo %d" % mode)
+	assert_eq(_layout(Modes.Mode.JOYSTICK, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 336, 720, 498))
+	assert_eq(_layout(Modes.Mode.PIANO, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 336, 720, 492))
+	assert_eq(_layout(Modes.Mode.PITCH_SCROLL, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 336, 538, 808))
+	# Em 1600 só o que é de baixo desce 320: a faixa e a pílula ficam onde estão.
+	var tall := _layout(Modes.Mode.JOYSTICK, TALL, 0.0, 0.0, false, true)
+	assert_eq(tall.practice_bar, Rect2(16, 136, 688, 200))
+	assert_eq(tall.pill, Rect2(128, 8, 464, 112))
+
+## No braço, a faixa de 200 chegaria ao braço (que começava em 332): na Prática ele desce.
+func test_the_arm_in_practice_never_starts_inside_the_strip():
+	for case in [[SCREEN, 0.0, 0.0], [TALL, 48.0, 24.0], [SCREEN, 64.0, 0.0]]:
+		var l := _layout(Modes.Mode.PITCH_SCROLL, case[0], case[1], case[2], false, true)
+		assert_gte(l.pitch.position.y, l.practice_bar.end.y + 16.0, "braço, %s" % [case])
+		assert_false(l.pitch.intersects(l.practice_bar), "braço cruza a faixa, %s" % [case])
+	var l := _layout(Modes.Mode.PITCH_SCROLL, SCREEN, 0.0, 0.0, false, true)
+	assert_eq(l.pitch, Rect2(554, 352, 150, 780))
+	assert_false(l.pitch.intersects(l.replay), "o Ouvir fica livre: a faixa do braço termina em 1132")
+	assert_eq(l.replay, Rect2(384, 1160, 320, 96))
+	# Fora da Prática o braço segue onde estava.
+	assert_eq(_layout(Modes.Mode.PITCH_SCROLL).pitch.position.y, 332.0)
 
 func test_a_tall_screen_with_insets():
 	var l := _layout(Modes.Mode.JOYSTICK, TALL, 48.0, 24.0)

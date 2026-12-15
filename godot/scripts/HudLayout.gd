@@ -29,7 +29,10 @@ const ACTIONS_SIZE := Vector2(256, 268)
 const ACTION_CORNERS: Array[Vector2] = [Vector2(0, 0), Vector2(136, 0), Vector2(0, 148), Vector2(136, 148)]
 const REPLAY_SIZE := Vector2(320, 96)
 const ECHO_RECT := Rect2(122, 866, 168, 56)
-const PRACTICE_HEIGHT := 112.0
+## A faixa da Prática Livre: duas linhas de 96 com 8 de vão, a 16 da pílula.
+const PRACTICE_GAP := 16.0
+const PRACTICE_VAO := 8.0
+const PRACTICE_HEIGHT := 2.0 * TARGET + PRACTICE_VAO
 const CLOCK_HEIGHT := 80.0
 
 ## `viewport`: o tamanho da tela em unidades do projeto. `top_inset` e `bottom_inset`: o que o
@@ -66,10 +69,17 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 			board_right = right - PitchScroll.BOARD_SIZE.x - MARGIN
 	if timed:
 		board_top = maxf(board_top, pill_end + 24.0)  # o lugar do relógio
+	# A faixa de escolhas (o recuo de cima ela soma ao compor) e o tabuleiro abaixo dela.
+	var practice_top := pill_end + PRACTICE_GAP
 	if practice:
-		board_top = maxf(board_top, 240.0)  # a faixa de escolhas
+		board_top = maxf(board_top, practice_top + PRACTICE_HEIGHT)
 	var board := Rect2(0.0, board_top + top_inset,
 		board_right, board_bottom + drop - board_top - top_inset)
+	var practice_bar := Rect2(MARGIN, practice_top + top_inset, width - 2.0 * MARGIN, PRACTICE_HEIGHT)
+	# O braço sai da faixa: na Prática ele começa 16 abaixo dela.
+	var pitch_y := 332.0 + drop
+	if practice:
+		pitch_y = maxf(pitch_y, practice_bar.end.y + MARGIN)
 
 	return {
 		"pause": Rect2(MARGIN, top_row, TARGET, TARGET),
@@ -80,9 +90,9 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 		"action_buttons": action_buttons,
 		"replay": Rect2(Vector2(right - REPLAY_SIZE.x, replay_y + drop), REPLAY_SIZE),
 		"echo": Rect2(ECHO_RECT.position + Vector2(0.0, drop), ECHO_RECT.size),
-		"pitch": Rect2(Vector2(right - PitchScroll.BOARD_SIZE.x, 332.0 + drop), PitchScroll.BOARD_SIZE),
+		"pitch": Rect2(Vector2(right - PitchScroll.BOARD_SIZE.x, pitch_y), PitchScroll.BOARD_SIZE),
 		"piano": Rect2(Vector2((width - piano_size.x) * 0.5, 952.0 + drop), piano_size),
-		"practice_bar": Rect2(MARGIN, 128.0 + top_inset, width - 2.0 * MARGIN, PRACTICE_HEIGHT),
+		"practice_bar": practice_bar,
 		"board": board,
 		"clock": Rect2(0.0, board.position.y, width, CLOCK_HEIGHT),
 	}

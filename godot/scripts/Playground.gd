@@ -192,6 +192,7 @@ func _ready() -> void:
 	_conductor.sequence_complete.connect(_on_sequence_complete)
 	_conductor.time_expired.connect(_on_time_expired)
 	_hud.start_requested.connect(_on_start_requested)
+	_hud.control_chosen.connect(_on_control_chosen)
 	_hud.restart_requested.connect(_on_restart_requested)
 	_hud.pause_requested.connect(_on_pause_requested)
 	_replay_button.pressed.connect(_on_replay_cue_requested)
@@ -271,6 +272,16 @@ func _close_dialogue_after() -> void:
 
 func _on_start_requested(preset_id: String, cue_level: int, input_mode: int) -> void:
 	_begin_preset(preset_id, cue_level, input_mode)
+
+## O segmento da Prática troca o controle na hora, sem começar nada: a melodia, o índice e a
+## pílula ficam como estão, o esmaecer da fase já vale nos quatro controles e a câmera segue o
+## tabuleiro novo sozinha. Correr e Pular armados só existem na roda: soltam-se.
+func _on_control_chosen(mode: int) -> void:
+	if mode == InputModeSettings.mode:
+		return
+	_character.disarm()
+	InputModeSettings.set_mode(mode)
+	_apply_input_mode()
 
 func _on_restart_requested() -> void:
 	# Com o bilhete ou as falas de antes na tela a cena nem começou: o bilhete fica, as

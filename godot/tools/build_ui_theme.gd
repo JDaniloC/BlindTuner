@@ -53,7 +53,9 @@ const PAD_OUVIR := Vector2(24, 24)
 const PILL_RADIUS := 56
 const LISTEN_RADIUS := 24
 const LISTEN_GLYPH_ROOM := 50.0  # o alto-falante de 38 e o vão de 12 (ReplayButton)
-const PAD_OPCAO_PARTIDA := Vector2(12, 8)
+## O seletor da faixa da Prática Livre: com a margem vertical de 24 a altura mínima cai abaixo
+## de 96 (o tipo padrão dá 97), e o custom_minimum_size de 96 manda.
+const PAD_OPCAO_PRATICA := Vector2(20, 24)
 ## Em cima e embaixo dos segmentos, das abas e do cartão fechado: os 96 saem da altura mínima
 ## que a tela pede.
 const PAD_SEGMENT := 24.0
@@ -226,10 +228,7 @@ func _build_buttons() -> void:
 	_button("OptionButton", _paper({"pad": Vector2(20, PAD.y), "base": "Button"}))
 	_theme.set_icon("arrow", "OptionButton", load(ARROW))
 	_theme.set_constant("arrow_margin", "OptionButton", 12)
-	_button("OpcaoPartida", _paper({
-		"base": "OptionButton", "pad": PAD_OPCAO_PARTIDA, "size": 16, "font": _comum,
-	}))
-	_theme.set_constant("arrow_margin", "OpcaoPartida", 8)
+	_button("OpcaoPratica", _paper({"base": "OptionButton", "pad": PAD_OPCAO_PRATICA}))
 
 ## O "Ouvir de novo": faixa de raio 24, com a caixa de 96 exatos (com a margem de menu
 ## passaria a 97). O alto-falante é desenhado antes das palavras e pede o lugar dele na
