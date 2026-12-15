@@ -68,6 +68,23 @@ func _assert_on_screen(node: Control, what: String) -> void:
 	assert_true(r.position.x >= view.position.x - 0.5 and r.end.x <= view.end.x + 0.5,
 		"%s cortado pelos lados: %s em %s" % [what, r, view])
 
+## Seta, emoji, estrela e marca de certo ou errado escritos com a fonte: o aparelho pode não
+## ter o desenho, e o leitor de tela fala o nome do sinal. Ícone nos menus é desenhado.
+const FONT_SYMBOLS := [[0x2190, 0x21FF], [0x2600, 0x27BF], [0x2B00, 0x2BFF], [0x1F300, 0x1FAFF]]
+
+func _font_symbols(text: String) -> Array:
+	var found: Array = []
+	for i in text.length():
+		var code := text.unicode_at(i)
+		if FONT_SYMBOLS.any(func(span: Array): return code >= span[0] and code <= span[1]):
+			found.append("U+%04X" % code)
+	return found
+
+func test_the_ruler_knows_a_font_symbol() -> void:
+	assert_eq(_font_symbols("Nota: Dó# (1.ª) · 3 de 4…"), [])
+	for symbol in ["\u2192", "\u2605", "\u2713", "\u2717", "\u2b50", "\U01F512"]:
+		assert_eq(_font_symbols("a %s b" % symbol).size(), 1, symbol)
+
 func _measure(root: Node, where: String) -> void:
 	for node: Node in [root] + root.find_children("*", "Control", true, false):
 		if node.is_queued_for_deletion() or not (node as Control).is_visible_in_tree():
@@ -81,6 +98,7 @@ func _measure(root: Node, where: String) -> void:
 		var size: int = node.get_theme_font_size("font_size")
 		var what := "%s: %s \"%s\"" % [where, node.get_class(), node.text.left(40)]
 		assert_true(size in SCALE, "%s em %d px, fora da escala" % [what, size])
+		assert_eq(_font_symbols(node.text), [], "%s usa sinal da fonte" % what)
 		_assert_on_screen(node, what)
 		_measured += 1
 

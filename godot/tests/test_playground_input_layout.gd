@@ -203,10 +203,12 @@ func test_resizing_the_screen_lays_it_out_again_without_gliding():
 	assert_eq(p.board_rect(), _expected(SIZES[1]).board)
 
 func test_arthur_is_on_the_board_in_every_input_mode():
+	# Entre um teste e o outro o GUT segue dentro do passo de física, e a câmera nova que
+	# caia no endereço de um nó recém-liberado é pulada pelo call_group: fica sem ser a
+	# corrente, e a posição "na tela" sai igual à do mundo. Um quadro de processo sai disso.
+	await get_tree().process_frame
 	for size in SIZES:
 		var p = _playground_at(size)
-		# O SubViewport do GUT às vezes fica sem câmera corrente (visto logo depois de
-		# test_character_portrait): a posição "na tela" sairia igual à do mundo.
 		p._camera.make_current()
 		for mode in InputModeSettings.Mode.values():
 			p._begin_preset("ch1_tempo_partitura", 0, mode, false)
