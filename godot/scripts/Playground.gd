@@ -23,6 +23,7 @@ const HudLayoutScript := preload("res://scripts/HudLayout.gd")
 const SceneryLookScript := preload("res://scripts/SceneryLook.gd")
 const BackWallScript := preload("res://scripts/BackWall.gd")
 const Vibracao := preload("res://scripts/Vibracao.gd")
+const Laboratorio := preload("res://scripts/Laboratorio.gd")
 const BaseMobScript := preload("res://scripts/mobs/BaseMob.gd")
 const CatMobScript := preload("res://scripts/mobs/CatMob.gd")
 const DogMobScript := preload("res://scripts/mobs/DogMob.gd")
@@ -304,6 +305,7 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 		preset = SequencePresets.by_id(preset_id)
 	if preset == null:
 		return
+	preset = Laboratorio.variante(preset)  # Ajustes > Laboratório; fora dele, o próprio nível
 	if _vision_overlay != null:
 		_vision_overlay.setup_from_level_data(preset)
 	var map = MapPresets.by_id(preset.map_id)
@@ -548,7 +550,7 @@ func _on_replay_note(note_key: String, index: int) -> void:
 		# A nota e a contagem estão na mesma pílula: andam juntas.
 		_note_panel.display_note(note_key)
 		if NoteMapping.is_action_note(note_key):
-			_character.handle_action(note_key)
+			_perform_action(note_key)
 		else:
 			# O passo termina antes da nota seguinte; senão Arthur corta as quinas.
 			_step_character(note_key, index, _conductor.get_replay_step_sec(index) * 0.9)
@@ -688,9 +690,16 @@ func _on_note_resolved(hit: bool, index: int) -> void:
 		_punish_miss()
 		return
 	if NoteMapping.is_action_note(note_key):
-		_character.handle_action(note_key)
+		_perform_action(note_key)
 		return
 	_step_character(note_key, index)
+
+## A nota de ação da melodia: o gesto. Só no Laboratório ("Só soam") ela apenas soa nos
+## cadernos, e então não há gesto nem corrida ou salto armados.
+func _perform_action(note_key: String) -> void:
+	if Laboratorio.acoes_so_soam(_conductor._preset):
+		return
+	_character.handle_action(note_key)
 
 ## Anda a nota certa, na vez do jogador e na demonstração. O salto e a corrida vêm da
 ## melodia da cena e não da flag de armado, que um erro entre a ação e a direção apaga.
