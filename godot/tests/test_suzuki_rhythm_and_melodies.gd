@@ -40,22 +40,22 @@ func test_suzuki_vol1_melodies_and_rhythm():
 
 	var s1_13 = LevelCatalog.by_id("arcade_suzuki_1_13")
 	assert_not_null(s1_13)
-	assert_eq(s1_13.notes, ["D4", "G4", "A4", "B4", "C4", "D4", "E4", "D4", "C4", "B4", "A4", "G4"], "Minueto nº 1 (Bach / Petzold)")
+	assert_eq(s1_13.notes, ["D4", "D4", "D4", "B4", "A4", "B4", "G4", "A4", "D4", "C4", "B4", "A4"], "Minueto nº 1 (Bach): D D D B A B G A D C B A, como na partitura do violino")
 	assert_eq(s1_13.bpm, 112.0)
 	assert_eq(s1_13.note_durations[0], 1.0, "Primeira nota do minueto é semínima")
 
 	var s1_16 = LevelCatalog.by_id("arcade_suzuki_1_16")
 	assert_not_null(s1_16)
-	assert_eq(s1_16.notes, ["D4", "G4", "B4", "D4", "C4", "A4", "C4", "A4", "B4", "G4"], "O Fazendeiro Alegre (Schumann)")
+	assert_eq(s1_16.notes, ["D4", "G4", "B4", "D4", "G4", "C4", "E4", "G4", "E4", "D4"], "O Fazendeiro Alegre (Schumann): D | G B D G | C E G E D")
 	assert_eq(s1_16.bpm, 104.0)
 	assert_eq(s1_16.note_durations[0], 0.5, "Anacruse de colcheia")
 	assert_eq(s1_16.note_durations[1], 1.5, "G4 semínima pontuada")
 
 	var s1_17 = LevelCatalog.by_id("arcade_suzuki_1_17")
 	assert_not_null(s1_17)
-	assert_eq(s1_17.notes, ["D4", "E4", "D4", "Cs4", "D4", "B4", "Cs4", "A4", "D4", "Fs4", "D4"], "Gavotte Gossec: anacruse e tema")
+	assert_eq(s1_17.notes, ["D4", "E4", "D4", "B4", "C4", "D4", "C4", "A4", "G4", "G4", "G4"], "Gavotte Gossec: D E D B C D C A | G G G (sem as apojaturas)")
 	assert_eq(s1_17.bpm, 108.0)
-	assert_eq(s1_17.note_durations[8], 1.0, "D4 longo da cadência da gavotta")
+	assert_eq(s1_17.note_durations[8], 1.0, "G4 de semínima da cadência da gavotte")
 	assert_eq(s1_17.note_rests[10], 1.0, "Pausa final no fim do compasso da gavotta")
 
 func test_suzuki_vol2_melodies_and_rhythm():
