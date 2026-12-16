@@ -1,5 +1,5 @@
 extends Control
-## Os Ajustes, em seções: Som, Ver, Tocar, Sobre e Progresso, numa lista que rola. Cada mudança
+## Os Ajustes, em seções: Som, Ver, Tocar, Laboratório, Sobre e Progresso, numa lista que rola. Cada mudança
 ## é gravada na hora. Aberta pela Pausa (`em_partida`), não mostra o que mexeria na cena em
 ## andamento. Apagar o progresso pede confirmação numa folha.
 
@@ -16,6 +16,7 @@ const CartaoCores := preload("res://scripts/CartaoCores.gd")
 const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
 const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
 const FocoPreso := preload("res://scripts/FocoPreso.gd")
+const Laboratorio := preload("res://scripts/Laboratorio.gd")
 const COLOR_SCREEN_SCENE := preload("res://scenes/ColorSchemeScreen.tscn")
 const CREDITS_SCENE := preload("res://scenes/CreditsScreen.tscn")
 
@@ -37,6 +38,7 @@ var _colors_btn: CartaoCores
 var _vision_toggle: ChaveTrilho
 var _mode_seg: Segmentado
 var _vibration_toggle: ChaveTrilho
+var _lab_seg: Segmentado
 var _credits_btn: BotaoLinha
 var _reset_btn: BotaoLinha
 var _close_btn: Button
@@ -59,6 +61,7 @@ func _ready() -> void:
 	_montar_som()
 	_montar_ver()
 	_montar_tocar()
+	_montar_laboratorio()
 	_montar_sobre()
 	_montar_progresso()
 
@@ -136,6 +139,29 @@ func _montar_tocar() -> void:
 	_vibration_toggle = _chave("Vibração", SaveManager.get_preference("vibration", true) != false,
 		func(ligada: bool): SaveManager.set_preference("vibration", ligada))
 
+## O que está em teste: o dono compara no aparelho e decide. Não mexe no cenário em andamento.
+func _montar_laboratorio() -> void:
+	var secao := _secao("Laboratório")
+	var cartao := _cartao_parado()
+	var coluna := VBoxContainer.new()
+	coluna.add_theme_constant_override("separation", 10)
+	cartao.add_child(coluna)
+	var nome := Label.new()
+	nome.text = "Notas de ação nos cadernos"
+	coluna.add_child(nome)
+	_lab_seg = Segmentado.new(Laboratorio.NOMES)
+	_lab_seg.selecionar(Laboratorio.MODOS.find(Laboratorio.modo()))
+	_lab_seg.escolhido.connect(_on_lab_selected)
+	for i in Laboratorio.NOMES.size():
+		_lab_seg.botoes[i].focus_entered.connect(_falar_lab.bind(i, "focus"))
+	coluna.add_child(_lab_seg)
+	var legenda := Label.new()
+	legenda.text = Laboratorio.LEGENDA
+	legenda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	coluna.add_child(legenda)
+	secao.visible = not em_partida
+	cartao.visible = not em_partida
+
 func _montar_sobre() -> void:
 	_secao("Sobre")
 	_credits_btn = BotaoLinha.new("Créditos", 96.0)
@@ -212,6 +238,14 @@ func _on_mode_selected(idx: int) -> void:
 func _falar_controle(indice: int, som: String) -> void:
 	AccessibleAnnouncer.announce(som, "%s, %d de %d%s." % [CONTROLES_FALADOS[indice], indice + 1,
 		CONTROLES.size(), ", selecionado" if _mode_seg.selecionado == indice else ""])
+
+func _on_lab_selected(idx: int) -> void:
+	Laboratorio.definir(Laboratorio.MODOS[idx])
+	AccessibleAnnouncer.announce("confirm", Laboratorio.FALAS[idx])
+
+func _falar_lab(indice: int, som: String) -> void:
+	AccessibleAnnouncer.announce(som, "%s, %d de %d%s." % [Laboratorio.NOMES[indice], indice + 1,
+		Laboratorio.NOMES.size(), ", selecionado" if _lab_seg.selecionado == indice else ""])
 
 func _on_colors_pressed() -> void:
 	_abrir(COLOR_SCREEN_SCENE, _colors_btn, func():

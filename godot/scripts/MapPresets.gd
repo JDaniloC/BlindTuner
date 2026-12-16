@@ -31,6 +31,9 @@ func _build_all() -> Array:
         # Modo Arcade: Caderno Suzuki Volume 1 (17 Fases Canônicas)
 _make("arcade_s1_twinkle", "A Janela e as Estrelas da Noite", Vector2i(10, 10),
             _arcade_s1_twinkle_walls(), Vector2i(3, 2), Vector2i(6, 3), "quarto"),
+        # Só para o Laboratório (Laboratorio.gd): o mesmo cômodo, com o caminho de "Brilha, Brilha" em Dó.
+        _make("arcade_s1_twinkle_do", "A Janela e as Estrelas da Noite (em Dó)", Vector2i(10, 10),
+            _arcade_s1_twinkle_walls(), Vector2i(7, 4), Vector2i(5, 3), "quarto"),
         _make("arcade_s1_remo", "O Barquinho no Riacho", Vector2i(10, 10),
             _arcade_s1_remo_walls(), Vector2i(1, 6), Vector2i(7, 5), "sala"),
         _make("arcade_s1_vento", "A Janela Batendo no Vento", Vector2i(10, 10),
