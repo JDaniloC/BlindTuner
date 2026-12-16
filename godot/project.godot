@@ -18,7 +18,7 @@ config/name="BlindTuner"
 config/description="Reimagining isométrico do BlindTuner"
 run/main_scene="res://scenes/MainMenu.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://assets/icon/icon_512.png"
 
 [audio]
 
