@@ -226,6 +226,34 @@ func test_the_second_si_keeps_the_signals_the_flag_and_the_announcement():
 	assert_eq(AccessibleAnnouncer._ui_player.stream, AccessibleAnnouncer._get_or_create_earcon("cancel"),
 		"o earcon de cancelar")
 
+## A ordem no toque do 2º Si: primeiro o sinal (a luz do botão, a pílula e o piano se apagam por
+## ele), depois o anúncio, e só então o pulinho. O pulinho reforça, nunca atrasa o resto: quem
+## empurrasse o sinal ou o anúncio para depois dele não derrubaria nenhum outro teste. Cada
+## momento é fotografado quando acontece: o sinal, e a primeira pose do pulo.
+func test_the_signal_and_the_announcement_come_before_the_hop_starts():
+	var c = _make_character()
+	c.handle_action("B4")
+	assert_eq(AccessibleAnnouncer._last_announced_text, "Salto armado.", "pré-condição: o anúncio do 1º Si")
+	var at_signal: Array = []
+	var at_hop: Array = []
+	var on_armed := func(_running: bool, jumping: bool) -> void:
+		at_signal.append({"jumping": jumping, "hop_alive": _alive(c._arc_tween), "pose": _anim(c)})
+	var on_pose := func() -> void:
+		if _anim(c) == "jump" and at_hop.is_empty():
+			at_hop.append({"said": AccessibleAnnouncer._last_announced_text, "signals": at_signal.size()})
+	c.armed_state_changed.connect(on_armed)
+	c._animated_sprite.animation_changed.connect(on_pose)
+	c.handle_action("B4")
+	assert_eq(at_signal.size(), 1, "o sinal saiu dentro do toque")
+	if at_signal.size() == 1:
+		assert_false(at_signal[0].jumping, "o sinal diz que o salto desarmou")
+		assert_false(at_signal[0].hop_alive, "no instante do sinal o pulinho ainda não existe")
+		assert_ne(at_signal[0].pose, "jump", "nem a pose do pulo entrou")
+	assert_eq(at_hop.size(), 1, "o pulinho começou: a pose do pulo entrou uma vez")
+	if at_hop.size() == 1:
+		assert_eq(at_hop[0].said, "Salto desarmado.", "quando o pulinho começa o anúncio já saiu")
+		assert_eq(at_hop[0].signals, 1, "e o sinal também")
+
 ## Com a corrida armada o 2º Si segue devolvendo a largada, como antes (test_run_stance.gd).
 func test_with_the_run_armed_the_second_si_gives_the_start_stance_and_no_hop():
 	var c = _make_character()
@@ -477,13 +505,17 @@ func _playground() -> Node:
 	add_child_autofree(p)
 	return p
 
-func test_in_free_roam_the_second_si_hops_and_the_pill_goes_away_at_once():
+func test_in_free_roam_the_second_si_hops_and_the_pill_and_the_light_go_away_at_once():
 	var p = _playground()
 	assert_eq(p._conductor.phase, p._conductor.Phase.IDLE)
 	p._on_note_triggered("B4")
 	assert_true(p._note_panel._armed_row.visible, "pré-condição: armado")
+	assert_true(p._special_actions._armed[3], "pré-condição: a luz do botão Pular acesa")
+	assert_true(p._piano_input._armed[3], "pré-condição: o piano sabe que o salto está armado")
 	p._on_note_triggered("B4")
 	assert_false(p._note_panel._armed_row.visible, "a pílula apaga no toque")
+	assert_false(p._special_actions._armed[3], "a luz do botão Pular apaga no mesmo toque")
+	assert_false(p._piano_input._armed[3], "e o piano também, antes de qualquer quadro do pulinho")
 	var hop: Tween = p._character._arc_tween
 	assert_true(_alive(hop), "o pulinho do 2º Si no modo livre")
 	assert_eq(_anim(p._character), "jump")
