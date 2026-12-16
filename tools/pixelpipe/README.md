@@ -92,6 +92,16 @@ O Arthur do lote já vem de uma folha de **5 vistas** (`arthur_sheet5.jpg`: s, s
 
 `python -m pixelpipe run data/batch_walk.json` gera `character/arthur_walk_64x64.png` (4 quadros x 5 linhas) a partir da folha idle versionada, sem nada em `art_in/`. Recortes e deslocamentos inteiros por quadro ficam em `data/walk_rig_arthur.json`; os quadros 0 e 2 são os contatos, 1 e 3 as passagens (corpo 1 px acima). Se a folha idle mudar, os recortes do rig precisam ser conferidos.
 
+### Retrato do medalhão (`portrait`)
+
+Exceção aprovada pelo dono em 2026-12-16 à regra "UI e HUD não fazem parte do pipeline": só o **rosto** do Sr. Arthur entra aqui, como arte de personagem (a moldura, a máscara e a cor por estado seguem no código do jogo). `python -m pixelpipe run data/batch_lote04.json` processa os cinco retratos de `art_in/lote04/raw/retrato_<estado>.png` (`idle`, `listening`, `bump`, `confused`, `happy`; se o Flow entregou `.jpg`, troque a extensão no `src` do item) e grava `character/portrait_<estado>.png` em `godot/assets/sprites/pipeline/`.
+
+A receita `portrait` pede UM busto de frente por imagem (16:9, fundo `#FF00FF`, margem livre de 15%, o peito cortado reto a 83% da altura; veja `art_in/lote04/prompts/retrato_vovo.md`) e faz: grade livre do bruto (como o `prop`) → mede a cabeça (topo da boina até o queixo; o queixo é a linha mais estreita do busto onde o pescoço acaba e os ombros se abrem) → reescala para **32 blocos** → topo da boina na linha **6** de um quadro de **49 x 49 blocos**, eixo da cabeça no meio → peito que sobra cortado → contorno de 1 bloco `#1A120C` fechado em toda a silhueta, inclusive nas bordas cortadas → cada bloco vira **2 x 2 px** (vizinho mais próximo): **98 x 98 px**, alfa 0 ou 255, só cores da `blindtuner_v1`. O jogo mostra o miolo de 90 x 90 px (blocos 2 a 46); os 2 blocos de cada lado são sangria. Peças soltas (gota de suor, traços de impacto) a até 6 blocos do busto ficam inteiras; mais longe, são grão e saem. Não há limpeza de pixel órfão: um bloco isolado (brilho da gota, reflexo da lente) é desenho.
+
+Opções do item: `scale` (blocos finais por bloco do bruto; fixa a escala em vez de medir a cabeça) e `chin_y_pct` (queixo em % da altura da imagem bruta, quando a medida automática errar o pescoço). Avisos: `CABECA_FORA_DA_FAIXA` (cabeça fora de 38% a 44% da altura da imagem) e `EIXO_FORA_DO_CENTRO` (eixo a mais de 3% da largura do meio).
+
+**As cinco precisam ser a mesma cabeça no mesmo lugar.** Rode o `idle`, leia `params.scale` dele no `manifest.json` e ponha esse número como `scale` nos outros quatro itens: assim os cinco saem com a mesma escala e só o topo da boina e o eixo (medidos em cada imagem) as alinham. Confira na contact sheet, lado a lado, antes de ligar no jogo.
+
 ## Testes
 
 Python (`unittest`; não há pytest). De `tools/pixelpipe`:
