@@ -451,7 +451,7 @@ func _build_all() -> Array:
 			"Tia Rhody pediu para guardar as chaves do celeiro no aparador de mogno. Entre o tapete felpudo e as cadeiras de palha, ouço o tilintar dos aros de latão.",
 			"As chaves repousaram sobre a bandeja polida. A tarefa está cumprida com zelo.",
 			"arcade_s1_rhody",
-			["Cs4", "Cs4", "B4", "A4", "A4", "B4", "B4", "Cs4", "D4", "E4", "E4", "E4", "D4", "Cs4", "Cs4", "B4", "A4", "B4", "A4"],
+			["Cs4", "Cs4", "B4", "A4", "A4", "B4", "B4", "Cs4", "B4", "A4", "E4", "E4", "D4", "Cs4", "Cs4", "B4", "A4", "B4", "Cs4", "A4"],
 			"piano",
 			0,
 			0,
@@ -465,8 +465,8 @@ func _build_all() -> Array:
 			[],
 			false,
 			96.0,
-			[1.0, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 0.5, 0.5, 2.0, 1.0, 0.5, 0.5, 1.0, 1.0, 0.5, 0.5, 1.0, 2.0],
-			[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+			[1.0, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 0.5, 0.5, 1.0, 1.0, 0.5, 0.5, 1.0, 1.0, 0.5, 0.5, 0.5, 0.5, 2.0],
+			[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
 		),
 
 		# S1.5 Ó Vinde Meninos (O Come, Little Children)
@@ -477,7 +477,7 @@ func _build_all() -> Array:
 			"Risos de crianças ecoam no jardim vizinho. O relógio cuco da parede esteve marcando as horas com sua batida grave e compassada.",
 			"Cheguei sob o relógio antigo. O pêndulo segue oscilando em perfeita harmonia.",
 			"arcade_s1_criancas",
-			["E4", "Cs4", "A4", "Cs4", "Cs4", "A4", "D4", "B4", "B4", "Cs4", "A4"],
+			["E4", "Cs4", "E4", "E4", "Cs4", "E4", "D4", "B4", "B4", "Cs4", "E4"],
 			"piano",
 			0,
 			0,
@@ -491,8 +491,8 @@ func _build_all() -> Array:
 			[],
 			false,
 			108.0,
-			[1.0, 0.5, 0.5, 1.0, 0.5, 0.5, 1.0, 0.5, 0.5, 1.0, 1.0],
-			[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+			[1.0, 0.5, 0.5, 1.0, 0.5, 0.5, 1.0, 0.5, 0.5, 1.0, 0.5],
+			[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 1.0]
 		),
 
 		# S1.6 Canção de Maio (May Song / Alle Vögel)
@@ -503,7 +503,7 @@ func _build_all() -> Array:
 			"Na primavera, o aroma das madressilvas invade o atelier. Piu-Piu cantarola alegremente na gaiola aberta perto do vaso de flores.",
 			"O canário deu um trinado festivo e pousou manso no meu ombro. A primavera floresce na sala.",
 			"arcade_s1_maio",
-			["A4", "Cs4", "E4", "A4", "Fs4", "A4", "Fs4", "E4", "D4", "Fs4", "E4", "Cs4", "B4", "A4"],
+			["A4", "Cs4", "E4", "A4", "Fs4", "A4", "Fs4", "E4", "D4", "E4", "Cs4", "A4", "B4", "A4"],
 			"piano",
 			1,
 			0,
@@ -529,7 +529,7 @@ func _build_all() -> Array:
 			"No sótão da casa, o cheiro de cedro e alfazema me guia até o velho baú de viagens. Cada tábua do assoalho guarda uma história antiga.",
 			"Levantei a tampa de madeira aromática. Entre partituras antigas e veludo azul, o passado volta em melodia.",
 			"arcade_s1_lembrancas",
-			["A4", "A4", "B4", "Cs4", "D4", "E4", "Fs4", "E4", "Cs4", "B4", "D4", "Cs4", "B4", "D4", "Cs4", "B4", "A4"],
+			["A4", "A4", "B4", "Cs4", "Cs4", "D4", "E4", "Fs4", "E4", "Cs4", "E4", "D4", "Cs4", "B4", "D4", "Cs4", "B4", "A4"],
 			"piano",
 			1,
 			0,
@@ -543,8 +543,8 @@ func _build_all() -> Array:
 			[],
 			false,
 			92.0,
-			[1.5, 0.5, 0.5, 0.5, 1.0, 1.0, 0.5, 0.5, 2.0, 1.0, 0.5, 0.5, 2.0, 0.5, 0.5, 1.0, 2.0],
-			[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 1.0]
+			[1.0, 0.5, 0.5, 1.0, 0.5, 0.5, 1.0, 0.5, 0.5, 2.0, 1.0, 0.5, 0.5, 2.0, 1.0, 0.5, 0.5, 2.0],
+			[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 1.0]
 		),
 
 		# S1.8 Allegro
@@ -581,7 +581,7 @@ func _build_all() -> Array:
 			"As engrenagens de latão do relógio monumental nunca param de girar. Um fluxo ininterrupto de semicolcheias vivas ecoa pelo corredor de pedra.",
 			"Minhas mãos sentiram o pêndulo pesado balançando em sincronia perfeita. O movimento contínuo da música pulsa no ar.",
 			"arcade_s1_perpetuo",
-			["A4", "B4", "Cs4", "A4", "B4", "Cs4", "D4", "B4", "Cs4", "D4", "E4", "Cs4", "D4", "B4", "A4"],
+			["A4", "B4", "Cs4", "Cs4", "B4", "Cs4", "D4", "D4", "Cs4", "D4", "E4", "Cs4", "D4", "B4", "E4"],
 			"piano",
 			1,
 			0,
@@ -607,7 +607,7 @@ func _build_all() -> Array:
 			"Um ritmo saltitante e alegre que pede arco leve. Pelo corredor amplo, o aroma de chá recém-preparado atrai meus passos até a cristaleira.",
 			"A porcelana tilintou suave quando cheguei à mesa. A dança ligeira completou seu desenho.",
 			"arcade_s1_allegretto",
-			["A4", "B4", "Cs4", "E4", "D4", "B4", "A4", "D4", "Cs4", "B4", "A4"],
+			["D4", "E4", "Fs4", "Fs4", "A4", "G4", "G4", "B4", "A4", "A4", "G4"],
 			"piano",
 			1,
 			0,
@@ -621,7 +621,7 @@ func _build_all() -> Array:
 			[],
 			false,
 			108.0,
-			[0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 0.5, 0.5, 1.0, 1.0],
+			[0.5, 0.5, 1.0, 0.5, 0.5, 1.0, 0.5, 0.5, 1.0, 0.5, 0.5],
 			[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
 		),
 
@@ -633,7 +633,7 @@ func _build_all() -> Array:
 			"O sol dourado se põe suavemente na janela oeste. Uma melodia serena e pensativa me guia contornando a poltrona de veludo.",
 			"Apoiei a mão no veludo quente da poltrona. A tarde se despede com elegância e repouso.",
 			"arcade_s1_andantino",
-			["Cs4", "D4", "E4", "D4", "Cs4", "B4", "Cs4", "B4", "A4", "B4"],
+			["Fs4", "G4", "A4", "G4", "Fs4", "E4", "Fs4", "E4", "D4", "E4"],
 			"piano",
 			1,
 			0,
@@ -659,7 +659,7 @@ func _build_all() -> Array:
 			"Na bancada da lutheria, as ferramentas de precisão esperam alinhadas. O dedo guia mantém o arco firme sobre as cordas em colcheias ágeis.",
 			"Encontrei as goivas de corte e a lixa fina sobre a bancada. A destreza dos dedos traz firmeza a cada gesto.",
 			"arcade_s1_etude",
-			["B4", "A4", "G4", "A4", "B4", "A4", "G4", "A4", "B4", "D4", "C4", "B4", "A4", "G4"],
+			["B4", "D4", "G4", "A4", "B4", "D4", "G4", "A4", "B4", "D4", "C4", "B4", "A4", "D4"],
 			"piano",
 			2,
 			0,
@@ -673,7 +673,7 @@ func _build_all() -> Array:
 			[],
 			false,
 			112.0,
-			[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0],
+			[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
 			[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
 		),
 
@@ -685,7 +685,7 @@ func _build_all() -> Array:
 			"O aroma de bolo de fubá acabou de sair do forno. Agora é hora de encontrar o açucareiro na bancada alta para adoçar o café das visitas.",
 			"A xícara tilinta em harmonia com a colher de prata. Café quente servido com carinho.",
 			"arcade_s1_louca",
-			["D4", "G4", "A4", "B4", "C4", "D4", "E4", "D4", "C4", "B4", "A4", "G4"],
+			["D4", "D4", "D4", "B4", "A4", "B4", "G4", "A4", "D4", "C4", "B4", "A4"],
 			"piano",
 			2,
 			0,
@@ -711,7 +711,7 @@ func _build_all() -> Array:
 			"Na sala de visitas iluminada por velas, o arpejo nobre do minueto conduz passos medidos entre as tapeçarias e o aparador de mogno.",
 			"O castiçal de bronze emite seu calor suave. O minueto barroco encerrou seu baile cortesão.",
 			"arcade_s1_minueto2",
-			["G4", "B4", "D4", "G4", "D4", "B4", "C4", "B4", "A4", "D4", "C4", "B4", "G4"],
+			["G4", "B4", "D4", "G4", "A4", "Fs4", "G4", "G4", "G4", "G4", "B4", "D4", "G4"],
 			"piano",
 			2,
 			0,
@@ -725,8 +725,8 @@ func _build_all() -> Array:
 			[],
 			false,
 			116.0,
-			[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 2.0, 1.0, 1.0, 1.0, 2.0, 1.0],
-			[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 1.0]
+			[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0, 0.5, 0.5, 0.5, 0.5],
+			[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
 		),
 
 		# S1.15 Minueto nº 3 (BWV Anh. 115)
@@ -751,7 +751,7 @@ func _build_all() -> Array:
 			[],
 			false,
 			112.0,
-			[1.0, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 0.5, 0.5, 0.5, 0.5, 2.0, 1.0],
+			[1.0, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0],
 			[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
 		),
 
@@ -763,7 +763,7 @@ func _build_all() -> Array:
 			"A samambaia chorona no canto da sala sente quando o ar fica seco. Com o regador de latão em mãos, sigo o aroma de terra úmida até o vaso suspenso.",
 			"As gotas caem frescas sobre a folhagem verde. O ar da sala fica mais leve e perfumado.",
 			"arcade_s1_planta",
-			["D4", "G4", "B4", "D4", "C4", "A4", "C4", "A4", "B4", "G4"],
+			["D4", "G4", "B4", "D4", "G4", "C4", "E4", "G4", "E4", "D4"],
 			"piano",
 			2,
 			0,
@@ -777,7 +777,7 @@ func _build_all() -> Array:
 			[{"type": "canary", "grid": Vector2i(5, 3), "name": "Piu-Piu"}],
 			false,
 			104.0,
-			[0.5, 1.5, 0.5, 1.0, 0.5, 0.5, 0.5, 0.5, 1.0, 1.5],
+			[0.5, 1.5, 0.5, 1.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.5],
 			[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
 		),
 
@@ -789,7 +789,7 @@ func _build_all() -> Array:
 			"Tenho certeza de que deixei meus óculos de leitura em cima da escrivaninha. Sem eles, as partituras viram névoa. Sigo o estalo ritmado da gaveta até alcançar o veludo do estojo.",
 			"Encontrei! O aro de metal frio se encaixa no rosto. As linhas da pauta voltam a ter contornos nítidos.",
 			"arcade_s1_oculos",
-			["D4", "E4", "D4", "Cs4", "D4", "B4", "Cs4", "A4", "D4", "Fs4", "D4"],
+			["D4", "E4", "D4", "B4", "C4", "D4", "C4", "A4", "G4", "G4", "G4"],
 			"piano",
 			2,
 			0,
