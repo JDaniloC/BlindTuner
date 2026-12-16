@@ -12,6 +12,12 @@ const TEST_SAVE_PATH := "user://test_double_jump_tap_save.json"
 
 const START := Vector2i(5, 5)
 const EAST := Vector2i(1, -1)  # D4
+## As 8 direções que o personagem conhece (as chaves de Character.DIRECTION_TO_KEY): as 5 vistas
+## (s, se, e, ne, n) e as 3 que são espelho (ne, e e se virados).
+const ALL_DIRECTIONS := [
+	Vector2i(1, 1), Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1),
+	Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1),
+]
 ## Os dois quiques: a altura de cada um em px; e a duração do pulinho inteiro
 ## (2 x 0,07 + 0,05 de toque + 2 x 0,06 + 0,05 de toque = 0,36 s).
 const PEAKS := [9.0, 6.0]
@@ -157,6 +163,38 @@ func test_the_hop_has_two_bounces_with_a_crouch_touch_between_them():
 	assert_eq(char_problems, [], "state, grade, posição do mundo, _jumping e _after_jump não se mexem em nenhum quadro")
 	assert_eq(_anim(c), "idle")
 	assert_eq(_lift(c), 0.0)
+
+## O pulinho olha para onde Arthur olha, nas 5 vistas e no espelho, em cada pose (pulo, agachado,
+## idle). O auxiliar _anim() só compara o nome da pose, sem a vista nem o flip_h; aqui se confere a
+## animação inteira e o espelho contra o que _animation_for devolve para a direção. Todos os outros
+## testes usam a direção padrão (0, 1), a vista "se" espelhada: sozinhos, deixariam passar um pulinho
+## virado para o lado errado.
+func test_the_hop_faces_where_arthur_faces():
+	var views := {}
+	var mirrored := 0
+	for dir in ALL_DIRECTIONS:
+		var c = _make_character()
+		c._last_direction = dir
+		var hop := _second_si(c)
+		if hop == null:
+			assert_not_null(hop, "direção %s: sem pulinho" % [dir])
+			continue
+		var jump: Dictionary = c._animation_for("jump", dir)
+		var crouch: Dictionary = c._animation_for("crouch", dir)
+		var idle: Dictionary = c._animation_for("idle", dir)
+		views[jump.anim] = true
+		if jump.flip:
+			mirrored += 1
+		assert_eq(String(c._animated_sprite.animation), jump.anim, "direção %s: a vista do pulo" % [dir])
+		assert_eq(c._animated_sprite.flip_h, jump.flip, "direção %s: o espelho do pulo" % [dir])
+		hop.custom_step(0.16)  # no toque agachado entre os dois quiques
+		assert_eq(String(c._animated_sprite.animation), crouch.anim, "direção %s: a vista do agachado" % [dir])
+		assert_eq(c._animated_sprite.flip_h, crouch.flip, "direção %s: o espelho do agachado" % [dir])
+		hop.custom_step(1.0)  # o fim
+		assert_eq(String(c._animated_sprite.animation), idle.anim, "direção %s: a vista do idle" % [dir])
+		assert_eq(c._animated_sprite.flip_h, idle.flip, "direção %s: o espelho do idle" % [dir])
+	assert_eq(views.size(), 5, "as 5 vistas do pulo foram vistas")
+	assert_eq(mirrored, 3, "e as 3 direções espelhadas")
 
 ## Uma vez só com o relógio da cena (o resto usa custom_step): o pulinho acaba sozinho, de pé e
 ## no chão. A folga é grande (0,6 s para 0,36 s): chegar tarde não muda o estado final.
