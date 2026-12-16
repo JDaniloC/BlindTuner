@@ -274,6 +274,58 @@ func play_cane_step_sfx() -> AudioStreamPlayer:
     return player
 
 
+## Som do pulo, um por marco: &"takeoff" (impulso que sobe, 0,12 s) e &"landing" (baque surdo, 0,16 s).
+## Não interrompe a nota que está soando (como o clique da bengala): vive num player próprio.
+func play_jump_beat_sfx(kind: StringName) -> AudioStreamPlayer:
+    if not _jump_beat_streams.has(kind):
+        var made := _generate_jump_beat_stream(kind)
+        if made == null:
+            return null
+        _jump_beat_streams[kind] = made
+    var player := AudioStreamPlayer.new()
+    player.stream = _jump_beat_streams[kind]
+    player.volume_db = -5.0
+    add_child(player)
+    player.finished.connect(func():
+        if is_instance_valid(player):
+            player.queue_free()
+    )
+    player.play()
+    return player
+
+var _jump_beat_streams: Dictionary = {}
+
+func _generate_jump_beat_stream(kind: StringName) -> AudioStreamWAV:
+    var samples := PackedFloat32Array()
+    if kind == &"takeoff":
+        # Chiado curto de impulso: tom que sobe de 240 a 560 Hz com saída rápida.
+        var total := int(MIX_RATE * 0.12)
+        samples.resize(total)
+        var phase := 0.0
+        for i in range(total):
+            var t := float(i) / float(total)
+            var freq := lerpf(240.0, 560.0, t * t)
+            phase = fposmod(phase + freq / MIX_RATE, 1.0)
+            var env := minf(1.0, float(i) / (MIX_RATE * 0.006)) * exp(-t * 4.5)
+            samples[i] = sin(phase * TAU) * env * 0.42
+    elif kind == &"landing":
+        # Baque surdo: duas senoides graves que caem, com um estalo de ruído no começo.
+        var total := int(MIX_RATE * 0.16)
+        samples.resize(total)
+        var phase_a := 0.0
+        var phase_b := 0.0
+        var noise := 0.0
+        for i in range(total):
+            var t := float(i) / float(MIX_RATE)
+            phase_a = fposmod(phase_a + lerpf(130.0, 70.0, minf(1.0, t / 0.12)) / MIX_RATE, 1.0)
+            phase_b = fposmod(phase_b + 190.0 / MIX_RATE, 1.0)
+            noise = lerpf(noise, randf_range(-1.0, 1.0), 0.3)
+            var env := exp(-t * 26.0)
+            samples[i] = (sin(phase_a * TAU) * 0.7 + sin(phase_b * TAU) * 0.2 + noise * 0.25 * exp(-t * 120.0)) * env * 0.55
+    else:
+        return null
+    return _create_pcm16_wav(samples)
+
 func _generate_cane_tap_stream() -> AudioStreamWAV:
     var duration := 0.2
     var total_samples := int(MIX_RATE * duration)
