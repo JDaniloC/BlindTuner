@@ -9,7 +9,7 @@ Spec: `docs/superpowers/specs/2026-12-01-pixel-art-pipeline-design.md`.
 Python 3.13 (testado), a partir de `tools/pixelpipe`:
 
 ```bash
-pip install -r requirements.txt   # pillow==12.2.0, numpy==2.4.2, scipy==1.17.1
+pip install -r requirements.txt   # pillow==13.0.0, numpy==2.4.2, scipy==1.17.1
 python -m pixelpipe --help
 ```
 
