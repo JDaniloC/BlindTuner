@@ -141,8 +141,11 @@ func _proxima_de(aba: int) -> LevelData:
 				return lvl
 	return null
 
-## Se a próxima não está à vista no alto da lista, ela vem para o meio. Os textos com quebra
-## de linha só têm a altura final depois de dois quadros.
+## Se a próxima não está à vista no alto da lista, ela vem para o meio. O layout dos cartões
+## já está final no 1º quadro de desenho (medido, mesmo a 10 quadros por segundo); os dois
+## quadros esperados são margem. Quem testa espera em quadros de desenho (process_frame), não
+## em passos de física: depois de um quadro lento o motor roda vários passos de física antes
+## do próximo quadro de desenho.
 func _rolar_ate_a_proxima() -> void:
 	var cartao := _first_focusable
 	await get_tree().process_frame

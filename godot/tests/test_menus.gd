@@ -713,14 +713,32 @@ func test_the_diary_opens_showing_the_first_memory():
 	assert_eq(AccessibleAnnouncer._last_announced_text,
 		"Diário de memórias. Próxima lembrança: 1.1 O Tempo da Partitura. 10 lembranças.")
 
-func test_the_diary_opens_rolled_to_the_next_memory():
+## Quadros de DESENHO (process_frame): é a unidade em que o Diário espera para rolar. O
+## `wait_frames` do GUT conta passos de física, e depois de um quadro lento o motor roda vários
+## deles de uma vez antes do quadro de desenho seguinte: o teste voltaria antes da rolagem.
+func _process_frames(count: int) -> void:
+	for i in count:
+		await get_tree().process_frame
+
+## A rolagem até a próxima espera 2 quadros de desenho; o ScrollContainer só reposiciona os
+## cartões na fila ao fim do 2º, então o 3º já os vê no lugar, e o 4º é a folga.
+func _wait_for_the_roll() -> void:
+	await _process_frames(4)
+
+## Sete cenas feitas: a próxima, a oitava, fica bem abaixo da primeira página. `stall_msec` é um
+## quadro lento logo depois de abrir.
+func _diary_on_the_eighth_memory(stall_msec := 0) -> Node:
 	_fresh_save()
 	var campaign: Array = LevelCatalog.ALL.filter(func(l): return l.chapter <= 3)
 	for level in campaign.slice(0, 7):
 		_finish(level.id, 2)
-	var next = campaign[7]
 	var diary = _diary_on_a_phone()
-	await wait_frames(6)
+	if stall_msec > 0:
+		OS.delay_msec(stall_msec)
+	return diary
+
+func _assert_rolled_to_the_eighth(diary: Node) -> void:
+	var next = LevelCatalog.ALL.filter(func(l): return l.chapter <= 3)[7]
 	var card: Button = _card(diary, next.id)
 	assert_eq(diary._first_focusable, card)
 	assert_true(card.has_focus())
@@ -729,6 +747,26 @@ func test_the_diary_opens_rolled_to_the_next_memory():
 	assert_eq(_tagged(diary), [card])
 	assert_string_contains(AccessibleAnnouncer._last_announced_text,
 		"Próxima lembrança: %d.%d %s." % [next.chapter, next.level_number, next.title])
+
+func test_the_diary_opens_rolled_to_the_next_memory():
+	var diary := _diary_on_the_eighth_memory()
+	await _wait_for_the_roll()
+	_assert_rolled_to_the_eighth(diary)
+
+## Um quadro lento logo depois de abrir (aparelho fraco ou ocupado): o motor recupera o atraso
+## com vários passos de física antes do quadro de desenho seguinte. O jogo só espera quadros de
+## desenho, então rola do mesmo jeito; quem conta passos de física olha cedo demais.
+func test_the_diary_opens_rolled_even_after_a_slow_frame():
+	var diary := _diary_on_the_eighth_memory(120)
+	await _wait_for_the_roll()
+	_assert_rolled_to_the_eighth(diary)
+
+## O combinado da tela: dois quadros de desenho para rolar, mais um para os cartões chegarem ao
+## lugar. Se a rolagem passar a esperar mais, o Diário abre no alto por mais tempo.
+func test_the_roll_to_the_next_memory_takes_no_more_than_three_process_frames():
+	var diary := _diary_on_the_eighth_memory()
+	await _process_frames(3)
+	_assert_rolled_to_the_eighth(diary)
 
 func test_switching_to_the_notebooks_keeps_the_focus_on_the_tab_and_shows_the_next_memory():
 	_fresh_save()
