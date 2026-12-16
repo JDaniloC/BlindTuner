@@ -1,0 +1,41 @@
+{
+  "batch": "lote04",
+  "palette": "blindtuner_v1",
+  "items": [
+    {
+      "id": "portrait_idle",
+      "recipe": "portrait",
+      "src": "art_in/lote04/raw/retrato_idle.png",
+      "output": "character/portrait_idle.png",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "portrait_listening",
+      "recipe": "portrait",
+      "src": "art_in/lote04/raw/retrato_listening.png",
+      "output": "character/portrait_listening.png",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "portrait_bump",
+      "recipe": "portrait",
+      "src": "art_in/lote04/raw/retrato_bump.png",
+      "output": "character/portrait_bump.png",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "portrait_confused",
+      "recipe": "portrait",
+      "src": "art_in/lote04/raw/retrato_confused.png",
+      "output": "character/portrait_confused.png",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "portrait_happy",
+      "recipe": "portrait",
+      "src": "art_in/lote04/raw/retrato_happy.png",
+      "output": "character/portrait_happy.png",
+      "grid_fallback": "none"
+    }
+  ]
+}

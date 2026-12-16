@@ -1,0 +1,250 @@
+"""Receita `portrait`: busto de frente -> 98 x 98 px (49 x 49 blocos de 2 x 2), cabeça de 32 blocos, topo da boina na linha 6."""
+
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from pixelpipe.audit import audit_png
+from pixelpipe.batch import run_batch
+from pixelpipe.errors import ComponentesInesperados
+from pixelpipe.manifest import load_manifest, validate_manifest
+from pixelpipe.recipes import RECIPES, RunContext
+from pixelpipe.recipes.portrait import FRAME_BLOCKS, HEAD_BLOCKS, HEAD_TOP_ROW, OUTPUT_PX, run
+from tests.support import COARSE, make_ai_render, palette_for
+
+MAGENTA = (255, 0, 255)
+BERET, SKIN, GLASS = (110, 88, 70, 255), (214, 160, 128, 255), (40, 40, 70, 255)
+MUSTACHE, COAT, DROP = (245, 245, 240, 255), (74, 46, 32, 255), (110, 150, 190, 255)
+SPECK = (200, 40, 40, 255)
+
+
+def make_bust(f: float = 1.0, *, drop_at: tuple[int, int] | None = None) -> np.ndarray:
+    """Busto sintético de frente em blocos (RGBA): boina, rosto com óculos e bigode, mandíbula que afina,
+    pescoço (a linha mais estreita) e ombros que se abrem até o corte reto. `f` = 1 dá uma cabeça de 55 blocos."""
+
+    def r(v: float) -> int:
+        return int(round(v * f))
+
+    height, width = r(76), r(86)
+    sp = np.zeros((height, width, 4), dtype=np.uint8)
+    cx = width // 2
+
+    def band(r0: int, r1: int, half: int, color) -> None:
+        sp[r0:r1, cx - half : cx + half] = color
+
+    band(0, r(26), r(24), BERET)
+    band(r(26), r(48), r(22), SKIN)
+    jaw = max(1, r(55) - r(48))
+    for i, row in enumerate(range(r(48), r(55))):
+        band(row, row + 1, r(22) - (r(22) - r(15)) * (i + 1) // jaw, SKIN)
+    band(r(55), r(61), r(13), COAT)
+    shoulders = r(76) - r(61)
+    for i, row in enumerate(range(r(61), r(76))):
+        band(row, row + 1, r(15) + (r(43) - r(15)) * (i + 1) // shoulders, COAT)
+    band(r(30), r(34), r(18), GLASS)
+    band(r(40), r(43), r(8), MUSTACHE)
+    # Textura: um bloco em cada cinco fica um tom mais escuro. Sem isso as áreas lisas não dão borda de bloco
+    # suficiente e o detector de grade não confirma a classe (a arte de verdade tem detalhe em toda parte).
+    rows, cols = np.indices(sp.shape[:2])
+    shaded = ((rows * 7 + cols * 13) % 5 == 0) & (sp[..., 3] > 0)
+    sp[shaded, :3] = np.clip(sp[shaded, :3].astype(int) - 22, 0, 255).astype(np.uint8)
+    if drop_at is not None:
+        row, col = drop_at
+        sp[row : row + 7, col : col + 6] = DROP  # 6 x 7 blocos do bruto = cerca de 3 x 4 blocos finais, com 1 de miolo dentro do contorno
+    return sp
+
+
+PALETTE = palette_for(np.concatenate([make_bust(drop_at=(14, 70)).reshape(-1, 4), np.array([SPECK], dtype=np.uint8)]))
+
+
+def _opaque(rgba: np.ndarray) -> np.ndarray:
+    return rgba[..., 3] > 0
+
+
+class PortraitBase(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.ctx = RunContext(
+            root=self.root,
+            palette=PALETTE,
+            out_dir=self.root / "godot" / "assets" / "sprites" / "pipeline",
+            work_dir=self.root / "art_work" / "lote04",
+            corpus=None,
+        )
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def save(self, sprite: np.ndarray, name: str = "retrato_idle.png", *, origin=(77, 35), size=(2752, 1536)) -> str:
+        img = make_ai_render(sprite, period=(COARSE, COARSE), size=size, bg=MAGENTA, origin=origin, jpeg_quality=None, noise_sigma=0)
+        rel = f"art_in/lote04/raw/{name}"
+        (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+        img.save(self.root / rel, compress_level=1)
+        return rel
+
+    def item(self, src: str, **over) -> dict:
+        item = {"id": "portrait_idle", "recipe": "portrait", "src": src, "output": "character/portrait_idle.png"}
+        item.update(over)
+        return item
+
+    def rgba(self, result) -> np.ndarray:
+        return np.array(Image.open(result.files[0]).convert("RGBA"))
+
+    def block_view(self, rgba: np.ndarray) -> np.ndarray:
+        """O PNG de 98 x 98 como 49 x 49 blocos (o canto de cada bloco)."""
+        return rgba[::2, ::2]
+
+
+class ContractTests(PortraitBase):
+    def test_recipe_is_registered(self):
+        self.assertIs(RECIPES["portrait"], run)
+
+    def test_output_is_98x98_rgba_in_blocks_of_2x2_and_the_palette(self):
+        result = run(self.item(self.save(make_bust())), self.ctx)
+        rgba = self.rgba(result)
+        self.assertEqual(rgba.shape, (OUTPUT_PX, OUTPUT_PX, 4))
+        self.assertEqual(OUTPUT_PX, 98)
+        self.assertEqual(set(np.unique(rgba[..., 3])), {0, 255}, "alfa só 0 ou 255")
+        small = self.block_view(rgba)
+        self.assertTrue((np.repeat(np.repeat(small, 2, axis=0), 2, axis=1) == rgba).all(), "cada bloco é um quadrado uniforme de 2 x 2 px")
+        opaque = rgba[_opaque(rgba)][:, :3]
+        colors = {tuple(c) for c in np.unique(opaque, axis=0)}
+        self.assertLessEqual(colors, {tuple(c) for c in PALETTE.rgb()}, "só cores da paleta")
+        entry = result.entries["portrait_idle"]
+        self.assertEqual(entry["kind"], "portrait")
+        self.assertEqual((entry["output"]["w"], entry["output"]["h"]), (98, 98))
+        self.assertEqual(entry["status"], "candidate")
+
+    def test_the_head_lands_with_the_beret_on_row_6_and_the_chin_on_row_37(self):
+        rgba = self.rgba(run(self.item(self.save(make_bust())), self.ctx))
+        blocks = _opaque(self.block_view(rgba))
+        rows = np.flatnonzero(blocks.any(axis=1))
+        self.assertEqual(int(rows[0]), HEAD_TOP_ROW, "topo da boina")
+        self.assertEqual(HEAD_TOP_ROW + HEAD_BLOCKS - 1, 37)
+        widths = blocks.sum(axis=1)
+        neck = 33 + int(np.argmin(widths[33:45]))  # a linha mais estreita depois da mandíbula
+        self.assertLessEqual(abs(neck - 37), 1, f"pescoço na linha {neck}")
+        self.assertEqual(int(rows[-1]), FRAME_BLOCKS - 1, "o peito é cortado no fim do quadro")
+
+    def test_the_head_axis_is_the_middle_of_the_frame(self):
+        blocks = _opaque(self.block_view(self.rgba(run(self.item(self.save(make_bust())), self.ctx))))
+        for row in (10, 20, 25):
+            cols = np.flatnonzero(blocks[row])
+            self.assertLessEqual(abs(int(cols[0]) + int(cols[-1]) + 1 - FRAME_BLOCKS), 1, f"linha {row}: cabeça simétrica em volta da coluna 24")
+
+    def test_the_outline_closes_every_edge_including_the_cut_ones(self):
+        rgba = self.rgba(run(self.item(self.save(make_bust())), self.ctx))
+        blocks = self.block_view(rgba)
+        opaque = _opaque(blocks)
+        outline = (blocks[..., :3] == np.array(PALETTE.rgb()[PALETTE.colors.index(PALETTE.system["outline_espresso"])])).all(axis=-1)
+        padded = np.pad(opaque, 1, constant_values=False)
+        touches_empty = ~(padded[:-2, 1:-1] & padded[2:, 1:-1] & padded[1:-1, :-2] & padded[1:-1, 2:])
+        edge = opaque & touches_empty
+        self.assertTrue(outline[edge].all(), "todo bloco de borda (e do corte reto) é contorno #1A120C")
+
+    def test_the_audit_finds_nothing_wrong(self):
+        result = run(self.item(self.save(make_bust())), self.ctx)
+        findings = audit_png(result.files[0], palette=PALETTE, entry=result.entries["portrait_idle"], kind="static")
+        errors = [f for f in findings if f.severity == "error"]
+        self.assertEqual(errors, [], [f.message for f in errors])
+
+
+class PlacementTests(PortraitBase):
+    def test_where_the_bust_sits_in_the_image_does_not_change_the_result(self):
+        centered = self.rgba(run(self.item(self.save(make_bust(), "a.png", origin=(77, 35))), self.ctx))
+        shifted = self.rgba(run(self.item(self.save(make_bust(), "b.png", origin=(61, 28)), id="portrait_b", output="character/portrait_b.png"), self.ctx))
+        self.assertTrue((centered == shifted).all(), "mesmo busto, outro lugar na imagem (e outro eixo): quadro idêntico")
+
+    def test_a_smaller_head_is_scaled_up_to_32_blocks(self):
+        small = self.rgba(run(self.item(self.save(make_bust(0.8), "small.png", origin=(80, 40))), self.ctx))
+        rows = np.flatnonzero(_opaque(self.block_view(small)).any(axis=1))
+        self.assertEqual(int(rows[0]), HEAD_TOP_ROW)
+        blocks = _opaque(self.block_view(small))
+        neck = 33 + int(np.argmin(blocks.sum(axis=1)[33:45]))
+        self.assertLessEqual(abs(neck - 37), 1, f"pescoço na linha {neck}: a cabeça virou 32 blocos")
+
+    def test_the_scale_can_be_pinned_and_it_is_recorded(self):
+        auto = run(self.item(self.save(make_bust())), self.ctx).entries["portrait_idle"]["params"]
+        self.assertFalse(auto["scale_fixed"])
+        pinned = run(self.item(self.save(make_bust(), "pin.png"), id="portrait_pin", output="character/portrait_pin.png", scale=auto["scale"]), self.ctx)
+        params = pinned.entries["portrait_pin"]["params"]
+        self.assertTrue(params["scale_fixed"])
+        self.assertEqual(params["scale"], auto["scale"])
+        self.assertTrue((self.rgba(pinned) == np.array(Image.open(self.ctx.out_dir / "character/portrait_idle.png").convert("RGBA"))).all())
+
+    def test_a_bad_scale_or_chin_is_an_error_before_anything_is_read(self):
+        for over in ({"scale": 0}, {"scale": "x"}, {"scale": 9}, {"chin_y_pct": 0}, {"chin_y_pct": 120}):
+            with self.subTest(over):
+                with self.assertRaises(ValueError):
+                    run(self.item("art_in/lote04/raw/nao_existe.png", **over), self.ctx)
+        self.assertFalse(self.ctx.out_dir.exists())
+
+    def test_an_unusual_head_size_raises_a_warning_not_an_error(self):
+        result = run(self.item(self.save(make_bust(0.6), "tiny.png", origin=(85, 45))), self.ctx)
+        codes = [w.code for w in result.warnings]
+        self.assertIn("CABECA_FORA_DA_FAIXA", codes)
+
+    def test_an_off_center_bust_raises_a_warning(self):
+        result = run(self.item(self.save(make_bust(), "left.png", origin=(20, 35))), self.ctx)
+        self.assertIn("EIXO_FORA_DO_CENTRO", [w.code for w in result.warnings])
+
+
+class PiecesTests(PortraitBase):
+    def test_a_drop_next_to_the_head_stays_and_a_far_speck_goes(self):
+        sprite = make_bust(drop_at=(14, 70))  # 4 blocos à direita da boina (cols 19..66): ao alcance
+        far = np.zeros((sprite.shape[0] + 30, sprite.shape[1] + 30, 4), dtype=np.uint8)
+        far[30:, :sprite.shape[1]] = sprite
+        far[2:5, sprite.shape[1] + 24 : sprite.shape[1] + 27] = SPECK
+        near_only = self.rgba(run(self.item(self.save(make_bust(drop_at=(14, 70)), "near.png")), self.ctx))
+        both = self.rgba(run(self.item(self.save(far, "far.png", origin=(77, 5)), id="portrait_far", output="character/portrait_far.png"), self.ctx))
+        drop_rgb = np.array(DROP[:3])
+        for label, rgba in (("perto", near_only), ("com grão longe", both)):
+            self.assertTrue((rgba[_opaque(rgba)][:, :3] == drop_rgb).all(axis=1).any(), f"{label}: a gota ficou")
+        speck_rgb = np.array(SPECK[:3])
+        self.assertFalse((both[_opaque(both)][:, :3] == speck_rgb).all(axis=1).any(), "o grão longe saiu")
+
+    def test_two_busts_in_one_image_are_an_error_and_nothing_is_written(self):
+        sprite = make_bust()
+        two = np.zeros((sprite.shape[0], sprite.shape[1] * 2 + 6, 4), dtype=np.uint8)
+        two[:, : sprite.shape[1]] = sprite
+        two[:, sprite.shape[1] + 6 :] = sprite
+        src = self.save(two, "two.png", origin=(34, 35))
+        with self.assertRaises(ComponentesInesperados) as err:
+            run(self.item(src), self.ctx)
+        self.assertTrue(err.exception.hint)
+        self.assertFalse(self.ctx.out_dir.exists())
+
+    def test_a_bust_touching_the_image_border_is_an_error(self):
+        src = self.save(make_bust(), "cut.png", origin=(77, -8))
+        with self.assertRaises(ComponentesInesperados) as err:
+            run(self.item(src), self.ctx)
+        self.assertIn("borda", str(err.exception))
+        self.assertFalse(self.ctx.out_dir.exists())
+
+
+class BatchTests(PortraitBase):
+    def test_a_batch_writes_png_and_manifest_and_they_agree(self):
+        src = self.save(make_bust())
+        batch = {"batch": "lote04", "palette": "test", "items": [self.item(src)]}
+        report = run_batch(batch, self.ctx)
+        self.assertTrue(report.ok, report.to_json())
+        manifest = load_manifest(self.ctx.out_dir / "manifest.json")
+        self.assertEqual(manifest["assets"]["portrait_idle"]["kind"], "portrait")
+        self.assertEqual(manifest["assets"]["portrait_idle"]["output"]["path"], "character/portrait_idle.png")
+        self.assertEqual(validate_manifest(manifest, self.ctx.out_dir), [])
+
+    def test_two_runs_give_the_same_bytes(self):
+        src = self.save(make_bust())
+        run(self.item(src), self.ctx)
+        first = (self.ctx.out_dir / "character/portrait_idle.png").read_bytes()
+        shutil.rmtree(self.ctx.out_dir)
+        run(self.item(src), self.ctx)
+        self.assertEqual(first, (self.ctx.out_dir / "character/portrait_idle.png").read_bytes())
+
+
+if __name__ == "__main__":
+    unittest.main()

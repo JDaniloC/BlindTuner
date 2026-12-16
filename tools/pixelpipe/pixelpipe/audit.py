@@ -27,7 +27,7 @@ HALO_MIN_LSTAR = 70.0  # pixel de borda (fora o contorno) claro assim ...
 HALO_MIN_GAP = 15.0  # ... e mais claro que a mediana da figura em ao menos isto é halo
 ORPHAN_EXEMPT_KINDS = ("tile",)  # veio de madeira do piso gera pixels isolados por natureza; o limite vale para personagens e adereços
 KINDS = ("static", "strip", "tile", "character")
-KIND_OF_RECIPE = {"character_sheet": "character", "floor_atlas": "tile", "prop": "static"}
+KIND_OF_RECIPE = {"character_sheet": "character", "floor_atlas": "tile", "portrait": "static", "prop": "static"}
 LEGIBILITY_PATH = Path(__file__).with_name("legibility.json")
 _NAME_SIZE = re.compile(r"(\d+)x(\d+)", re.IGNORECASE)
 
