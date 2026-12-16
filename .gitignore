@@ -28,10 +28,8 @@ import*.txt
 # Builds Godot
 build/
 
-# Web / Node
+# Node (scripts de arte em godot/tools)
 node_modules/
-dist/
-.vite/
 
 # Packs de arte crus (só o subset curado em godot/assets/ui/ é versionado)
 /Complete_UI_Essential_Pack_Free/
