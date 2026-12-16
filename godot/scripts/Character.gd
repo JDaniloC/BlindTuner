@@ -14,6 +14,10 @@ signal listening_focus_requested(world_pos: Vector2)
 signal trip_state_changed(is_tripping: bool)
 ## Dispara a cada toque da bengala no solo (durante passos ou tatear) com a posição da ponta e a nota emitida.
 signal cane_tapped(world_pos: Vector2, note_key: String)
+## Marcos do pulo, só para dar som e vibração: &"takeoff" quando os pés saem do chão (a pose do ar já
+## entrou) e &"landing" quando tocam (a pose agachada já entrou). Não há marco se ele tropeça nem no
+## pulinho do 2º Si, e um recomeço no ar não emite a aterrissagem. Só avisa: não muda tempo nem arco.
+signal jump_beat(kind: StringName)
 
 const TILE_WIDTH := 64
 const TILE_HEIGHT := 32
@@ -722,6 +726,7 @@ func _show_jump(dir: Vector2i, takeoff: Vector2i, landing: Vector2i, run_up: boo
 	# Parado se já está na casa; se o salto interrompeu um passo, termina de chegar nela.
 	_tween.tween_property(self, "position", from, wait_sec)
 	_tween.tween_callback(_play_animation.bind("jump", dir))
+	_tween.tween_callback(_emit_jump_beat.bind(&"takeoff"))
 	_tween.tween_property(self, "position", grid_to_world(landing), JUMP_AIR_SEC)
 	_tween.tween_callback(_touch_down.bind(dir))
 	_tween.tween_interval(JUMP_LAND_SEC)
@@ -731,6 +736,10 @@ func _show_jump(dir: Vector2i, takeoff: Vector2i, landing: Vector2i, run_up: boo
 func _touch_down(dir: Vector2i) -> void:
 	_reset_sprite_arc()
 	_play_animation("crouch", dir)
+	jump_beat.emit(&"landing")
+
+func _emit_jump_beat(kind: StringName) -> void:
+	jump_beat.emit(kind)
 
 func _end_jump() -> void:
 	_jumping = false

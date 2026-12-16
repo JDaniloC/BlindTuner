@@ -174,6 +174,7 @@ func _ready() -> void:
 	_character.tactile_pulse_requested.connect(_on_tactile_pulse_requested)
 	_character.listening_focus_requested.connect(_on_listening_focus_requested)
 	_character.cane_tapped.connect(_on_cane_tapped)
+	_character.jump_beat.connect(_on_jump_beat)
 	CueSettings.vision_effects_changed.connect(_on_vision_effects_changed)
 	_joystick.note_triggered.connect(_on_note_triggered)
 	_joystick.slice_hovered.connect(_on_slice_hovered)
@@ -1807,6 +1808,21 @@ func _on_cane_tapped(world_pos: Vector2, note_key: String) -> void:
 	for mob in _mobs:
 		if mob != null and is_instance_valid(mob):
 			mob.on_cane_tap(world_pos, note_key)
+
+## Duração, em ms, do toque de vibração em cada marco do pulo: leve na decolagem, firme na aterrissagem.
+const JUMP_TAP_MS := { &"takeoff": 20, &"landing": 40 }
+
+## Decolagem e aterrissagem do pulo: um som e um toque de vibração em cada. Os dois são só reforço
+## (o locutor e a tela continuam iguais); a chave "Vibração" dos Ajustes desliga o toque.
+func _on_jump_beat(kind: StringName) -> void:
+	AudioManager.play_jump_beat_sfx(kind)
+	_vibrate_for_jump(kind)
+
+## Devolve se vibrou (falso com a chave desligada ou para um marco desconhecido).
+func _vibrate_for_jump(kind: StringName) -> bool:
+	if not JUMP_TAP_MS.has(kind):
+		return false
+	return Vibracao.vibrar(JUMP_TAP_MS[kind])
 
 func _on_character_moved(new_grid_pos: Vector2i) -> void:
 	if _goal_beacon != null and is_instance_valid(_goal_beacon):
