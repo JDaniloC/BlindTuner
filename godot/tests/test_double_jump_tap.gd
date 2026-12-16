@@ -211,6 +211,24 @@ func test_unarming_in_the_air_is_still_just_unarming():
 	assert_true(c._arc_tween == arc, "o arco continua o do salto")
 	assert_false(c._jump_next)
 
+## Si Si no meio de um passo (state WALK, sem _jumping): o 2º Si desarma, mas o pulinho fica de
+## fora, senão a pose do pulo e o y subindo rodariam em cima do passo. É a guarda de state de
+## _start_unarm_hop, sozinha: a de _jumping não pega este caso (test_unarming_in_the_air...
+## tem _jumping junto, e uma guarda esconderia a outra).
+func test_the_second_si_in_the_middle_of_a_step_does_not_hop():
+	var c = _make_character()
+	c.handle_note("D4")
+	assert_eq(c.state, c.State.WALK, "pré-condição: andando")
+	assert_false(c._jumping, "pré-condição: sem salto, só o passo")
+	c.handle_action("B4")
+	assert_true(c._jump_next, "pré-condição: o 1º Si armou no meio do passo")
+	c.handle_action("B4")
+	assert_false(c._jump_next, "o 2º Si desarmou")
+	assert_false(_alive(c._arc_tween), "sem pulinho no meio do passo")
+	assert_eq(_anim(c), "walk", "a pose segue a de andar")
+	assert_eq(_lift(c), 0.0, "o sprite não saiu do chão")
+	assert_eq(c.state, c.State.WALK, "o passo segue")
+
 ## O desarme silencioso do código (a melodia não usou o Si para saltar) não ganha o pulinho.
 func test_the_silent_disarm_does_not_hop():
 	var c = _make_character()
