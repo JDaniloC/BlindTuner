@@ -145,6 +145,10 @@ func test_disarming_stands_up():
 	c.handle_action("B4")
 	c.handle_action("B4")
 	assert_false(c._jump_next)
+	# Pedido do dono (2026-12-15): o 2º Si ganhou um pulinho (test_double_jump_tap.gd). Este teste o
+	# deixa terminar para ver o que sempre quis ver: de pé, no chão, na casa.
+	c._arc_tween.pause()
+	c._arc_tween.custom_step(1.0)
 	_assert_grounded(c, "idle", "pulo desarmado")
 	c.handle_action("As4")
 	c.handle_action("B4")

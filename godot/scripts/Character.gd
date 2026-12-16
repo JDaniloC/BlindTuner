@@ -42,6 +42,11 @@ const SHADOW_AIRBORNE := Color(0.30, 0.28, 0.27, 0.6)
 ## quanto o resto do corpo desce.
 const CROUCH_KNEE_Y := 49
 const CROUCH_DROP_PX := 6
+## O pulinho do 2º Si (desarmar o pulo no lugar): dois quiques na pose do pulo, só no y do sprite.
+## [quanto sobe, em px; quanto leva para subir, e o mesmo para descer, em s]. Depois de cada quique
+## há um toque agachado. 2 x 0,07 + 2 x 0,06 + 2 x 0,05 = 0,36 s. O salto de verdade sobe 20 px.
+const UNARM_HOPS := [[9.0, 0.07], [6.0, 0.06]]
+const UNARM_HOP_TOUCH_SEC := 0.05
 ## Com a corrida armada junto: corre até perto da beira da própria casa e salta de lá.
 const JUMP_RUN_UP_SEC := 0.2
 const JUMP_RUN_UP_TILES := 0.35
@@ -80,6 +85,9 @@ var _gesture_gen := 0
 var _trip_gen := 0
 var _tween: Tween
 var _arc_tween: Tween
+## O pulinho do 2º Si vive no _arc_tween (o mesmo do arco do salto): o que já o corta (reset,
+## tropeço, salto) corta também o pulinho. Aqui só se guarda qual dos dois é o tween vivo.
+var _hop_tween: Tween
 var _sprite_base_y: float = 0.0  # position.y do AnimatedSprite na cena (o arco de pulo parte daqui)
 var _sprite_base_offset := Vector2.ZERO  # offset do AnimatedSprite na cena (pivô nos pés)
 
@@ -415,7 +423,11 @@ func _apply_motion() -> void:
 	_animated_sprite.offset = _sprite_base_offset + motion_offset(
 		anim_state, _animated_sprite.frame, _last_direction)
 
-func _play_animation(state_name: String, direction: Vector2i) -> void:
+## `from_hop`: a troca de pose é do próprio pulinho; qualquer outra o corta (único ponto onde
+## andar, correr, pegar, interagir, armar de novo etc. cortam o pulinho sem editar cada um).
+func _play_animation(state_name: String, direction: Vector2i, from_hop := false) -> void:
+	if not from_hop:
+		_cancel_unarm_hop()
 	var info = _animation_for(state_name, direction)
 	_animated_sprite.flip_h = info.flip
 	_animated_sprite.play(info.anim)
@@ -901,6 +913,7 @@ func _do_pular() -> void:
 		_return_to_idle_if_static()
 		armed_state_changed.emit(_run_next, _jump_next)
 		AccessibleAnnouncer.announce("cancel", "Salto desarmado.")
+		_start_unarm_hop()  # só aqui: o disarm() silencioso da melodia não passa por este ramo
 		return
 	# Arma pular: espera agachado e parado até a direção (ou o tropeço).
 	_jump_next = true
@@ -932,6 +945,53 @@ func _reset_sprite_arc() -> void:
 		_arc_tween.kill()
 		_arc_tween = null
 	_animated_sprite.position.y = _sprite_base_y
+
+## O 2º Si (o ramo de desarmar de _do_pular): dois quiques curtos no lugar, de pé na pose do
+## pulo, com um toque agachado depois de cada um (UNARM_HOPS). NÃO prende nada: state,
+## grid_position, position, _tween, _jumping e _after_jump ficam como estão, então a nota seguinte
+## começa na hora e o corta (ver _play_animation). Fica parado se não está de pé, solto e sem
+## nada na fila do salto; com a corrida armada o 2º Si segue devolvendo a largada.
+func _start_unarm_hop() -> void:
+	if state != State.IDLE or _jumping or not _after_jump.is_empty() or _run_next:
+		return
+	if not is_inside_tree() or _animated_sprite == null:
+		return
+	# O timer solto de um gesto anterior (Si Lá Si) acordaria no meio do pulinho e o cortaria:
+	# a marca sobe, e ele já não é o do momento.
+	_gesture_gen += 1
+	_reset_sprite_arc()
+	_arc_tween = create_tween().set_trans(Tween.TRANS_QUAD)
+	_hop_tween = _arc_tween
+	_hop_pose("jump")
+	for i in range(UNARM_HOPS.size()):
+		var peak: float = UNARM_HOPS[i][0]
+		var half_sec: float = UNARM_HOPS[i][1]
+		if i > 0:
+			_arc_tween.tween_callback(_hop_pose.bind("jump"))
+		_arc_tween.tween_property(_animated_sprite, "position:y",
+			_sprite_base_y - peak, half_sec).set_ease(Tween.EASE_OUT)
+		_arc_tween.tween_property(_animated_sprite, "position:y",
+			_sprite_base_y, half_sec).set_ease(Tween.EASE_IN)
+		_arc_tween.tween_callback(_hop_pose.bind("crouch"))
+		_arc_tween.tween_interval(UNARM_HOP_TOUCH_SEC)
+	_arc_tween.tween_callback(_end_unarm_hop)
+
+func _hop_pose(pose: String) -> void:
+	_play_animation(pose, _last_direction, true)
+
+## O pulinho acabou sozinho: volta ao repouso (idle).
+func _end_unarm_hop() -> void:
+	_hop_tween = null
+	_return_to_idle_if_static()
+
+## Corta o pulinho, se está vivo, e devolve o sprite ao chão. Um _hop_tween que o reset, o
+## tropeço ou o salto já mataram (o _arc_tween é outro) só é esquecido: o arco novo não se toca.
+func _cancel_unarm_hop() -> void:
+	if _hop_tween == null:
+		return
+	if _hop_tween == _arc_tween and _hop_tween.is_valid():
+		_reset_sprite_arc()
+	_hop_tween = null
 
 ## Spawna N polígonos de poeira na posição atual; cada um sobe, desvanece e se
 ## autodestroi. top_level=true mantém-os fixos no mundo (não seguem o personagem).
