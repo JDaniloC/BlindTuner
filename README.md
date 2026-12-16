@@ -9,19 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://jdaniloc.github.io/BlindTuner/"><img src="https://img.shields.io/badge/Play%20Online-GitHub%20Pages-brightgreen?style=for-the-badge&logo=github" alt="Play Online"></a>
   <img src="https://img.shields.io/badge/Engine-Godot%204-478CBF?style=for-the-badge&logo=godotengine&logoColor=white" alt="Godot 4">
-  <img src="https://img.shields.io/badge/Web-PixiJS%20v8%20%2B%20TypeScript-E72264?style=for-the-badge&logo=typescript&logoColor=white" alt="Web POC">
-  <img src="https://img.shields.io/badge/Tests-GUT%20%26%20Vitest-success?style=for-the-badge" alt="Tests Status">
+  <img src="https://img.shields.io/badge/Tests-GUT-success?style=for-the-badge" alt="Tests Status">
 </p>
-
----
-
-## 🎮 Jogue Agora no Navegador
-
-A versão Web do BlindTuner está publicada e jogável diretamente pelo navegador:
-
-👉 **[https://jdaniloc.github.io/BlindTuner/](https://jdaniloc.github.io/BlindTuner/)**
 
 ---
 
@@ -53,46 +43,9 @@ O projeto ativo em `godot/` reimagina a experiência como um jogo isométrico 2.
 
 ---
 
-## 🌐 Versão Web Interativa (TypeScript + PixiJS v8)
-
-Para máxima acessibilidade e compatibilidade em qualquer dispositivo sem necessidade de download, desenvolvemos a versão Web em `poc-web/`:
-
-<p align="center">
-  <img src=".github/web_gameplay.png" alt="Interface e gameplay da versão Web" width="800">
-</p>
-
-### Funcionalidades da Versão Web:
-- **Modos de Entrada Versáteis**:
-  - *Piano de Notas*: toque direto com mapeamento de teclado e semitons.
-  - *Scroll Fretless 360°*: arraste contínuo simulando o espelho de um violoncelo com feedback tátil e vibração visual da corda.
-  - *Joystick Isométrico*: navegação analógica integrada.
-- **Simulador de Baixa Visão**: Simulação em tempo real via shaders de **Glaucoma** (visão tubular periférica), **Catarata** (perda de contraste e desfoque) e **Fotofobia**.
-- **Ações Especiais com a Bengala**: Sonda tátil que dispara pulsos de ecolocalização com contornos iluminados para identificação de móveis e obstáculos.
-- **Progressão de Fases**: Quarto, Banheiro e Sala de Estar com avaliação por estrelas e tempo limite.
-
-<p align="center">
-  <img src=".github/vision_simulation.png" alt="Simulação de Glaucoma e Pistas Visuais Táteis" width="800">
-</p>
-
----
-
 ## 🚀 Como Executar
 
-### 1. Versão Web (`poc-web/`)
-Requer Node.js 20+:
-
-```bash
-cd poc-web
-npm install
-npm run dev
-```
-
-Para rodar os testes automatizados da versão Web:
-```bash
-npm test
-```
-
-### 2. Versão Godot (`godot/`)
+### Versão Godot (`godot/`)
 Requer Godot 4.3+:
 
 ```bash
