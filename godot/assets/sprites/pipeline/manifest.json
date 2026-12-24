@@ -1682,7 +1682,7 @@
           "z_y": 71.5
         }
       },
-      "status": "candidate",
+      "status": "approved",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -1865,7 +1865,7 @@
           "z_y": 22.5
         }
       },
-      "status": "candidate",
+      "status": "approved",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -2048,7 +2048,7 @@
           "z_y": 52.8
         }
       },
-      "status": "candidate",
+      "status": "approved",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -2409,7 +2409,7 @@
           "z_y": 52.7
         }
       },
-      "status": "candidate",
+      "status": "approved",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -2470,7 +2470,7 @@
           "z_y": 66.7
         }
       },
-      "status": "candidate",
+      "status": "approved",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -2531,7 +2531,7 @@
           "z_y": 47.0
         }
       },
-      "status": "candidate",
+      "status": "approved",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -3446,7 +3446,7 @@
           "z_y": 85.6
         }
       },
-      "status": "candidate",
+      "status": "approved",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -3507,7 +3507,7 @@
           "z_y": 82.1
         }
       },
-      "status": "candidate",
+      "status": "approved",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -3629,7 +3629,7 @@
           "z_y": 49.4
         }
       },
-      "status": "candidate",
+      "status": "approved",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -3690,7 +3690,7 @@
           "z_y": 33.1
         }
       },
-      "status": "candidate",
+      "status": "approved",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
