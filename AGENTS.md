@@ -10,6 +10,13 @@
 - UI e HUD não fazem parte do pipeline de arte.
 - Nunca leia nem copie arquivos `.env`.
 
+## Quem faz o quê
+
+- **Antigravity cuida das imagens:** gera, valida com `check-raw` e salva em `art_in/<lote>/raw/`. Não altera código em `godot/` nem em `tools/pixelpipe/` e não executa `pixelpipe run` (isso vale sobre o passo 5 da skill de arte).
+- **Claude Code cuida do jogo:** confere a imagem no tamanho do jogo, processa pelo pipeline, liga no jogo e testa. Não gera imagens.
+- **Antigravity sem cota:** se o dono disser isso, o Claude assume a geração com `tools/flow/run_with_chrome.py` (prompts em `tools/flow/prompts/`), seguindo a skill de arte e o `RELATORIO.md`. Um agente por vez, porque os dois usam o mesmo Chrome.
+- **Os dois conversam por `art_in/<lote>/RELATORIO.md`**, no checkout principal. Leia o arquivo antes de começar; a linha `Vez de:` no topo diz quem age, e as regras de uso estão nele.
+
 <!-- ai-memory:start -->
 ## Long-term memory (ai-memory)
 

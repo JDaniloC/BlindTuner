@@ -50,6 +50,16 @@ Registro operacional das descobertas ao gerar sprites e folhas de personagem em 
 
 ---
 
+## 4b. Ciclo de caminhada (`arthur_walk_e`) no Flow
+
+- **Gatilho de imagem:** sem a primeira linha `Generate ONE IMAGE (NOT a video) using Nano Banana 2.1, aspect ratio 16:9 (2752x1536), 2K resolution.` o agente do Flow só responde em texto e nenhuma imagem nasce.
+- **Referência de 5 vistas puxa 5 figuras:** anexar `arthur_sheet5.jpg` inteira faz o Flow devolver 5 colunas (ou 4 + uma mão/bengala fantasma). Recorte de pose única em canvas 1:1 muda o estilo (corpo esguio, calça azul-acinzentada).
+- **O que funciona para manter estilo e grade:** referência `2752x1536` com **4 colunas** montada a partir das figuras de `arthur_sheet5.jpg` sem redimensionar, deslocadas por múltiplos inteiros de `bx` (mesma fase de grade) e validada com `check-raw --views 4` (`OK`). Usar só a vista lateral direita repetida 4x (`arthur_e4_ref.jpg`) preserva o estilo exato.
+- **Limite conhecido:** contato A e contato B têm silhueta quase igual em perfil; o modelo copia a pose 1 na pose 3 e repete a pose 2 na 4, mesmo descrevendo pernas por perto/longe, tom mais escuro ou posição na tela. Os passos também saem curtos. Não depender da IA para a alternância das pernas: usar a receita `walk_from_idle` (rig procedural) ou gerar cada pose em pedido separado.
+- **Upload no runner CDP:** clicar `Fazer upload de mídia` com `Runtime.evaluate` + `userGesture: true` abre o seletor de arquivo de forma confiável; clique de mouse sintético às vezes não dispara `Page.fileChooserOpened`.
+
+---
+
 ## 5. Python no Sandbox (Windows + `pyenv`)
 
 - No Windows dentro do sandbox, o shim `python` do `pyenv` pode falhar com `No global/local python version has been set yet`.
