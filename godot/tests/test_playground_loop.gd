@@ -104,12 +104,12 @@ func test_note_miss_sfx_is_delayed_to_not_mask_wrong_note():
 	# tocar sem delay, ele cancela a nota do jogador quase instantaneamente
 	# (AudioManager serializa playback a um único player ativo).
 	var stream: AudioStreamWAV = AudioManager._current_player.stream
-	var duration_sec: float = (stream.data.size() / 2.0) / AudioManager.MIX_RATE
+	var duration_sec: float = (stream.data.size() / 2.0) / stream.mix_rate
 	assert_almost_eq(duration_sec, AudioManager.NOTE_DURATION_SEC, 0.01,
 		"o SFX de erro não deveria substituir a nota do jogador imediatamente")
 	await get_tree().create_timer(p.COLLISION_SFX_DELAY + 0.1).timeout
 	stream = AudioManager._current_player.stream
-	duration_sec = (stream.data.size() / 2.0) / AudioManager.MIX_RATE
+	duration_sec = (stream.data.size() / 2.0) / stream.mix_rate
 	assert_almost_eq(duration_sec, AudioManager.COLLISION_DURATION_SEC, 0.01,
 		"o SFX do erro (aqui, esbarrão na borda) deveria tocar depois do delay")
 	CueSettings.set_level(0)
