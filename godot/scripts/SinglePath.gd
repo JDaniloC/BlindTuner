@@ -27,8 +27,10 @@ static func path_cells(start: Vector2i, notes: Array, jumps := false) -> Array[V
 		cells.append(pos)
 	return cells
 
-## Casas saltadas: os bueiros da cena.
+## Casas saltadas: os bueiros da cena. Casa que a melodia também pisa não vira bueiro
+## (ele fecharia o próprio caminho): ali o salto passa por cima de chão livre.
 static func holes(start: Vector2i, notes: Array, jumps := false) -> Array[Vector2i]:
+	var walked := path_cells(start, notes, jumps)
 	var out: Array[Vector2i] = []
 	var pos := start
 	for i in range(notes.size()):
@@ -37,7 +39,7 @@ static func holes(start: Vector2i, notes: Array, jumps := false) -> Array[Vector
 		var step: Vector2i = NoteMapping.direction_for(notes[i])
 		if is_jump(notes, i, jumps):
 			pos += step
-			if not out.has(pos):
+			if not out.has(pos) and not walked.has(pos):
 				out.append(pos)
 		pos += step
 	return out

@@ -421,7 +421,7 @@ func test_si_only_jumps_when_a_movement_note_follows_it():
 	assert_eq(SinglePath.holes(START, ["B4", "A4", "D4", "B4"], true), [])
 
 func test_notebooks_and_free_practice_paths_are_untouched():
-	var melodies: Array = LevelCatalog.ALL.filter(func(l): return l.chapter > 3)
+	var melodies: Array = LevelCatalog.ALL.filter(func(l): return l.chapter > 100)
 	melodies.append_array(SequencePresets.ALL)
 	var with_si_before_a_step := 0
 	for preset in melodies:

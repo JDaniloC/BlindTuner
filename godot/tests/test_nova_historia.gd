@@ -3,16 +3,23 @@ extends GutTest
 
 const SinglePath := preload("res://scripts/SinglePath.gd")
 
-const IDS := [
-	"hist_primeira_aula", "hist_de_novo", "hist_o_exame", "hist_de_venda",
-	"hist_tres_sinos", "hist_volta_da_mesa", "hist_perto_e_longe", "hist_a_batuta",
-]
+const NovaHistoria := preload("res://scripts/NovaHistoria.gd")
+const Fala := preload("res://scripts/Fala.gd")
+const SceneryLook := preload("res://scripts/SceneryLook.gd")
+
+func _ids() -> Array:
+	return NovaHistoria.CENAS.map(func(c): return c["id"])
 
 func _levels() -> Array:
 	return LevelCatalog.by_chapter(4)
 
-func test_the_chapter_has_the_scenes_in_order():
-	assert_eq(_levels().map(func(l): return l.id), IDS)
+func test_the_chapter_has_the_seventy_scenes_in_the_order_of_the_script():
+	assert_eq(_levels().map(func(l): return l.id), _ids())
+	assert_eq(_ids().size(), 70)
+	var fases: Array = NovaHistoria.CENAS.map(func(c): return c["fase"])
+	var ordem := fases.duplicate()
+	ordem.sort()
+	assert_eq(fases, ordem)
 
 func test_each_level_has_a_duration_and_an_octave_per_note():
 	for lvl in _levels():
@@ -20,17 +27,46 @@ func test_each_level_has_a_duration_and_an_octave_per_note():
 		assert_eq(lvl.note_octaves.size(), lvl.notes.size(), lvl.id)
 		assert_true(lvl.is_valid(), lvl.id)
 
-func test_re_only_appears_after_the_do_lessons():
-	var levels := _levels()
-	for i in levels.size():
-		var allowed: Array = ["C4"] if i < 5 else ["C4", "D4"]
-		for note in levels[i].notes:
-			assert_has(allowed, note, levels[i].id)
+## Uma novidade por vez: cada fase estreia no máximo uma nota, só em ponte e antes do T07.
+func test_one_new_note_at_a_time_and_all_twelve_before_the_final_arc():
+	var vistas := {}
+	for cena: Dictionary in NovaHistoria.CENAS:
+		var novas := {}
+		for n: Dictionary in NovaHistoria.notas(cena):
+			if not vistas.has(n["nota"]):
+				novas[n["nota"]] = true
+		if not novas.is_empty():
+			assert_eq(novas.size(), 1, "%s estreia %s" % [cena.id, novas.keys()])
+			assert_eq(cena.tipo, "ponte" if vistas.size() > 0 else cena.tipo, cena.id)
+			assert_lt(str(cena.fase), "T07", cena.id)
+		vistas.merge(novas)
+	assert_eq(vistas.size(), 12)
 
-func test_only_the_first_lesson_keeps_colors_on_the_controls():
-	for lvl in _levels():
-		assert_eq(lvl.remove_control_colors, lvl.id != "hist_primeira_aula", lvl.id)
+func test_only_the_lessons_with_stickers_keep_colors_on_the_controls():
+	for i in _levels().size():
+		var lvl = _levels()[i]
+		assert_eq(lvl.remove_control_colors, not NovaHistoria.CENAS[i].get("cores", false), lvl.id)
 		assert_eq(lvl.default_cue_level, 2, "%s: o chamado não mostra nome nem Hz" % lvl.id)
+
+func test_the_jump_really_jumps_in_this_chapter():
+	for lvl in _levels():
+		assert_true(lvl.jumps_over_holes, lvl.id)
+
+func test_every_line_says_who_speaks():
+	var lines := 0
+	for cena: Dictionary in NovaHistoria.CENAS:
+		for fala: Dictionary in cena["antes"]:
+			lines += 1
+			assert_false(str(fala.get("quem", "")).is_empty(), cena.id)
+			assert_false(str(fala.get("texto", "")).is_empty(), cena.id)
+			assert_false(str(fala.texto).begins_with("("), "%s: rubrica na fala: %s" % [cena.id, fala.texto])
+	assert_gt(lines, 100)
+
+func test_each_setting_of_the_script_has_its_floor():
+	for cena: Dictionary in NovaHistoria.CENAS:
+		assert_has(NovaHistoria.PISOS, cena["cenario"], cena.id)
+	var office := SceneryLook.floor_color("mapa_hist_o_exame", Color.BLACK)
+	assert_eq(office, NovaHistoria.PISOS["CEN-consultorio"])
 
 func test_the_path_of_each_song_fits_inside_its_room():
 	for lvl in _levels():
@@ -38,7 +74,7 @@ func test_the_path_of_each_song_fits_inside_its_room():
 		assert_not_null(map, lvl.id)
 		if map == null:
 			continue
-		var cells: Array = SinglePath.path_cells(map.start_grid, lvl.notes)
+		var cells: Array = SinglePath.path_cells(map.start_grid, lvl.notes, true)
 		for cell: Vector2i in cells:
 			assert_true(Rect2i(Vector2i.ONE, map.size - Vector2i(2, 2)).has_point(cell),
 				"%s: %s fora de %s" % [lvl.id, cell, map.size])
@@ -50,9 +86,10 @@ func test_every_scene_has_its_notes_of_story():
 		assert_false(lvl.story_outro.is_empty(), lvl.id)
 
 func test_the_chain_of_next_levels_stops_at_the_end_of_the_chapter():
-	for i in IDS.size() - 1:
-		assert_eq(LevelCatalog.get_next_level(IDS[i]).id, IDS[i + 1])
-	assert_null(LevelCatalog.get_next_level(IDS[-1]))
+	var ids := _ids()
+	for i in ids.size() - 1:
+		assert_eq(LevelCatalog.get_next_level(ids[i]).id, ids[i + 1])
+	assert_null(LevelCatalog.get_next_level(ids[-1]))
 
 func test_leaving_a_trial_scene_returns_to_its_tab():
 	SceneManager.level_left = "hist_de_venda"
@@ -62,7 +99,7 @@ func test_leaving_a_trial_scene_returns_to_its_tab():
 	assert_eq(diary._abas.selecionado, 2)
 
 func test_the_trial_chapter_is_open():
-	for id in IDS:
+	for id in _ids():
 		assert_true(SaveManager.is_level_unlocked(id), id)
 
 func test_the_diary_lists_the_new_story_in_its_own_tab():

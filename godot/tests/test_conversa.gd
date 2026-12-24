@@ -94,7 +94,7 @@ func test_the_export_lists_every_line_of_the_campaign_once():
 		assert_has(fala, "texto")
 		files[fala.arquivo] = true
 	assert_eq(files.size(), falas.size(), "sem gravação repetida")
-	assert_true(falas.any(func(f): return f.texto == "Ouça! A cor não toca nada."))
+	assert_true(falas.any(func(f): return f.texto == "A cor não toca nada. Um, dois, três. Ouça!"))
 
 func test_the_portrait_fits_the_phone_with_the_longest_line():
 	var longest := "Eu fui chamada para tocar fora do país, pai. Não preciso da sua batuta. " \

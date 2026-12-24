@@ -18,7 +18,7 @@ func _historia_maps() -> Array:
     var out: Array = []
     for cena: Dictionary in NovaHistoria.CENAS:
         var notes: Array = NovaHistoria.notas(cena).map(func(n): return n["nota"])
-        var cells: Array = SinglePathRes.path_cells(Vector2i.ZERO, notes)
+        var cells: Array = SinglePathRes.path_cells(Vector2i.ZERO, notes, true)
         var low := Vector2i.ZERO
         var high := Vector2i.ZERO
         for cell: Vector2i in cells:

@@ -116,7 +116,7 @@ func _ready() -> void:
 			# Só a campanha (capítulos 2 e 3); os cadernos Suzuki são 101 em diante.
 			lvl.remove_control_names = lvl.chapter == 2 or lvl.chapter == 3
 			# Só na campanha o Si salta bueiros: nos cadernos ele é nota da melodia.
-			lvl.jumps_over_holes = lvl.chapter <= 3
+			lvl.jumps_over_holes = lvl.chapter <= 4
 			var vision: Dictionary = ACT_VISION.get(lvl.id, {})
 			for key in vision:
 				lvl.set(key, vision[key])

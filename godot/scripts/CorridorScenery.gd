@@ -49,6 +49,8 @@ const LOW_PX := 27
 const FLAT_PX := 22
 ## Redondos, de borda cinza: colados no bueiro, disputam o olho com a boca.
 const LIKE_THE_MOUTH := ["obst_canteiro"]
+## Baixos, mas largos: logo à frente de um bueiro, a beirada entra na boca.
+const WIDE := ["obst_partituras"]
 ## Vizinhas na tela e quanto pesa repetir nelas o mesmo objeto: as que encostam mais,
 ## mais; as da mesma linha ficam a uma casa inteira de distância.
 const NEIGHBOURS := {
@@ -124,6 +126,8 @@ static func _pool(cell: Vector2i, watched: Dictionary, holes: Dictionary, height
 	var ids: Array = heights.keys()
 	if holes.keys().any(func(hole: Vector2i): return maxi(absi(hole.x - cell.x), absi(hole.y - cell.y)) == 1):
 		ids = ids.filter(func(id): return not LIKE_THE_MOUTH.has(id))
+	if BEHIND.any(func(offset: Vector2i): return holes.has(cell + offset)):
+		ids = ids.filter(func(id): return not WIDE.has(id))
 	for limit in [height_limit(cell, watched, holes), float(LOW_PX)]:
 		var pool: Array = ids.filter(func(id): return heights[id] <= limit)
 		if not pool.is_empty():

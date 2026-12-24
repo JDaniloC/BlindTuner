@@ -47,6 +47,8 @@ const OPENINGS := {
 }
 
 static func floor_color(map_id: String, fallback: Color) -> Color:
+	if map_id.begins_with("mapa_hist_"):
+		return preload("res://scripts/NovaHistoria.gd").piso(map_id, fallback)
 	return FLOOR.get(map_id, fallback)
 
 static func wall_colors(map_id: String, theme) -> Array:
