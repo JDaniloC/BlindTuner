@@ -345,6 +345,7 @@ func test_the_edge_gesture_does_not_dismiss_the_card_nor_take_a_line():
 			return
 		_gesture()
 		await wait_frames(2)
+		dialogue.completar()
 		dialogue._shown_at_ms -= 1000
 		_tap(_left_edge())
 	assert_eq(c.phase, c.Phase.PREVIEW, "os toques de verdade levam as falas até a melodia")
@@ -362,6 +363,7 @@ func test_a_canceled_touch_does_not_press_the_buttons_of_the_lines():
 		assert_false(button.button_pressed)
 	assert_eq(dialogue._index, 0)
 	assert_null(p._pause_modal)
+	dialogue.completar()
 	dialogue._shown_at_ms -= 1000
 	_tap(dialogue._next_btn.get_global_rect().get_center())
 	assert_eq(dialogue._index, 1, "o botão continua respondendo a um toque de verdade")

@@ -1,0 +1,107 @@
+extends GutTest
+
+# A conversa com rosto, texto escrito na hora e lugar para a dublagem.
+
+const DialogueScene := preload("res://scenes/DialogueModal.tscn")
+const Fala := preload("res://scripts/Fala.gd")
+
+const LINES := [
+	{ "quem": "Arthur", "texto": "Você apressou o compasso de novo, Helena.", "expressao": "bravo" },
+	{ "quem": "Seu Alberto", "texto": "Pão quentinho!" },
+]
+
+var _screen: SubViewport
+var _effects: bool
+
+func before_each():
+	_effects = CueSettings.vision_effects_enabled
+	CueSettings.vision_effects_enabled = true
+	_screen = SubViewport.new()
+	_screen.size = Vector2i(720, 1280)
+	add_child_autofree(_screen)
+
+func after_each():
+	CueSettings.vision_effects_enabled = _effects
+
+func _open(lines: Array = LINES) -> Node:
+	var d = DialogueScene.instantiate()
+	d.setup(lines)
+	_screen.add_child(d)
+	return d
+
+func _settle(d) -> void:
+	d._shown_at_ms -= 1000
+
+func test_the_text_is_written_over_time_and_the_reader_gets_it_whole():
+	var d = _open()
+	assert_eq(d._text_lbl.visible_characters, 0, "começa em branco")
+	assert_string_contains(AccessibleAnnouncer._last_announced_text, LINES[0].texto)
+	await wait_seconds(0.4)
+	assert_gt(d._text_lbl.visible_characters, 0, "vai escrevendo")
+	assert_lt(d._text_lbl.visible_characters, LINES[0].texto.length(), "ainda não acabou")
+
+func test_the_first_tap_completes_the_line_and_the_next_one_advances():
+	var d = _open()
+	_settle(d)
+	d._try(d.advance)
+	assert_false(d.escrevendo(), "o primeiro toque completa")
+	assert_eq(d._index, 0)
+	d._try(d.advance)
+	assert_eq(d._index, 0, "a segunda batida do toque duplo não leva a fala")
+	_settle(d)
+	d._try(d.advance)
+	assert_eq(d._index, 1)
+
+func test_without_vision_effects_the_line_appears_at_once():
+	CueSettings.vision_effects_enabled = false
+	var d = _open()
+	assert_false(d.escrevendo())
+
+func test_pausing_stops_the_writing():
+	var d = _open()
+	d.paused = true
+	await wait_seconds(0.3)
+	assert_eq(d._text_lbl.visible_characters, 0)
+
+func test_every_line_shows_the_face_of_who_speaks():
+	var d = _open()
+	assert_eq(d._rosto.quem, "Arthur")
+	assert_eq(d._rosto.expressao, "bravo")
+	assert_not_null(d._rosto.textura, "o Arthur já tem retrato")
+	d.advance()
+	assert_eq(d._rosto.quem, "Seu Alberto")
+	assert_eq(d._rosto.expressao, "neutro")
+	assert_null(d._rosto.textura, "sem arte ainda: rosto provisório com a inicial")
+
+func test_a_voice_file_is_named_after_who_speaks_and_what_is_said():
+	var path := Fala.caminho_da_voz({ "quem": "Seu Alberto", "texto": "Pão quentinho!" })
+	assert_string_starts_with(path, "res://assets/voz/seu_alberto/")
+	assert_string_ends_with(path, ".mp3")
+	assert_ne(path, Fala.caminho_da_voz({ "quem": "Seu Alberto", "texto": "Pão frio!" }),
+		"texto que muda pede gravação nova")
+
+func test_without_recordings_nothing_plays_and_the_reader_speaks():
+	var d = _open()
+	assert_false(d._voz.playing)
+	assert_string_starts_with(AccessibleAnnouncer._last_announced_text, "Arthur: ")
+
+func test_the_export_lists_every_line_of_the_campaign_once():
+	var falas: Array = Fala.todas()
+	var files := {}
+	for fala in falas:
+		assert_has(fala, "arquivo")
+		assert_has(fala, "quem")
+		assert_has(fala, "texto")
+		files[fala.arquivo] = true
+	assert_eq(files.size(), falas.size(), "sem gravação repetida")
+	assert_true(falas.any(func(f): return f.texto == "Ouça! A cor não toca nada."))
+
+func test_the_portrait_fits_the_phone_with_the_longest_line():
+	var longest := "Eu fui chamada para tocar fora do país, pai. Não preciso da sua batuta. " \
+			+ "E, se um dia o senhor quiser me ouvir de verdade, vai ter de aprender a esperar."
+	var d = _open([{ "quem": "Seu Alberto", "texto": longest }])
+	await wait_frames(2)
+	var view := _screen.get_visible_rect()
+	assert_true(view.encloses(d._panel.get_global_rect()), "painel fora da tela")
+	assert_gte(d._rosto.size.x, 160.0, "rosto grande o bastante para a baixa visão")
+	assert_true(view.encloses(d._rosto.get_global_rect()))

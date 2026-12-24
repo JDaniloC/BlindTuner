@@ -89,6 +89,7 @@ func _action(name: String) -> InputEventAction:
 
 ## Como se a fala já estivesse na tela há tempo bastante para aceitar um toque.
 func _settle(dialogue) -> void:
+	dialogue.completar()
 	dialogue._shown_at_ms -= 1000
 
 # --------------------------------------------------------------------------
