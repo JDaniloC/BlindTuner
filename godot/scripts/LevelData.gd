@@ -27,7 +27,7 @@ class_name LevelData
 @export var bpm: float = 90.0
 @export var note_durations: Array[float] = [] # Duração de cada nota em batidas (ex: 0.5=colcheia, 1.0=semínima, 2.0=mínima)
 @export var note_rests: Array[float] = []     # Pausa/silêncio em batidas após cada nota antes do próximo passo
-@export var instrument: String = "piano" # "piano" | "cello"
+@export var instrument: String = "piano" # "piano" | "cello" | "violin"
 @export var default_cue_level: int = 0   # 0: tudo, 1: freq+cor, 2: só cor, 3: só som
 @export var default_input_mode: int = 0  # 0: Joystick, 1: Piano, 2: Scroll
 @export var allowed_input_modes: Array[int] = [0, 1, 2]
