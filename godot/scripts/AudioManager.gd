@@ -489,9 +489,41 @@ func _on_player_finished(player: AudioStreamPlayer) -> void:
         _current_player = null
     player.queue_free()
 
+## A gravação de piano da nota temperada em `freq` (ver tools/gerar_piano.py), ou null quando
+## não há: fora de Dó3 a Si5, ou desafinada de propósito (coma), que segue sintetizada.
+func _gravacao_de_piano(freq: float) -> AudioStreamWAV:
+    var midi := 69.0 + 12.0 * log(freq / 440.0) / log(2.0)
+    # 10 cents de folga: as frequências do jogo são arredondadas para Hz inteiro.
+    if absf(midi - roundf(midi)) > 0.10:
+        return null
+    var path := "res://assets/som/piano/%d.wav" % int(roundf(midi))
+    return load(path) if ResourceLoader.exists(path) else null
+
+## O começo da gravação, com a duração pedida e a mesma soltura das notas sintetizadas.
+func _recorte(gravacao: AudioStreamWAV, duration: float, env: Array) -> AudioStreamWAV:
+    var rate := gravacao.mix_rate
+    var total := int(duration * rate)
+    var bytes := gravacao.data.slice(0, total * 2)
+    bytes.resize(total * 2)  # pedido mais longo que a gravação: completa com silêncio
+    var soltura := mini(total, int(env[3] * rate / MIX_RATE))
+    for i in range(soltura):
+        var at := (total - soltura + i) * 2
+        var gain := 1.0 - float(i + 1) / soltura
+        bytes.encode_s16(at, int(bytes.decode_s16(at) * gain))
+    var stream := AudioStreamWAV.new()
+    stream.format = AudioStreamWAV.FORMAT_16_BITS
+    stream.mix_rate = rate
+    stream.stereo = false
+    stream.data = bytes
+    return stream
+
 func _make_stream(freq: float, harsh: bool, duration: float) -> AudioStreamWAV:
     var env := _envelope_segments(duration)
     if not harsh:
+        if _instrument == "piano":
+            var gravacao := _gravacao_de_piano(freq)
+            if gravacao != null:
+                return _recorte(gravacao, duration, env)
         match _instrument:
             "cello":
                 return AcousticSynthScript.generate_cello_discrete_stream(freq, env)

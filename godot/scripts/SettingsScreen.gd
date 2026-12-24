@@ -180,6 +180,12 @@ func _montar_progresso() -> void:
 		AccessibleAnnouncer.announce("focus", "Apagar progresso. Botão. Pede confirmação.")
 	)
 	_scroll.conteudo.add_child(_reset_btn)
+	# A licença das gravações (CC BY) pede o crédito à vista (assets/som/CREDITOS.md).
+	var credito := Label.new()
+	credito.theme_type_variation = &"LegendaPapel80"
+	credito.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	credito.text = "Piano: Salamander Grand Piano, de Alexander Holm (CC BY 3.0)."
+	_scroll.conteudo.add_child(credito)
 	# Apagar no meio da partida trocaria a cena em andamento.
 	secao.visible = not em_partida
 	_reset_btn.visible = not em_partida
