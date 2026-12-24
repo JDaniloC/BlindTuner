@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: ["godot/assets/sprites/**", "art_in/**"]
+globs: "godot/assets/sprites/**, art_in/**"
 description: Contrato de arte do BlindTuner (regras inegociáveis para sprites e lotes)
 ---
 

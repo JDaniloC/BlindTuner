@@ -1,0 +1,7 @@
+# ai-memory (https://aimemory.sh): memória compartilhada entre Claude Code e Antigravity.
+# A presença deste arquivo libera a captura neste repositório (modo allowlist).
+workspace = "default"
+project = "blindtuner"
+
+[capture]
+ignore_paths = ["**/.env", "**/.env.*"]

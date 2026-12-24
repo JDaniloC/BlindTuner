@@ -17,6 +17,7 @@
 - `2026-11-28` — **Eixo Principal de Dificuldade:** Retirada gradual das pistas visuais (nome da nota → Hz → cor/ícone → só som), apoiada esteticamente pelo cone de visão frontal no Ato II.
 - `2026-12-03` — **Clímax na Estação de Trem (`[DECISÃO]`):** Confirmado o embarque da orquestra de **trem** no Ato III (Arthur cruza a estação às cegas até a porta do vagão).
 - `2026-11-29` — **Roteiro Oficial Completo:** História de Arthur (maestro aposentado) e Helena consolidada em [docs/story.md](docs/story.md) (atrito inicial e turnê da orquestra no Ato I; descoberta e cancelamento no Ato I/II; amolecimento gradual no bairro e ligação ao regente no Ato II; clímax na **estação de trem** no Ato III com **0% de visão do cenário** e **tempo limitado**).
+- `2026-12-04` — **Fonte de verdade da campanha:** [docs/story.md](docs/story.md). Onde `godot/scripts/LevelCatalog.gd` divergir (os capítulos 1–3 ainda seguem o enredo anterior), vale o roteiro.
 
 ---
 
@@ -49,4 +50,6 @@
 
 ## 5. Próxima Ação
 
-- Finalizar a revisão de [docs/story.md](docs/story.md) (incluindo título definitivo), desenhar o conceito da **HUD do Cronômetro** para o Clímax 3.3 e iniciar a **Vertical Slice no Godot 4**.
+1. Integrar `feat/arthur-no-quarto` (depois de o dono testar bengalada, pegar e tropeço).
+2. Protótipo da **H1** (cena às cegas com cronômetro), incluindo o conceito da **HUD do Cronômetro**.
+3. Depois: alinhar o `LevelCatalog` ao [docs/story.md](docs/story.md). O título definitivo continua pendente.
