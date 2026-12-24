@@ -58,6 +58,12 @@ enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
 theme/custom="res://assets/ui/blindtuner_theme.tres"
 
+[importer_defaults]
+
+wav={
+"compress/mode": 0
+}
+
 [input]
 
 ui_accept={
