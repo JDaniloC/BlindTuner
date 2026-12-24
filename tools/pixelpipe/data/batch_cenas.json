@@ -1,0 +1,258 @@
+{
+  "batch": "cenas",
+  "palette": "blindtuner_v1",
+  "items": [
+    {
+      "id": "cadeira_exame",
+      "recipe": "prop",
+      "src": "art_in/lote06/raw/cadeira_exame.jpg",
+      "height_px": 56,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "foroptero",
+      "recipe": "prop",
+      "src": "art_in/lote06/raw/foroptero.jpg",
+      "height_px": 64,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "quadro_optometrico",
+      "recipe": "prop",
+      "src": "art_in/lote06/raw/quadro_optometrico.jpg",
+      "height_px": 56,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "mesa_medico",
+      "recipe": "prop",
+      "src": "art_in/lote06/raw/mesa_medico.jpg",
+      "height_px": 44,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "cadeiras_espera",
+      "recipe": "prop",
+      "src": "art_in/lote06/raw/cadeiras_espera.jpg",
+      "height_px": 40,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "laudo_papel",
+      "recipe": "prop",
+      "src": "art_in/lote06/raw/laudo_papel.jpg",
+      "height_px": 14,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "vagao_porta",
+      "recipe": "prop",
+      "src": "art_in/lote07/raw/vagao_porta.jpg",
+      "height_px": 112,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "banco_estacao",
+      "recipe": "prop",
+      "src": "art_in/lote07/raw/banco_estacao.jpg",
+      "height_px": 36,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "relogio_estacao",
+      "recipe": "prop",
+      "src": "art_in/lote07/raw/relogio_estacao.jpg",
+      "height_px": 88,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "placa_partidas",
+      "recipe": "prop",
+      "src": "art_in/lote07/raw/placa_partidas.jpg",
+      "height_px": 64,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "carrinho_bagagem",
+      "recipe": "prop",
+      "src": "art_in/lote07/raw/carrinho_bagagem.jpg",
+      "height_px": 44,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "poste_altofalante",
+      "recipe": "prop",
+      "src": "art_in/lote07/raw/poste_altofalante.jpg",
+      "height_px": 84,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "estojo_cello",
+      "recipe": "prop",
+      "src": "art_in/lote07/raw/estojo_cello.jpg",
+      "height_px": 62,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "semaforo_sonoro",
+      "recipe": "prop",
+      "src": "art_in/lote08/raw/semaforo_sonoro.jpg",
+      "height_px": 80,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "banca_alberto",
+      "recipe": "prop",
+      "src": "art_in/lote08/raw/banca_alberto.jpg",
+      "height_px": 72,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "banco_praca",
+      "recipe": "prop",
+      "src": "art_in/lote08/raw/banco_praca.jpg",
+      "height_px": 34,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "portao_casa",
+      "recipe": "prop",
+      "src": "art_in/lote08/raw/portao_casa.jpg",
+      "height_px": 56,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "toca_fitas",
+      "recipe": "prop",
+      "src": "art_in/lote08/raw/toca_fitas.jpg",
+      "height_px": 30,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "bau_antigo",
+      "recipe": "prop",
+      "src": "art_in/lote08/raw/bau_antigo.jpg",
+      "height_px": 36,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "telefone_mesa",
+      "recipe": "prop",
+      "src": "art_in/lote08/raw/telefone_mesa.jpg",
+      "height_px": 38,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    },
+    {
+      "id": "caixa_frutas",
+      "recipe": "prop",
+      "src": "art_in/lote08/raw/caixa_frutas.jpg",
+      "height_px": 34,
+      "footprint": [
+        1,
+        1
+      ],
+      "pivot": "footprint_center",
+      "grid_fallback": "none"
+    }
+  ]
+}

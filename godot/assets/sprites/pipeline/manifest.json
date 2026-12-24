@@ -1631,6 +1631,67 @@
       },
       "waiver": null
     },
+    "banca_alberto": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "banca_alberto",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 74,
+        "path": "furniture/banca_alberto_67x74.png",
+        "sha256": "da0b1b33b390056558012545cab07b025d79511dc849663f9dd89001c4b2d809",
+        "w": 67
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 72,
+        "scale": 0.566929,
+        "subject_blocks": 127
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 34,
+        "y": 58
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote08/raw/banca_alberto.jpg",
+            "sha256": "8bf6774fe706ce24298cc442b8cac3fea1b1ff7dea01343cf207089041141398"
+          }
+        ],
+        "grid": {
+          "bx": 11.4646,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 58.3,
+          "z_y": 69.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "bancada_cozinha": {
       "footprint": [
         1,
@@ -1683,6 +1744,189 @@
         }
       },
       "status": "approved",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "banco_estacao": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "banco_estacao",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 38,
+        "path": "furniture/banco_estacao_39x38.png",
+        "sha256": "ff80bc0aedcc425c003f4125f6856e721664d3b06f6bd4f1cd48918b6714b084",
+        "w": 39
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 36,
+        "scale": 0.27907,
+        "subject_blocks": 129
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 18,
+        "y": 28
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote07/raw/banco_estacao.jpg",
+            "sha256": "3e592c7890d81202e594ed2ff29c4ad468841fe33029e5b437870e947c54fbf1"
+          }
+        ],
+        "grid": {
+          "bx": 11.4658,
+          "by": 11.4619,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 54.3,
+          "z_y": 143.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "banco_praca": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "banco_praca",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 36,
+        "path": "furniture/banco_praca_37x36.png",
+        "sha256": "08bb0ca32bda105851a31ef2ca0d356a39c8dcda7b6c8f409c70f4662e6d0bcb",
+        "w": 37
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 34,
+        "scale": 0.261538,
+        "subject_blocks": 130
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 19,
+        "y": 26
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote08/raw/banco_praca.jpg",
+            "sha256": "53696431a313dc502ce7e6ffb0df92a925b4fdd54eef7de52d391c151c0fa98f"
+          }
+        ],
+        "grid": {
+          "bx": 11.4649,
+          "by": 11.4608,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 47.6,
+          "z_y": 118.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "bau_antigo": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "bau_antigo",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 38,
+        "path": "furniture/bau_antigo_40x38.png",
+        "sha256": "904507baa7daa2e6ef4da6d35e0663e6cf337d06d3efdc3cac8947f033e38dd5",
+        "w": 40
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 36,
+        "scale": 0.285714,
+        "subject_blocks": 126
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 20,
+        "y": 28
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote08/raw/bau_antigo.jpg",
+            "sha256": "f851a48eb73588efbe983649810ff86f749250fc3d24fb5aca8ee73a6734a496"
+          }
+        ],
+        "grid": {
+          "bx": 11.4682,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 20.0,
+          "z_y": 48.1
+        }
+      },
+      "status": "candidate",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -1814,6 +2058,128 @@
       },
       "waiver": null
     },
+    "cadeira_exame": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "cadeira_exame",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 58,
+        "path": "furniture/cadeira_exame_39x58.png",
+        "sha256": "175bd85a726fede297462cd445993870839cc3518ac68043708416e123d5566f",
+        "w": 39
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 56,
+        "scale": 0.451613,
+        "subject_blocks": 124
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 19,
+        "y": 51
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote06/raw/cadeira_exame.jpg",
+            "sha256": "459360be2eb51a908dd93f100be591499dc842b7c0ae940071c596adf265011f"
+          }
+        ],
+        "grid": {
+          "bx": 11.4649,
+          "by": 11.4656,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 28.7,
+          "z_y": 54.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "cadeiras_espera": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "cadeiras_espera",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 42,
+        "path": "furniture/cadeiras_espera_38x42.png",
+        "sha256": "29f1fc16b3327d6490bd13e6af5639e104e61afaa20123626598b79ecc6361ab",
+        "w": 38
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 40,
+        "scale": 0.344828,
+        "subject_blocks": 116
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 19,
+        "y": 32
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote06/raw/cadeiras_espera.jpg",
+            "sha256": "8b6bc7979b14fd0dd4cf97c2adb1fbf3a6e712314257124cb6a106fa3a928dbe"
+          }
+        ],
+        "grid": {
+          "bx": 11.4726,
+          "by": 11.4683,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 24.6,
+          "z_y": 49.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "cafeteira_xicara": {
       "footprint": [
         1,
@@ -1866,6 +2232,128 @@
         }
       },
       "status": "approved",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "caixa_frutas": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "caixa_frutas",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 36,
+        "path": "furniture/caixa_frutas_39x36.png",
+        "sha256": "9f71dab76cd4771c31f25e3649322ea9c99b12e94306fbdd5d38d7bc69685268",
+        "w": 39
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 34,
+        "scale": 0.34,
+        "subject_blocks": 100
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 18,
+        "y": 26
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote08/raw/caixa_frutas.jpg",
+            "sha256": "edf1cbc9782de2f31797b169649b85284b9b04dfb4f7dc649d6c44dd2f2a5f13"
+          }
+        ],
+        "grid": {
+          "bx": 11.4717,
+          "by": 11.4667,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 35.6,
+          "z_y": 25.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "carrinho_bagagem": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "carrinho_bagagem",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 46,
+        "path": "furniture/carrinho_bagagem_42x46.png",
+        "sha256": "e4fd6a07a4124e6e464373acafbe90476a12cf9abc30ecf32ac88a1ac1b4b022",
+        "w": 42
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 44,
+        "scale": 0.338462,
+        "subject_blocks": 130
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 22,
+        "y": 36
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote07/raw/carrinho_bagagem.jpg",
+            "sha256": "7c464eac10286814e62c381470a6e450205408b76387d493156b9cacad3b62e0"
+          }
+        ],
+        "grid": {
+          "bx": 11.4649,
+          "by": 11.4635,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 49.3,
+          "z_y": 72.4
+        }
+      },
+      "status": "candidate",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -2049,6 +2537,67 @@
         }
       },
       "status": "approved",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "estojo_cello": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "estojo_cello",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 64,
+        "path": "furniture/estojo_cello_29x64.png",
+        "sha256": "30a392b15f962fae349455c2135fe8bac10974d2278fff15a082dfe6471c4d9c",
+        "w": 29
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 62,
+        "scale": 0.504065,
+        "subject_blocks": 123
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 15,
+        "y": 58
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote07/raw/estojo_cello.jpg",
+            "sha256": "b9d42e6aa0110090132fce23f7230d91fba2ed52256ebb9097fdfd6579ddf495"
+          }
+        ],
+        "grid": {
+          "bx": 11.4625,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 12.6,
+          "z_y": 22.0
+        }
+      },
+      "status": "candidate",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -2358,6 +2907,67 @@
       },
       "waiver": null
     },
+    "foroptero": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "foroptero",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 66,
+        "path": "furniture/foroptero_33x66.png",
+        "sha256": "e63902ae96affb57f89239fb457907bdb3cb8684d7d9e60316d7830226697179",
+        "w": 33
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 64,
+        "scale": 0.52459,
+        "subject_blocks": 122
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 15,
+        "y": 58
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote06/raw/foroptero.jpg",
+            "sha256": "c03036f9acbd0950a88ebf57acdbd70c170e731698741cee643da8318aa70747"
+          }
+        ],
+        "grid": {
+          "bx": 11.464,
+          "by": 11.4651,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 32.4,
+          "z_y": 41.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "gaveta_laudo": {
       "footprint": [
         1,
@@ -2410,6 +3020,67 @@
         }
       },
       "status": "approved",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "laudo_papel": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "laudo_papel",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 16,
+        "path": "furniture/laudo_papel_23x16.png",
+        "sha256": "03be8f88aa6c8c561302dae8bcc4bcda79202e3c87e30934e7d470c254c648f3",
+        "w": 23
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 14,
+        "scale": 0.12069,
+        "subject_blocks": 116
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 11,
+        "y": 10
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote06/raw/laudo_papel.jpg",
+            "sha256": "dcb9d75a1478ebd828682ac6202eb6d91cf620c8c0ea24e02b2f9bf2aa7bcd12"
+          }
+        ],
+        "grid": {
+          "bx": 11.4667,
+          "by": 11.4672,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 8.3,
+          "z_y": 73.9
+        }
+      },
+      "status": "candidate",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -2532,6 +3203,67 @@
         }
       },
       "status": "approved",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "mesa_medico": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "mesa_medico",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 46,
+        "path": "furniture/mesa_medico_45x46.png",
+        "sha256": "d68030a18df93c75bf590fa3cb6478db30e1aabb583378ac8c9d5f14a1a542c7",
+        "w": 45
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 44,
+        "scale": 0.346457,
+        "subject_blocks": 127
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 22,
+        "y": 34
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote06/raw/mesa_medico.jpg",
+            "sha256": "caf2195736318478d723dda4a5c98ec77e89eb34f971b2411e1c4ab86c45c8fd"
+          }
+        ],
+        "grid": {
+          "bx": 11.4661,
+          "by": 11.4619,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 23.2,
+          "z_y": 46.3
+        }
+      },
+      "status": "candidate",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -3517,6 +4249,520 @@
       },
       "waiver": null
     },
+    "placa_partidas": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "placa_partidas",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 66,
+        "path": "furniture/placa_partidas_53x66.png",
+        "sha256": "f9527188ae6baf1eb3022756426edc59a03f4fcaea796c55f83c5791fc3c91a3",
+        "w": 53
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 64,
+        "scale": 0.48855,
+        "subject_blocks": 131
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 26,
+        "y": 57
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote07/raw/placa_partidas.jpg",
+            "sha256": "6498f0f92670b0d3c1eab8f04a33ef9b754fa5484095b98da7e32c82bcd50e57"
+          }
+        ],
+        "grid": {
+          "bx": 11.4661,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 19.9,
+          "z_y": 125.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portao_casa": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "portao_casa",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 58,
+        "path": "furniture/portao_casa_52x58.png",
+        "sha256": "b8b07e76be1781d2bad7f7181180e76958cb131c3e1886218e731d871f4eab51",
+        "w": 52
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 56,
+        "scale": 0.448,
+        "subject_blocks": 125
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 26,
+        "y": 45
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote08/raw/portao_casa.jpg",
+            "sha256": "6b19b09ab1086a1c9f642a2980634e57aa89bcd6224248a40db6eb3861de9800"
+          }
+        ],
+        "grid": {
+          "bx": 11.4637,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 26.9,
+          "z_y": 52.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_bump": {
+      "id": "portrait_bump",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_bump_98x98.png",
+        "sha256": "be36a4ed3c07550fcd622f8c3f8c6cd8fa924b262bf6339705ddf385830e1d12",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 83,
+        "frame_blocks": 49,
+        "grid_fallback": "none",
+        "head_blocks": 32,
+        "head_blocks_native": 76,
+        "head_fraction": 0.5672,
+        "head_top_row": 6,
+        "px_per_block": 2,
+        "scale": 0.421053,
+        "scale_fixed": false
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote04/raw/retrato_bump.jpg",
+            "sha256": "ec408390c88a45362a436d6a239277a5386612dd0c13dc805a00bba45b490d5f"
+          }
+        ],
+        "grid": {
+          "bx": 11.467,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 35.7,
+          "z_y": 31.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_confused": {
+      "id": "portrait_confused",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_confused_98x98.png",
+        "sha256": "708f691ca80a783720bf78c32400476989febf1ea2f1e919a7449f142393f0b4",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 81,
+        "frame_blocks": 49,
+        "grid_fallback": "none",
+        "head_blocks": 32,
+        "head_blocks_native": 74,
+        "head_fraction": 0.5523,
+        "head_top_row": 6,
+        "px_per_block": 2,
+        "scale": 0.432432,
+        "scale_fixed": false
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote04/raw/retrato_confused.jpg",
+            "sha256": "c0946e5a4259316d4391601f5f59a4ad59c37695d44da42c66b7b2e0c658df51"
+          }
+        ],
+        "grid": {
+          "bx": 11.4661,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 34.8,
+          "z_y": 31.9
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_happy": {
+      "id": "portrait_happy",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_happy_98x98.png",
+        "sha256": "56ab3c661d64b1c35133a62d69e4eb733f048f342cbdb6791d3e509930e2470b",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 80,
+        "frame_blocks": 49,
+        "grid_fallback": "none",
+        "head_blocks": 32,
+        "head_blocks_native": 73,
+        "head_fraction": 0.5448,
+        "head_top_row": 6,
+        "px_per_block": 2,
+        "scale": 0.438356,
+        "scale_fixed": false
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote04/raw/retrato_happy.jpg",
+            "sha256": "cd43f133456dca4a979530b2d13aefb5f3b60bd94420478089537add66385d0f"
+          }
+        ],
+        "grid": {
+          "bx": 11.467,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 28.4,
+          "z_y": 28.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_idle": {
+      "id": "portrait_idle",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_idle_98x98.png",
+        "sha256": "7f2aadf4ee92cd2e3727bfdec1b6f6660245f7050ab3f19395559be1b47c947a",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 82,
+        "frame_blocks": 49,
+        "grid_fallback": "none",
+        "head_blocks": 32,
+        "head_blocks_native": 75,
+        "head_fraction": 0.5597,
+        "head_top_row": 6,
+        "px_per_block": 2,
+        "scale": 0.426667,
+        "scale_fixed": false
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote04/raw/retrato_idle.jpg",
+            "sha256": "3de9974b6130e2f3efdc850ef6ed72209a477302fc92188fb58b4bbda6e57be3"
+          }
+        ],
+        "grid": {
+          "bx": 11.4682,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 24.2,
+          "z_y": 24.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_listening": {
+      "id": "portrait_listening",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_listening_98x98.png",
+        "sha256": "2b821c380fb5e4a41bc6a06beb509029fbc9e019f449d254dfa1465cce1a47db",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 82,
+        "frame_blocks": 49,
+        "grid_fallback": "none",
+        "head_blocks": 32,
+        "head_blocks_native": 75,
+        "head_fraction": 0.5597,
+        "head_top_row": 6,
+        "px_per_block": 2,
+        "scale": 0.426667,
+        "scale_fixed": false
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote04/raw/retrato_listening.jpg",
+            "sha256": "d5a697b907dca0cdb7a316c16bdff38b84966312dbba97573027876c419d5102"
+          }
+        ],
+        "grid": {
+          "bx": 11.4679,
+          "by": 11.4619,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 24.7,
+          "z_y": 23.9
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "poste_altofalante": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "poste_altofalante",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 86,
+        "path": "furniture/poste_altofalante_55x86.png",
+        "sha256": "88a946e86a5fd85dff7d9f8d5548da50a29b9f8131a262b7e3d4b1ec3cc0734d",
+        "w": 55
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 84,
+        "scale": 0.672,
+        "subject_blocks": 125
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 26,
+        "y": 76
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote07/raw/poste_altofalante.jpg",
+            "sha256": "3e3252b2739506fbe77bcdfb794bb146854119ff1cff331d42df1be937d9170d"
+          }
+        ],
+        "grid": {
+          "bx": 11.4637,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 12.0,
+          "z_y": 24.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "quadro_optometrico": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "quadro_optometrico",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 58,
+        "path": "furniture/quadro_optometrico_25x58.png",
+        "sha256": "893cbca2c38ee54c104a75b3ee8649c3f881e5e176112db2ca5ecaf4d9e797c5",
+        "w": 25
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 56,
+        "scale": 0.444444,
+        "subject_blocks": 126
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 12,
+        "y": 55
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote06/raw/quadro_optometrico.jpg",
+            "sha256": "8bb3113a463bb2eb08acd5d14a154926f0d2055d0e6d827eaf81aa647e528888"
+          }
+        ],
+        "grid": {
+          "bx": 11.4625,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 12.0,
+          "z_y": 40.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "radio": {
       "footprint": [
         1,
@@ -3566,6 +4812,67 @@
           "mode": "prior",
           "z_x": 25.4,
           "z_y": 50.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "relogio_estacao": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "relogio_estacao",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 90,
+        "path": "furniture/relogio_estacao_34x90.png",
+        "sha256": "48ea20e6c0859210a855041d9cbcfae77ebbf1dac7b5f698b429e363e24f50ea",
+        "w": 34
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 88,
+        "scale": 0.733333,
+        "subject_blocks": 120
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 16,
+        "y": 83
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote07/raw/relogio_estacao.jpg",
+            "sha256": "848139360beeb75c2a237e65b21528bcb013ea19f200e286e4deda4eba803f20"
+          }
+        ],
+        "grid": {
+          "bx": 11.4861,
+          "by": 11.4646,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 14.2,
+          "z_y": 25.0
         }
       },
       "status": "candidate",
@@ -3630,6 +4937,250 @@
         }
       },
       "status": "approved",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "semaforo_sonoro": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "semaforo_sonoro",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 82,
+        "path": "furniture/semaforo_sonoro_23x82.png",
+        "sha256": "c79b5cd0fdc00ad4485c632c244b6286f446f3e6574933b8ef7d5690e193aa4c",
+        "w": 23
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 80,
+        "scale": 0.666667,
+        "subject_blocks": 120
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 9,
+        "y": 78
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote08/raw/semaforo_sonoro.jpg",
+            "sha256": "a114955c6189fd520fbc7735ef0a0ba003c1213b308c4c3c5029bbede42a829a"
+          }
+        ],
+        "grid": {
+          "bx": 11.4795,
+          "by": 11.4613,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 11.3,
+          "z_y": 17.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "telefone_mesa": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "telefone_mesa",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 40,
+        "path": "furniture/telefone_mesa_35x40.png",
+        "sha256": "e85606119e4a16a9fea5da20e9a546ae70d5a015299dc931f095ccf6ebcddd84",
+        "w": 35
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 38,
+        "scale": 0.358491,
+        "subject_blocks": 106
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 17,
+        "y": 33
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote08/raw/telefone_mesa.jpg",
+            "sha256": "cfbdd8849f93f99d90caf04dca575331a33cce9ca4a1ff723b36905184f16125"
+          }
+        ],
+        "grid": {
+          "bx": 11.4685,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 36.6,
+          "z_y": 30.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "toca_fitas": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "toca_fitas",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 32,
+        "path": "furniture/toca_fitas_27x32.png",
+        "sha256": "1606cdd5feb0583f9800d5731f2347f55b82f152b7869545819ababb05085511",
+        "w": 27
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 30,
+        "scale": 0.27027,
+        "subject_blocks": 111
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 13,
+        "y": 25
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote08/raw/toca_fitas.jpg",
+            "sha256": "10e9382f88d5523d06adfc7b83552f21f780d70d791f4a8868e01df1bce43c9c"
+          }
+        ],
+        "grid": {
+          "bx": 11.4706,
+          "by": 11.4662,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 28.5,
+          "z_y": 31.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "vagao_porta": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "vagao_porta",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 114,
+        "path": "furniture/vagao_porta_111x114.png",
+        "sha256": "1a65be244adfd296da54fc43048d2c70d5d36228735df150dff6e42d064c061a",
+        "w": 111
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 112,
+        "scale": 0.888889,
+        "subject_blocks": 126
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 60,
+        "y": 88
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote07/raw/vagao_porta.jpg",
+            "sha256": "134ff2736ff815e67f9fb0a790613a144b048d5f12e74312c29e194ad345c719"
+          }
+        ],
+        "grid": {
+          "bx": 11.4655,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 26.0,
+          "z_y": 51.0
+        }
+      },
+      "status": "candidate",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",

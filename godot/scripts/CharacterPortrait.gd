@@ -13,11 +13,11 @@ enum State {
 }
 
 const TEXTURES: Dictionary = {
-	State.IDLE: preload("res://assets/sprites/ui/portrait/portrait_idle.png"),
-	State.LISTENING: preload("res://assets/sprites/ui/portrait/portrait_listening.png"),
-	State.BUMP: preload("res://assets/sprites/ui/portrait/portrait_bump.png"),
-	State.CONFUSED: preload("res://assets/sprites/ui/portrait/portrait_confused.png"),
-	State.HAPPY: preload("res://assets/sprites/ui/portrait/portrait_happy.png"),
+	State.IDLE: preload("res://assets/sprites/pipeline/character/portrait_idle_98x98.png"),
+	State.LISTENING: preload("res://assets/sprites/pipeline/character/portrait_listening_98x98.png"),
+	State.BUMP: preload("res://assets/sprites/pipeline/character/portrait_bump_98x98.png"),
+	State.CONFUSED: preload("res://assets/sprites/pipeline/character/portrait_confused_98x98.png"),
+	State.HAPPY: preload("res://assets/sprites/pipeline/character/portrait_happy_98x98.png"),
 }
 
 const SHAKE_OFFSET := 3.0
@@ -27,13 +27,12 @@ const SHAKE_DURATION := 0.2
 const NIGHT := Color("#241c16")
 const PAPER := Color("#f5efe4")
 const CIRCLE_MASK := preload("res://shaders/circle_mask.gdshader")
-# Medalhão: o miolo de 90 mostra a arte de 128 sem reduzi-la, só com as bordas cortadas.
+# Medalhão: o miolo de 90 mostra a arte sem reduzi-la, só com as bordas cortadas.
 const MEDALLION_SIDE := 96
 # O medalhão é um quadrado de cantos arredondados, com o raio dos retângulos do jogo.
 const MEDALLION_RADIUS := 16
-# Vale para a arte antiga, de 128x128, com o rosto de três quartos fora do meio. A arte nova, de
-# 98x98 e rosto frontal e centrado, não precisa de deslocamento: (0, 0).
-const MEDALLION_ART_SHIFT := Vector2(12, -4)
+# A arte é de 98x98, com o rosto de frente e centrado: o miolo de 90 mostra quase tudo.
+const MEDALLION_ART_SHIFT := Vector2.ZERO
 const FRAME_BORDER := 3
 # No medalhão a arte cobre quase todo o cartão: à noite é ela que escurece.
 const NIGHT_ART_DIM := 0.4

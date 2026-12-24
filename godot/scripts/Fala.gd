@@ -36,7 +36,7 @@ static func retrato(quem: String, qual: String) -> Texture2D:
 		return load(path)
 	if quem != "Arthur":
 		return null
-	return load("res://assets/sprites/ui/portrait/portrait_%s.png" % ARTHUR_DO_HUD.get(qual, "idle"))
+	return load("res://assets/sprites/pipeline/character/portrait_%s_98x98.png" % ARTHUR_DO_HUD.get(qual, "idle"))
 
 ## Todas as falas do jogo, para gravar: [{ arquivo, quem, expressao, texto }], sem repetição.
 static func todas() -> Array:

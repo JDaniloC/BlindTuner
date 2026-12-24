@@ -1001,13 +1001,35 @@ func _spawn_single_path_obstacles(map, theme) -> void:
 	for id: String in CorridorSceneryScript.ids_for(map):
 		heights[id] = PipelineAssets.prop_info(id, _pipeline_manifest).pivot.y
 	var chosen := CorridorSceneryScript.choose(empty, watched, holes, heights)
-	var marco: String = preload("res://scripts/Marcos.gd").DA_FASE.get(str(preset.get("id")), "")
-	if not marco.is_empty():
+	var livres := empty.duplicate()
+	for marco: String in preload("res://scripts/Marcos.gd").DA_FASE.get(str(preset.get("id")), []):
 		var path: Array = SinglePathScript.path_cells(map.start_grid, preset.notes, jumps)
-		var tall: bool = PipelineAssets.prop_info(marco, _pipeline_manifest).pivot.y > CorridorSceneryScript.LOW_PX
-		var casa: Variant = preload("res://scripts/Marcos.gd").casa(empty, path.back(), watched, holes, tall)
+		var info := PipelineAssets.prop_info(marco, _pipeline_manifest)
+		var marcos := preload("res://scripts/Marcos.gd")
+		if info.size.x > marcos.LARGO_PX:
+			# Largo: vale qualquer casa do cômodo, inclusive fora do corredor, que não tape o caminho.
+			var size := Vector2(info.size.x, info.pivot.y)
+			var abertas: Array = []
+			for x in map.size.x:
+				for y in map.size.y:
+					var cell := Vector2i(x, y)
+					if not (watched.has(cell) or holes.has(cell) or _furniture_cells.has(cell) or marcos.tapa(cell, watched, size)):
+						abertas.append(cell)
+			var longe: Variant = marcos.casa(abertas, path.back(), watched, holes, false)
+			if longe != null:
+				if empty.has(longe):
+					chosen[longe] = marco
+					livres.erase(longe)
+				else:
+					_wall_tiles[longe] = true
+					_corridor_cells.append(longe)
+					_spawn_obstacle(longe, marco, theme)
+			continue
+		var tall: bool = info.pivot.y > CorridorSceneryScript.LOW_PX
+		var casa: Variant = marcos.casa(livres, path.back(), watched, holes, tall)
 		if casa != null:
 			chosen[casa] = marco
+			livres.erase(casa)
 	for tile in empty:
 		_spawn_obstacle(tile, chosen[tile], theme)
 	var lit: Array = SinglePathScript.path_cells(map.start_grid, preset.notes, jumps)

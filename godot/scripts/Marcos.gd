@@ -1,33 +1,64 @@
 extends RefCounted
-## O objeto de que a história de cada fase fala: ele aparece uma vez, junto da chegada.
+## Os objetos de que a história de cada fase fala: cada um aparece uma vez, junto da chegada
+## (o primeiro da lista fica mais perto).
 ## Fase sem entrada aqui só tem os obstáculos do cenário. Sem class_name (usar por preload).
 
 const DA_FASE := {
-	"hist_plim_plim": "piano_adesivos",
-	"hist_primeira_aula": "piano_adesivos",
-	"hist_de_novo": "violoncelo_apoio",
-	"hist_sapo_passarinho": "piano_adesivos",
-	"hist_de_venda": "estante_partituras",
-	"hist_larga_o_pano": "armchair",
-	"hist_tres_sinos": "relogio_pedestal",
-	"hist_volta_da_mesa": "mesa_jantar",
-	"hist_cade_o_chinelo": "armchair",
-	"hist_perto_e_longe": "violoncelo_apoio",
-	"hist_bolo_na_janela": "bancada_cozinha",
-	"hist_a_batuta": "piano_fechado",
-	"hist_cafe_quente": "cafeteira_xicara",
-	"hist_sal_ou_acucar": "bancada_cozinha",
-	"hist_a_gaveta": "gaveta_laudo",
-	"hist_papel_no_chao": "gaveta_laudo",
-	"hist_o_cancelamento": "mala_viagem",
-	"hist_bengala_no_cabide": "coat_rack",
-	"hist_caixa_de_fitas": "radio",
-	"hist_mao_no_teclado": "piano_fechado",
-	"hist_gira_a_cravelha": "violoncelo_apoio",
-	"hist_corda_nova": "gaveta_laudo",
-	"hist_estojo_nas_costas": "violoncelo_apoio",
-	"hist_concerto_para_uma_gata": "piano_fechado",
+	"hist_plim_plim": ["piano_adesivos"],
+	"hist_primeira_aula": ["piano_adesivos"],
+	"hist_de_novo": ["violoncelo_apoio"],
+	"hist_sapo_passarinho": ["piano_adesivos"],
+	"hist_de_venda": ["estante_partituras"],
+	"hist_larga_o_pano": ["armchair"],
+	"hist_tres_sinos": ["relogio_pedestal"],
+	"hist_volta_da_mesa": ["mesa_jantar"],
+	"hist_cade_o_chinelo": ["armchair"],
+	"hist_perto_e_longe": ["violoncelo_apoio"],
+	"hist_bolo_na_janela": ["bancada_cozinha"],
+	"hist_a_batuta": ["piano_fechado"],
+	"hist_cafe_quente": ["cafeteira_xicara"],
+	"hist_sal_ou_acucar": ["bancada_cozinha"],
+	"hist_a_gaveta": ["gaveta_laudo"],
+	"hist_papel_no_chao": ["gaveta_laudo"],
+	"hist_o_cancelamento": ["mala_viagem"],
+	"hist_bengala_no_cabide": ["coat_rack"],
+	"hist_caixa_de_fitas": ["bau_antigo"],
+	"hist_mao_no_teclado": ["piano_fechado"],
+	"hist_gira_a_cravelha": ["violoncelo_apoio"],
+	"hist_corda_nova": ["gaveta_laudo"],
+	"hist_estojo_nas_costas": ["estojo_cello"],
+	"hist_concerto_para_uma_gata": ["piano_fechado"],
+	"hist_sala_de_espera": ["cadeiras_espera"],
+	"hist_o_exame": ["cadeira_exame", "foroptero", "quadro_optometrico", "mesa_medico"],
+	"hist_no_bolso": ["laudo_papel"],
+	"hist_sem_baba": ["portao_casa"],
+	"hist_a_campainha": ["portao_casa"],
+	"hist_banca_do_alberto": ["banca_alberto"],
+	"hist_sinal_que_canta": ["semaforo_sonoro"],
+	"hist_a_sala_inteira": ["banco_praca"],
+	"hist_atras_da_arvore": ["banco_praca"],
+	"hist_a_fita": ["toca_fitas"],
+	"hist_rosa_nao_para": ["caixa_frutas"],
+	"hist_telefone_de_disco": ["telefone_mesa"],
+	"hist_a_ligacao": ["telefone_mesa"],
+	"hist_escada_da_estacao": ["relogio_estacao"],
+	"hist_malas_malas": ["carrinho_bagagem"],
+	"hist_no_saguao": ["placa_partidas"],
+	"hist_ultima_chamada": ["poste_altofalante", "banco_estacao"],
+	"hist_porta_do_vagao": ["vagao_porta"],
+	"hist_epilogo": ["banco_estacao"],
 }
+
+## Objetos mais largos que uma casa precisam de um lugar em que o desenho todo não cubra o caminho.
+const LARGO_PX := 64
+
+## O desenho de `size` px posto em `cell` cobre algum ponto onde Arthur pisa?
+static func tapa(cell: Vector2i, watched: Dictionary, size: Vector2) -> bool:
+	return watched.keys().any(func(other: Vector2i):
+		var d := other - cell
+		var x := (d.x - d.y) * 32
+		var y := (d.x + d.y) * 16
+		return y <= 0 and y > -size.y and absi(x) < size.x * 0.5 + 20)
 
 ## A casa fechada mais perto da chegada em que o marco cabe sem tapar a vista, ou null.
 ## `tall`: o objeto é alto demais para ficar na frente de onde Arthur pisa.

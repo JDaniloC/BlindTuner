@@ -5,36 +5,36 @@
     {
       "id": "portrait_idle",
       "recipe": "portrait",
-      "src": "art_in/lote04/raw/retrato_idle.png",
-      "output": "character/portrait_idle.png",
+      "src": "art_in/lote04/raw/retrato_idle.jpg",
+      "output": "character/portrait_idle_98x98.png",
       "grid_fallback": "none"
     },
     {
       "id": "portrait_listening",
       "recipe": "portrait",
-      "src": "art_in/lote04/raw/retrato_listening.png",
-      "output": "character/portrait_listening.png",
+      "src": "art_in/lote04/raw/retrato_listening.jpg",
+      "output": "character/portrait_listening_98x98.png",
       "grid_fallback": "none"
     },
     {
       "id": "portrait_bump",
       "recipe": "portrait",
-      "src": "art_in/lote04/raw/retrato_bump.png",
-      "output": "character/portrait_bump.png",
+      "src": "art_in/lote04/raw/retrato_bump.jpg",
+      "output": "character/portrait_bump_98x98.png",
       "grid_fallback": "none"
     },
     {
       "id": "portrait_confused",
       "recipe": "portrait",
-      "src": "art_in/lote04/raw/retrato_confused.png",
-      "output": "character/portrait_confused.png",
+      "src": "art_in/lote04/raw/retrato_confused.jpg",
+      "output": "character/portrait_confused_98x98.png",
       "grid_fallback": "none"
     },
     {
       "id": "portrait_happy",
       "recipe": "portrait",
-      "src": "art_in/lote04/raw/retrato_happy.png",
-      "output": "character/portrait_happy.png",
+      "src": "art_in/lote04/raw/retrato_happy.jpg",
+      "output": "character/portrait_happy_98x98.png",
       "grid_fallback": "none"
     }
   ]
