@@ -4,6 +4,7 @@ extends GutTest
 # o resto continua sintetizado.
 
 const GRAVADO_HZ := 32000
+const HZ := {"piano": GRAVADO_HZ, "cello": 44100}
 const GRAVADOS := ["piano", "cello"]
 
 func _freq(midi: int) -> float:
@@ -20,8 +21,8 @@ func test_every_tempered_note_of_three_octaves_is_a_recording():
 	for instrument in GRAVADOS:
 		for midi in range(48, 84):
 			var stream := _stream(_freq(midi), 0.5, instrument)
-			assert_eq(stream.mix_rate, GRAVADO_HZ, "%s midi %d" % [instrument, midi])
-			assert_eq(stream.data.size(), int(0.5 * GRAVADO_HZ) * 2, "%s midi %d: dura o que foi pedido" % [instrument, midi])
+			assert_eq(stream.mix_rate, HZ[instrument], "%s midi %d" % [instrument, midi])
+			assert_eq(stream.data.size(), int(0.5 * HZ[instrument]) * 2, "%s midi %d: dura o que foi pedido" % [instrument, midi])
 
 func test_piano_and_cello_are_different_recordings():
 	assert_ne(_stream(_freq(60)).data, _stream(_freq(60), 0.5, "cello").data)
@@ -45,4 +46,4 @@ func test_a_note_longer_than_the_recording_still_lasts_what_was_asked():
 func test_a_comma_off_the_tempered_note_and_other_instruments_stay_synthesized():
 	assert_ne(_stream(440.0 * pow(2.0, 22.0 / 1200.0)).mix_rate, GRAVADO_HZ)
 	assert_ne(_stream(_freq(84)).mix_rate, GRAVADO_HZ, "fora das três oitavas")
-	assert_ne(_stream(_freq(60), 0.5, "guitar").mix_rate, GRAVADO_HZ)
+	assert_eq(_stream(_freq(60), 0.5, "guitar").data.size(), int(0.5 * AudioManager.MIX_RATE) * 2)
