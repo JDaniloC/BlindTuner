@@ -31,6 +31,7 @@ from pixelpipe.palette import normalize_outline, quantize_rgb
 from pixelpipe.recipes.common import (
     RecipeResult,
     RunContext,
+    clean_magenta,
     grid_record,
     ingest_image,
     load_or_new_manifest,
@@ -51,7 +52,6 @@ NECK_WINDOW = (0.60, 0.88)  # onde procurar o pescoço, em fração da altura do
 HEAD_FRACTION = (0.38, 0.44)  # faixa pedida: cabeça = 38% a 44% da altura da imagem bruta
 AXIS_TOLERANCE_FRACTION = 0.03  # eixo a mais de 3% da largura do centro da imagem: aviso
 OUTPUT_PX = FRAME_BLOCKS * PX_PER_BLOCK  # 98
-MAGENTA_EXCESS = 60  # vermelho e azul acima do verde por mais que isto: resto do fundo
 
 
 def _bust_masks(alpha: np.ndarray, name: str, *, native_clipped: bool) -> tuple[np.ndarray, np.ndarray]:
@@ -79,20 +79,6 @@ def _bust_masks(alpha: np.ndarray, name: str, *, native_clipped: bool) -> tuple[
     loose, count = ndi.label(alpha & ~bust, structure=np.ones((3, 3), dtype=bool))
     reached = np.unique(loose[near & (loose > 0)])
     return bust, bust | np.isin(loose, reached[reached > 0])
-
-
-def _clean_magenta(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
-    """O que sobrou do fundo dentro da figura (preso entre fios de cabelo ou misturado na borda) assume
-    a cor limpa mais próxima: a 1 px por bloco ele aparecia como pontos vermelhos."""
-    channels = rgb.astype(np.int16)
-    tinted = alpha & (channels[..., 0] - channels[..., 1] > MAGENTA_EXCESS) & (channels[..., 2] - channels[..., 1] > MAGENTA_EXCESS)
-    clean = alpha & ~tinted
-    if not tinted.any() or not clean.any():
-        return rgb
-    rows, cols = ndi.distance_transform_edt(~clean, return_distances=False, return_indices=True)
-    out = rgb.copy()
-    out[tinted] = rgb[rows[tinted], cols[tinted]]
-    return out
 
 
 def head_metrics(bust: np.ndarray, *, chin_row: int | None = None) -> tuple[int, int, float]:
@@ -192,7 +178,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
 
     outline_hex = pal.system["outline_espresso"]
     outline_i = pal.colors.index(outline_hex)
-    rgb = defringe(_clean_magenta(ing.rgb, keep), keep, hex_to_rgb(outline_hex))
+    rgb = defringe(clean_magenta(ing.rgb, keep), keep, hex_to_rgb(outline_hex))
     idx = quantize_rgb(normalize_outline(rgb), pal)
     frame_idx, frame_alpha = frame_from_bust(idx, keep, top, axis, scale, outline_i)
     if not frame_alpha.any():

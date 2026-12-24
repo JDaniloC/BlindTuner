@@ -18,6 +18,7 @@ from pixelpipe.palette import Palette, normalize_outline, quantize_rgb
 from pixelpipe.recipes.common import (
     RecipeResult,
     RunContext,
+    clean_magenta,
     auto_scale,
     grid_record,
     ingest_image,
@@ -48,13 +49,16 @@ def _scaled_axis(axis: CaneAxis, scale: float) -> CaneAxis:
     return CaneAxis(hand=point(axis.hand), tip=point(axis.tip))
 
 
-def _render_view(rgb: np.ndarray, alpha: np.ndarray, pal: Palette, scale: float, bg: np.ndarray | None = None):
+def _render_view(rgb: np.ndarray, alpha: np.ndarray, pal: Palette, scale: float, bg: np.ndarray | None = None, *, with_cane: bool = True):
     """Uma vista do snap (rgb, alfa) -> `(idx, alfa, máscara da bengala, pivô)` na resolução de saída, sem quadro."""
     outline_hex = pal.system["outline_espresso"]
     outline_i = pal.colors.index(outline_hex)
     rgb, alpha = np.pad(rgb, ((PAD, PAD), (PAD, PAD), (0, 0))), np.pad(alpha, PAD)
 
-    cane, axis = find_cane(rgb, alpha, bg=bg)
+    if not with_cane:
+        rgb, axis = clean_magenta(rgb, alpha), None
+    else:
+        cane, axis = find_cane(rgb, alpha, bg=bg)
     if axis is not None:
         body = alpha & ~cane
         # a máscara dilatada deixaria um fantasma de alfa: só fica o que o corpo envolve (bengala sobre as pernas)
@@ -80,6 +84,10 @@ def _body_height(alpha: np.ndarray, cane_mask: np.ndarray) -> int:
 
 def run(item: dict, ctx: RunContext) -> RecipeResult:
     pal = ctx.palette
+    cane_mode = item.get("cane", "layer")
+    if cane_mode not in ("layer", "none"):
+        raise ValueError(f"cane {cane_mode!r} inválido; use \"layer\" (bengala pintada por cima) ou \"none\"")
+    with_cane = cane_mode == "layer"
     src = ctx.root / item["src"]
     ing = ingest_image(src, item)
     warnings: list[Warn] = list(ing.warnings)
@@ -107,8 +115,8 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             continue
         x0, y0, x1, y1 = view.bbox
         mirror = -1 if name in flip else 1
-        idx, alpha, cane_mask, pivot = _render_view(ing.rgb[y0:y1, x0:x1][:, ::mirror], view.mask[:, ::mirror], pal, scale, ing.bg.color)
-        if not cane_mask.any():
+        idx, alpha, cane_mask, pivot = _render_view(ing.rgb[y0:y1, x0:x1][:, ::mirror], view.mask[:, ::mirror], pal, scale, ing.bg.color, with_cane=with_cane)
+        if with_cane and not cane_mask.any():
             warnings.append(Warn("BENGALA_AUSENTE", f"vista {name}: nenhuma bengala isolada; a linha sai sem bengala"))
         height = _body_height(alpha, cane_mask)
         frames[name] = (*place_in_frame(idx, alpha, pivot), height)
@@ -154,7 +162,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             "fill_missing": fill,
             "flip_views": list(flip),
             "scale": scale,
-            "cane": "layer",
+            "cane": cane_mode,
             "grid_fallback": item.get("grid_fallback", "none"),
         },
         "palette": palette_record(pal),

@@ -63,3 +63,8 @@ func test_a_wide_object_hides_the_cells_behind_it_and_not_the_far_ones():
 	assert_true(Marcos.tapa(Vector2i(5, 5), { Vector2i(3, 4): true }, size), "atrás e de lado, sob o desenho")
 	assert_false(Marcos.tapa(Vector2i(5, 5), { Vector2i(6, 6): true }, size), "na frente")
 	assert_false(Marcos.tapa(Vector2i(5, 5), { Vector2i(2, 8): true }, size), "longe, para o lado")
+
+func test_the_fights_show_the_baton_and_the_phone() -> void:
+	var marcos = load("res://scripts/Marcos.gd")
+	assert_has(marcos.DA_FASE["hist_a_batuta"], "batuta")
+	assert_has(marcos.DA_FASE["hist_o_cancelamento"], "celular")

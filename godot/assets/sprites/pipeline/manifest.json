@@ -1875,6 +1875,67 @@
       },
       "waiver": null
     },
+    "batuta": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "batuta",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 30,
+        "path": "furniture/batuta_49x30.png",
+        "sha256": "8e2e71d3f6a789713f31e11ec719ad7807dc5f34f8e0b0e94e0eb1b4bf357c67",
+        "w": 49
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 28,
+        "scale": 0.388889,
+        "subject_blocks": 72
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 24,
+        "y": 22
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote09/raw/batuta.jpg",
+            "sha256": "b6f6d52d9efae3a1f4d81adeac2c62e0293aca8a705245ac9f90d29ca9f44438"
+          }
+        ],
+        "grid": {
+          "bx": 11.4709,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 32.0,
+          "z_y": 38.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "bau_antigo": {
       "footprint": [
         1,
@@ -2351,6 +2412,67 @@
           "mode": "prior",
           "z_x": 49.3,
           "z_y": 72.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "celular": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "celular",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 20,
+        "path": "furniture/celular_32x20.png",
+        "sha256": "af1d774b34a3a662f69c93b282db948ad0542d89187407b67dd18f4070020cac",
+        "w": 32
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 18,
+        "scale": 0.2,
+        "subject_blocks": 90
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 15,
+        "y": 11
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote09/raw/celular.jpg",
+            "sha256": "387188672628fc8a0923688e8b333c5ed97098b7ff216d62ebf7126eb93c6967"
+          }
+        ],
+        "grid": {
+          "bx": 11.4676,
+          "by": 11.4662,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 33.4,
+          "z_y": 68.2
         }
       },
       "status": "candidate",
@@ -3020,6 +3142,226 @@
         }
       },
       "status": "approved",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "helena",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 320,
+        "path": "character/helena_idle_64x320.png",
+        "rows": 5,
+        "sha256": "e31b0fdd1ff17ed70c44068644a01483f6ac409a69550e881a1b5e6aee68c69d",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "none",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 59,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote09/raw/helena_folha.jpg",
+            "sha256": "15a5406f2ad61a9849c866e263e20cddf2c8f678382fa1a39a3532dd85dfda6e"
+          }
+        ],
+        "grid": {
+          "bx": 11.4664,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 47.8,
+          "z_y": 28.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena7": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "helena7",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 320,
+        "path": "character/helena7_idle_64x320.png",
+        "rows": 5,
+        "sha256": "75d63b41c5c73658a1483863c0b6fb70be52aeedc9bb727d9302c8896bfae907",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "none",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 40,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 40,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 41,
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 41,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 40,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote09/raw/helena7_folha.jpg",
+            "sha256": "0618cf383392d7e3d26c8a18e986647a8789ca84e481acbcabc12fa240aebb76"
+          }
+        ],
+        "grid": {
+          "bx": 11.4664,
+          "by": 11.4613,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 48.2,
+          "z_y": 14.2
+        }
+      },
+      "status": "candidate",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",

@@ -8,6 +8,7 @@ import numpy as np
 import PIL
 import scipy
 
+from scipy import ndimage as ndi
 import pixelpipe
 from pixelpipe.background import BgModel, drop_edge_frame, estimate_bg, keyout
 from pixelpipe.errors import EscalaIndefinida, GradeNaoDetectada, Warn
@@ -212,3 +213,20 @@ def load_or_new_manifest(ctx: RunContext) -> dict:
     """Manifest de `out_dir` (para validar caminhos) ou um vazio, se ainda não existe."""
     path = ctx.out_dir / "manifest.json"
     return load_manifest(path) if path.is_file() else new_manifest(ctx.palette)
+
+
+MAGENTA_EXCESS = 60  # vermelho e azul acima do verde por mais que isto: resto do fundo
+
+
+def clean_magenta(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
+    """O que sobrou do fundo dentro da figura (preso entre fios de cabelo ou misturado na borda) assume
+    a cor limpa mais próxima: sem isto ele aparece como pontos vermelhos."""
+    channels = rgb.astype(np.int16)
+    tinted = alpha & (channels[..., 0] - channels[..., 1] > MAGENTA_EXCESS) & (channels[..., 2] - channels[..., 1] > MAGENTA_EXCESS)
+    clean = alpha & ~tinted
+    if not tinted.any() or not clean.any():
+        return rgb
+    rows, cols = ndi.distance_transform_edt(~clean, return_distances=False, return_indices=True)
+    out = rgb.copy()
+    out[tinted] = rgb[rows[tinted], cols[tinted]]
+    return out

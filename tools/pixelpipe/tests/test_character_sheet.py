@@ -465,6 +465,37 @@ class BandedCaneSheetTests(unittest.TestCase):
             self.assertEqual(np.bincount(ys - ys.min()).max(), 1, f"{name}: miolo de bengala vertical tem 1 px")
 
 
+class NoCaneTests(unittest.TestCase):
+    """`cane: "none"`: personagem sem bengala. Nada é procurado nem pintado, e o resto do fundo não vira cor."""
+
+    def test_it_neither_looks_for_a_cane_nor_keeps_magenta_leftovers(self):
+        fig = banded_figure()
+        fig[20:22, 18:22] = (221, 3, 225, 255)  # magenta preso dentro da figura
+        sprite = np.zeros((93, 200, 4), dtype=np.uint8)
+        for i in range(4):
+            sprite[:, 4 + 50 * i : 46 + 50 * i] = fig
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        raw = root / "art_in" / "lote01" / "raw"
+        raw.mkdir(parents=True)
+        make_ai_render(sprite, period=(COARSE, COARSE), seed=1).save(raw / "arthur.png")
+        base = _palette_from(raw / "arthur.png")
+        palette = Palette("t", 1, "draft", dict(SYSTEM_TOKENS), tuple(dict.fromkeys(tuple(base.colors) + (SYSTEM_TOKENS["danger_blocked"],))), {})
+
+        with mock.patch("pixelpipe.recipes.character_sheet.find_cane", side_effect=AssertionError("procurou bengala")):
+            result = run(_item("art_in/lote01/raw/arthur.png", cane="none", scale=0.5), _ctx(root, palette))
+
+        self.assertNotIn("BENGALA_AUSENTE", [w.code for w in result.warnings])
+        self.assertEqual(result.entries["arthur"]["params"]["cane"], "none")
+        sheet = np.array(Image.open(result.files[0]).convert("RGBA"))
+        red = (sheet[sheet[..., 3] > 0][:, :3] == np.array(hex_to_rgb(palette.system["danger_blocked"]))).all(axis=1)
+        self.assertEqual(int(red.sum()), 0)
+
+    def test_an_unknown_cane_value_is_an_error(self):
+        with self.assertRaisesRegex(ValueError, "cane"):
+            run(_item("art_in/lote01/raw/nao_existe.png", cane="sim"), _ctx(Path(tempfile.gettempdir()), Palette("t", 1, "draft", dict(SYSTEM_TOKENS), tuple(SYSTEM_TOKENS.values()), {})))
+
+
 class RealArthurTests(unittest.TestCase):
     def test_real_arthur_sheet(self):
         src = corpus_file("character_sheets/arthur.jpg")
