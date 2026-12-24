@@ -87,7 +87,6 @@ var _body: Control
 var _line1: HBoxContainer
 var _chip_frame: PanelContainer
 var _color_chip: ColorRect
-var _chip_icon: Control
 var _label: Label
 var _freq: Label
 var _hint: Label
@@ -119,11 +118,10 @@ func _ready() -> void:
 
 # --- O que a partida diz à pílula ----------------------------------------------
 
-func display_note(note_key: String) -> void:
+func display_note(note_key: String, octave: int = 4) -> void:
 	_last_note = note_key
 	_label.text = NoteMapping.label_for(note_key)
-	_freq.text = "%d Hz" % NoteMapping.frequency_for(note_key)
-	_chip_icon.set_note(note_key)
+	_freq.text = "%d Hz" % NoteMapping.frequency_for(note_key, octave)
 	_paint_chip()
 	_refresh()
 	if _chip_frame.visible and is_inside_tree():
@@ -274,9 +272,6 @@ func _build() -> void:
 	_color_chip = ColorRect.new()
 	_color_chip.color = Color(0.3, 0.3, 0.3, 1.0)
 	_chip_frame.add_child(_color_chip)
-	_chip_icon = ActionIconScript.new()
-	_color_chip.add_child(_chip_icon)
-	_chip_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_label = _text(_line1, &"TituloFolha")
 	_freq = _text(_line1, &"Legenda")
 	# A dica tem a linha só para ela: dentro da fila ela herdaria dois vãos de 12 dos rótulos
@@ -507,7 +502,6 @@ func _panel_backdrop() -> Color:
 
 func _paint_chip() -> void:
 	_color_chip.color = NoteMapping.color_for(_last_note)
-	_chip_icon.set_tint(ColorDistance.icon_tint_for(_color_chip.color))
 
 func _on_cue_changed(_level: int) -> void:
 	_refresh()

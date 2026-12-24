@@ -59,5 +59,7 @@ static func variante(nivel):
 		return nivel
 	var copia = nivel.duplicate()
 	copia.notes = (versao["notas"] as Array).duplicate()
+	var sem_oitavas: Array[int] = []  # a versão em Dó cabe numa oitava
+	copia.note_octaves = sem_oitavas
 	copia.map_id = versao["mapa"]
 	return copia

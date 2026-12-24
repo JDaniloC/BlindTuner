@@ -4,6 +4,7 @@ extends Node
 
 const LevelDataScript := preload("res://scripts/LevelData.gd")
 const Roteiro := preload("res://scripts/Roteiro.gd")
+const NovaHistoria := preload("res://scripts/NovaHistoria.gd")
 
 const CHAPTER_INFO := {
 	1: {
@@ -22,6 +23,12 @@ const CHAPTER_INFO := {
 		"title": "Capítulo 3: A Estação de Trem",
 		"subtitle": "Quando os olhos descansam, a música se torna a única luz.",
 		"description": "Ato III. Nenhuma visão do cenário, o relógio correndo e só o som para chegar até ela.",
+		"status": "available"
+	},
+	4: {
+		"title": "Capítulo 4: De venda",
+		"subtitle": "A primeira aula, anos depois, do outro lado.",
+		"description": "A história nova, em teste: poucas notas, várias oitavas e controles sem cor.",
 		"status": "available"
 	},
 	101: {
@@ -63,6 +70,28 @@ const CHAPTER_INFO := {
 }
 
 # Array[LevelData] omitido de propósito: GUT requer compatibilidade com preload sem class_name.
+## Oitava de cada nota, como está na partitura para violino (Suzuki, Vol. 1). Os outros
+## cadernos ainda não foram conferidos e soam na 4ª.
+const OITAVAS := {
+	"arcade_suzuki_1_1": "4 4 5 5 5 5 5 5 5 5 5 4 4 4",
+	"arcade_suzuki_1_2": "5 5 5 5 4 4 4 4 5 5 5 5 5",
+	"arcade_suzuki_1_3": "4 4 5 5 5 5 5 5 5 5 5 5 5",
+	"arcade_suzuki_1_4": "5 5 4 4 4 4 4 5 4 4 5 5 5 5 5 4 4 4 5 4",
+	"arcade_suzuki_1_5": "5 5 5 5 5 5 5 4 4 5 5",
+	"arcade_suzuki_1_6": "4 5 5 5 5 5 5 5 5 5 5 4 4 4",
+	"arcade_suzuki_1_7": "4 4 4 5 5 5 5 5 5 5 5 5 5 4 5 5 4 4",
+	"arcade_suzuki_1_8": "5 5 5 5 5 5 5 5 5 5 5 5 5 5 4 4 4 5 4",
+	"arcade_suzuki_1_9": "4 4 5 5 4 5 5 5 5 5 5 5 5 4 5",
+	"arcade_suzuki_1_10": "4 4 4 4 4 4 4 4 4 4 4",
+	"arcade_suzuki_1_11": "4 4 4 4 4 4 4 4 4 4",
+	"arcade_suzuki_1_12": "4 4 4 4 4 4 4 4 4 5 5 4 4 4",
+	"arcade_suzuki_1_13": "5 5 5 4 4 4 4 4 5 5 4 4",
+	"arcade_suzuki_1_14": "4 4 5 5 4 5 5 4 4 4 4 5 5",
+	"arcade_suzuki_1_15": "5 4 4 4 5 5 4 4 5 5 5 5 5 5 4",
+	"arcade_suzuki_1_16": "4 4 4 5 4 5 5 5 5 5",
+	"arcade_suzuki_1_17": "5 5 5 4 5 5 5 4 4 5 4",
+}
+
 var ALL: Array = []
 
 ## Visão por ato (docs/story.md): no Ato II (bairro) um cone frontal; no Ato III
@@ -81,7 +110,7 @@ const ACT_VISION := {
 
 func _ready() -> void:
 	if ALL.is_empty():
-		ALL = _build_all()
+		ALL = _build_all() + _nova_historia()
 		for lvl in ALL:
 			# Atos II e III: os controles deixam de dizer o nome das notas.
 			# Só a campanha (capítulos 2 e 3); os cadernos Suzuki são 101 em diante.
@@ -91,6 +120,11 @@ func _ready() -> void:
 			var vision: Dictionary = ACT_VISION.get(lvl.id, {})
 			for key in vision:
 				lvl.set(key, vision[key])
+			if OITAVAS.has(lvl.id):
+				var oitavas: Array[int] = []
+				for o in str(OITAVAS[lvl.id]).split(" "):
+					oitavas.append(int(o))
+				lvl.note_octaves = oitavas
 			_apply_script(lvl)
 
 ## Título, bilhetes e falas das cenas da campanha (os cadernos não estão no roteiro).
@@ -1272,6 +1306,26 @@ func _build_all() -> Array:
 		),
 	]
 
+func _nova_historia() -> Array:
+	var out: Array = []
+	for cena: Dictionary in NovaHistoria.CENAS:
+		var notas := NovaHistoria.notas(cena)
+		var lvl = _make(cena["id"], NovaHistoria.CAPITULO, out.size() + 1, cena["titulo"],
+				cena["abertura"], cena["fechamento"], NovaHistoria.map_id(cena),
+				notas.map(func(n): return n["nota"]))
+		for n: Dictionary in notas:
+			lvl.note_octaves.append(n["oitava"])
+			lvl.note_durations.append(n["batidas"])
+		lvl.bpm = cena["bpm"]
+		lvl.song_title = cena["musica"]
+		lvl.composer = "BlindTuner"
+		lvl.dialogue_before = cena.get("antes", []).duplicate(true)
+		# O chamado mostra só a cor; nome e Hz não aparecem.
+		lvl.default_cue_level = 2
+		lvl.remove_control_colors = not cena.get("cores", false)
+		out.append(lvl)
+	return out
+
 func _make(
 	p_id: String,
 	p_chapter: int,
@@ -1367,6 +1421,9 @@ func get_next_level(current_id: String) -> Resource:
 				var next_lvl = ALL[i + 1]
 				# O fim do Capítulo 3 (Campanha da História) encerra a narrativa principal
 				if curr_lvl.chapter <= 3 and next_lvl.chapter > 3:
+					return null
+				# A história nova não emenda com os cadernos.
+				if (curr_lvl.chapter == NovaHistoria.CAPITULO) != (next_lvl.chapter == NovaHistoria.CAPITULO):
 					return null
 				return next_lvl
 			return null

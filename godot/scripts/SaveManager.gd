@@ -133,7 +133,8 @@ func is_level_unlocked(level_id: String) -> bool:
 		"arcade_suzuki_5_1",
 		"arcade_suzuki_6_1"
 	]
-	if level_id in default_unlocked:
+	# A história nova está em teste: todas as fases abertas.
+	if level_id in default_unlocked or level_id.begins_with("hist_"):
 		return true
 	var unlocked: Array = _data.get("unlocked_levels", [])
 	return level_id in unlocked

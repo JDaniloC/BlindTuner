@@ -13,8 +13,8 @@ const CartaoFechado := preload("res://scripts/CartaoFechado.gd")
 const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
 
 const TITULO := "Diário de memórias"
-const ABAS: Array = ["Capítulos", "Cadernos"]
-const CAPITULOS_DA_ABA: Array = [[1, 2, 3], [101, 102, 103, 104, 105, 106]]
+const ABAS: Array = ["Capítulos", "Cadernos", "Em teste"]
+const CAPITULOS_DA_ABA: Array = [[1, 2, 3], [101, 102, 103, 104, 105, 106], [4]]
 ## Nomes curtos dos cadernos (o título do catálogo é comprido).
 const NOMES_DOS_CADERNOS := {
 	101: "Suzuki 1: Primeiros Passos",
@@ -50,7 +50,7 @@ func _ready() -> void:
 	_scroll = moldura.lista
 	_cards_container = _scroll.conteudo
 
-	_abas = Segmentado.new(ABAS, 2, &"Aba", 16)
+	_abas = Segmentado.new(ABAS, ABAS.size(), &"Aba", 16)
 	_abas.position = ABAS_EM.position
 	_abas.size = ABAS_EM.size
 	moldura.coluna.add_child(_abas)
@@ -61,7 +61,10 @@ func _ready() -> void:
 		_abas.botoes[i].focus_entered.connect(_falar_aba.bind(i))
 
 	var volta := _caderno_de_volta()
-	_mostrar_aba(0 if volta == null else 1, volta)
+	var aba := 0
+	if volta != null:
+		aba = 2 if volta.chapter < 100 else 1
+	_mostrar_aba(aba, volta)
 	_apresentar.call_deferred()
 
 ## A lembrança dos cadernos de que se acabou de sair, ou null: quem vem da Capa, ou de uma
@@ -69,7 +72,7 @@ func _ready() -> void:
 func _caderno_de_volta() -> LevelData:
 	var lvl: LevelData = LevelCatalog.by_id(SceneManager.level_left)
 	SceneManager.level_left = ""
-	return lvl if lvl != null and lvl.chapter >= 100 else null
+	return lvl if lvl != null and lvl.chapter >= 4 else null
 
 func _unhandled_input(event: InputEvent) -> void:
 	if FolhaInferior.pede_voltar(event):

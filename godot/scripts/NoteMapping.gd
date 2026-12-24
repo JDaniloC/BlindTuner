@@ -75,10 +75,11 @@ func direction_for(note_key: String) -> Vector2i:
         return Vector2i.ZERO
     return NOTES[note_key]["direction"]
 
-func frequency_for(note_key: String) -> int:
+## A tabela é a 4ª oitava; cada oitava acima dobra a frequência.
+func frequency_for(note_key: String, octave: int = 4) -> int:
     if is_rest(note_key) or not NOTES.has(note_key):
         return 0
-    return NOTES[note_key]["freq"]
+    return roundi(NOTES[note_key]["freq"] * pow(2.0, octave - 4))
 
 ## Cor da nota no esquema ATIVO. Se o autoload de esquema ainda não existir
 ## (ordem de autoload, ou um teste que instancie este script solto), devolve a

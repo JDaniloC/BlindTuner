@@ -64,8 +64,7 @@ func test_level_zero_all_visible():
 	assert_true(p._label.is_visible_in_tree())
 	assert_true(p._freq.is_visible_in_tree())
 	assert_true(p._color_chip.is_visible_in_tree())
-	assert_true(p._chip_icon.is_visible_in_tree(), "a seta da direção")
-	assert_not_null(p._chip_icon._texture)
+	assert_eq(p._color_chip.get_child_count(), 0, "o chip é só a cor: a seta entregaria o botão")
 
 func test_level_one_hides_name():
 	CueSettings.set_level(1)
@@ -82,7 +81,7 @@ func test_level_two_only_chip():
 	assert_false(p._label.visible)
 	assert_false(p._freq.visible)
 	assert_true(p._color_chip.visible)
-	assert_true(p._chip_icon.is_visible_in_tree(), "a seta segue a pista de cor")
+	assert_eq(p._color_chip.get_child_count(), 0, "o chip é só a cor: a seta entregaria o botão")
 
 ## "Só som" (Ato III): nada na pílula pode entregar a nota pedida, nem o sentido do erro.
 ## Sobram o estado da vez e a contagem.
@@ -94,7 +93,6 @@ func test_level_three_leaves_no_clue_on_the_pill():
 	p.display_note("C4")
 	p.display_miss("D4", "G4")
 	assert_false(p._chip_frame.is_visible_in_tree(), "nem a moldura vazia do chip")
-	assert_false(p._chip_icon.is_visible_in_tree(), "nem a seta")
 	var vistos := _a_vista(p)
 	assert_eq(vistos.size(), 2, str(vistos))
 	assert_has(vistos, "SUA VEZ")

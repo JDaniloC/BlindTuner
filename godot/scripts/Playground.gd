@@ -238,7 +238,7 @@ func _show_story_intro_modal(lvl_data) -> void:
 		_story_intro_modal = null
 		# A cena começa: o título entra na pílula. Só a campanha numera as memórias.
 		var memory := "Memória %d.%d" % [lvl_data.chapter, lvl_data.level_number] \
-				if lvl_data.chapter <= 3 else ""
+				if lvl_data.chapter <= 4 else ""
 		_note_panel.show_title(memory, lvl_data.title)
 		if _conductor != null:
 			_conductor.start()
@@ -519,11 +519,16 @@ func _on_screen_resized() -> void:
 	_apply_layout()
 	_camera.position = _camera_target()
 
+func _octave_at(index: int) -> int:
+	var preset = _conductor._preset if _conductor != null else null
+	return preset.octave_of(index) if preset != null and preset.has_method("octave_of") else 4
+
 func _on_preview_note(note_key: String, _index: int) -> void:
 	# PREVIEW: só ouvir, personagem não se move.
 	var dur_sec: float = _conductor.get_replay_note_duration_sec(_index) if _conductor != null else AudioManager.NOTE_DURATION_SEC
-	AudioManager.play_note(note_key, dur_sec)
-	_note_panel.display_note(note_key)
+	var octave := _octave_at(_index)
+	AudioManager.play_note(note_key, dur_sec, octave)
+	_note_panel.display_note(note_key, octave)
 	if _character != null:
 		trigger_synesthesia_acoustic_wave(_character.position, note_key)
 	if _character_portrait != null:
@@ -531,8 +536,10 @@ func _on_preview_note(note_key: String, _index: int) -> void:
 
 func _on_call_cue(note_key: String, index: int) -> void:
 	# Toca o alvo + mostra a pista (conforme CueSettings, via NotePanel).
-	AudioManager.play_note(note_key)
-	_note_panel.display_note(note_key)
+	var octave := _octave_at(index)
+	_pitch_scroll_input.sound_octave = octave
+	AudioManager.play_note(note_key, AudioManager.NOTE_DURATION_SEC, octave)
+	_note_panel.display_note(note_key, octave)
 	# De 1 até o total: o número é o da nota que se pede.
 	_note_panel.set_progress(index + 1, _conductor._preset.notes.size())
 	if _character != null:
@@ -543,12 +550,12 @@ func _on_call_cue(note_key: String, index: int) -> void:
 func _on_replay_note(note_key: String, index: int) -> void:
 	# REPLAY: o personagem "toca" e (se movement) anda o caminho canônico do preset.
 	var dur_sec: float = _conductor.get_replay_note_duration_sec(index) if _conductor != null else AudioManager.NOTE_DURATION_SEC
-	AudioManager.play_note(note_key, dur_sec)
+	AudioManager.play_note(note_key, dur_sec, _octave_at(index))
 	if _character != null:
 		trigger_synesthesia_acoustic_wave(_character.position, note_key)
 	if not NoteMapping.is_rest(note_key):
 		# A nota e a contagem estão na mesma pílula: andam juntas.
-		_note_panel.display_note(note_key)
+		_note_panel.display_note(note_key, _octave_at(index))
 		if NoteMapping.is_action_note(note_key):
 			_perform_action(note_key)
 		else:
@@ -649,14 +656,17 @@ func _on_note_triggered(note_key: String) -> void:
 		_conductor.Phase.IDLE:
 			# Modo livre: anda de verdade (Character.handle_note trata
 			# nota de movimento, double-tap e colisão de parede) + toca a nota.
+			_pitch_scroll_input.sound_octave = 4
 			AudioManager.play_note(note_key)
 			_note_panel.display_note(note_key)
 			_character.handle_note(note_key)
 			if _character != null:
 				trigger_synesthesia_acoustic_wave(_character.position, note_key)
 		_conductor.Phase.CALL:
-			AudioManager.play_note(note_key)
-			_note_panel.display_note(note_key)
+			# A resposta soa na oitava do que foi pedido.
+			var octave := _octave_at(_conductor._index)
+			AudioManager.play_note(note_key, AudioManager.NOTE_DURATION_SEC, octave)
+			_note_panel.display_note(note_key, octave)
 			if _character != null:
 				trigger_synesthesia_acoustic_wave(_character.position, note_key)
 			_conductor.submit_note(note_key)

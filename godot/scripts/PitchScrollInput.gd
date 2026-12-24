@@ -15,6 +15,9 @@ signal note_triggered(note_key: String)
 signal pitch_swept(freq_hz: float)
 signal pitch_sweep_ended()
 
+## Oitava em que o arrasto soa: a da nota que se pede. O braço desenha sempre uma só.
+var sound_octave: int = 4
+
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
 
 # O braço ocupa o corredor livre abaixo do NotePanel (medido no viewport de
@@ -236,7 +239,7 @@ func _move_finger_to(local_y: float) -> void:
 		_drag_samples.pop_front()
 	queue_redraw()
 	var current_freq := _frequency_for_finger_y()
-	AudioManager.play_continuous_pitch(current_freq)
+	AudioManager.play_continuous_pitch(current_freq * pow(2.0, sound_octave - 4))
 	pitch_swept.emit(current_freq)
 
 ## Extremos do trecho de braço que o dedo percorre: do topo (logo abaixo do

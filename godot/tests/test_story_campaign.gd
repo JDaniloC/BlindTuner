@@ -119,7 +119,7 @@ func test_the_script_has_no_stray_scene_key_speaker_or_empty_line():
 				assert_false(str(line.get("texto", "")).strip_edges().is_empty(), "%s %s" % [id, moment])
 
 func test_the_notebooks_have_no_lines():
-	for lvl in LevelCatalog.ALL.filter(func(l): return l.chapter > 3):
+	for lvl in LevelCatalog.ALL.filter(func(l): return l.chapter > 100):
 		assert_eq(lvl.dialogue_before, [], lvl.id)
 		assert_eq(lvl.dialogue_after, [], lvl.id)
 

@@ -160,12 +160,12 @@ func get_instrument() -> String:
 
 ## Toca a nota pela chave (ex: "A4"). Cancela qualquer player ativo antes.
 ## Suporta duração customizada para notas ritmadas no PREVIEW/REPLAY.
-func play_note(note_key: String, duration: float = NOTE_DURATION_SEC) -> AudioStreamPlayer:
+func play_note(note_key: String, duration: float = NOTE_DURATION_SEC, octave: int = 4) -> AudioStreamPlayer:
     if note_key == "REST" or note_key == "PAUSE" or note_key.is_empty():
         return null
     if not NoteMapping.NOTES.has(note_key):
         return null
-    var freq := float(NoteMapping.frequency_for(note_key))
+    var freq := float(NoteMapping.frequency_for(note_key, octave))
     return _play_synth(freq, false, duration)
 
 ## Toca SFX de colisão (tom grave e curto). Cancela qualquer player ativo antes.

@@ -19,6 +19,9 @@ class_name LevelData
 
 @export var map_id: String = ""
 @export var notes: Array = []
+## Oitava em que cada nota SOA (a da partitura). Vazio: tudo na 4ª. O nome, a direção e o
+## acerto continuam olhando só `notes`.
+@export var note_octaves: Array[int] = []
 ## Cenas da campanha: o Si seguido de uma nota de movimento salta um bueiro (SinglePath).
 @export var jumps_over_holes: bool = false
 @export var bpm: float = 90.0
@@ -86,3 +89,6 @@ func get_note_rest_beats(idx: int) -> float:
 	if idx >= 0 and idx < note_rests.size():
 		return note_rests[idx]
 	return 0.0
+
+func octave_of(index: int) -> int:
+	return note_octaves[index] if index >= 0 and index < note_octaves.size() else 4

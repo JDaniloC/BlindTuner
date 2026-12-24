@@ -128,3 +128,11 @@ func test_the_real_notes_are_inside_the_violin_range_of_the_book():
 			var octave := int(real.substr(real.length() - 1))
 			var midi: int = 12 * (octave + 1) + order.find(real.substr(0, real.length() - 1))
 			assert_true(midi >= 55 and midi <= 81, "%s: %s fora do violino" % [id, real])
+
+func test_every_note_sounds_in_the_octave_of_the_score():
+	for id: String in PARTITURA:
+		var level = LevelCatalog.by_id(id)
+		var expected: Array = []
+		for real: String in PARTITURA[id]["real"].split(" "):
+			expected.append(int(real.substr(real.length() - 1)))
+		assert_eq(Array(level.note_octaves), expected, "%s: as oitavas não são as da partitura" % id)

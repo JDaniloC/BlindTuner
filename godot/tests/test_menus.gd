@@ -471,7 +471,7 @@ func test_vibration_only_happens_with_the_switch_on():
 func test_level_select_screen_instantiation():
 	var diary = LevelSelectScene.instantiate()
 	add_child_autofree(diary)
-	assert_eq(diary._abas.botoes.map(func(b): return b.text), ["Capítulos", "Cadernos"])
+	assert_eq(diary._abas.botoes.map(func(b): return b.text), ["Capítulos", "Cadernos", "Em teste"])
 	assert_eq(diary._abas.selecionado, 0, "abre em Capítulos")
 	assert_eq(diary._back_btn.theme_type_variation, &"BotaoVoltar")
 	assert_gt(diary._cards_container.get_child_count(), 0)
@@ -652,7 +652,7 @@ func test_the_diary_follows_the_drawing():
 		assert_eq(title.get_theme_font_size("font_size"), 48, "o mais comprido cai para 48")
 		assert_eq(title.get_line_count(), 1, "e continua em uma linha")
 		assert_eq(diary._abas.botoes.map(func(b): return b.get_global_rect()),
-			[Rect2(48, 140, 304, 96), Rect2(368, 140, 304, 96)])
+			[Rect2(48, 140, 198, 96), Rect2(262, 140, 197, 96), Rect2(475, 140, 197, 96)])
 		assert_eq(diary._cards_container.get_global_rect().position, Vector2(48, 252),
 			"16 abaixo das abas")
 		assert_eq(diary._scroll.get_global_rect().end.y, float(height), "a lista vai até embaixo")

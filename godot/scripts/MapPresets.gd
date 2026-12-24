@@ -3,12 +3,31 @@ extends Node
 ## Playground._build_room adiciona a borda automaticamente via _border_walls.
 
 const MapPresetRes := preload("res://scripts/MapPreset.gd")
+const NovaHistoria := preload("res://scripts/NovaHistoria.gd")
+const SinglePathRes := preload("res://scripts/SinglePath.gd")
 
 var ALL: Array = []
 
 func _ready() -> void:
     if ALL.is_empty():
-        ALL = _build_all()
+        ALL = _build_all() + _historia_maps()
+
+## O cômodo de cada fase da história nova sai das notas: o trajeto, a parede e uma casa de folga
+## de cada lado para os objetos do corredor.
+func _historia_maps() -> Array:
+    var out: Array = []
+    for cena: Dictionary in NovaHistoria.CENAS:
+        var notes: Array = NovaHistoria.notas(cena).map(func(n): return n["nota"])
+        var cells: Array = SinglePathRes.path_cells(Vector2i.ZERO, notes)
+        var low := Vector2i.ZERO
+        var high := Vector2i.ZERO
+        for cell: Vector2i in cells:
+            low = low.min(cell)
+            high = high.max(cell)
+        var start := Vector2i(2, 2) - low
+        out.append(_make(NovaHistoria.map_id(cena), cena["titulo"], high - low + Vector2i(5, 5),
+            [] as Array[Vector2i], start, start + cells[-1], cena["tema"]))
+    return out
 
 func _build_all() -> Array:
     return [
