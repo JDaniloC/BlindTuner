@@ -7,8 +7,8 @@ Um busto por imagem, de frente, sobre fundo magenta chapado, no mesmo formato do
 que o Flow desenhar (busca livre). A cabeça é medida (topo da boina até o queixo) e reescalada para
 `HEAD_BLOCKS` blocos; fica alinhada pelo topo da boina e centrada no eixo da cabeça num quadro de
 `FRAME_BLOCKS` x `FRAME_BLOCKS` blocos; o peito que sobra é cortado e o contorno de 1 bloco fecha a silhueta,
-inclusive nas bordas cortadas. Cada bloco vira `PX_PER_BLOCK` x `PX_PER_BLOCK` px (vizinho mais próximo):
-a arte final tem 98 x 98 px e blocos de 2 x 2 px, o mesmo tamanho de pixel do Arthur no mundo.
+inclusive nas bordas cortadas. Cada bloco vira `PX_PER_BLOCK` px:
+a arte final tem 98 x 98 px, um bloco por px: o rosto precisa de mais detalhe que o Arthur no mundo.
 
 Peças soltas (gota de suor, traços de impacto) a até `KEEP_BLOCKS` blocos do busto ficam; mais longe, são
 grão e saem. Não há limpeza de pixel órfão: um bloco isolado (brilho da gota, reflexo da lente) é desenho,
@@ -41,16 +41,17 @@ from pixelpipe.recipes.common import (
 from pixelpipe.resample import block_mode_resample
 from pixelpipe.segment import significant_components
 
-FRAME_BLOCKS = 49  # o quadro final: 49 x 49 blocos
-PX_PER_BLOCK = 2  # cada bloco vira 2 x 2 px
-HEAD_BLOCKS = 32  # topo da boina ao fundo do queixo, em blocos finais
-HEAD_TOP_ROW = 6  # linha (de 0) do topo da boina no quadro final
-AXIS_COL = FRAME_BLOCKS / 2  # eixo da cabeça, em blocos a partir da borda esquerda (24,5: no meio da coluna 24)
+FRAME_BLOCKS = 98  # o quadro final: 98 x 98 blocos
+PX_PER_BLOCK = 1  # um px por bloco: a cabeça gerada tem uns 75 blocos, e espremê-la em 32 deformava o rosto
+HEAD_BLOCKS = 64  # topo da boina ao fundo do queixo, em blocos finais
+HEAD_TOP_ROW = 12  # linha (de 0) do topo da boina no quadro final
+AXIS_COL = FRAME_BLOCKS / 2  # eixo da cabeça, em blocos a partir da borda esquerda (49: entre as colunas 48 e 49)
 KEEP_BLOCKS = 6  # alcance (blocos do bruto) das peças soltas que ficam com o busto
 NECK_WINDOW = (0.60, 0.88)  # onde procurar o pescoço, em fração da altura do busto
 HEAD_FRACTION = (0.38, 0.44)  # faixa pedida: cabeça = 38% a 44% da altura da imagem bruta
 AXIS_TOLERANCE_FRACTION = 0.03  # eixo a mais de 3% da largura do centro da imagem: aviso
 OUTPUT_PX = FRAME_BLOCKS * PX_PER_BLOCK  # 98
+MAGENTA_EXCESS = 60  # vermelho e azul acima do verde por mais que isto: resto do fundo
 
 
 def _bust_masks(alpha: np.ndarray, name: str, *, native_clipped: bool) -> tuple[np.ndarray, np.ndarray]:
@@ -78,6 +79,20 @@ def _bust_masks(alpha: np.ndarray, name: str, *, native_clipped: bool) -> tuple[
     loose, count = ndi.label(alpha & ~bust, structure=np.ones((3, 3), dtype=bool))
     reached = np.unique(loose[near & (loose > 0)])
     return bust, bust | np.isin(loose, reached[reached > 0])
+
+
+def _clean_magenta(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
+    """O que sobrou do fundo dentro da figura (preso entre fios de cabelo ou misturado na borda) assume
+    a cor limpa mais próxima: a 1 px por bloco ele aparecia como pontos vermelhos."""
+    channels = rgb.astype(np.int16)
+    tinted = alpha & (channels[..., 0] - channels[..., 1] > MAGENTA_EXCESS) & (channels[..., 2] - channels[..., 1] > MAGENTA_EXCESS)
+    clean = alpha & ~tinted
+    if not tinted.any() or not clean.any():
+        return rgb
+    rows, cols = ndi.distance_transform_edt(~clean, return_distances=False, return_indices=True)
+    out = rgb.copy()
+    out[tinted] = rgb[rows[tinted], cols[tinted]]
+    return out
 
 
 def head_metrics(bust: np.ndarray, *, chin_row: int | None = None) -> tuple[int, int, float]:
@@ -114,7 +129,7 @@ def _window(arr: np.ndarray, r0: int, r1: int, c0: int, c1: int, fill) -> np.nda
 
 
 def frame_from_bust(idx: np.ndarray, alpha: np.ndarray, top: int, axis: float, scale: float, outline_i: int) -> tuple[np.ndarray, np.ndarray]:
-    """O quadro 49 x 49 (índices, alfa) com o topo da boina na linha `HEAD_TOP_ROW` e o eixo no meio, já com contorno."""
+    """O quadro 98 x 98 (índices, alfa) com o topo da boina na linha `HEAD_TOP_ROW` e o eixo no meio, já com contorno."""
     body_rows = FRAME_BLOCKS - HEAD_TOP_ROW
     rows_in = max(1, round(body_rows / scale))
     cols_in = max(1, round(FRAME_BLOCKS / scale))
@@ -177,7 +192,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
 
     outline_hex = pal.system["outline_espresso"]
     outline_i = pal.colors.index(outline_hex)
-    rgb = defringe(ing.rgb, keep, hex_to_rgb(outline_hex))
+    rgb = defringe(_clean_magenta(ing.rgb, keep), keep, hex_to_rgb(outline_hex))
     idx = quantize_rgb(normalize_outline(rgb), pal)
     frame_idx, frame_alpha = frame_from_bust(idx, keep, top, axis, scale, outline_i)
     if not frame_alpha.any():

@@ -1,4 +1,4 @@
-"""Receita `portrait`: busto de frente -> 98 x 98 px (49 x 49 blocos de 2 x 2), cabeça de 32 blocos, topo da boina na linha 6."""
+"""Receita `portrait`: busto de frente -> 98 x 98 px, um bloco por px, cabeça de 64, topo da boina na linha 12."""
 
 import shutil
 import tempfile
@@ -20,6 +20,7 @@ MAGENTA = (255, 0, 255)
 BERET, SKIN, GLASS = (110, 88, 70, 255), (214, 160, 128, 255), (40, 40, 70, 255)
 MUSTACHE, COAT, DROP = (245, 245, 240, 255), (74, 46, 32, 255), (110, 150, 190, 255)
 SPECK = (200, 40, 40, 255)
+CRIMSON, FRINGE = (225, 29, 72, 255), (221, 3, 225, 255)  # o resto do fundo cai no carmim da paleta
 
 
 def make_bust(f: float = 1.0, *, drop_at: tuple[int, int] | None = None) -> np.ndarray:
@@ -58,7 +59,7 @@ def make_bust(f: float = 1.0, *, drop_at: tuple[int, int] | None = None) -> np.n
     return sp
 
 
-PALETTE = palette_for(np.concatenate([make_bust(drop_at=(14, 70)).reshape(-1, 4), np.array([SPECK], dtype=np.uint8)]))
+PALETTE = palette_for(np.concatenate([make_bust(drop_at=(14, 70)).reshape(-1, 4), np.array([SPECK, CRIMSON], dtype=np.uint8)]))
 
 
 def _opaque(rgba: np.ndarray) -> np.ndarray:
@@ -94,23 +95,17 @@ class PortraitBase(unittest.TestCase):
     def rgba(self, result) -> np.ndarray:
         return np.array(Image.open(result.files[0]).convert("RGBA"))
 
-    def block_view(self, rgba: np.ndarray) -> np.ndarray:
-        """O PNG de 98 x 98 como 49 x 49 blocos (o canto de cada bloco)."""
-        return rgba[::2, ::2]
-
 
 class ContractTests(PortraitBase):
     def test_recipe_is_registered(self):
         self.assertIs(RECIPES["portrait"], run)
 
-    def test_output_is_98x98_rgba_in_blocks_of_2x2_and_the_palette(self):
+    def test_output_is_98x98_rgba_in_the_palette(self):
         result = run(self.item(self.save(make_bust())), self.ctx)
         rgba = self.rgba(result)
         self.assertEqual(rgba.shape, (OUTPUT_PX, OUTPUT_PX, 4))
         self.assertEqual(OUTPUT_PX, 98)
         self.assertEqual(set(np.unique(rgba[..., 3])), {0, 255}, "alfa só 0 ou 255")
-        small = self.block_view(rgba)
-        self.assertTrue((np.repeat(np.repeat(small, 2, axis=0), 2, axis=1) == rgba).all(), "cada bloco é um quadrado uniforme de 2 x 2 px")
         opaque = rgba[_opaque(rgba)][:, :3]
         colors = {tuple(c) for c in np.unique(opaque, axis=0)}
         self.assertLessEqual(colors, {tuple(c) for c in PALETTE.rgb()}, "só cores da paleta")
@@ -119,26 +114,26 @@ class ContractTests(PortraitBase):
         self.assertEqual((entry["output"]["w"], entry["output"]["h"]), (98, 98))
         self.assertEqual(entry["status"], "candidate")
 
-    def test_the_head_lands_with_the_beret_on_row_6_and_the_chin_on_row_37(self):
+    def test_the_head_lands_with_the_beret_on_row_12_and_the_chin_on_row_75(self):
         rgba = self.rgba(run(self.item(self.save(make_bust())), self.ctx))
-        blocks = _opaque(self.block_view(rgba))
+        blocks = _opaque((rgba))
         rows = np.flatnonzero(blocks.any(axis=1))
         self.assertEqual(int(rows[0]), HEAD_TOP_ROW, "topo da boina")
-        self.assertEqual(HEAD_TOP_ROW + HEAD_BLOCKS - 1, 37)
+        self.assertEqual(HEAD_TOP_ROW + HEAD_BLOCKS - 1, 75)
         widths = blocks.sum(axis=1)
-        neck = 33 + int(np.argmin(widths[33:45]))  # a linha mais estreita depois da mandíbula
-        self.assertLessEqual(abs(neck - 37), 1, f"pescoço na linha {neck}")
+        neck = 66 + int(np.argmin(widths[66:90]))  # a linha mais estreita depois da mandíbula
+        self.assertLessEqual(abs(neck - 75), 2, f"pescoço na linha {neck}")
         self.assertEqual(int(rows[-1]), FRAME_BLOCKS - 1, "o peito é cortado no fim do quadro")
 
     def test_the_head_axis_is_the_middle_of_the_frame(self):
-        blocks = _opaque(self.block_view(self.rgba(run(self.item(self.save(make_bust())), self.ctx))))
-        for row in (10, 20, 25):
+        blocks = _opaque((self.rgba(run(self.item(self.save(make_bust())), self.ctx))))
+        for row in (20, 40, 50):
             cols = np.flatnonzero(blocks[row])
-            self.assertLessEqual(abs(int(cols[0]) + int(cols[-1]) + 1 - FRAME_BLOCKS), 1, f"linha {row}: cabeça simétrica em volta da coluna 24")
+            self.assertLessEqual(abs(int(cols[0]) + int(cols[-1]) + 1 - FRAME_BLOCKS), 1, f"linha {row}: cabeça simétrica em volta do meio")
 
     def test_the_outline_closes_every_edge_including_the_cut_ones(self):
         rgba = self.rgba(run(self.item(self.save(make_bust())), self.ctx))
-        blocks = self.block_view(rgba)
+        blocks = (rgba)
         opaque = _opaque(blocks)
         outline = (blocks[..., :3] == np.array(PALETTE.rgb()[PALETTE.colors.index(PALETTE.system["outline_espresso"])])).all(axis=-1)
         padded = np.pad(opaque, 1, constant_values=False)
@@ -159,13 +154,13 @@ class PlacementTests(PortraitBase):
         shifted = self.rgba(run(self.item(self.save(make_bust(), "b.png", origin=(61, 28)), id="portrait_b", output="character/portrait_b.png"), self.ctx))
         self.assertTrue((centered == shifted).all(), "mesmo busto, outro lugar na imagem (e outro eixo): quadro idêntico")
 
-    def test_a_smaller_head_is_scaled_up_to_32_blocks(self):
+    def test_a_smaller_head_is_scaled_up_to_64_blocks(self):
         small = self.rgba(run(self.item(self.save(make_bust(0.8), "small.png", origin=(80, 40))), self.ctx))
-        rows = np.flatnonzero(_opaque(self.block_view(small)).any(axis=1))
+        rows = np.flatnonzero(_opaque((small)).any(axis=1))
         self.assertEqual(int(rows[0]), HEAD_TOP_ROW)
-        blocks = _opaque(self.block_view(small))
-        neck = 33 + int(np.argmin(blocks.sum(axis=1)[33:45]))
-        self.assertLessEqual(abs(neck - 37), 1, f"pescoço na linha {neck}: a cabeça virou 32 blocos")
+        blocks = _opaque((small))
+        neck = 66 + int(np.argmin(blocks.sum(axis=1)[66:90]))
+        self.assertLessEqual(abs(neck - 75), 2, f"pescoço na linha {neck}: a cabeça virou 64 blocos")
 
     def test_the_scale_can_be_pinned_and_it_is_recorded(self):
         auto = run(self.item(self.save(make_bust())), self.ctx).entries["portrait_idle"]["params"]
@@ -206,6 +201,16 @@ class PiecesTests(PortraitBase):
             self.assertTrue((rgba[_opaque(rgba)][:, :3] == drop_rgb).all(axis=1).any(), f"{label}: a gota ficou")
         speck_rgb = np.array(SPECK[:3])
         self.assertFalse((both[_opaque(both)][:, :3] == speck_rgb).all(axis=1).any(), "o grão longe saiu")
+
+    def test_leftovers_of_the_magenta_background_do_not_become_red_dots(self):
+        sprite = make_bust()
+        for row in range(28, 46, 2):
+            cols = np.flatnonzero(sprite[row, :, 3])
+            sprite[row, cols[0]] = sprite[row, cols[-1]] = FRINGE
+        sprite[37, sprite.shape[1] // 2] = FRINGE
+        rgba = self.rgba(run(self.item(self.save(sprite)), self.ctx))
+        red = (rgba[_opaque(rgba)][:, :3] == np.array(CRIMSON[:3])).all(axis=1)
+        self.assertEqual(int(red.sum()), 0)
 
     def test_two_busts_in_one_image_are_an_error_and_nothing_is_written(self):
         sprite = make_bust()

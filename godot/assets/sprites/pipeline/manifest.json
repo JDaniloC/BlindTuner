@@ -4378,7 +4378,7 @@
       "output": {
         "h": 98,
         "path": "character/portrait_bump_98x98.png",
-        "sha256": "be36a4ed3c07550fcd622f8c3f8c6cd8fa924b262bf6339705ddf385830e1d12",
+        "sha256": "5ac22898bba4066743af7ab7de7be5d4f6dfe835847149ece699a072474357df",
         "w": 98
       },
       "palette": {
@@ -4388,14 +4388,14 @@
       },
       "params": {
         "chin_row_native": 83,
-        "frame_blocks": 49,
+        "frame_blocks": 98,
         "grid_fallback": "none",
-        "head_blocks": 32,
+        "head_blocks": 64,
         "head_blocks_native": 76,
         "head_fraction": 0.5672,
-        "head_top_row": 6,
-        "px_per_block": 2,
-        "scale": 0.421053,
+        "head_top_row": 12,
+        "px_per_block": 1,
+        "scale": 0.842105,
         "scale_fixed": false
       },
       "recipe": "portrait",
@@ -4432,7 +4432,7 @@
       "output": {
         "h": 98,
         "path": "character/portrait_confused_98x98.png",
-        "sha256": "708f691ca80a783720bf78c32400476989febf1ea2f1e919a7449f142393f0b4",
+        "sha256": "ec3a69f4f07f8348ba60cf304bbc3948561352702e42ebd8b7d9a86a22a59b36",
         "w": 98
       },
       "palette": {
@@ -4442,14 +4442,14 @@
       },
       "params": {
         "chin_row_native": 81,
-        "frame_blocks": 49,
+        "frame_blocks": 98,
         "grid_fallback": "none",
-        "head_blocks": 32,
+        "head_blocks": 64,
         "head_blocks_native": 74,
         "head_fraction": 0.5523,
-        "head_top_row": 6,
-        "px_per_block": 2,
-        "scale": 0.432432,
+        "head_top_row": 12,
+        "px_per_block": 1,
+        "scale": 0.864865,
         "scale_fixed": false
       },
       "recipe": "portrait",
@@ -4486,7 +4486,7 @@
       "output": {
         "h": 98,
         "path": "character/portrait_happy_98x98.png",
-        "sha256": "56ab3c661d64b1c35133a62d69e4eb733f048f342cbdb6791d3e509930e2470b",
+        "sha256": "4ce717c37669e384ec0ae565148fc7ec3c28af909b307d3165c2c6b3cd0b6c5d",
         "w": 98
       },
       "palette": {
@@ -4496,14 +4496,14 @@
       },
       "params": {
         "chin_row_native": 80,
-        "frame_blocks": 49,
+        "frame_blocks": 98,
         "grid_fallback": "none",
-        "head_blocks": 32,
+        "head_blocks": 64,
         "head_blocks_native": 73,
         "head_fraction": 0.5448,
-        "head_top_row": 6,
-        "px_per_block": 2,
-        "scale": 0.438356,
+        "head_top_row": 12,
+        "px_per_block": 1,
+        "scale": 0.876712,
         "scale_fixed": false
       },
       "recipe": "portrait",
@@ -4540,7 +4540,7 @@
       "output": {
         "h": 98,
         "path": "character/portrait_idle_98x98.png",
-        "sha256": "7f2aadf4ee92cd2e3727bfdec1b6f6660245f7050ab3f19395559be1b47c947a",
+        "sha256": "272dd268fd0d5769b21281a946918b76a3356d86d2a63e28c3ba388e2aa5c859",
         "w": 98
       },
       "palette": {
@@ -4550,14 +4550,14 @@
       },
       "params": {
         "chin_row_native": 82,
-        "frame_blocks": 49,
+        "frame_blocks": 98,
         "grid_fallback": "none",
-        "head_blocks": 32,
+        "head_blocks": 64,
         "head_blocks_native": 75,
         "head_fraction": 0.5597,
-        "head_top_row": 6,
-        "px_per_block": 2,
-        "scale": 0.426667,
+        "head_top_row": 12,
+        "px_per_block": 1,
+        "scale": 0.853333,
         "scale_fixed": false
       },
       "recipe": "portrait",
@@ -4594,7 +4594,7 @@
       "output": {
         "h": 98,
         "path": "character/portrait_listening_98x98.png",
-        "sha256": "2b821c380fb5e4a41bc6a06beb509029fbc9e019f449d254dfa1465cce1a47db",
+        "sha256": "0d76d073816b6c4d12bd753b3c3d4b0cf62ea4295c6d77b5e2e598b128230146",
         "w": 98
       },
       "palette": {
@@ -4604,14 +4604,14 @@
       },
       "params": {
         "chin_row_native": 82,
-        "frame_blocks": 49,
+        "frame_blocks": 98,
         "grid_fallback": "none",
-        "head_blocks": 32,
+        "head_blocks": 64,
         "head_blocks_native": 75,
         "head_fraction": 0.5597,
-        "head_top_row": 6,
-        "px_per_block": 2,
-        "scale": 0.426667,
+        "head_top_row": 12,
+        "px_per_block": 1,
+        "scale": 0.853333,
         "scale_fixed": false
       },
       "recipe": "portrait",
