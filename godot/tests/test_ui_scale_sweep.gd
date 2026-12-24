@@ -282,7 +282,7 @@ func test_victory_of_every_campaign_scene() -> void:
 			assert_lte(victory._content.get_minimum_size().x, 624.0, "%s: conteúdo alargou" % level.id)
 			for button: Button in [victory._next_btn, victory._retry_btn, victory._menu_btn]:
 				assert_null(_scroll_above(button), "as ações não rolam")
-	_assert_measured(200)
+	_assert_measured(150)  # a tela enxuta: título, cena, frase, três linhas e três botões
 
 func test_the_results_of_free_practice() -> void:
 	var hud := await _open("res://scenes/GameHUD.tscn")

@@ -1,7 +1,6 @@
 extends Control
-## A Vitória, numa folha de página: retrato, título e estrelas, a cena e a peça, a frase que
-## fecha a cena, os três critérios (DEC-0005) e os números. O conteúdo rola e as ações ficam
-## num rodapé fixo:
+## A Vitória, numa folha de página: o objeto de que a cena fala, o título, a frase que fecha a
+## cena e uma linha por critério (DEC-0005). O conteúdo rola e as ações ficam num rodapé fixo:
 ##   1. Memória Resgatada (conclusão do percurso)
 ##   2. Ouvido Fino (afinação melódica de 1ª sem desafinar)
 ##   3. Passo Firme (navegação limpa sem esbarrões)
@@ -15,8 +14,10 @@ const PadScroll := preload("res://scripts/PadScroll.gd")
 const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
 const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
 const UiIcon := preload("res://scripts/UiIcon.gd")
-const TextoPeca := preload("res://scripts/TextoPeca.gd")
-const PORTRAIT_SCENE := preload("res://scenes/CharacterPortrait.tscn")
+const Marcos := preload("res://scripts/Marcos.gd")
+const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
+## A arte do objeto é pixel art: ampliada em múltiplo inteiro.
+const AMPLIACAO := 3
 
 const VEU_ALFA := 0.80
 const MARGEM := 48
@@ -30,16 +31,10 @@ const FIM_DO_ESMAECIDO := 690
 
 var _title_lbl: Label
 var _scene_lbl: Label
-var _song_lbl: Label
-var _composer_lbl: Label
-var _portrait: CharacterPortrait
-var _stars_box: HBoxContainer
-var _star_icons: Array = []
-var _stars_lbl: Label
+var _object: TextureRect
 var _badges_container: VBoxContainer
 var _story_panel: PanelContainer
 var _story_lbl: Label
-var _stats_lbl: Label
 var _next_btn: BotaoLinha
 var _retry_btn: BotaoLinha
 var _menu_btn: BotaoLinha
@@ -103,11 +98,17 @@ func _build_scrolling_area(page: VBoxContainer) -> void:
 	_content = VBoxContainer.new()
 	_content.add_theme_constant_override("separation", 16)
 	margin.add_child(_content)
-	_build_header()
-	_build_scene()
+	_object = TextureRect.new()
+	_object.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_object.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_object.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_content.add_child(_object)
+	_title_lbl = _text(_content, &"TituloFolha")
+	_scene_lbl = _text(_content, &"TituloCartao")
+	for label: Label in [_title_lbl, _scene_lbl]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	# A frase da cena vem antes dos critérios: embaixo deles ela ficaria atrás do rodapé em
-	# 720x1280, e com a voz desligada de fábrica é lendo que ela chega.
+	# A frase da cena vem antes dos critérios: com a voz desligada de fábrica é lendo que ela chega.
 	_story_panel = PanelContainer.new()
 	_story_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	_story_panel.theme_type_variation = &"CaixaFala"
@@ -117,40 +118,9 @@ func _build_scrolling_area(page: VBoxContainer) -> void:
 	_badges_container = VBoxContainer.new()
 	_badges_container.add_theme_constant_override("separation", 0)
 	_content.add_child(_badges_container)
-	_stats_lbl = _text(_content, &"LegendaForte")
 
 	_fade = _build_fade()
 	area.add_child(_fade)
-
-## Medalhão com a cara de Arthur e, ao lado, a frase e as estrelas.
-func _build_header() -> void:
-	var header := _row(_content, 20)
-	_portrait = PORTRAIT_SCENE.instantiate()
-	_portrait.medallion = true
-	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	header.add_child(_portrait)
-
-	var column := _column(header, 0)
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title_lbl = _text(column, &"TituloFolha")
-
-	var line := _row(column, 16)
-	_stars_box = _row(line, 8)
-	for i in 3:
-		var star := UiIcon.new(&"estrela_vazia", 44.0)
-		star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		_stars_box.add_child(star)
-		_star_icons.append(star)
-	_stars_lbl = Label.new()
-	_stars_lbl.theme_type_variation = &"Apoio"
-	line.add_child(_stars_lbl)
-
-func _build_scene() -> void:
-	var scene := _column(_content, 8)
-	_scene_lbl = _text(scene, &"TituloCartao")
-	var piece := _column(scene, 0)
-	_song_lbl = _text(piece, &"LegendaForte")
-	_composer_lbl = _text(piece, &"Legenda")
 
 func _build_fade() -> TextureRect:
 	var paper: Color = UI_THEME.get_stylebox("panel", "FolhaPagina").bg_color
@@ -209,7 +179,6 @@ func display_result(level_data, summary: Dictionary) -> void:
 	var trips: int = int(summary.get("trips", 0))
 	var wall_bumps: int = int(summary.get("wall_bumps", trips))
 	var pitch_misses: int = int(summary.get("pitch_misses", 0))
-	var elapsed: float = float(summary.get("elapsed_sec", 0.0))
 	var has_next: bool = bool(summary.get("has_next_level", false))
 
 	var total_notes: int = hits
@@ -227,29 +196,21 @@ func display_result(level_data, summary: Dictionary) -> void:
 	_set_line(_scene_lbl, scene_name)
 	var song_title: String = level_data.song_title if level_data != null else ""
 	var composer: String = level_data.composer if level_data != null else ""
-	_set_line(_song_lbl, TextoPeca.sem_quebra(song_title))
-	_set_line(_composer_lbl, composer)
-	_show_stars(stars)
-	_portrait.on_victory()
+	_show_object(str(level_data.id) if level_data != null else "")
 
 	for child in _badges_container.get_children():
 		_badges_container.remove_child(child)
 		child.queue_free()
 	# Chegar ao fim sempre conquista a estrela de conclusão.
-	_add_criterion("Memória Resgatada",
-		"Alcançou o objetivo final e completou o percurso.", true, "")
-	_add_criterion("Ouvido Fino",
-		"Afinação melódica de 1ª tentativa sem desafinar nenhuma nota.", has_ear,
-		"%d nota(s) desafinada(s)" % pitch_misses if pitch_misses > 0
-		else "%d/%d de 1ª" % [hits, total_notes])
-	_add_criterion("Passo Firme",
-		"Caminhada segura com a bengala sem esbarrar nas paredes ou quinas.", has_step,
-		"%d tropeço(s)" % wall_bumps)
+	_add_criterion("Memória Resgatada", true, "")
+	_add_criterion("Ouvido Fino", has_ear,
+		_quantos(pitch_misses, "nota errada", "notas erradas") if pitch_misses > 0
+		else "%d de %d de primeira" % [hits, total_notes])
+	_add_criterion("Passo Firme", has_step, _quantos(wall_bumps, "tropeço", "tropeços"))
 
 	var outro_text: String = level_data.story_outro if level_data != null else ""
 	_story_lbl.text = "“%s”" % outro_text
 	_story_panel.visible = not outro_text.is_empty()
-	_stats_lbl.text = "Afinação de 1ª: %d de %d · Tempo: %ds" % [hits, total_notes, roundi(elapsed)]
 
 	_next_btn.visible = has_next
 	_link_focus(has_next)
@@ -268,42 +229,32 @@ func _open(primary: Button, speech: String) -> void:
 	primary.grab_focus()
 	AccessibleAnnouncer.announce("confirm", speech)
 
-func _show_stars(stars: int) -> void:
-	for i in 3:
-		_star_icons[i].glifo = &"estrela" if i < stars else &"estrela_vazia"
-	_stars_lbl.text = "%d de 3" % stars
-	_stars_box.scale = Vector2.ONE
-	if is_inside_tree() and stars >= 2 and CueSettings.vision_effects_enabled:
-		_stars_box.pivot_offset = _stars_box.get_combined_minimum_size() * 0.5
-		var tween := create_tween()
-		tween.tween_property(_stars_box, "scale", Vector2(1.22, 1.22), 0.12) \
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tween.tween_property(_stars_box, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_SINE)
+## O primeiro objeto de que a fase fala; fase sem objeto próprio não tem imagem.
+func _show_object(level_id: String) -> void:
+	var props: Array = Marcos.DA_FASE.get(level_id, [])
+	_object.texture = null
+	if not props.is_empty():
+		var info := PipelineAssets.prop_info(props[0], PipelineAssets.load_manifest())
+		if info.size != Vector2i.ZERO:
+			_object.texture = PipelineAssets.load_texture(info.path)
+	_object.visible = _object.texture != null
+	if _object.visible:
+		_object.custom_minimum_size = _object.texture.get_size() * AMPLIACAO
 
-## Uma linha de critério: estrela, nome, estado por extenso e o que ele pede; quando não
-## foi desta vez, também o porquê.
-func _add_criterion(badge: String, requirement: String, earned: bool, detail: String) -> void:
+## Uma linha por critério: a estrela e o nome; o porquê só quando não foi desta vez.
+func _add_criterion(badge: String, earned: bool, detail: String) -> void:
 	var card := PanelContainer.new()
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	card.theme_type_variation = &"LinhaCriterio"
 	_badges_container.add_child(card)
 	var row := _row(card, 16)
-	var star := UiIcon.new(&"estrela" if earned else &"estrela_vazia", 40.0)
-	star.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var star := UiIcon.new(&"estrela" if earned else &"estrela_vazia", 56.0)
+	star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(star)
+	_text(row, &"Label").text = badge if earned else "%s: %s" % [badge, detail]
 
-	var column := _column(row, 0)
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var line := _row(column, 16)
-	var name_lbl := _text(line, &"Label")
-	name_lbl.text = badge
-	var state := Label.new()
-	state.theme_type_variation = &"EstadoFeito" if earned else &"EstadoFalhou"
-	state.text = "Conquistada" if earned else "Não desta vez"
-	line.add_child(state)
-	_text(column, &"Legenda").text = requirement
-	if not earned:
-		_text(column, &"LegendaForte").text = detail
+func _quantos(n: int, um: String, varios: String) -> String:
+	return "%d %s" % [n, um if n == 1 else varios]
 
 ## Teclado e controle andam só entre as ações: o que ficou atrás da folha não recebe foco.
 func _link_focus(has_next: bool) -> void:
