@@ -40,6 +40,9 @@ CLOSE_ITERATIONS = 2  # a bengala que cruza o corpo (3/4) fica preenchida se o f
 _BOX = np.ones((3, 3), dtype=bool)
 
 
+HEAD_PART = 0.3  # fração de cima da figura onde se mede o eixo (acima das mãos e da bengala)
+
+
 def _scaled_axis(axis: CaneAxis, scale: float) -> CaneAxis:
     """Eixo da bengala da resolução do snap para a de saída (centros de pixel: `(v + 0,5) * scale - 0,5`)."""
 
@@ -49,12 +52,27 @@ def _scaled_axis(axis: CaneAxis, scale: float) -> CaneAxis:
     return CaneAxis(hand=point(axis.hand), tip=point(axis.tip))
 
 
-def _render_view(rgb: np.ndarray, alpha: np.ndarray, pal: Palette, scale: float, bg: np.ndarray | None = None, *, with_cane: bool = True):
+def _center_on_head(rgb: np.ndarray, alpha: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Completa as laterais até o eixo da cabeça ficar no meio: assim a redução amostra os dois lados
+    em posições espelhadas, e olhos ou bigode simétricos continuam simétricos."""
+    rows = np.flatnonzero(alpha.any(axis=1))
+    head = alpha[rows[0] : rows[0] + max(1, int((rows[-1] - rows[0] + 1) * HEAD_PART))]
+    cols = np.flatnonzero(head.any(axis=0))
+    axis2 = int(cols[0]) + int(cols[-1]) + 1  # duas vezes o eixo, em blocos
+    width = max(axis2, 2 * alpha.shape[1] - axis2)
+    left = (width - axis2) // 2
+    sides = (left, width - alpha.shape[1] - left)
+    return np.pad(rgb, ((0, 0), sides, (0, 0))), np.pad(alpha, ((0, 0), sides))
+
+
+def _render_view(rgb: np.ndarray, alpha: np.ndarray, pal: Palette, scale: float, bg: np.ndarray | None = None, *, with_cane: bool = True, symmetric: bool = False):
     """Uma vista do snap (rgb, alfa) -> `(idx, alfa, máscara da bengala, pivô)` na resolução de saída, sem quadro."""
     outline_hex = pal.system["outline_espresso"]
     outline_i = pal.colors.index(outline_hex)
     rgb, alpha = np.pad(rgb, ((PAD, PAD), (PAD, PAD), (0, 0))), np.pad(alpha, PAD)
 
+    if symmetric:
+        rgb, alpha = _center_on_head(rgb, alpha)
     if not with_cane:
         rgb, axis = clean_magenta(rgb, alpha), None
     else:
@@ -68,7 +86,8 @@ def _render_view(rgb: np.ndarray, alpha: np.ndarray, pal: Palette, scale: float,
     idx = quantize_rgb(normalize_outline(rgb), pal)
     idx, alpha = block_mode_resample(idx, alpha, scale, outline_idx=outline_i)
     idx, alpha = add_outline(idx, alpha, outline_i)
-    idx, alpha = drop_orphans(idx, alpha)
+    if not symmetric:  # a limpeza desempata sempre para o mesmo lado e apaga o brilho de um olho só
+        idx, alpha = drop_orphans(idx, alpha)
     cane_mask = np.zeros_like(alpha)
     if axis is not None:
         body_idx, body_alpha = idx, alpha
@@ -88,6 +107,9 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     if cane_mode not in ("layer", "none"):
         raise ValueError(f"cane {cane_mode!r} inválido; use \"layer\" (bengala pintada por cima) ou \"none\"")
     with_cane = cane_mode == "layer"
+    symmetric = item.get("symmetric", [])  # vistas de frente ou de costas: redução centrada no eixo da cabeça
+    if not isinstance(symmetric, list) or any(v not in item.get("views", DEFAULT_VIEWS) for v in symmetric):
+        raise ValueError(f"symmetric {symmetric!r} inválido; use uma lista com nomes de views")
     src = ctx.root / item["src"]
     ing = ingest_image(src, item)
     warnings: list[Warn] = list(ing.warnings)
@@ -115,7 +137,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             continue
         x0, y0, x1, y1 = view.bbox
         mirror = -1 if name in flip else 1
-        idx, alpha, cane_mask, pivot = _render_view(ing.rgb[y0:y1, x0:x1][:, ::mirror], view.mask[:, ::mirror], pal, scale, ing.bg.color, with_cane=with_cane)
+        idx, alpha, cane_mask, pivot = _render_view(ing.rgb[y0:y1, x0:x1][:, ::mirror], view.mask[:, ::mirror], pal, scale, ing.bg.color, with_cane=with_cane, symmetric=name in symmetric)
         if with_cane and not cane_mask.any():
             warnings.append(Warn("BENGALA_AUSENTE", f"vista {name}: nenhuma bengala isolada; a linha sai sem bengala"))
         height = _body_height(alpha, cane_mask)
@@ -163,6 +185,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             "flip_views": list(flip),
             "scale": scale,
             "cane": cane_mode,
+            "symmetric": symmetric,
             "grid_fallback": item.get("grid_fallback", "none"),
         },
         "palette": palette_record(pal),

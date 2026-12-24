@@ -2,8 +2,8 @@
   "batch": "lote09",
   "palette": "blindtuner_v1",
   "items": [
-    {"id": "helena", "recipe": "character_sheet", "src": "art_in/lote09/raw/helena_folha.jpg", "views": ["s", "se", "e", "ne", "n"], "rows": ["s", "se", "e", "ne", "n"], "fill_missing": {}, "flip_views": ["se"], "frame": [64, 64], "cane": "none", "scale": 0.63, "grid_fallback": "none"},
-    {"id": "helena7", "recipe": "character_sheet", "src": "art_in/lote09/raw/helena7_folha.jpg", "views": ["s", "se", "e", "ne", "n"], "rows": ["s", "se", "e", "ne", "n"], "fill_missing": {}, "flip_views": ["se"], "frame": [64, 64], "cane": "none", "scale": 0.63, "grid_fallback": "none"},
+    {"id": "helena", "recipe": "character_sheet", "src": "art_in/lote09/raw/helena_folha.jpg", "views": ["s", "se", "e", "ne", "n"], "rows": ["s", "se", "e", "ne", "n"], "fill_missing": {}, "flip_views": ["se"], "symmetric": ["s", "n"], "frame": [64, 64], "cane": "none", "scale": 0.63, "grid_fallback": "none"},
+    {"id": "helena7", "recipe": "character_sheet", "src": "art_in/lote09/raw/helena7_folha.jpg", "views": ["s", "se", "e", "ne", "n"], "rows": ["s", "se", "e", "ne", "n"], "fill_missing": {}, "flip_views": ["se"], "symmetric": ["s", "n"], "frame": [64, 64], "cane": "none", "scale": 0.63, "grid_fallback": "none"},
     {"id": "batuta", "recipe": "prop", "src": "art_in/lote09/raw/batuta.jpg", "height_px": 28, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
     {"id": "celular", "recipe": "prop", "src": "art_in/lote09/raw/celular.jpg", "height_px": 18, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"}
   ]

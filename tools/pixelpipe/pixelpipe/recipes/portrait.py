@@ -15,6 +15,8 @@ grão e saem. Não há limpeza de pixel órfão: um bloco isolado (brilho da got
 e a reamostragem por moda já não deixa ruído de 1 bloco.
 """
 
+import math
+
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
@@ -118,13 +120,19 @@ def frame_from_bust(idx: np.ndarray, alpha: np.ndarray, top: int, axis: float, s
     """O quadro 98 x 98 (índices, alfa) com o topo da boina na linha `HEAD_TOP_ROW` e o eixo no meio, já com contorno."""
     body_rows = FRAME_BLOCKS - HEAD_TOP_ROW
     rows_in = max(1, round(body_rows / scale))
-    cols_in = max(1, round(FRAME_BLOCKS / scale))
-    left = int(round(axis - AXIS_COL / scale))
+    # A janela é centrada no eixo: os dois lados do rosto caem em posições espelhadas da grade
+    # reduzida, e o que era simétrico continua simétrico.
+    axis2 = int(round(2 * axis))
+    cols_in = math.ceil(FRAME_BLOCKS / scale)
+    cols_in += (cols_in - axis2) % 2
+    left = (axis2 - cols_in) // 2
     win_idx = _window(idx, top, top + rows_in, left, left + cols_in, outline_i)
     win_alpha = _window(alpha, top, top + rows_in, left, left + cols_in, False)
     out_idx, out_alpha = block_mode_resample(win_idx, win_alpha, scale, outline_idx=outline_i)
     frame_idx = np.full((FRAME_BLOCKS, FRAME_BLOCKS), outline_i, dtype=np.uint8)
     frame_alpha = np.zeros((FRAME_BLOCKS, FRAME_BLOCKS), dtype=bool)
+    off = max(0, (out_idx.shape[1] - FRAME_BLOCKS) // 2)
+    out_idx, out_alpha = out_idx[:, off:], out_alpha[:, off:]
     h, w = min(out_idx.shape[0], body_rows), min(out_idx.shape[1], FRAME_BLOCKS)
     frame_idx[HEAD_TOP_ROW : HEAD_TOP_ROW + h, :w] = out_idx[:h, :w]
     frame_alpha[HEAD_TOP_ROW : HEAD_TOP_ROW + h, :w] = out_alpha[:h, :w]

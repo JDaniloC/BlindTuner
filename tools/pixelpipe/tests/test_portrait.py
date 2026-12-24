@@ -188,6 +188,24 @@ class PlacementTests(PortraitBase):
         self.assertIn("EIXO_FORA_DO_CENTRO", [w.code for w in result.warnings])
 
 
+def mirrored(sprite: np.ndarray) -> np.ndarray:
+    """A metade esquerda espelhada na direita: uma figura exatamente simétrica."""
+    out = sprite.copy()
+    half = out.shape[1] // 2
+    out[:, -half:] = out[:, :half][:, ::-1]
+    return out
+
+
+class SymmetryTests(PortraitBase):
+    def test_a_symmetric_bust_stays_symmetric_after_the_reduction(self):
+        for f in (1.36, 1.43, 1.5):  # cabeça de uns 75 a 83 blocos: reduz, como a arte de verdade
+            with self.subTest(f=f):
+                rgba = self.rgba(run(self.item(self.save(mirrored(make_bust(f)), f"s{int(f * 100)}.png", size=(2752, 2752)), id=f"portrait_{int(f * 100)}", output=f"character/portrait_{int(f * 100)}.png"), self.ctx))
+                rows, cols = np.nonzero(rgba[..., 3])
+                head = rgba[rows.min() : rows.min() + 60, cols.min() : cols.max() + 1]
+                self.assertEqual(int((head != head[:, ::-1]).any(axis=-1).sum()), 0)
+
+
 class PiecesTests(PortraitBase):
     def test_a_drop_next_to_the_head_stays_and_a_far_speck_goes(self):
         sprite = make_bust(drop_at=(14, 70))  # 4 blocos à direita da boina (cols 19..66): ao alcance

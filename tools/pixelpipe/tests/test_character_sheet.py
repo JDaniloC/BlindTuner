@@ -496,6 +496,44 @@ class NoCaneTests(unittest.TestCase):
             run(_item("art_in/lote01/raw/nao_existe.png", cane="sim"), _ctx(Path(tempfile.gettempdir()), Palette("t", 1, "draft", dict(SYSTEM_TOKENS), tuple(SYSTEM_TOKENS.values()), {})))
 
 
+class SymmetryTests(unittest.TestCase):
+    """`symmetric`: nas vistas citadas a redução é centrada no eixo da cabeça."""
+
+    def test_a_symmetric_figure_stays_symmetric(self):
+        fig = banded_figure()
+        fig[..., :] = 0
+        base = _figure(0)
+        half = base.shape[1] // 2
+        base[:, -half:] = base[:, :half][:, ::-1]
+        sprite = np.zeros((93, 200, 4), dtype=np.uint8)
+        for i in range(4):
+            sprite[: base.shape[0], 4 + 50 * i : 4 + 50 * i + base.shape[1]] = base
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        raw = root / "art_in" / "lote01" / "raw"
+        raw.mkdir(parents=True)
+        make_ai_render(sprite, period=(COARSE, COARSE), jpeg_quality=None, noise_sigma=0).save(raw / "arthur.png")
+        # só as cores da figura: a paleta tirada do JPEG ruidoso partiria cada área em vários tons
+        cores = tuple("#%02x%02x%02x" % tuple(int(v) for v in c) for c in np.unique(base[base[..., 3] > 0][:, :3], axis=0))
+        palette = Palette("t", 1, "draft", dict(SYSTEM_TOKENS), tuple(dict.fromkeys(tuple(SYSTEM_TOKENS.values()) + cores)), {})
+        names = list(_item("x").get("views", ["s", "se", "e", "n"]))
+        for scale in (0.5, 0.57, 0.63):
+            with self.subTest(scale=scale):
+                item = _item("art_in/lote01/raw/arthur.png", cane="none", scale=scale, symmetric=names, output=f"character/s{int(scale * 100)}.png")
+                shutil.rmtree(root / "godot", ignore_errors=True)
+                result = run(item, _ctx(root, palette))
+                self.assertEqual(result.entries["arthur"]["params"]["symmetric"], names)
+                frame = np.array(Image.open(result.files[0]).convert("RGBA"))[:64, :64]
+                rows, cols = np.nonzero(frame[..., 3])
+                crop = frame[rows.min() : rows.max() + 1, cols.min() : cols.max() + 1]
+                self.assertEqual(int((crop != crop[:, ::-1]).any(axis=-1).sum()), 0)
+
+    def test_an_unknown_view_name_is_an_error(self):
+        palette = Palette("t", 1, "draft", dict(SYSTEM_TOKENS), tuple(SYSTEM_TOKENS.values()), {})
+        with self.assertRaisesRegex(ValueError, "symmetric"):
+            run(_item("art_in/lote01/raw/nao_existe.png", symmetric=["sw"]), _ctx(Path(tempfile.gettempdir()), palette))
+
+
 class RealArthurTests(unittest.TestCase):
     def test_real_arthur_sheet(self):
         src = corpus_file("character_sheets/arthur.jpg")

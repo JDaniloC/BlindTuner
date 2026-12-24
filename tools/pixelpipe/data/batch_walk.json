@@ -19,7 +19,7 @@
       "output": "character/arthur_walk_poses_e_64x128.png"
     },
     {
-      "id": "arthur_walk_poses_s",
+      "id": "arthur_walk_poses_s", "symmetric": ["a", "b"],
       "recipe": "character_sheet",
       "src": "art_in/lote01/raw/arthur_walk_s.jpg",
       "views": [
@@ -101,7 +101,7 @@
       "output": "character/arthur_tropeco_poses_e_64x128.png"
     },
     {
-      "id": "arthur_bengala_poses_diag",
+      "id": "arthur_bengala_poses_diag", "symmetric": ["s", "n"],
       "recipe": "character_sheet",
       "src": "art_in/lote01/raw/arthur_bengala5.jpg",
       "views": [
@@ -192,7 +192,7 @@
       "output": "character/arthur_pegar_poses_diag_64x128.png"
     },
     {
-      "id": "arthur_bengala_poses_sn",
+      "id": "arthur_bengala_poses_sn", "symmetric": ["s", "n"],
       "recipe": "character_sheet",
       "src": "art_in/lote01/raw/arthur_bengala_sn.jpg",
       "views": [
@@ -208,7 +208,7 @@
       "output": "character/arthur_bengala_poses_sn_64x128.png"
     },
     {
-      "id": "arthur_pegar_poses_sn",
+      "id": "arthur_pegar_poses_sn", "symmetric": ["s", "n"],
       "recipe": "character_sheet",
       "src": "art_in/lote01/raw/arthur_pegar_sn.jpg",
       "views": [
@@ -224,7 +224,7 @@
       "output": "character/arthur_pegar_poses_sn_64x128.png"
     },
     {
-      "id": "arthur_tropeco_poses_sn",
+      "id": "arthur_tropeco_poses_sn", "symmetric": ["s", "n"],
       "recipe": "character_sheet",
       "src": "art_in/lote01/raw/arthur_tropeco_sn.jpg",
       "views": [
@@ -240,7 +240,7 @@
       "output": "character/arthur_tropeco_poses_sn_64x128.png"
     },
     {
-      "id": "arthur_pegar_poses_n",
+      "id": "arthur_pegar_poses_n", "symmetric": ["s", "n"],
       "recipe": "character_sheet",
       "src": "art_in/lote01/raw/arthur_pegar_n.jpg",
       "views": [
@@ -255,7 +255,7 @@
       "output": "character/arthur_pegar_poses_n_64x64.png"
     },
     {
-      "id": "arthur_pulo_poses",
+      "id": "arthur_pulo_poses", "symmetric": ["s", "n"],
       "recipe": "character_sheet",
       "src": "art_in/lote01/raw/arthur_pulo5.jpg",
       "views": [

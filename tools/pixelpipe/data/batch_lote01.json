@@ -10,6 +10,7 @@
       "rows": ["s", "se", "e", "ne", "n"],
       "fill_missing": {},
       "flip_views": ["se"],
+      "symmetric": ["s", "n"],
       "frame": [64, 64],
       "scale": 0.63,
       "cane": "layer",

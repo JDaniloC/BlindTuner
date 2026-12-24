@@ -77,7 +77,7 @@
         "h": 320,
         "path": "character/arthur_idle_64x320.png",
         "rows": 5,
-        "sha256": "002fd725842886af74fe5d883c13715fcbbbad517ee4a58946d67114bd2eb5d4",
+        "sha256": "e953ed93c7f3118927a193a89e021339c334178f0a8185037ae869405d08e0ce",
         "w": 64
       },
       "palette": {
@@ -93,6 +93,10 @@
         ],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
         "views": [
           "s",
           "se",
@@ -142,10 +146,7 @@
             "aba da boina não visível de costas (style.md §3)"
           ],
           "status": "candidate",
-          "waiver": {
-            "date": "2026-12-03",
-            "text": "Dono aceitou em 2026-12-03: a aba nao aparece de costas ('nem percebi isso, e tranquilo')."
-          }
+          "waiver": null
         }
       ],
       "source": {
@@ -206,6 +207,10 @@
         ],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
         "views": [
           "s",
           "se",
@@ -291,6 +296,7 @@
         "flip_views": [],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [],
         "views": [
           "a",
           "b"
@@ -373,6 +379,7 @@
         "flip_views": [],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [],
         "views": [
           "se",
           "ne"
@@ -434,7 +441,7 @@
         "h": 128,
         "path": "character/arthur_bengala_poses_sn_64x128.png",
         "rows": 2,
-        "sha256": "92107b9eaacde71dda2fb3e01c5e642206034fce1d3c9a7b67115ede9c58330e",
+        "sha256": "c0f327e17e3e5afa4071b7e4218a5cb2e0cf38578401b50556f3a1100365eff5",
         "w": 64
       },
       "palette": {
@@ -448,6 +455,10 @@
         "flip_views": [],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
         "views": [
           "s",
           "n"
@@ -518,7 +529,7 @@
         "h": 320,
         "path": "character/arthur_breath_64x64.png",
         "rows": 5,
-        "sha256": "f2436069a8d97b4a437d5c93110b44d3fd6ce109e94a01c5ceb4365c3ec7c05b",
+        "sha256": "d7388e25b8389e3a08c729e4718fdc756af817f2b96f7b709651ebc2a0de8431",
         "w": 192
       },
       "palette": {
@@ -577,7 +588,7 @@
         "files": [
           {
             "path": "godot/assets/sprites/pipeline/character/arthur_idle_64x320.png",
-            "sha256": "002fd725842886af74fe5d883c13715fcbbbad517ee4a58946d67114bd2eb5d4"
+            "sha256": "e953ed93c7f3118927a193a89e021339c334178f0a8185037ae869405d08e0ce"
           }
         ]
       },
@@ -623,6 +634,7 @@
         ],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [],
         "views": [
           "se",
           "ne"
@@ -705,6 +717,7 @@
         "flip_views": [],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [],
         "views": [
           "a",
           "b"
@@ -773,7 +786,7 @@
         "h": 64,
         "path": "character/arthur_pegar_poses_n_64x64.png",
         "rows": 1,
-        "sha256": "0965d98ed180fb18634ddd930905823f7e6366ffb6e53153bee615788ccf6287",
+        "sha256": "d72d20e986b09a093ab804688fc9c105b30e7b259ed4829e010755099d154227",
         "w": 64
       },
       "palette": {
@@ -787,6 +800,10 @@
         "flip_views": [],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
         "views": [
           "s",
           "n"
@@ -850,7 +867,7 @@
         "h": 128,
         "path": "character/arthur_pegar_poses_sn_64x128.png",
         "rows": 2,
-        "sha256": "717e49994df9a9c7bfa1293ee82b5263db232307ad546fc773a83a5a17576ba6",
+        "sha256": "c0c18812a408f0a8d7f4b250ce47f1a0482b9a9393def8b9290f232a56d3a6f3",
         "w": 64
       },
       "palette": {
@@ -864,6 +881,10 @@
         "flip_views": [],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
         "views": [
           "s",
           "n"
@@ -934,7 +955,7 @@
         "h": 320,
         "path": "character/arthur_pulo_poses_64x320.png",
         "rows": 5,
-        "sha256": "24d9d30ea8eb60468c40b49a0c79670e8839bde1f744e1b3dc6232784e6ec5af",
+        "sha256": "f7ff750bd0bc9061663aee54358ec031419b4ad71ad536ddbb67ee1c49e519d9",
         "w": 64
       },
       "palette": {
@@ -950,6 +971,10 @@
         ],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
         "views": [
           "s",
           "se",
@@ -1060,6 +1085,7 @@
         ],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [],
         "views": [
           "se",
           "ne"
@@ -1142,6 +1168,7 @@
         "flip_views": [],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [],
         "views": [
           "a",
           "b"
@@ -1210,7 +1237,7 @@
         "h": 128,
         "path": "character/arthur_tropeco_poses_sn_64x128.png",
         "rows": 2,
-        "sha256": "16d83ae608db65edefeb1d728013f8a18f9666f76361a6116ce2b71a03b8672e",
+        "sha256": "3fe41b41d220d4d0025b9f2e5149e7bf470a4b8bd13c03307252dbc75b0aff3b",
         "w": 64
       },
       "palette": {
@@ -1224,6 +1251,10 @@
         "flip_views": [],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
         "views": [
           "s",
           "n"
@@ -1294,7 +1325,7 @@
         "h": 320,
         "path": "character/arthur_walk_64x64.png",
         "rows": 5,
-        "sha256": "dc1e22dcb3169e1b7b137e95ddcf397960182497ad05cea1351e6e81a9536b4a",
+        "sha256": "6d889d446661d10d83770073e4578e33fad183313e1d14d612e18415371e0230",
         "w": 256
       },
       "palette": {
@@ -1355,7 +1386,7 @@
         "files": [
           {
             "path": "godot/assets/sprites/pipeline/character/arthur_idle_64x320.png",
-            "sha256": "002fd725842886af74fe5d883c13715fcbbbad517ee4a58946d67114bd2eb5d4"
+            "sha256": "e953ed93c7f3118927a193a89e021339c334178f0a8185037ae869405d08e0ce"
           },
           {
             "path": "tools/pixelpipe/data/walk_rig_arthur.json",
@@ -1363,7 +1394,7 @@
           },
           {
             "path": "godot/assets/sprites/pipeline/character/arthur_walk_poses_s_64x128.png",
-            "sha256": "4cf8b86f89659e93658540d976ddfffca46f2f0340539db53b538e12978852c0"
+            "sha256": "5cc817d9df6be090f6399345ce402f6118ae1bb462c8808456070beb06fd935e"
           },
           {
             "path": "godot/assets/sprites/pipeline/character/arthur_walk_poses_e_64x128.png",
@@ -1415,6 +1446,7 @@
         "flip_views": [],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [],
         "views": [
           "a",
           "b"
@@ -1497,6 +1529,7 @@
         "flip_views": [],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [],
         "views": [
           "a",
           "b"
@@ -1565,7 +1598,7 @@
         "h": 128,
         "path": "character/arthur_walk_poses_s_64x128.png",
         "rows": 2,
-        "sha256": "4cf8b86f89659e93658540d976ddfffca46f2f0340539db53b538e12978852c0",
+        "sha256": "5cc817d9df6be090f6399345ce402f6118ae1bb462c8808456070beb06fd935e",
         "w": 64
       },
       "palette": {
@@ -1579,6 +1612,10 @@
         "flip_views": [],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [
+          "a",
+          "b"
+        ],
         "views": [
           "a",
           "b"
@@ -3167,7 +3204,7 @@
         "h": 320,
         "path": "character/helena_idle_64x320.png",
         "rows": 5,
-        "sha256": "e31b0fdd1ff17ed70c44068644a01483f6ac409a69550e881a1b5e6aee68c69d",
+        "sha256": "2b57c3aac1ee4d68b17fcf9e80f4c30d95d1ae786e16d07315ee956d58fda741",
         "w": 64
       },
       "palette": {
@@ -3183,6 +3220,10 @@
         ],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
         "views": [
           "s",
           "se",
@@ -3277,7 +3318,7 @@
         "h": 320,
         "path": "character/helena7_idle_64x320.png",
         "rows": 5,
-        "sha256": "75d63b41c5c73658a1483863c0b6fb70be52aeedc9bb727d9302c8896bfae907",
+        "sha256": "4b9cbe4d05c95ed9d0c825b7789fd9acf0121609078cbc486f15d1b7af1c1d1e",
         "w": 64
       },
       "palette": {
@@ -3293,6 +3334,10 @@
         ],
         "grid_fallback": "none",
         "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
         "views": [
           "s",
           "se",
@@ -4720,7 +4765,7 @@
       "output": {
         "h": 98,
         "path": "character/portrait_bump_98x98.png",
-        "sha256": "5ac22898bba4066743af7ab7de7be5d4f6dfe835847149ece699a072474357df",
+        "sha256": "d35acd894bc77fc0d1b1bcae68f220edb6edc5fc79d27af210d31933f19c38cb",
         "w": 98
       },
       "palette": {
@@ -4774,7 +4819,7 @@
       "output": {
         "h": 98,
         "path": "character/portrait_confused_98x98.png",
-        "sha256": "ec3a69f4f07f8348ba60cf304bbc3948561352702e42ebd8b7d9a86a22a59b36",
+        "sha256": "38105b4fd2b178d078b3a881a48e337383ad8b087517490c28044a4d5220ca5c",
         "w": 98
       },
       "palette": {
@@ -4882,7 +4927,7 @@
       "output": {
         "h": 98,
         "path": "character/portrait_idle_98x98.png",
-        "sha256": "272dd268fd0d5769b21281a946918b76a3356d86d2a63e28c3ba388e2aa5c859",
+        "sha256": "b04ff0b130ca841797a157ca273aec00733748be8475540562cfd684cbcf859a",
         "w": 98
       },
       "palette": {
@@ -4936,7 +4981,7 @@
       "output": {
         "h": 98,
         "path": "character/portrait_listening_98x98.png",
-        "sha256": "0d76d073816b6c4d12bd753b3c3d4b0cf62ea4295c6d77b5e2e598b128230146",
+        "sha256": "f4a0e51f5fa66cbc950930ccfafb60e9b4045e6ed4d1871fb6cc132ed347e141",
         "w": 98
       },
       "palette": {
