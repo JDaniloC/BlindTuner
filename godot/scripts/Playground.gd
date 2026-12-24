@@ -1001,6 +1001,13 @@ func _spawn_single_path_obstacles(map, theme) -> void:
 	for id: String in CorridorSceneryScript.ids_for(map):
 		heights[id] = PipelineAssets.prop_info(id, _pipeline_manifest).pivot.y
 	var chosen := CorridorSceneryScript.choose(empty, watched, holes, heights)
+	var marco: String = preload("res://scripts/Marcos.gd").DA_FASE.get(str(preset.get("id")), "")
+	if not marco.is_empty():
+		var path: Array = SinglePathScript.path_cells(map.start_grid, preset.notes, jumps)
+		var tall: bool = PipelineAssets.prop_info(marco, _pipeline_manifest).pivot.y > CorridorSceneryScript.LOW_PX
+		var casa: Variant = preload("res://scripts/Marcos.gd").casa(empty, path.back(), watched, holes, tall)
+		if casa != null:
+			chosen[casa] = marco
 	for tile in empty:
 		_spawn_obstacle(tile, chosen[tile], theme)
 	var lit: Array = SinglePathScript.path_cells(map.start_grid, preset.notes, jumps)

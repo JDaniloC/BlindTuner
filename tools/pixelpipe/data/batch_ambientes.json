@@ -1,0 +1,16 @@
+{
+  "batch": "ambientes",
+  "palette": "blindtuner_v1",
+  "items": [
+    { "id": "piano_adesivos", "recipe": "prop", "src": "art_in/lote05/raw/piano_adesivos.jpg", "height_px": 62, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none" },
+    { "id": "piano_fechado", "recipe": "prop", "src": "art_in/lote05/raw/piano_fechado.jpg", "height_px": 62, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none" },
+    { "id": "estante_partituras", "recipe": "prop", "src": "art_in/lote05/raw/estante_partituras.jpg", "height_px": 68, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none" },
+    { "id": "relogio_pedestal", "recipe": "prop", "src": "art_in/lote05/raw/relogio_pedestal.jpg", "height_px": 72, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none" },
+    { "id": "mesa_jantar", "recipe": "prop", "src": "art_in/lote05/raw/mesa_jantar.jpg", "height_px": 40, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none" },
+    { "id": "violoncelo_apoio", "recipe": "prop", "src": "art_in/lote05/raw/violoncelo_apoio.jpg", "height_px": 60, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none" },
+    { "id": "cafeteira_xicara", "recipe": "prop", "src": "art_in/lote05/raw/cafeteira_xicara.jpg", "height_px": 30, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none" },
+    { "id": "gaveta_laudo", "recipe": "prop", "src": "art_in/lote05/raw/gaveta_laudo.jpg", "height_px": 40, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none" },
+    { "id": "mala_viagem", "recipe": "prop", "src": "art_in/lote02/raw/mala_viagem.jpg", "height_px": 26, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none" },
+    { "id": "bancada_cozinha", "recipe": "prop", "src": "art_in/lote02/raw/bancada_cozinha.jpg", "height_px": 50, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none" }
+  ]
+}

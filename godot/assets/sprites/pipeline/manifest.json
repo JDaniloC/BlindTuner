@@ -1631,6 +1631,67 @@
       },
       "waiver": null
     },
+    "bancada_cozinha": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "bancada_cozinha",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 52,
+        "path": "furniture/bancada_cozinha_54x52.png",
+        "sha256": "9280aef9cf2a8270b0b85fe074d634d06859c53e79b04cbf2835b1a4115334ca",
+        "w": 54
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 50,
+        "scale": 0.390625,
+        "subject_blocks": 128
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 27,
+        "y": 38
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote02/raw/bancada_cozinha.jpg",
+            "sha256": "1f1384ff5caf1c792d5e71444388931f8606df1e4245355f7c98010016cb44ca"
+          }
+        ],
+        "grid": {
+          "bx": 11.4658,
+          "by": 11.4656,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 32.6,
+          "z_y": 71.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "bed_single": {
       "footprint": [
         2,
@@ -1753,6 +1814,67 @@
       },
       "waiver": null
     },
+    "cafeteira_xicara": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "cafeteira_xicara",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 32,
+        "path": "furniture/cafeteira_xicara_30x32.png",
+        "sha256": "131f612c9f8bb4e3079811ab2824521da21ead8ebe8bd790ccae9c5714f402ad",
+        "w": 30
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 30,
+        "scale": 0.348837,
+        "subject_blocks": 86
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 14,
+        "y": 25
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote05/raw/cafeteira_xicara.jpg",
+            "sha256": "2f066a8e3324b960d64e78be7b0ea0146c6375d083d32c3b5db400a051b0e51d"
+          }
+        ],
+        "grid": {
+          "bx": 11.4753,
+          "by": 11.4667,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 11.4,
+          "z_y": 22.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "coat_rack": {
       "footprint": [
         1,
@@ -1863,6 +1985,67 @@
           "mode": "prior",
           "z_x": 21.4,
           "z_y": 60.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "estante_partituras": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "estante_partituras",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 70,
+        "path": "furniture/estante_partituras_35x70.png",
+        "sha256": "631c61d635550934b895b532c01f8e38e3703c409b7cab8de918d9ce1b4bbfd5",
+        "w": 35
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 68,
+        "scale": 0.523077,
+        "subject_blocks": 130
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 16,
+        "y": 61
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote05/raw/estante_partituras.jpg",
+            "sha256": "c5e41d0ece0cf9094b4cca057e1ab59542830fd02362eea0a2464be1a2af86fc"
+          }
+        ],
+        "grid": {
+          "bx": 11.4679,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 27.7,
+          "z_y": 52.8
         }
       },
       "status": "candidate",
@@ -2166,6 +2349,189 @@
           "row": 2
         }
       ],
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "gaveta_laudo": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "gaveta_laudo",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 42,
+        "path": "furniture/gaveta_laudo_39x42.png",
+        "sha256": "7782773a6cd70517d906d4d6b1ac349bb3b00251b65584330582a2effb48581c",
+        "w": 39
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 40,
+        "scale": 0.3125,
+        "subject_blocks": 128
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 19,
+        "y": 32
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote05/raw/gaveta_laudo.jpg",
+            "sha256": "ee813b14a07bdeed6dfdd26058a7f67742bf2d8fa515aec4a5e0e901f3ac225c"
+          }
+        ],
+        "grid": {
+          "bx": 11.464,
+          "by": 11.4619,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 13.6,
+          "z_y": 52.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "mala_viagem": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "mala_viagem",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 28,
+        "path": "furniture/mala_viagem_39x28.png",
+        "sha256": "503cb8dc5e8c08e994dc08a8b32edd5245b8adbbe6e969bf6f024635fe546f53",
+        "w": 39
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 26,
+        "scale": 0.25,
+        "subject_blocks": 104
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 19,
+        "y": 18
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote02/raw/mala_viagem.jpg",
+            "sha256": "74661d8a71f06ad819994435041cfd6b9c75a109005c6dbf9b7042dcc6a4912d"
+          }
+        ],
+        "grid": {
+          "bx": 11.4706,
+          "by": 11.4651,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 33.2,
+          "z_y": 66.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "mesa_jantar": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "mesa_jantar",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 42,
+        "path": "furniture/mesa_jantar_51x42.png",
+        "sha256": "8a8daabdef0f42c950aabbee178a15e2b59d292b380c473ccdc30a4050840943",
+        "w": 51
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 40,
+        "scale": 0.314961,
+        "subject_blocks": 127
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 25,
+        "y": 29
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote05/raw/mesa_jantar.jpg",
+            "sha256": "80722abbbce5e6b77523a599d9f9325a19d9bcfa732c08e39749205a53c4aae8"
+          }
+        ],
+        "grid": {
+          "bx": 11.4646,
+          "by": 11.4608,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 9.8,
+          "z_y": 47.0
+        }
+      },
+      "status": "candidate",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -3029,6 +3395,128 @@
       },
       "waiver": null
     },
+    "piano_adesivos": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "piano_adesivos",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 63,
+        "path": "furniture/piano_adesivos_55x63.png",
+        "sha256": "27cb5137adc898dad34fa42f2cbc3baae8f8c7b21bd452f16852072c14d50838",
+        "w": 55
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 62,
+        "scale": 0.469697,
+        "subject_blocks": 132
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 27,
+        "y": 49
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote05/raw/piano_adesivos.jpg",
+            "sha256": "610a34b03c70efe8a692e8de7795a0c66237c914d27d604a2b8d00c68b3ada09"
+          }
+        ],
+        "grid": {
+          "bx": 11.4646,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 34.5,
+          "z_y": 85.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "piano_fechado": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "piano_fechado",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 63,
+        "path": "furniture/piano_fechado_55x63.png",
+        "sha256": "aaca746030e65dcdf679831246e664fcaddd4bfa70fadf03ef837390f3998132",
+        "w": 55
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 62,
+        "scale": 0.469697,
+        "subject_blocks": 132
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 27,
+        "y": 49
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote05/raw/piano_fechado.jpg",
+            "sha256": "76b00821377ffebf2b368bb6d44c6494ef8d281a69613a2dfd659b919707ea32"
+          }
+        ],
+        "grid": {
+          "bx": 11.4643,
+          "by": 11.4587,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 32.8,
+          "z_y": 82.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "radio": {
       "footprint": [
         1,
@@ -3078,6 +3566,128 @@
           "mode": "prior",
           "z_x": 25.4,
           "z_y": 50.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "relogio_pedestal": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "relogio_pedestal",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 74,
+        "path": "furniture/relogio_pedestal_26x74.png",
+        "sha256": "7963c84af468c9af078b564cd593c7ee0b11ee531f15a4b91d921b69aa7e9aba",
+        "w": 26
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 72,
+        "scale": 0.298755,
+        "subject_blocks": 241
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 12,
+        "y": 66
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote05/raw/relogio_pedestal.jpg",
+            "sha256": "4050471f86a1ff66499c1937d9a0b92637171a22c1163cfd7ec23db7a63acbfb"
+          }
+        ],
+        "grid": {
+          "bx": 5.75,
+          "by": 5.7312,
+          "cls": "fina",
+          "mode": "prior",
+          "z_x": 23.3,
+          "z_y": 49.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "violoncelo_apoio": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "violoncelo_apoio",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 62,
+        "path": "furniture/violoncelo_apoio_37x62.png",
+        "sha256": "d88cae551339ca549d5fca779a5fb97cb1e175c7ef61dbb41d9d9f0ee643d0d4",
+        "w": 37
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 60,
+        "scale": 0.491803,
+        "subject_blocks": 122
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 19,
+        "y": 58
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote05/raw/violoncelo_apoio.jpg",
+            "sha256": "20ac4639c11b70654b05ac4d6f7066c45d1b2464e11174129f6f9d3cd509b5f3"
+          }
+        ],
+        "grid": {
+          "bx": 11.4765,
+          "by": 11.4651,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 52.7,
+          "z_y": 33.1
         }
       },
       "status": "candidate",
