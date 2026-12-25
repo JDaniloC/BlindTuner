@@ -217,6 +217,8 @@ func _begin() -> void:
 	if _is_closing:
 		return
 	_is_closing = true
+	# Sumindo, o bilhete já não puxa o foco: o teclado é do que `started` abrir.
+	_folha.set_process_input(false)
 	started.emit()
 	# Fica na frente mais um instante, à vista ou não, para segurar o toque repetido. As
 	# falas são filhas do bilhete e pedem a guarda delas.

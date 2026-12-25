@@ -393,6 +393,8 @@ func _nova_historia() -> Array:
 		lvl.bpm = cena["bpm"]
 		lvl.song_title = cena["musica"]
 		lvl.composer = "BlindTuner"
+		lvl.instrument = cena.get("instrumento", lvl.instrument)
+		lvl.suggested_input_mode = cena.get("controle", lvl.suggested_input_mode)
 		lvl.dialogue_before = cena.get("antes", []).duplicate(true)
 		# O chamado mostra só a cor; nome e Hz não aparecem.
 		lvl.default_cue_level = 2

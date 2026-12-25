@@ -27,6 +27,7 @@ const Vibracao := preload("res://scripts/Vibracao.gd")
 const Laboratorio := preload("res://scripts/Laboratorio.gd")
 const Instrumentos := preload("res://scripts/Instrumentos.gd")
 const FolhaDeInstrumento := preload("res://scripts/FolhaDeInstrumento.gd")
+const AvisoDeControle := preload("res://scripts/AvisoDeControle.gd")
 const MapaLivreScript := preload("res://scripts/MapaLivre.gd")
 const MapaLivreDesenhoScript := preload("res://scripts/MapaLivreDesenho.gd")
 const BaseMobScript := preload("res://scripts/mobs/BaseMob.gd")
@@ -144,6 +145,8 @@ var _time_up_restart: Tween = null
 var _resume_countdown: Tween = null
 ## A folha da escolha de instrumento, aberta pela linha da Prática Livre.
 var _folha_instrumento: Control = null
+## A pergunta sobre o controle da cena, entre o bilhete e a melodia.
+var _aviso_de_controle: Control = null
 
 const SHAKE_INTENSITY := 8.0
 const SHAKE_DURATION := 0.25
@@ -227,6 +230,7 @@ func _ready() -> void:
 	# desde o frame zero, em vez de depender "por coincidência" dos defaults do
 	# .tscn até a 1ª chamada de _begin_preset().
 	_apply_input_mode()
+	InputModeSettings.mode_changed.connect(_on_input_mode_changed)
 
 	_vision_overlay = VISION_OVERLAY_SCENE.instantiate()
 	_vision_overlay.layer = 1
@@ -238,7 +242,7 @@ func _ready() -> void:
 		if lvl != null:
 			_hud.set_campaign_mode()
 			_vision_overlay.setup_from_level_data(lvl)
-			_begin_preset(lvl.id, lvl.default_cue_level, lvl.default_input_mode, false)
+			_begin_preset(lvl.id, lvl.default_cue_level, _modo_inicial(lvl), false)
 			_show_story_intro_modal(lvl)
 	else:
 		_hud.set_sandbox_mode()
@@ -250,9 +254,16 @@ func _ready() -> void:
 		CueSettings.set_level(0)
 		_vision_overlay.set_parameters(0.0, 1.2, 0.0, 0.0)
 
-## O instrumento é da partida: os menus voltam ao piano.
+## O instrumento é da partida: os menus voltam ao piano. E o controle de uma cena só fica nela.
 func _exit_tree() -> void:
 	AudioManager.set_instrument("piano")
+	InputModeSettings.mode_changed.disconnect(_on_input_mode_changed)
+	InputModeSettings.set_mode(InputModeSettings.preferido())
+
+## A cena começa no controle que o jogador escolheu; se ela não o aceita, no dela.
+func _modo_inicial(lvl) -> int:
+	var modo: int = InputModeSettings.preferido()
+	return modo if modo in lvl.allowed_input_modes else lvl.default_input_mode
 
 ## A folha da escolha, na Prática Livre. A partida espera enquanto ela está aberta; a troca vale
 ## para as notas seguintes, sem recomeçar nada.
@@ -288,17 +299,58 @@ func _show_story_intro_modal(lvl_data) -> void:
 	_story_intro_modal.setup(lvl_data)
 	_story_intro_modal.started.connect(func():
 		_story_intro_modal = null
-		# A cena começa: o título entra na pílula. Só a campanha numera as memórias.
-		var memory := "Memória %d.%d" % [lvl_data.chapter, lvl_data.level_number] \
-				if lvl_data.chapter <= 4 else ""
-		_note_panel.show_title(memory, lvl_data.title)
-		if _conductor != null:
-			_conductor.start()
+		if _controle_a_sugerir(lvl_data) < 0:
+			_comecar_cena(lvl_data)
+		else:
+			_perguntar_o_controle(lvl_data)
 	)
 	_story_intro_modal.pause_requested.connect(_on_pause_requested)
 	# Bilhete e falas são narrados: o farol baixa. A fase da melodia o regula depois.
 	if _goal_beacon != null and is_instance_valid(_goal_beacon):
 		_goal_beacon.set_ducking(true)
+
+## A cena começa: o título entra na pílula. Só a campanha numera as memórias.
+func _comecar_cena(lvl_data) -> void:
+	var memory := "Memória %d.%d" % [lvl_data.chapter, lvl_data.level_number] \
+			if lvl_data.chapter <= 4 else ""
+	_note_panel.show_title(memory, lvl_data.title)
+	if _conductor != null:
+		# O pause do Timer sobrevive a start(): aqui nada mais o segura.
+		_conductor._timer.paused = false
+		_conductor.start()
+
+## O controle que a cena sugere e ainda vale a pena perguntar, ou -1.
+func _controle_a_sugerir(lvl_data) -> int:
+	var sugerido: int = lvl_data.suggested_input_mode
+	if sugerido == InputModeSettings.mode or sugerido in InputModeSettings.recusados \
+			or not sugerido in lvl_data.allowed_input_modes:
+		return -1
+	return sugerido
+
+## Entre o bilhete e a melodia: a cena espera a resposta. Usar o sugerido vale só nela.
+func _perguntar_o_controle(lvl_data) -> void:
+	var sugerido := _controle_a_sugerir(lvl_data)
+	# A contagem do "Retomando" do bilhete não corre por baixo da pergunta.
+	if _resume_countdown != null:
+		_resume_countdown.kill()
+	_aviso_de_controle = AvisoDeControle.new(InputModeSettings.mode, sugerido)
+	_aviso_de_controle.respondido.connect(func(usar: bool):
+		_aviso_de_controle = null
+		if usar:
+			InputModeSettings.set_mode(sugerido)
+		else:
+			InputModeSettings.recusados.append(sugerido)
+		_comecar_cena(lvl_data)
+	)
+	$UI.add_child(_aviso_de_controle)
+
+## A Pausa saiu de cima da pergunta: a cena ainda não começou, não há contagem. Se por ela se
+## passou ao controle sugerido, a pergunta está respondida.
+func _retomar_o_aviso() -> void:
+	if InputModeSettings.mode == _aviso_de_controle.sugerido:
+		_aviso_de_controle.responder(true)
+	else:
+		_aviso_de_controle.retomar(InputModeSettings.mode)
 
 ## Falas na tela agora (as de antes ou as de depois da cena), ou null.
 func _current_dialogue() -> Control:
@@ -327,16 +379,18 @@ func _close_dialogue_after() -> void:
 func _on_start_requested(preset_id: String, cue_level: int, input_mode: int) -> void:
 	_begin_preset(preset_id, cue_level, input_mode)
 
-## O segmento da Prática troca o controle na hora, sem começar nada: a melodia, o índice e a
-## pílula ficam como estão, o esmaecer da fase já vale nos quatro controles e a câmera segue o
-## tabuleiro novo sozinha. Correr e Pular armados soltam-se na troca: é uma decisão conservadora,
-## não uma necessidade (o Piano, e até o braço, também chegam a Lá# e Si e armam), para o
-## controle novo começar sem ação pendente do antigo.
+## O segmento da Prática: o controle escolhido ali fica gravado.
 func _on_control_chosen(mode: int) -> void:
-	if mode == InputModeSettings.mode:
-		return
+	if mode != InputModeSettings.mode:
+		InputModeSettings.escolher(mode)
+
+## O controle trocado (no segmento da Prática, ou nos Ajustes pela Pausa) vale na hora, sem
+## começar nada: a melodia, o índice e a pílula ficam como estão, o esmaecer da fase já vale
+## nos quatro controles e a câmera segue o tabuleiro novo sozinha. Correr e Pular armados
+## soltam-se na troca: é uma decisão conservadora, não uma necessidade (o Piano, e até o braço,
+## também chegam a Lá# e Si e armam), para o controle novo começar sem ação pendente do antigo.
+func _on_input_mode_changed(_mode: int) -> void:
 	_character.disarm()
-	InputModeSettings.set_mode(mode)
 	_apply_input_mode()
 
 func _on_restart_requested() -> void:
@@ -347,6 +401,9 @@ func _on_restart_requested() -> void:
 			_story_intro_modal.dialogue.restart()
 		if _goal_beacon != null and is_instance_valid(_goal_beacon):
 			_goal_beacon.start()
+		return
+	if _aviso_de_controle != null:
+		_retomar_o_aviso()
 		return
 	if _conductor._preset != null:
 		_begin_preset(_conductor._preset.id, CueSettings.cue_level, InputModeSettings.mode)
@@ -749,6 +806,8 @@ func _on_note_resolved(hit: bool, index: int) -> void:
 		# Conta já a seguinte: quem toca antes da pista a cancela, e o número ficava parado.
 		var total: int = _conductor._preset.notes.size()
 		_note_panel.set_progress(mini(index + 2, total), total)
+		# Pelo mesmo motivo, o deslizar do braço já soa na oitava da seguinte.
+		_pitch_scroll_input.sound_octave = _octave_at(mini(index + 1, total - 1))
 	else:
 		_note_panel.display_miss(_last_triggered_note, note_key)
 	if not hit:
@@ -890,9 +949,10 @@ func _pause_subtitle() -> String:
 	return "%s · nota %d de %d" % [lvl.numbered_title(), _note_panel.note_index,
 		_conductor._preset.notes.size()]
 
-## No bilhete ou nas falas de depois.
+## No bilhete, na pergunta sobre o controle ou nas falas de depois.
 func _is_outside_the_scene() -> bool:
-	var before_the_scene := _story_intro_modal != null and is_instance_valid(_story_intro_modal)
+	var before_the_scene := _aviso_de_controle != null \
+			or (_story_intro_modal != null and is_instance_valid(_story_intro_modal))
 	return before_the_scene or _dialogue_modal != null
 
 ## Os segundos do mostrador que a pausa parou; 0 sem relógio, fora da cena, na prática livre e
@@ -932,10 +992,13 @@ func _on_pause_requested(automatica := false) -> void:
 	_pause_modal.restart_requested.connect(_on_restart_from_pause)
 	_pause_modal.level_select_requested.connect(_on_level_select_from_pause)
 
-## O bilhete fica parado atrás da Pausa, e só volta a responder quando ela sai.
+## O bilhete (ou a pergunta sobre o controle) fica parado atrás da Pausa, e só volta a
+## responder quando ela sai.
 func _set_card_paused(paused: bool) -> void:
 	if _story_intro_modal != null and is_instance_valid(_story_intro_modal):
 		_story_intro_modal.paused = paused
+	if _aviso_de_controle != null:
+		_aviso_de_controle.paused = paused
 
 func _on_resume_from_pause() -> void:
 	if _pause_modal != null:
@@ -954,6 +1017,9 @@ func _on_resume_from_pause() -> void:
 			_conductor._timer.paused = false
 		dialogue.paused = false
 		dialogue.repeat()
+		return
+	if _aviso_de_controle != null:
+		_retomar_o_aviso()
 		return
 	AccessibleAnnouncer.announce("countdown_tick", "Retomando.")
 	if _conductor != null and _conductor._timer != null:

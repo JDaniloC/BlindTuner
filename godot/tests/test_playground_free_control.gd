@@ -7,17 +7,28 @@ const PlaygroundScene := preload("res://scenes/Playground.tscn")
 const HudLayout := preload("res://scripts/HudLayout.gd")
 const Modes := preload("res://scripts/InputModeSettings.gd")
 
+const TEST_SAVE_PATH := "user://test_playground_free_control.json"
+
 var _level_before = null
 var _sandbox_before := true
 
+## O controle escolhido no segmento fica gravado: num save de teste, nunca no de quem joga.
 func before_each():
 	_level_before = LevelManager.current_level
 	_sandbox_before = LevelManager.is_sandbox
 	LevelManager.is_sandbox = true
+	SaveManager.save_file_path = TEST_SAVE_PATH
+	if FileAccess.file_exists(TEST_SAVE_PATH):
+		DirAccess.remove_absolute(TEST_SAVE_PATH)
+	SaveManager.load_data()
 	InputModeSettings.set_mode(Modes.Mode.JOYSTICK)
 	CueSettings.set_level(0)
 
 func after_each():
+	if FileAccess.file_exists(TEST_SAVE_PATH):
+		DirAccess.remove_absolute(TEST_SAVE_PATH)
+	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
+	SaveManager.load_data()
 	LevelManager.current_level = _level_before
 	LevelManager.is_sandbox = _sandbox_before
 	CueSettings.set_level(0)

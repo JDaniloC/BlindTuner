@@ -121,8 +121,6 @@ func _montar_ver() -> void:
 func _montar_tocar() -> void:
 	_secao("Tocar")
 	var cartao := _cartao_parado()
-	# No meio da partida o controle da cena não muda.
-	cartao.visible = not em_partida
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 10)
 	cartao.add_child(coluna)
@@ -238,7 +236,7 @@ func _on_cues_toggled(enabled: bool) -> void:
 	ColorSchemeSettings.save_to_disk()
 
 func _on_mode_selected(idx: int) -> void:
-	InputModeSettings.set_mode(idx)
+	InputModeSettings.escolher(idx)
 	_falar_controle(idx, "confirm")
 
 func _falar_controle(indice: int, som: String) -> void:

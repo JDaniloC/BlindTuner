@@ -338,6 +338,7 @@ func test_the_colors_card_shows_the_active_palette():
 
 func test_the_segmented_control_sets_the_input_mode_and_speaks():
 	var mode := InputModeSettings.mode
+	_fresh_save()  # a escolha fica gravada: não no save de quem joga
 	var settings = _settings_on_a_phone()
 	await wait_frames(4)
 	settings._mode_seg.botoes[0].grab_focus()
@@ -349,19 +350,18 @@ func test_the_segmented_control_sets_the_input_mode_and_speaks():
 	assert_eq(AccessibleAnnouncer._last_announced_text, "Piano, 2 de 3, selecionado.")
 	InputModeSettings.set_mode(mode)
 
-func test_in_a_match_the_settings_hide_the_control_and_the_progress():
+func test_in_a_match_the_settings_change_the_control_but_not_the_progress():
 	var settings = SettingsScene.instantiate()
 	settings.em_partida = true
 	add_child_autofree(settings)
 	assert_false(settings._reset_btn.is_visible_in_tree())
-	assert_false(settings._mode_seg.is_visible_in_tree())
-	for shown: Control in [settings._vibration_toggle, settings._colors_btn, settings._master_slider,
-			settings._credits_btn]:
+	for shown: Control in [settings._mode_seg, settings._vibration_toggle, settings._colors_btn,
+			settings._master_slider, settings._credits_btn]:
 		assert_true(shown.is_visible_in_tree())
 	var visible_texts := settings.find_children("*", "Label", true, false).filter(
 		func(l: Label): return l.is_visible_in_tree()).map(func(l): return l.text)
 	assert_does_not_have(visible_texts, "Progresso")
-	assert_does_not_have(visible_texts, "Controle")
+	assert_has(visible_texts, "Controle")
 
 ## A folha entra em 0,2 s: só depois as medidas dela valem.
 func _open_the_sheet(settings) -> void:

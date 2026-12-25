@@ -37,6 +37,8 @@ class_name LevelData
 @export var default_cue_level: int = 0   # 0: tudo, 1: freq+cor, 2: só cor, 3: só som
 @export var default_input_mode: int = 0  # 0: Joystick, 1: Piano, 2: Scroll
 @export var allowed_input_modes: Array[int] = [0, 1, 2]
+## O controle que combina com a cena; o jogador é convidado a usá-lo só nela. -1: nenhum.
+@export var suggested_input_mode: int = -1
 
 @export var target_time_sec: float = 30.0
 ## Relógio do Ato III: segundos para completar a vez do jogador. 0 = sem relógio.

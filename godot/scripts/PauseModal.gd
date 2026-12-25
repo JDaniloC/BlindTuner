@@ -290,8 +290,8 @@ func _on_settings_pressed() -> void:
 		return
 	var tela = SETTINGS_SCENE.instantiate()
 	_sub_modal = tela
-	# No meio da partida não se troca o controle nem se apaga o progresso: os dois mexeriam
-	# na cena em andamento.
+	# No meio da partida o controle se troca (vale na hora), mas o progresso não se apaga:
+	# isso mexeria na cena em andamento.
 	tela.em_partida = true
 	tela.closed.connect(_close_sub_modal)
 	add_child(tela)

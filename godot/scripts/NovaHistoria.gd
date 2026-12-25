@@ -4,6 +4,10 @@ extends RefCounted
 ##
 ## "fase": trecho e posição do roteiro. "tipo": checkpoint (acontecimento fixo) ou ponte.
 ## "notas": "NOTA+OITAVA:batidas", na ordem. "cores": os adesivos ainda estão nos controles.
+## "instrumento" (opcional; sem ele, piano): quem soa na cena. Só onde todas as notas estão
+## gravadas nele. "controle" (opcional): o que combina com a cena e é sugerido ao jogador.
+
+const Modos := preload("res://scripts/InputModeSettings.gd")
 
 const CAPITULO := 4
 
@@ -24,6 +28,7 @@ const CENAS: Array = [
 	{
 		"id": "hist_plim_plim",
 		"fase": "T00-005",
+		"controle": Modos.Mode.PIANO,
 		"tipo": "ponte",
 		"titulo": "Plim, plim!",
 		"cenario": "CEN-sala-antiga",
@@ -42,6 +47,7 @@ const CENAS: Array = [
 	{
 		"id": "hist_primeira_aula",
 		"fase": "T00-010",
+		"controle": Modos.Mode.PIANO,
 		"tipo": "checkpoint",
 		"titulo": "A primeira aula",
 		"cenario": "CEN-sala-antiga",
@@ -60,6 +66,7 @@ const CENAS: Array = [
 	{
 		"id": "hist_de_novo",
 		"fase": "T00-020",
+		"controle": Modos.Mode.PIANO,
 		"tipo": "ponte",
 		"titulo": "De novo",
 		"cenario": "CEN-sala-antiga",
@@ -78,6 +85,7 @@ const CENAS: Array = [
 	{
 		"id": "hist_sapo_passarinho",
 		"fase": "T00-030",
+		"controle": Modos.Mode.PIANO,
 		"tipo": "ponte",
 		"titulo": "O sapo e o passarinho",
 		"cenario": "CEN-sala-antiga",
@@ -230,6 +238,8 @@ const CENAS: Array = [
 	{
 		"id": "hist_perto_e_longe",
 		"fase": "T02-060",
+		"controle": Modos.Mode.PITCH_SCROLL,
+		"instrumento": "cello",
 		"tipo": "ponte",
 		"titulo": "Perto e longe",
 		"cenario": "CEN-sala",
@@ -380,6 +390,7 @@ const CENAS: Array = [
 	{
 		"id": "hist_piu_piu",
 		"fase": "T03-070",
+		"instrumento": "flute",
 		"tipo": "ponte",
 		"titulo": "Piu-Piu me chama",
 		"cenario": "CEN-sala",
@@ -770,6 +781,7 @@ const CENAS: Array = [
 	{
 		"id": "hist_a_fita",
 		"fase": "T05-110",
+		"controle": Modos.Mode.PIANO,
 		"tipo": "checkpoint",
 		"titulo": "A fita",
 		"cenario": "CEN-quarto-fundos",
@@ -789,6 +801,7 @@ const CENAS: Array = [
 	{
 		"id": "hist_mao_no_teclado",
 		"fase": "T06-010",
+		"controle": Modos.Mode.PIANO,
 		"tipo": "ponte",
 		"titulo": "Mão no teclado",
 		"cenario": "CEN-sala",
@@ -805,6 +818,8 @@ const CENAS: Array = [
 	{
 		"id": "hist_gira_a_cravelha",
 		"fase": "T06-020",
+		"controle": Modos.Mode.PITCH_SCROLL,
+		"instrumento": "cello",
 		"tipo": "ponte",
 		"titulo": "Gira a cravelha",
 		"cenario": "CEN-sala",
@@ -821,6 +836,8 @@ const CENAS: Array = [
 	{
 		"id": "hist_corda_nova",
 		"fase": "T06-030",
+		"controle": Modos.Mode.PITCH_SCROLL,
+		"instrumento": "cello",
 		"tipo": "ponte",
 		"titulo": "Corda nova",
 		"cenario": "CEN-escritorio",
@@ -983,6 +1000,8 @@ const CENAS: Array = [
 	{
 		"id": "hist_estojo_nas_costas",
 		"fase": "T07-020",
+		"controle": Modos.Mode.PITCH_SCROLL,
+		"instrumento": "cello",
 		"tipo": "ponte",
 		"titulo": "O estojo nas costas",
 		"cenario": "CEN-sala",
@@ -1016,6 +1035,7 @@ const CENAS: Array = [
 	{
 		"id": "hist_boa_noite_casa",
 		"fase": "T07-040",
+		"instrumento": "flute",
 		"tipo": "ponte",
 		"titulo": "Boa noite, casa",
 		"cenario": "CEN-quarto",
@@ -1033,6 +1053,7 @@ const CENAS: Array = [
 	{
 		"id": "hist_manha_sem_luz",
 		"fase": "T08-010",
+		"instrumento": "flute",
 		"tipo": "ponte",
 		"titulo": "Manhã sem luz",
 		"cenario": "CEN-escuro",
@@ -1149,6 +1170,8 @@ const CENAS: Array = [
 	{
 		"id": "hist_no_saguao",
 		"fase": "T09-030",
+		"controle": Modos.Mode.PITCH_SCROLL,
+		"instrumento": "cello",
 		"tipo": "checkpoint",
 		"titulo": "No saguão",
 		"cenario": "CEN-saguao",
@@ -1183,6 +1206,8 @@ const CENAS: Array = [
 	{
 		"id": "hist_porta_do_vagao",
 		"fase": "T09-050",
+		"controle": Modos.Mode.PITCH_SCROLL,
+		"instrumento": "cello",
 		"tipo": "checkpoint",
 		"titulo": "Porta do vagão",
 		"cenario": "CEN-plataforma",
@@ -1204,6 +1229,8 @@ const CENAS: Array = [
 	{
 		"id": "hist_epilogo",
 		"fase": "T09-060",
+		"controle": Modos.Mode.PITCH_SCROLL,
+		"instrumento": "cello",
 		"tipo": "checkpoint",
 		"titulo": "Janela aberta",
 		"cenario": "CEN-plataforma-luz",
