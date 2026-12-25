@@ -7,7 +7,7 @@ const SpeakerGlyph := preload("res://scripts/SpeakerGlyph.gd")
 
 const GLIFOS: Array[StringName] = [&"play", &"chevron", &"voltar", &"estrela",
 	&"estrela_vazia", &"check", &"cadeado", &"falante", &"sair", &"recomecar", &"tela",
-	&"menos", &"mais"]
+	&"menos", &"mais", &"piano", &"violino", &"violoncelo", &"flauta", &"violao"]
 
 ## Estado de desenho do botão -> item de tema da cor da letra.
 const COR_DA_LETRA := {
@@ -25,6 +25,9 @@ var cor := Color("#1a120c"):
 	set(value):
 		cor = value
 		queue_redraw()
+
+## Cor por baixo do desenho, fora de um botão: é com ela que os instrumentos têm teclas e furos.
+var fundo := Color("#f5efe4")
 
 var _botao: BaseButton
 
@@ -67,6 +70,14 @@ func cor_no_estado(estado: String) -> Color:
 
 func cor_atual() -> Color:
 	return cor if _botao == null else cor_do_botao(_botao, estado_de(_botao))
+
+## O corpo do botão no estado de agora (o do foco é só o anel: por baixo está o normal).
+func fundo_atual() -> Color:
+	if _botao == null:
+		return fundo
+	var estado := estado_de(_botao)
+	var caixa := _botao.get_theme_stylebox("normal" if estado == "focus" else estado) as StyleBoxFlat
+	return fundo if caixa == null else caixa.bg_color
 
 func _draw() -> void:
 	var tinta := cor_atual()
@@ -113,6 +124,67 @@ func _draw() -> void:
 			_traco(_fechado(_retangulo(Rect2(12, 5, 22, 38), 4.0)), 4.0, tinta)
 			_traco([Vector2(26, 24), Vector2(44, 24)], 4.0, tinta)
 			_traco([Vector2(38, 18), Vector2(44, 24), Vector2(38, 30)], 4.0, tinta)
+		&"piano":
+			draw_rect(Rect2(3, 9, 42, 31), tinta)
+			for i in 5:
+				draw_rect(Rect2(6.2 + i * 7.3, 17, 5.9, 20), fundo_atual())
+			for x: float in [12.2, 19.5, 34.1]:
+				draw_rect(Rect2(x - 2.4, 17, 4.8, 12), tinta)
+		&"violino":
+			# Deitado, com o arco ao lado (nunca por cima: riscado parece "desligado").
+			_girar(45.0, 0.98)
+			_instrumento_de_arco(tinta)
+			draw_set_transform(Vector2.ZERO, 0.0, size / 48.0)
+			_traco([Vector2(25, 46), Vector2(46, 25)], 2.8, tinta)
+			_traco([Vector2(26.5, 47.5), Vector2(23.5, 44.5)], 3.4, tinta)
+		&"violoncelo":
+			# Em pé, com o espigão e o arco em pé ao lado.
+			draw_set_transform(Vector2(-0.07 * size.x, 0.0), 0.0, size / 48.0)
+			_instrumento_de_arco(tinta)
+			_traco([Vector2(24, 43), Vector2(24, 48)], 2.6, tinta)
+			_traco([Vector2(43, 8), Vector2(43, 44)], 2.6, tinta)
+			draw_rect(Rect2(41, 40, 4, 5), tinta)
+		&"violao":
+			_girar(-38.0, 1.04)
+			draw_rect(Rect2(22, 3, 4, 19), tinta)
+			draw_rect(Rect2(20, 0, 8, 8), tinta)
+			draw_circle(Vector2(24, 23), 9.0, tinta, true, -1.0, true)
+			draw_circle(Vector2(24, 35), 12.5, tinta, true, -1.0, true)
+			draw_circle(Vector2(24, 28.5), 4.6, fundo_atual(), true, -1.0, true)
+			draw_rect(Rect2(18.5, 39, 11, 2.6), fundo_atual())
+		&"flauta":
+			_girar(-30.0, 1.0)
+			_traco([Vector2(2, 24), Vector2(46, 24)], 9.0, tinta)
+			draw_circle(Vector2(8, 24), 2.6, fundo_atual(), true, -1.0, true)
+			for i in 5:
+				draw_circle(Vector2(19 + i * 5.6, 24), 1.8, fundo_atual(), true, -1.0, true)
+
+## Gira o desenho em torno do meio da caixa de 48.
+func _girar(graus: float, escala: float) -> void:
+	var meio := Vector2(24, 24)
+	draw_set_transform_matrix(Transform2D(0.0, size / 48.0, 0.0, Vector2.ZERO)
+		* Transform2D(deg_to_rad(graus), Vector2.ONE * escala, 0.0, meio)
+		* Transform2D(0.0, -meio))
+
+## Violino e violoncelo: voluta, cravelhas, braço, o corpo acinturado, os dois efes e o cavalete.
+func _instrumento_de_arco(tinta: Color) -> void:
+	draw_rect(Rect2(22, 3, 4, 14), tinta)
+	draw_circle(Vector2(24, 3.5), 3.0, tinta, true, -1.0, true)
+	draw_rect(Rect2(17.5, 6, 13, 2.2), tinta)
+	draw_rect(Rect2(17.5, 10.5, 13, 2.2), tinta)
+	# Meio corpo, do ombro à base; o outro lado é o espelho.
+	var direita: Array[Vector2] = [Vector2(30, 16.5), Vector2(33.5, 19), Vector2(34, 23),
+		Vector2(31, 26.5), Vector2(31, 29.5), Vector2(35.5, 32.5), Vector2(36.5, 38), Vector2(33, 43)]
+	var corpo := PackedVector2Array([Vector2(24, 15)])
+	corpo.append_array(PackedVector2Array(direita))
+	corpo.append(Vector2(24, 44.5))
+	for i in range(direita.size() - 1, -1, -1):
+		corpo.append(Vector2(48 - direita[i].x, direita[i].y))
+	draw_colored_polygon(corpo, tinta)
+	var vazio := fundo_atual()
+	draw_line(Vector2(19, 31), Vector2(19, 38), vazio, 1.4, true)
+	draw_line(Vector2(29, 31), Vector2(29, 38), vazio, 1.4, true)
+	draw_line(Vector2(21.5, 34.5), Vector2(26.5, 34.5), vazio, 1.6, true)
 
 ## Linha quebrada de pontas e cantos redondos.
 func _traco(pontos: Variant, largura: float, tinta: Color) -> void:

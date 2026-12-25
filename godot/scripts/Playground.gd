@@ -24,6 +24,8 @@ const SceneryLookScript := preload("res://scripts/SceneryLook.gd")
 const BackWallScript := preload("res://scripts/BackWall.gd")
 const Vibracao := preload("res://scripts/Vibracao.gd")
 const Laboratorio := preload("res://scripts/Laboratorio.gd")
+const Instrumentos := preload("res://scripts/Instrumentos.gd")
+const FolhaDeInstrumento := preload("res://scripts/FolhaDeInstrumento.gd")
 const MapaLivreScript := preload("res://scripts/MapaLivre.gd")
 const MapaLivreDesenhoScript := preload("res://scripts/MapaLivreDesenho.gd")
 const BaseMobScript := preload("res://scripts/mobs/BaseMob.gd")
@@ -102,6 +104,8 @@ const TILE_HEIGHT := 32
 const WALL_HEIGHT := 32
 const OPEN_AIR_HEADROOM := 48.0  # folga acima de um lugar sem parede alta: a altura de uma pessoa
 const SEEN_MARGIN := Vector2(40.0, 64.0)  # o mínimo entre Arthur e a borda do quadro
+## Na Prática, quanto o chão pode descer na tela sem entrar nas ações da roda (ver _quadro_da_sala).
+const CHAO_DESCE := 40.0
 ## Cubo de reserva do corredor, para objeto sem arte. Baixo: cercando Arthur, um bloco
 ## alto o esconderia.
 const OBSTACLE_HEIGHT := 10
@@ -127,6 +131,8 @@ var _clock_label: Label = null
 ## retomada, que solta o jogo no fim.
 var _time_up_restart: Tween = null
 var _resume_countdown: Tween = null
+## A folha da escolha de instrumento, aberta pela linha da Prática Livre.
+var _folha_instrumento: Control = null
 
 const SHAKE_INTENSITY := 8.0
 const SHAKE_DURATION := 0.25
@@ -204,6 +210,7 @@ func _ready() -> void:
 	_hud.control_chosen.connect(_on_control_chosen)
 	_hud.restart_requested.connect(_on_restart_requested)
 	_hud.pause_requested.connect(_on_pause_requested)
+	_hud.instrument_requested.connect(abrir_escolha)
 	_replay_button.pressed.connect(_on_replay_cue_requested)
 	# Garante a invariante de _apply_input_mode() (só um grupo visível+clicável)
 	# desde o frame zero, em vez de depender "por coincidência" dos defaults do
@@ -225,15 +232,42 @@ func _ready() -> void:
 	else:
 		_hud.set_sandbox_mode()
 		_note_panel.set_free_play(true)
+		AudioManager.set_instrument(Instrumentos.para(null))
 		# A pista mora num autoload: sem isto o modo livre herda a da última cena (no
 		# "só som", um botão de ouvir sem nada para repetir) e discorda da lista do
 		# HUD, que nasce em 0.
 		CueSettings.set_level(0)
 		_vision_overlay.set_parameters(0.0, 1.2, 0.0, 0.0)
 
-## O instrumento é da fase: menus e Prática Livre voltam ao piano.
+## O instrumento é da partida: os menus voltam ao piano.
 func _exit_tree() -> void:
 	AudioManager.set_instrument("piano")
+
+## A folha da escolha, na Prática Livre. A partida espera enquanto ela está aberta; a troca vale
+## para as notas seguintes, sem recomeçar nada.
+func abrir_escolha() -> void:
+	if _folha_instrumento != null or (_pause_modal != null and is_instance_valid(_pause_modal)):
+		return
+	_conductor._timer.paused = true
+	# Aberta durante o "Retomando": a contagem não pode soltar o jogo atrás da folha; fechá-la solta.
+	if _resume_countdown != null:
+		_resume_countdown.kill()
+	if _goal_beacon != null and is_instance_valid(_goal_beacon):
+		_goal_beacon.stop()
+	_folha_instrumento = FolhaDeInstrumento.new(Instrumentos.para(null))
+	_folha_instrumento.escolhido.connect(func(id: String):
+		AudioManager.set_instrument(id)
+		_hud.atualizar_instrumento()
+	)
+	_folha_instrumento.fechada.connect(_on_escolha_fechada)
+	$UI.add_child(_folha_instrumento)
+
+func _on_escolha_fechada() -> void:
+	_folha_instrumento = null
+	_conductor._timer.paused = false
+	if _goal_beacon != null and is_instance_valid(_goal_beacon):
+		_goal_beacon.start()
+	_hud.focar_instrumento()
 
 func _show_story_intro_modal(lvl_data) -> void:
 	if _story_intro_modal != null and is_instance_valid(_story_intro_modal):
@@ -329,9 +363,8 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 	_note_panel.reset()
 	_conductor.load_preset(preset)
 	_apply_layout()  # com ou sem relógio o tabuleiro começa em alturas diferentes
-	# A fase diz o instrumento; as sequências da Prática Livre não dizem: piano.
-	var instrument = preset.get("instrument")
-	AudioManager.set_instrument(instrument if instrument != null else "piano")
+	# Na história o instrumento é o da cena; nos cadernos e na Prática, o que se escolheu.
+	AudioManager.set_instrument(Instrumentos.para(preset))
 	if _current_map_id != map.id:
 		_current_map_id = map.id
 		_build_room()
@@ -506,7 +539,7 @@ func _apply_layout() -> void:
 	_place(_clock_label, _layout.clock)
 	_place(_note_panel, _layout.pill)
 	_place(_replay_button, _layout.replay)
-	_hud.place(_layout.pause, _layout.practice_bar)
+	_hud.place(_layout.pause, _layout.practice_bar, _layout.practice_vao, _layout.practice_compact)
 	_place(_character_portrait, _layout.medallion)
 	_update_clock_label()
 
@@ -862,6 +895,9 @@ func _stopped_clock() -> int:
 func _on_pause_requested(automatica := false) -> void:
 	if _pause_modal != null and is_instance_valid(_pause_modal):
 		return
+	# O jogo saiu da tela com a folha aberta: ela fecha calada, e a Pausa fala.
+	if _folha_instrumento != null:
+		_folha_instrumento.fechar(false)
 	if _goal_beacon != null and is_instance_valid(_goal_beacon):
 		_goal_beacon.stop()
 	if _conductor != null and _conductor._timer != null:
@@ -1238,14 +1274,31 @@ func _room_rect() -> Rect2:
 	var right: float = _character.grid_to_world(Vector2i(last.x, first.y)).x + half.x
 	return Rect2(left, top, right - left, bottom - top)
 
-## A sala é enquadrada no tabuleiro, que não fica no meio da tela: a câmera se desloca o
-## mesmo tanto para o lado contrário.
+## Onde o cômodo é enquadrado, na tela. No geral, no tabuleiro. Na Prática Livre a linha do
+## instrumento tirou 104 px do alto dele: nos cômodos com parede, o quadro de antes dela é mantido,
+## só um pouco mais baixo. Assim o chão desce o que dá sem entrar nos controles e o resto é parede
+## que passa por trás da faixa. No braço sobra altura, e o tabuleiro serve.
+func _quadro_da_sala(board: Rect2) -> Rect2:
+	if not LevelManager.is_sandbox or InputModeSettings.mode == InputModeSettings.Mode.PITCH_SCROLL \
+			or not MapaLivreScript.e_livre(_current_map_id) \
+			or not MapaLivreScript.comodo(_camera_room).fundo:
+		return board
+	var linha := HudLayoutScript.TARGET + HudLayoutScript.PRACTICE_VAO
+	# Com o teclado o "Ouvir de novo" começa na beira do tabuleiro: nada desce.
+	var desce := 0.0 if InputModeSettings.mode == InputModeSettings.Mode.PIANO else CHAO_DESCE
+	return Rect2(board.position - Vector2(0, linha - desce), board.size + Vector2(0, linha))
+
+## A sala é enquadrada num quadro que não fica no meio da tela: a câmera se desloca o mesmo tanto
+## para o lado contrário.
 func _camera_target() -> Vector2:
 	var zoom := _camera.zoom
 	var board := board_rect()
-	var focus := CameraFramingScript.target(_character.position, _room_rect(), board.size / zoom)
+	var sala := _room_rect()  # antes do quadro: é ela que diz em que cômodo Arthur está
+	var quadro := _quadro_da_sala(board)
+	var focus := CameraFramingScript.target(_character.position, sala, quadro.size / zoom)
+	focus += (board.get_center() - quadro.get_center()) / zoom  # visto do meio do tabuleiro
 	if MapaLivreScript.e_livre(_current_map_id):
-		# Numa passagem comprida o cômodo enquadrado fica para trás: Arthur não sai do quadro.
+		# Numa passagem comprida o cômodo enquadrado fica para trás: Arthur não sai do tabuleiro.
 		var folga: Vector2 = board.size / zoom * 0.5 - SEEN_MARGIN
 		focus = focus.clamp(_character.position - folga, _character.position + folga)
 	return focus + (get_viewport_rect().size * 0.5 - board.get_center()) / zoom

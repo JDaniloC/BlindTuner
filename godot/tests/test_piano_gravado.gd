@@ -172,4 +172,5 @@ func test_the_settings_credit_the_violin_samples():
 	add_child_autofree(settings)
 	var textos: Array = settings.find_children("*", "Label", true, false).map(func(l): return l.text)
 	assert_true(textos.any(func(t): return "Violino: Philharmonia Orchestra (CC BY-SA 4.0)" in t), "crédito do violino")
-	assert_true(textos.any(func(t): return "Cello: Philharmonia Orchestra (CC BY-SA 3.0)" in t), "crédito do cello")
+	# Com o nome que a folha de instrumentos usa.
+	assert_true(textos.any(func(t): return "Violoncelo: Philharmonia Orchestra (CC BY-SA 3.0)" in t), "crédito do violoncelo")

@@ -92,7 +92,7 @@ func test_swapping_the_control_in_free_practice_shows_it_without_starting():
 	assert_eq(p._joystick.mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_eq(p._special_actions.mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_eq(p._conductor.phase, p._conductor.Phase.IDLE, "trocar o controle não começa nada")
-	assert_eq(p.board_rect(), Rect2(0, 342, 720, 486))
+	assert_eq(p.board_rect(), Rect2(0, 446, 720, 382))
 	assert_eq(p._replay_button.get_global_rect(), layout.replay, "o Ouvir sobe para cima do teclado")
 	# O braço: a faixa dele sai de baixo da faixa de escolhas.
 	_choose(p, Modes.Mode.PITCH_SCROLL)
@@ -100,11 +100,11 @@ func test_swapping_the_control_in_free_practice_shows_it_without_starting():
 	layout = _expected()
 	assert_true(p._pitch_scroll_input.visible)
 	assert_false(p._piano_input.visible)
-	assert_eq(p._pitch_scroll_input.get_global_rect(), Rect2(554, 358, 150, 780))
+	assert_eq(p._pitch_scroll_input.get_global_rect(), Rect2(554, 462, 150, 780))
 	assert_eq(p._pitch_scroll_input.get_global_rect(), layout.pitch)
 	assert_false(p._pitch_scroll_input.get_global_rect().intersects(p._hud._top_panel.get_global_rect()),
 		"o braço não cruza a faixa")
-	assert_eq(p.board_rect(), Rect2(0, 342, 538, 802))
+	assert_eq(p.board_rect(), Rect2(0, 446, 538, 698))
 	assert_eq(p._conductor.phase, p._conductor.Phase.IDLE)
 	# De volta à roda: o joystick devolve o toque que tinha.
 	_choose(p, Modes.Mode.JOYSTICK)
@@ -113,7 +113,7 @@ func test_swapping_the_control_in_free_practice_shows_it_without_starting():
 	assert_eq(p._joystick.mouse_filter, joystick_filter)
 	assert_false(p._pitch_scroll_input.visible)
 	assert_eq(p._pitch_scroll_input.mouse_filter, Control.MOUSE_FILTER_IGNORE)
-	assert_eq(p.board_rect(), Rect2(0, 342, 720, 492))
+	assert_eq(p.board_rect(), Rect2(0, 446, 720, 388))
 
 func test_swapping_in_a_tall_screen_moves_only_what_is_below():
 	var p = _practice(Vector2i(720, 1600))
@@ -177,16 +177,20 @@ func test_the_strip_opens_on_the_saved_control_in_the_game():
 
 # --- O foco direcional da faixa -----------------------------------------------------------
 
-## O desenho da faixa, para ler o foco: em cima Curto e Pista; embaixo Roda, Piano, Braço e
-## Começar. Curto e Roda ficam na ponta da esquerda; Pista e Começar, na da direita.
+## O desenho da faixa, para ler o foco: no alto a linha do Instrumento; no meio Curto e Pista;
+## embaixo Roda, Piano, Braço e Começar. Curto e Roda ficam na ponta da esquerda; Pista e Começar,
+## na da direita.
 ##
 ## Cada seta vai para a peça que está do lado dela e, nas pontas, o foco fica onde está (a faixa
-## não deixa o foco sair sem querer). A única saída é de propósito: Curto, para cima, vai para a
-## Pausa, que fica logo acima dele, e a Pausa já volta para ele para baixo. Pista, para baixo, vai
-## para o Começar (é o que está embaixo da maior parte dela), e Piano e Roda sobem para o Curto.
+## não deixa o foco sair sem querer). A única saída é de propósito: o Instrumento, para cima, vai
+## para a Pausa, que fica logo acima dele, e a Pausa já volta para ele para baixo. Curto e Pista
+## sobem para o Instrumento, que desce para o Curto. Pista, para baixo, vai para o Começar (é o que
+## está embaixo da maior parte dela), e Piano e Roda sobem para o Curto.
 const STRIP_FOCUS := {
-	"Curto": {SIDE_LEFT: "Curto", SIDE_RIGHT: "Pista", SIDE_TOP: "Pausa", SIDE_BOTTOM: "Roda"},
-	"Pista": {SIDE_LEFT: "Curto", SIDE_RIGHT: "Pista", SIDE_TOP: "Pista", SIDE_BOTTOM: "Começar"},
+	"Instrumento": {SIDE_LEFT: "Instrumento", SIDE_RIGHT: "Instrumento", SIDE_TOP: "Pausa",
+		SIDE_BOTTOM: "Curto"},
+	"Curto": {SIDE_LEFT: "Curto", SIDE_RIGHT: "Pista", SIDE_TOP: "Instrumento", SIDE_BOTTOM: "Roda"},
+	"Pista": {SIDE_LEFT: "Curto", SIDE_RIGHT: "Pista", SIDE_TOP: "Instrumento", SIDE_BOTTOM: "Começar"},
 	"Roda": {SIDE_LEFT: "Roda", SIDE_RIGHT: "Piano", SIDE_TOP: "Curto", SIDE_BOTTOM: "Roda"},
 	"Piano": {SIDE_LEFT: "Roda", SIDE_RIGHT: "Braço", SIDE_TOP: "Curto", SIDE_BOTTOM: "Piano"},
 	"Braço": {SIDE_LEFT: "Piano", SIDE_RIGHT: "Começar", SIDE_TOP: "Pista", SIDE_BOTTOM: "Braço"},
@@ -197,7 +201,8 @@ const SIDE_NAMES := {SIDE_LEFT: "esquerda", SIDE_RIGHT: "direita", SIDE_TOP: "ci
 ## As peças da faixa e a Pausa pelo nome, na ordem em que o Tab as visita.
 func _strip_pieces(p) -> Dictionary:
 	var seg = p._hud._mode_seg
-	return {"Curto": p._hud._preset_opt, "Pista": p._hud._cue_opt, "Roda": seg.botoes[0],
+	return {"Instrumento": p._hud._linha, "Curto": p._hud._preset_opt, "Pista": p._hud._cue_opt,
+		"Roda": seg.botoes[0],
 		"Piano": seg.botoes[1], "Braço": seg.botoes[2], "Começar": p._hud._start_btn,
 		"Pausa": p._hud._pause_btn}
 
@@ -267,7 +272,7 @@ func test_the_arrows_reach_the_again_button_when_the_result_is_open():
 		_assert_every_piece_reaches_every_other(pieces, "%s, painel aberto" % [size])
 		# O Tab segue a ordem da árvore: o Repetir vem depois da Pausa e dá a volta no Curto.
 		assert_eq(_name_of(pieces, pieces["Pausa"].find_next_valid_focus()), "Repetir", "Tab depois da Pausa")
-		assert_eq(_name_of(pieces, again.find_next_valid_focus()), "Curto", "Tab depois do Repetir")
+		assert_eq(_name_of(pieces, again.find_next_valid_focus()), "Instrumento", "Tab depois do Repetir")
 
 ## Fechado o painel, o Repetir some do foco: as quatro peças de baixo voltam a segurar a seta
 ## para baixo, e as sete de antes continuam se alcançando.
@@ -304,7 +309,8 @@ func test_the_arrow_keys_move_the_focus_in_the_strip():
 	var steps := [["Braço", KEY_RIGHT, "Começar"], ["Começar", KEY_LEFT, "Braço"],
 		["Pista", KEY_DOWN, "Começar"], ["Começar", KEY_UP, "Pista"], ["Pista", KEY_LEFT, "Curto"],
 		["Curto", KEY_RIGHT, "Pista"], ["Curto", KEY_DOWN, "Roda"], ["Roda", KEY_UP, "Curto"],
-		["Curto", KEY_UP, "Pausa"], ["Pausa", KEY_DOWN, "Curto"]]
+		["Curto", KEY_UP, "Instrumento"], ["Instrumento", KEY_DOWN, "Curto"],
+		["Instrumento", KEY_UP, "Pausa"], ["Pausa", KEY_DOWN, "Instrumento"]]
 	for step in steps:
 		pieces[step[0]].grab_focus()
 		for pressed in [true, false]:

@@ -11,8 +11,8 @@ const SettingsScript := preload("res://scripts/SettingsScreen.gd")
 const ColorDistance := preload("res://scripts/ColorDistance.gd")
 const SceneryLook := preload("res://scripts/SceneryLook.gd")
 
-## A faixa da Prática: duas linhas de 96 com 8 de vão, a 16 da base da Pausa de 110 (126 + 16).
-const BAND := Rect2(16, 142, 688, 200)
+## A faixa da Prática: três linhas de 96 com 8 de vão, a 16 da base da Pausa de 110 (126 + 16).
+const BAND := Rect2(16, 142, 688, 304)
 
 var _mode_before := 0
 
@@ -198,21 +198,23 @@ func test_free_practice_keeps_only_the_choices():
 	h.set_sandbox_mode()
 	assert_true(h._top_panel.is_visible_in_tree())
 	var na_faixa: Array = h._top_panel.find_children("*", "Button", true, false)
-	assert_eq(na_faixa, [h._preset_opt, h._cue_opt] + h._mode_seg.botoes + [h._start_btn])
-	assert_eq(h._top_panel.find_children("*", "Label", true, false), [])
+	assert_eq(na_faixa, [h._linha, h._preset_opt, h._cue_opt] + h._mode_seg.botoes + [h._start_btn])
+	for rotulo: Label in h._top_panel.find_children("*", "Label", true, false):
+		assert_true(h._linha.is_ancestor_of(rotulo), "fora da linha do instrumento não há rótulo: " + rotulo.text)
 	for text: String in _texts(h, "Button"):
 		assert_false(text in ["Cores", "Pistas nos controles"], text)
 
-## A faixa é a banda de 688x200 sem cartão por trás: duas linhas, cada peça com o seu contorno.
+## A faixa é a banda de 688x304 sem cartão por trás: três linhas, cada peça com o seu contorno.
 func test_the_practice_choices_fit_their_band():
 	var h = await _laid_out()
 	assert_eq(h._top_panel.get_global_rect(), BAND)
 	assert_true(h._top_panel is VBoxContainer)
-	for row: HBoxContainer in [h._row1, h._row2]:
+	for row: Control in [h._linha, h._row1, h._row2]:
 		assert_lte(row.get_combined_minimum_size().x, row.size.x, "a linha cabe em 688")
 		assert_eq(row.size.y, 96.0)
-	assert_eq(h._row1.get_global_rect(), Rect2(16, 142, 688, 96))
-	assert_eq(h._row2.get_global_rect(), Rect2(16, 246, 688, 96), "vão de 8 entre as linhas")
+	assert_eq(h._linha.get_global_rect(), Rect2(16, 142, 688, 96))
+	assert_eq(h._row1.get_global_rect(), Rect2(16, 246, 688, 96), "vão de 8 entre as linhas")
+	assert_eq(h._row2.get_global_rect(), Rect2(16, 350, 688, 96))
 
 ## Cada peça da faixa é alvo de 96 com letra de pelo menos 26, nas duas linhas.
 func test_every_piece_of_the_strip_is_a_96_target_with_26_px_text():
@@ -220,19 +222,22 @@ func test_every_piece_of_the_strip_is_a_96_target_with_26_px_text():
 	h.set_sandbox_mode()
 	assert_eq(h._row1.get_children(), [h._preset_opt, h._cue_opt])
 	assert_eq(h._row2.get_children(), [h._mode_seg, h._start_btn])
-	var pieces: Array = [h._preset_opt, h._cue_opt] + h._mode_seg.botoes + [h._start_btn]
+	var pieces: Array = [h._linha, h._preset_opt, h._cue_opt] + h._mode_seg.botoes + [h._start_btn]
 	for i in pieces.size():
 		var b: Button = pieces[i]
 		var r := b.get_global_rect()
 		assert_gte(r.size.x, 96.0, b.text)
 		assert_gte(r.size.y, 96.0, b.text)
 		assert_gte(b.get_theme_font_size("font_size"), 26, b.text)
+		for rotulo: Label in b.find_children("*", "Label", true, false):
+			assert_gte(rotulo.get_theme_font_size("font_size"), 26, rotulo.text)
 		assert_false(b.theme_type_variation in [&"OpcaoPartida", &"BotaoPartida"], b.text)
 		for j in range(i + 1, pieces.size()):
 			assert_false(r.intersects(pieces[j].get_global_rect()), "%s cruza %s" % [b.text, pieces[j].text])
 	assert_eq(h._preset_opt.size.x + 16.0 + h._cue_opt.size.x, 688.0, "Caminho e Pista dividem a linha 1")
 	assert_gt(h._cue_opt.size.x, h._preset_opt.size.x, "a Pista é a maior")
-	assert_eq(h._mode_seg.size.x + 16.0 + h._start_btn.size.x, 688.0, "o controle e o Começar, a linha 2")
+	assert_eq(h._mode_seg.size.x + 16.0 + h._start_btn.size.x, 688.0, "o controle e o Começar, a linha 3")
+	assert_eq(h._linha.size.x, 688.0, "o instrumento, a linha inteira")
 
 func test_start_is_the_play_line_button_of_96():
 	var h = await _laid_out()
@@ -340,6 +345,14 @@ func test_the_default_places_are_the_layouts():
 	assert_eq(h.PAUSE_RECT, l.pause, "Pausa")
 	assert_eq(h.PRACTICE_RECT, l.practice_bar, "faixa da Prática")
 	assert_eq(h.PRACTICE_RECT, BAND, "a faixa dos testes é a do layout")
+
+## O instrumento é a primeira linha; tocar nela pede a folha, sem começar nada.
+func test_the_instrument_line_asks_for_the_sheet():
+	var h = _hud()
+	watch_signals(h)
+	h._linha.pressed.emit()
+	assert_signal_emit_count(h, "instrument_requested", 1)
+	assert_signal_not_emitted(h, "start_requested")
 
 ## O disco é de 110, não de 96: a folga da tinta até a borda (ver mais abaixo) não cabe em 96.
 ## O alvo de toque continua acima de 96.

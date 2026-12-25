@@ -184,7 +184,7 @@ func _montar_progresso() -> void:
 	var credito := Label.new()
 	credito.theme_type_variation = &"LegendaPapel80"
 	credito.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	credito.text = "Piano: Salamander Grand Piano, de Alexander Holm (CC BY 3.0). Cello: Philharmonia Orchestra (CC BY-SA 3.0). Violino: Philharmonia Orchestra (CC BY-SA 4.0). Flauta e violão: Philharmonia Orchestra (CC BY-SA 3.0)."
+	credito.text = "Piano: Salamander Grand Piano, de Alexander Holm (CC BY 3.0). Violoncelo: Philharmonia Orchestra (CC BY-SA 3.0). Violino: Philharmonia Orchestra (CC BY-SA 4.0). Flauta e violão: Philharmonia Orchestra (CC BY-SA 3.0)."
 	_scroll.conteudo.add_child(credito)
 	# Apagar no meio da partida trocaria a cena em andamento.
 	secao.visible = not em_partida

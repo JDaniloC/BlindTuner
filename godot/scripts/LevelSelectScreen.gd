@@ -1,7 +1,8 @@
 extends Control
 ## O Diário de memórias: duas abas, os capítulos da história e os cadernos, cada uma numa lista
 ## única com um cartão por lembrança. Abre nos capítulos, rolado até a próxima a afinar; quem
-## volta de uma lembrança dos cadernos cai nos cadernos, no cartão dela.
+## volta de uma lembrança dos cadernos cai nos cadernos, no cartão dela. Nos cadernos, uma linha
+## acima da lista diz o instrumento e abre a folha da escolha.
 ## Teclado, controle e voz andam pelos mesmos cartões.
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
@@ -11,9 +12,14 @@ const Segmentado := preload("res://scripts/Segmentado.gd")
 const CartaoMemoria := preload("res://scripts/CartaoMemoria.gd")
 const CartaoFechado := preload("res://scripts/CartaoFechado.gd")
 const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
+const LinhaDeInstrumento := preload("res://scripts/LinhaDeInstrumento.gd")
+const FolhaDeInstrumento := preload("res://scripts/FolhaDeInstrumento.gd")
+const Instrumentos := preload("res://scripts/Instrumentos.gd")
+const FocusRing := preload("res://scripts/FocusRing.gd")
 
 const TITULO := "Diário de memórias"
 const ABAS: Array = ["Capítulos", "Cadernos", "Em teste"]
+const ABA_DOS_CADERNOS := 1
 const CAPITULOS_DA_ABA: Array = [[1, 2, 3], [101, 102, 103, 104, 105, 106], [4]]
 ## Nomes curtos dos cadernos (o título do catálogo é comprido).
 const NOMES_DOS_CADERNOS := {
@@ -28,12 +34,21 @@ const NOMES_DOS_CADERNOS := {
 const ABAS_EM := Rect2(48, MolduraEscura.PRIMEIRO_BLOCO_EM, 624, 96)
 ## Onde o primeiro item da lista começa: 16 abaixo das abas.
 const CONTEUDO_EM := ABAS_EM.end.y + MolduraEscura.VAO
+## Nos cadernos, a linha do instrumento fica ali, e a lista começa 16 abaixo dela. 96, como na
+## Prática: com mais, o que cabia sem rolar passa a rolar e o nome do caderno some.
+const LINHA_EM := Rect2(48, CONTEUDO_EM, 624, 96)
 ## Quanto a etiqueta PRÓXIMA passa do cartão, com folga.
 const SOBRA_DA_ETIQUETA := 26
+## Marca o bloco do nome de um caderno na lista.
+const NOME_DE_CADERNO := &"nome_de_caderno"
 
 var _back_btn: Button
 var _abas: Segmentado
+var _linha: LinhaDeInstrumento
+var _folha: Control = null
 var _scroll: ListaArrastavel
+## O topo da lista sem a linha do instrumento (o que a moldura pôs).
+var _topo_da_lista := 0.0
 var _cards_container: VBoxContainer
 ## O próximo a afinar da aba, ou o primeiro cartão: é quem recebe o foco ao abrir.
 var _first_focusable: Button = null
@@ -59,6 +74,14 @@ func _ready() -> void:
 	_abas.escolhido.connect(_ao_escolher_aba)
 	for i in ABAS.size():
 		_abas.botoes[i].focus_entered.connect(_falar_aba.bind(i))
+
+	_topo_da_lista = _scroll.offset_top
+	_linha = LinhaDeInstrumento.new(LINHA_EM.size.y)
+	_linha.position = LINHA_EM.position
+	_linha.size = LINHA_EM.size
+	_linha.pressed.connect(abrir_escolha)
+	moldura.coluna.add_child(_linha)
+	moldura.coluna.move_child(_linha, _scroll.get_index())
 
 	var volta := _caderno_de_volta()
 	var aba := 0
@@ -112,6 +135,7 @@ func _ao_escolher_aba(indice: int) -> void:
 ## `alvo`: a lembrança em que a aba abre; sem ele, a próxima a afinar.
 func _mostrar_aba(indice: int, alvo: LevelData = null) -> void:
 	_abas.selecionar(indice)
+	_mostrar_linha(indice == ABA_DOS_CADERNOS)
 	for child in _cards_container.get_children():
 		_cards_container.remove_child(child)
 		child.queue_free()
@@ -133,8 +157,29 @@ func _mostrar_aba(indice: int, alvo: LevelData = null) -> void:
 			_first_focusable = cartoes[LevelCatalog.by_chapter(capitulo).find(foco)]
 	if _first_focusable == null:
 		_first_focusable = primeiro
+	_scroll.margem.add_theme_constant_override("margin_bottom", FocusRing.OUTSET)
 	_scroll.scroll_vertical = 0
 	_rolar_ate_a_proxima()
+
+func _mostrar_linha(visivel: bool) -> void:
+	_linha.visible = visivel
+	if visivel:
+		_linha.mostrar(Instrumentos.dos_cadernos())
+	_scroll.offset_top = LINHA_EM.end.y + MolduraEscura.VAO - FocusRing.OUTSET if visivel \
+		else _topo_da_lista
+
+## A folha da escolha, por cima do Diário. Fechada, o foco volta à linha.
+func abrir_escolha() -> void:
+	if _folha != null:
+		return
+	_folha = FolhaDeInstrumento.new(Instrumentos.dos_cadernos())
+	_folha.escolhido.connect(func(_id: String): _linha.mostrar(Instrumentos.dos_cadernos()))
+	_folha.fechada.connect(func():
+		_folha = null
+		_linha.grab_focus()
+		AccessibleAnnouncer.announce("", "Instrumento: %s." % Instrumentos.NOMES[_linha.instrumento])
+	)
+	add_child(_folha)
 
 ## A primeira lembrança aberta e ainda sem estrela da aba, ou null.
 func _proxima_de(aba: int) -> LevelData:
@@ -156,11 +201,56 @@ func _rolar_ate_a_proxima() -> void:
 	if cartao == null or cartao != _first_focusable or not is_instance_valid(cartao):
 		return
 	var topo := _cards_container.position.y + cartao.position.y
-	if topo + cartao.size.y > _scroll.size.y:
-		_scroll.scroll_vertical = int(topo - (_scroll.size.y - cartao.size.y) / 2.0)
+	if topo + cartao.size.y <= _scroll.size.y:
+		return
+	var rolagem := _comeco_de_item(int(topo - (_scroll.size.y - cartao.size.y) / 2.0), cartao)
+	# Junto do fim, o começo do item passa do que dá para rolar: a lista ganha embaixo o que falta.
+	var falta := rolagem - _alcance()
+	if falta > 0:
+		_scroll.margem.add_theme_constant_override("margin_bottom", FocusRing.OUTSET + falta)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if cartao != _first_focusable:
+			return
+	_scroll.scroll_vertical = rolagem
+
+## Quanto a lista rola até o último item. Pela posição dele: a altura de `_scroll.margem` só se
+## acerta um quadro depois da dos cartões.
+func _alcance() -> int:
+	var ultimo: Control = _cards_container.get_child(-1)
+	return int(_cards_container.position.y + ultimo.position.y + ultimo.size.y - _scroll.size.y) \
+		+ FocusRing.OUTSET
+
+## A lista rolada abre no começo de um item (o nome de um caderno ou um cartão), sem título nem cartão
+## pela metade no alto. Dos começos que deixam `cartao` inteiro à vista, com a etiqueta e o anel de
+## foco, vale o do nome do caderno dele, se couber; senão, o mais perto de `meio`, de preferência um
+## que a lista já alcança.
+func _comeco_de_item(meio: int, cartao: Control) -> int:
+	var y := _cards_container.position.y + cartao.position.y
+	var de := int(y + cartao.size.y) + FocusRing.OUTSET - int(_scroll.size.y)
+	var ate := int(y) - maxi(FocusRing.OUTSET, int(cartao.get_meta(ListaArrastavel.SOBRA_EM_CIMA, 0)))
+	var alcance := _alcance()
+	var melhor := meio
+	var perto := INF
+	var nome := -1
+	for item: Control in _cards_container.get_children():
+		var comeco := int(_cards_container.position.y + item.position.y) - FocusRing.OUTSET
+		if comeco > ate:
+			break
+		if item.has_meta(NOME_DE_CADERNO):
+			nome = comeco
+		# Depois do alcance só vale se nenhum antes servir, e então o primeiro deles.
+		var longe := float(absi(comeco - mini(meio, alcance)))
+		if comeco > alcance:
+			longe += float(alcance)
+		if comeco >= de and longe < perto:
+			melhor = comeco
+			perto = longe
+	return nome if nome >= maxi(de, 0) and nome <= alcance else melhor
 
 func _cabecalho(capitulo: int, info: Dictionary) -> void:
 	var bloco := VBoxContainer.new()
+	bloco.set_meta(NOME_DE_CADERNO, true)
 	bloco.add_theme_constant_override("separation", 4)
 	if _cards_container.get_child_count() > 0:
 		var respiro := Control.new()

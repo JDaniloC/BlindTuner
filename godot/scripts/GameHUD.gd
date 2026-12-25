@@ -3,15 +3,19 @@ extends Control
 ## Prática Livre e o painel de resultado. O que se lê durante a vez mora na pílula
 ## (NotePanel); "Cores" e as pistas nos controles moram na Pausa.
 ##
-## A faixa da Prática são duas linhas de 96, sem cartão por trás (cada peça já tem contorno e
-## papel): Caminho e Pista, e o controle (Roda, Piano, Braço) com o Começar. O controle vale na
-## hora, sem escolher caminho nem apertar Começar: `control_chosen` diz ao jogo.
+## A faixa da Prática são três linhas de 96, sem cartão por trás (cada peça já tem contorno e
+## papel): o instrumento, Caminho e Pista, e o controle (Roda, Piano, Braço) com o Começar. O
+## controle vale na hora, sem escolher caminho nem apertar Começar: `control_chosen` diz ao jogo.
+## A linha do instrumento pede a folha da escolha (`instrument_requested`).
 
 signal start_requested(preset_id: String, cue_level: int, input_mode: int)
 signal control_chosen(mode: int)
 signal restart_requested
 signal pause_requested
+signal instrument_requested
 
+const LinhaDeInstrumento := preload("res://scripts/LinhaDeInstrumento.gd")
+const Instrumentos := preload("res://scripts/Instrumentos.gd")
 const TouchButton := preload("res://scripts/TouchButton.gd")
 const BotaoLinha := preload("res://scripts/BotaoLinha.gd")
 const Segmentado := preload("res://scripts/Segmentado.gd")
@@ -34,6 +38,7 @@ const PAUSE_BARS: Array[Rect2] = [Rect2(46, 19, 6, 18), Rect2(58, 19, 6, 18)]
 const PRESSED_SINK := 4.0
 
 var _top_panel: VBoxContainer
+var _linha: LinhaDeInstrumento
 var _row1: HBoxContainer
 var _row2: HBoxContainer
 var _preset_opt: OptionButton
@@ -54,6 +59,10 @@ func _ready() -> void:
 	_top_panel = VBoxContainer.new()
 	_top_panel.add_theme_constant_override("separation", STRIP_ROW_GAP)
 	add_child(_top_panel)
+	_linha = LinhaDeInstrumento.new(STRIP_TARGET)
+	_linha.pressed.connect(func(): instrument_requested.emit())
+	_top_panel.add_child(_linha)
+	atualizar_instrumento()
 	_row1 = _strip_row()
 	_row2 = _strip_row()
 
@@ -118,30 +127,40 @@ func _ready() -> void:
 	place(PAUSE_RECT, PRACTICE_RECT)
 	_wire_strip_focus()
 
-## O foco direcional da faixa. O automático do motor erra nas duas linhas: do Braço a seta da
+## O foco direcional da faixa. O automático do motor erra nas duas linhas de baixo: do Braço a seta da
 ## direita ia para a Pista (e não para o Começar), do Começar a da esquerda ia para a Pista, e do
 ## Curto e da Pista as setas laterais caíam no Piano. Aqui cada seta vai para a peça que está ao
 ## lado e, nas pontas, o foco fica onde está: a faixa não o deixa sair sem querer. A única saída é
-## de propósito: o Curto, para cima, vai para a Pausa (logo acima dele, e a Pausa já volta para ele
-## para baixo). A Pista, para baixo, vai para o Começar (embaixo da maior parte dela); Roda e
+## de propósito: a linha do instrumento, para cima, vai para a Pausa (logo acima dela, e a Pausa já
+## volta para ela para baixo). Ela desce para o Curto, e o Curto e a Pista sobem para ela. A Pista,
+## para baixo, vai para o Começar (embaixo da maior parte dela); Roda e
 ## Piano sobem para o Curto, e o Braço e o Começar, para a Pista. O Tab segue a ordem da árvore.
 ##
 ## Com o painel de resultado aberto o Repetir entra no desenho (`_point_bottom_pieces_at`): as quatro
 ## peças de baixo descem até ele, e ele volta para o Braço. Sem isso o foco não o alcançava pelas
 ## setas, e o direcional de um controle de jogo não tem Tab.
+##
+## Na faixa compacta o instrumento é a primeira peça da linha do Caminho: a saída para a Pausa segue
+## sendo só dele, e a Roda sobe para ele.
 func _wire_strip_focus() -> void:
 	var wheel: Control = _mode_seg.botoes[Modes.Mode.JOYSTICK]
 	var piano: Control = _mode_seg.botoes[Modes.Mode.PIANO]
 	var arm: Control = _mode_seg.botoes[Modes.Mode.PITCH_SCROLL]
 	# Cada linha: a peça e para onde vão a esquerda, a direita, cima e baixo.
 	var rows: Array = [
-		[_preset_opt, _preset_opt, _cue_opt, _pause_btn, wheel],
-		[_cue_opt, _preset_opt, _cue_opt, _cue_opt, _start_btn],
+		[_linha, _linha, _linha, _pause_btn, _preset_opt],
+		[_preset_opt, _preset_opt, _cue_opt, _linha, wheel],
+		[_cue_opt, _preset_opt, _cue_opt, _linha, _start_btn],
 		[wheel, wheel, piano, _preset_opt, wheel],
 		[piano, wheel, arm, _preset_opt, piano],
 		[arm, piano, _start_btn, _cue_opt, arm],
 		[_start_btn, arm, _start_btn, _cue_opt, _start_btn],
 	]
+	if _linha.compacta:
+		rows[0] = [_linha, _linha, _preset_opt, _pause_btn, wheel]
+		rows[1] = [_preset_opt, _linha, _cue_opt, _preset_opt, wheel]
+		rows[2] = [_cue_opt, _preset_opt, _cue_opt, _cue_opt, _start_btn]
+		rows[3] = [wheel, wheel, piano, _linha, wheel]
 	for row in rows:
 		var piece: Control = row[0]
 		piece.focus_neighbor_left = piece.get_path_to(row[1])
@@ -174,12 +193,34 @@ func _strip_option(ratio: float) -> OptionButton:
 	option.size_flags_stretch_ratio = ratio
 	return option
 
-## Onde ficam a Pausa e a faixa da Prática (retângulos do HudLayout).
-func place(pause: Rect2, practice_bar: Rect2) -> void:
+## Onde ficam a Pausa e a faixa da Prática (retângulos do HudLayout), e o vão entre as linhas
+## dela, que encolhe onde o braço não caberia. `compacta`: nem assim, e a linha do instrumento vira
+## um botão na linha do Caminho.
+func place(pause: Rect2, practice_bar: Rect2, vao := HudLayout.PRACTICE_VAO, compacta := false) -> void:
 	_pause_btn.position = pause.position
 	_pause_btn.size = pause.size
+	_compactar(compacta)
+	_top_panel.add_theme_constant_override("separation", int(vao))
 	_top_panel.position = practice_bar.position
 	_top_panel.size = practice_bar.size
+
+func _compactar(compacta: bool) -> void:
+	if compacta == _linha.compacta:
+		return
+	_linha.compacta = compacta
+	_linha.reparent(_row1 if compacta else _top_panel, false)
+	_linha.get_parent().move_child(_linha, 0)
+	_wire_strip_focus()
+	if _stats_panel.visible:  # o caminho das setas até o Repetir
+		_point_bottom_pieces_at(_again_btn)
+
+## A linha diz o que soa na Prática: a escolha de quem joga, ou o piano.
+func atualizar_instrumento() -> void:
+	_linha.mostrar(Instrumentos.para(null))
+
+## Fechada a folha, o foco volta à linha que a abriu.
+func focar_instrumento() -> void:
+	_linha.grab_focus()
 
 ## Atos II e III: a Pausa escurece junto com a visão do Arthur. A faixa da Prática Livre
 ## fica de fora: nenhuma cena dela tem cone ou apagão.

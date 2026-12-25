@@ -45,11 +45,15 @@ const ACTIONS_SIZE := Vector2(256, 268)
 const ACTION_CORNERS: Array[Vector2] = [Vector2(0, 0), Vector2(136, 0), Vector2(0, 148), Vector2(136, 148)]
 const REPLAY_SIZE := Vector2(320, 96)
 const ECHO_RECT := Rect2(122, 866, 168, 56)
-## A faixa da Prática Livre: duas linhas de 96 com 8 de vão, a 16 do fim da linha de cima (a base da
-## Pausa, que é a mais baixa dela).
+## A faixa da Prática Livre: três linhas de 96 com 8 de vão (o instrumento, o caminho com a pista e o
+## controle com o Começar), a 16 do fim da linha de cima (a base da Pausa, que é a mais baixa dela).
 const PRACTICE_GAP := 16.0
 const PRACTICE_VAO := 8.0
-const PRACTICE_HEIGHT := 2.0 * TARGET + PRACTICE_VAO
+const PRACTICE_ROWS := 3
+const PRACTICE_HEIGHT := PRACTICE_ROWS * TARGET + (PRACTICE_ROWS - 1) * PRACTICE_VAO
+## O menor vão a que as três linhas encolhem no Braço (é o dos recuos de 48). Sem altura nem para ele,
+## o instrumento vira um botão na linha do Caminho e a faixa fica com duas.
+const PRACTICE_VAO_MIN := 7.0
 const CLOCK_HEIGHT := 80.0
 
 ## `viewport`: o tamanho da tela em unidades do projeto. `top_inset` e `bottom_inset`: o que o
@@ -88,15 +92,29 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 		board_top = maxf(board_top, ROW_END + 24.0)  # o lugar do relógio
 	# A faixa de escolhas (o recuo de cima ela soma ao compor) e o tabuleiro abaixo dela.
 	var practice_top := ROW_END + PRACTICE_GAP
-	if practice:
-		board_top = maxf(board_top, practice_top + PRACTICE_HEIGHT)
-	var board := Rect2(0.0, board_top + top_inset,
-		board_right, board_bottom + drop - board_top - top_inset)
 	var practice_bar := Rect2(MARGIN, practice_top + top_inset, width - 2.0 * MARGIN, PRACTICE_HEIGHT)
 	# O braço sai da faixa: na Prática ele começa 16 abaixo dela.
 	var pitch_y := 332.0 + drop
+	var vao := PRACTICE_VAO
+	var compacta := false
 	if practice:
-		pitch_y = maxf(pitch_y, practice_bar.end.y + MARGIN)
+		var vao_do_braco := MARGIN
+		if mode == Modes.Mode.PITCH_SCROLL:
+			# Em 16:9 com recuo o braço não tem para onde descer: os vãos da faixa e o dele
+			# encolhem juntos, o bastante para ele caber. Abaixo do vão mínimo sai uma linha.
+			var livre := viewport.y - bottom_inset - PitchScroll.BOARD_SIZE.y - practice_bar.position.y
+			var linhas := PRACTICE_ROWS
+			compacta = floorf((livre - linhas * TARGET) / linhas) < PRACTICE_VAO_MIN
+			if compacta:
+				linhas -= 1
+			var sobra := maxf(0.0, livre - linhas * TARGET)
+			vao = minf(vao, floorf(sobra / linhas))
+			vao_do_braco = minf(vao_do_braco, sobra - (linhas - 1) * vao)
+			practice_bar.size.y = linhas * TARGET + (linhas - 1) * vao
+		board_top = maxf(board_top, practice_bar.end.y - top_inset)
+		pitch_y = maxf(pitch_y, practice_bar.end.y + vao_do_braco)
+	var board := Rect2(0.0, board_top + top_inset,
+		board_right, board_bottom + drop - board_top - top_inset)
 	# O braço tem 780 e não encolhe (menos que isso o semitom do agudo fica abaixo de 44). Na Prática,
 	# com recuos, ele desce até o Ouvir: então o Ouvir passa para o lado livre, à esquerda do braço,
 	# onde o tabuleiro termina. Onde o braço cabe, o Ouvir fica no canto de sempre.
@@ -116,6 +134,8 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 		"pitch": Rect2(Vector2(right - PitchScroll.BOARD_SIZE.x, pitch_y), PitchScroll.BOARD_SIZE),
 		"piano": Rect2(Vector2((width - piano_size.x) * 0.5, 952.0 + drop), piano_size),
 		"practice_bar": practice_bar,
+		"practice_vao": vao,
+		"practice_compact": compacta,
 		"board": board,
 		"clock": Rect2(0.0, board.position.y, width, CLOCK_HEIGHT),
 	}
