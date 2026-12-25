@@ -565,15 +565,23 @@ func _fim_do_ataque(gravacao: AudioStreamWAV) -> int:
 
 ## Um trecho da gravação com a duração pedida e a soltura das notas sintetizadas: do começo dela ou,
 ## numa nota curta, de onde o ataque já soa. `speed` muda a altura pela taxa de reprodução; a duração
-## continua a pedida.
+## continua a pedida. Violino, violoncelo e flauta trazem um laço (tools/laco.py): a nota que passa do
+## fim dele o repete.
 func _recorte(gravacao: AudioStreamWAV, duration: float, env: Array, speed: float) -> AudioStreamWAV:
     var rate := roundi(gravacao.mix_rate * speed)
     var total := int(duration * rate)
     var curta := duration < NOTA_CURTA_SEC
     var entrada := mini(total, int(ENTRADA_SEC * rate)) if curta else 0
     var comeco := maxi(0, _fim_do_ataque(gravacao) - entrada) if curta else 0
-    var bytes := gravacao.data.slice(comeco * 2, (comeco + total) * 2)
-    bytes.resize(total * 2)  # pedido mais longo que a gravação: completa com silêncio
+    var fim := comeco + total
+    var bytes := gravacao.data
+    if gravacao.loop_mode == AudioStreamWAV.LOOP_FORWARD and fim > gravacao.loop_end:
+        var volta := bytes.slice(gravacao.loop_begin * 2, gravacao.loop_end * 2)
+        bytes = bytes.slice(0, gravacao.loop_end * 2)  # o que vem depois do laço não toca
+        while bytes.size() < fim * 2:
+            bytes.append_array(volta)
+    bytes = bytes.slice(comeco * 2, fim * 2)
+    bytes.resize(total * 2)  # sem laço (piano e violão), o pedido além da gravação é silêncio
     for i in range(entrada):
         bytes.encode_s16(i * 2, int(bytes.decode_s16(i * 2) * float(i) / entrada))
     var soltura := mini(total, int(env[3] * rate / MIX_RATE))

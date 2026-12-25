@@ -2,18 +2,21 @@
 e o violino, do Sol3 (a corda mais grave) ao Si5 das partituras do Suzuki.
 
 Amostras: Philharmonia Orchestra, arquivos <instrumento>_<nota>_<duração>_<dinâmica>_arco-normal.mp3.
-Sem vibrato artificial nem reverberação: é a gravação, só recortada, afinada e com o volume igualado.
+Sem vibrato artificial nem reverberação: é a gravação, só recortada, afinada e com o volume igualado, e
+com o trecho em laço de laco.py para sustentar as notas longas.
 
 A afinação é ao cent, para as comas (21,5 cents) valerem também entre notas diferentes: primeiro um
 ajuste constante; se a altura escorrega ao longo da nota, compensa-se só a deriva lenta (o vibrato fica).
-Uso: python -I gerar_cordas.py <cello|violin> <pasta_das_amostras> <pasta_de_saida>
+Uso: python -E gerar_cordas.py <cello|violin> <pasta_das_amostras> <pasta_de_saida>
+(-E e não -I: o -I tira a pasta do script do caminho de importação.)
 """
 import subprocess
 import sys
-import wave
 from pathlib import Path
 
 import numpy as np
+
+import laco
 
 SR = 44100
 FAIXAS = {"cello": (48, 83), "violin": (55, 83)}
@@ -184,12 +187,8 @@ def main():
         cauda = min(int(0.15 * SR), len(som))
         som[-cauda:] *= np.linspace(1, 0, cauda)
         som = entrada_suave(som)
-        pcm = (som * 32767).astype("<i2")
-        with wave.open(str(destino / f"{midi}.wav"), "wb") as w:
-            w.setnchannels(1)
-            w.setsampwidth(2)
-            w.setframerate(SR)
-            w.writeframes(pcm.tobytes())
+        pcm, inicio, fim = laco.preparar((som * 32767).astype("<i2"), midi, instrumento)
+        laco.gravar(destino / f"{midi}.wav", pcm, inicio, fim, midi)
         # Mede o que foi de fato gravado.
         gravado = pcm.astype(float) / 32767
         d, controle = desvios(gravado, alvo), desvio_autocorrelacao(gravado, alvo)

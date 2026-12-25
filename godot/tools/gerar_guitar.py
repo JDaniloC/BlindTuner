@@ -9,7 +9,7 @@ artificial nem reverberação.
 
 O nome do arquivo baixado só serve para escolher a gravação: a altura de cada uma é MEDIDA, e é
 dela que saem a transposição e o nome do WAV. Nota sem gravação própria na lista vem da vizinha
-(até 2 semitons).
+(até 2 semitons; as de TROCAS, até 4).
 
 A afinação é ao cent: primeiro um ajuste constante; se a altura escorrega ao longo da nota,
 compensa-se só a deriva lenta.
@@ -29,13 +29,16 @@ import numpy as np
 from gerar_cordas import SR, reamostrar
 
 FAIXA = (48, 83)
-# Forte no grave e no médio, como as cordas. No agudo entram os pianos do Ré#5 (o forte dele é curto,
-# 1,3 s) e do Dó6. O Ré5 e o Mi5, forte e piano, ficam de fora: até 0,3-0,45 s a nota cai 13 a 20 dB e
+# Forte no grave e no médio, como as cordas. No agudo entra o piano do Ré#5 (o forte dele é curto,
+# 1,3 s). O Ré5 e o Mi5, forte e piano, ficam de fora: até 0,3-0,45 s a nota cai 13 a 20 dB e
 # depois volta 8 a 12 dB, como um segundo toque. Por isso o Dó#5 sai do Si4, e Ré5, Mi5 e Fá5 saem do
 # Ré#5. O Sol#5 forte fica de fora porque o estalo dele é 15 vezes o corpo da nota; o Sol5 forte é o
 # único Sol5 gravado.
 FORTE = "C3 Cs3 D3 Ds3 E3 F3 Fs3 G3 Gs3 A3 As3 B3 C4 Cs4 D4 Ds4 E4 F4 Fs4 G4 Gs4 A4 As4 B4 G5".split()
-PIANO = "Ds5 C6".split()
+PIANO = "Ds5".split()
+# Lá#5 e Si5: perto deles só há o Dó6, que acaba em 0,7 s, metade das vizinhas. Saem do Sol5 (1,3 s),
+# três e quatro semitons acima.
+TROCAS = {82: 79, 83: 79}
 # Segundos depois do dedilhado em que a nota tem de acabar. F4: há um clique aos 2,0 s. Ds5: dali em
 # diante a corda já está abaixo do chiado da gravação (-55 dBFS), e só ele soaria.
 ATE = {"F4": 1.95, "Ds5": 1.9}
@@ -238,8 +241,8 @@ def main():
     banco = banco_de(origem)
     fora, pior, pior_controle = [], 0.0, 0.0
     for midi in range(FAIXA[0], FAIXA[1] + 1):
-        base = min(sorted(banco), key=lambda m: abs(m - midi))
-        assert abs(base - midi) <= 2, f"falta gravação perto do midi {midi}"
+        base = TROCAS.get(midi, min(sorted(banco), key=lambda m: abs(m - midi)))
+        assert abs(base - midi) <= (4 if midi in TROCAS else 2), f"falta gravação perto do midi {midi}"
         arquivo, medido = banco[base]
         alvo = 440 * 2 ** ((midi - 69) / 12)
         corte = round(min(0.7 * 440 * 2 ** ((medido - 69) / 12), 180))

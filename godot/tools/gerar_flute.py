@@ -7,7 +7,8 @@ Amostras: Philharmonia Orchestra, arquivos flute_<nota>_15_piano_normal.mp3 (sop
 piano: é o conjunto completo com menos vibrato e volume mais parado), obtidas do espelho
 <https://github.com/skratchdot/philharmonia-samples>, que declara CC BY-SA 3.0; os WAVs derivados
 seguem a mesma licença.
-Sem vibrato artificial, emenda nem reverberação: é a gravação, só recortada, afinada e com o volume igualado.
+Sem vibrato artificial nem reverberação: é a gravação, só recortada, afinada e com o volume igualado, e
+com o trecho em laço de laco.py para sustentar as notas longas.
 
 A afinação e o medidor de altura são os das cordas, importados de gerar_cordas.py: primeiro um ajuste
 constante; se a altura escorrega ao longo da nota, compensa-se só a deriva lenta (o vibrato fica).
@@ -16,11 +17,11 @@ Uso: python -E gerar_flute.py <pasta_das_amostras> <pasta_de_saida>
 """
 import subprocess
 import sys
-import wave
 from pathlib import Path
 
 import numpy as np
 
+import laco
 from gerar_cordas import LIMITE_CENTS, NOMES, SR, afinar, desvio_autocorrelacao, desvios
 
 FAIXA = (60, 83)
@@ -81,12 +82,8 @@ def main():
         som[:entrada] *= np.linspace(0, 1, entrada)
         cauda = min(int(0.15 * SR), len(som))
         som[-cauda:] *= np.linspace(1, 0, cauda)
-        pcm = (som * 32767).astype("<i2")
-        with wave.open(str(destino / f"{midi}.wav"), "wb") as w:
-            w.setnchannels(1)
-            w.setsampwidth(2)
-            w.setframerate(SR)
-            w.writeframes(pcm.tobytes())
+        pcm, inicio, fim = laco.preparar((som * 32767).astype("<i2"), midi, "flute")
+        laco.gravar(destino / f"{midi}.wav", pcm, inicio, fim, midi)
         # Mede o que foi de fato gravado.
         gravado = pcm.astype(float) / 32767
         d, controle = desvios(gravado, alvo), desvio_autocorrelacao(gravado, alvo)

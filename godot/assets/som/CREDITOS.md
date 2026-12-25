@@ -13,6 +13,8 @@ Flauta e violão: amostras da **Philharmonia Orchestra**, obtidas do mesmo espel
 
 Modificações (flauta): notas recortadas, sem o ronco abaixo de 100 Hz, afinadas ao cent, com o volume igualado; Mi5, Sol5 e Si5 saem da gravação vizinha, transposta um semitom (`godot/tools/gerar_flute.py`).
 
-Modificações (violão): notas recortadas no dedilhado, sem o ronco abaixo da fundamental, afinadas ao cent, transpostas em até um tom, com o volume igualado e os picos segurados (`godot/tools/gerar_guitar.py`). No jogo, na flauta e no violão, uma altura entre duas notas toca a gravação mais próxima com a velocidade ajustada; abaixo do Dó4 a flauta toca a mesma nota na oitava de cima.
+Modificações (violão): notas recortadas no dedilhado, sem o ronco abaixo da fundamental, afinadas ao cent, transpostas em até um tom (Lá#5 e Si5, do Sol5, em três e quatro semitons), com o volume igualado e os picos segurados (`godot/tools/gerar_guitar.py`). No jogo, na flauta e no violão, uma altura entre duas notas toca a gravação mais próxima com a velocidade ajustada; abaixo do Dó4 a flauta toca a mesma nota na oitava de cima.
 
 Modificações (cello e violino): notas recortadas, afinadas ao cent (com a deriva lenta compensada), transpostas em até um tom e com o volume igualado (`godot/tools/gerar_cordas.py`). No jogo, uma altura entre duas notas toca a gravação mais próxima com a velocidade ajustada.
+
+Modificações (flauta, cello e violino), para sustentar as notas longas: depois do começo da própria gravação, cada arquivo traz um trecho em laço montado com pedaços do miolo dela, emendados e no mesmo volume (`godot/tools/laco.py`). Piano e violão não têm laço: decaem sozinhos.
