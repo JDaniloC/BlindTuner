@@ -430,7 +430,10 @@ func test_moving_down_by_keyboard_brings_the_whole_card_into_view():
 	var screen: Control = await _diary_of_the_first_notebook()
 	var buttons := _card_buttons(screen).filter(func(b: Button): return not b.is_queued_for_deletion())
 	assert_eq(screen._scroll.scroll_vertical, 0, "o caderno abre no alto")
-	for i in range(1, buttons.size()):
+	# O foco começa na parte da próxima lembrança, abaixo da linha da música.
+	var comeco := buttons.find(_screen.gui_get_focus_owner())
+	assert_eq(comeco, 1)
+	for i in range(comeco + 1, buttons.size()):
 		_key(KEY_DOWN)
 		await wait_frames(2)
 		var button: Button = buttons[i]

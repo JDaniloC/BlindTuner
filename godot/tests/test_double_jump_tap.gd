@@ -398,7 +398,7 @@ func test_the_third_si_arms_again_and_the_crouch_comes_back_at_once_without_any_
 		assert_eq(_lift(c), 0.0)
 		assert_eq(_problems_with_the_character(c), [])
 
-## O timer do Lá (0,5 s), solto, acordaria no meio do pulinho (Si Lá Si em S1.4 e S1.8) e o
+## O timer do Lá (0,5 s), solto, acordaria no meio do pulinho (Si Lá Si em S1.4) e o
 ## cortaria. A marca do gesto sobe no 2º Si: o timer velho já não é o do momento.
 func test_the_timer_of_a_la_before_the_second_si_does_not_cut_the_hop():
 	var c = _make_character()
@@ -541,17 +541,17 @@ func _finish_the_step(ch: Node) -> void:
 
 func test_in_the_replay_of_s1_5_the_second_si_hops_and_the_next_step_cuts_it():
 	var p = _playground()
-	var notes := _into_the_replay(p, "arcade_suzuki_1_5")
-	assert_eq(notes.slice(7, 10), ["B4", "B4", "Cs4"], "pré-condição: Si Si e depois movimento")
+	var notes := _into_the_replay(p, "arcade_suzuki_1_5_1")
+	assert_eq(notes.slice(8, 11), ["B4", "B4", "Cs4"], "pré-condição: Si Si e depois movimento")
 	var ch = p._character
-	for i in range(9):
+	for i in range(10):
 		p._on_replay_note(notes[i], i)
 		_finish_the_step(ch)
 	var hop: Tween = ch._arc_tween
 	assert_true(_alive(hop), "o 2º Si da melodia ganha o pulinho")
 	assert_eq(_anim(ch), "jump")
 	var before: Vector2i = ch.grid_position
-	p._on_replay_note(notes[9], 9)
+	p._on_replay_note(notes[10], 10)
 	assert_ne(ch.grid_position, before, "o passo seguinte saiu na hora")
 	assert_eq(ch.state, ch.State.WALK)
 	assert_eq(_anim(ch), "walk")
@@ -561,7 +561,7 @@ func test_in_the_replay_of_s1_5_the_second_si_hops_and_the_next_step_cuts_it():
 ## Si armado e uma nota de movimento: o disarm() do Playground é silencioso, sem pose de pulo.
 func test_in_the_replay_of_s1_2_the_silent_disarm_does_not_hop():
 	var p = _playground()
-	var notes := _into_the_replay(p, "arcade_suzuki_1_2")
+	var notes := _into_the_replay(p, "arcade_suzuki_1_2_1")
 	assert_eq(notes.slice(7, 9), ["B4", "Cs4"], "pré-condição: Si armado e depois movimento")
 	var ch = p._character
 	for i in range(8):

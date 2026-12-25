@@ -86,8 +86,9 @@ func test_the_floor_is_not_a_checkerboard():
 
 func test_back_walls_are_tall_and_the_inner_ones_are_not():
 	var inner := 0
-	# Nenhuma cena da campanha tem parede interna: um caderno cobre essa metade.
-	for id in CENAS + ["arcade_suzuki_1_1"]:
+	# Nenhuma cena da campanha tem parede interna: um caderno (vol. 4, de mapa desenhado) cobre
+	# essa metade.
+	for id in CENAS + ["arcade_suzuki_4_1"]:
 		var p = await _scene(id)
 		var back := 0
 		for node in p._walls_node.get_children():

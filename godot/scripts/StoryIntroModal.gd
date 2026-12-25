@@ -147,6 +147,8 @@ func _apply_data(data: Resource) -> void:
 	_composer_lbl.text = composer
 	_composer_lbl.visible = not song.is_empty() and not composer.is_empty()
 	_story_lbl.text = "“%s”" % story
+	# As partes do meio de uma música dos cadernos não têm texto de cena.
+	_story_lbl.visible = not story.is_empty()
 	_beacon_lbl.text = hint
 
 	var clock := int(data.get("time_limit_sec"))
@@ -156,7 +158,9 @@ func _apply_data(data: Resource) -> void:
 	var spoken := ["Memória %s: %s" % [number, title]]
 	if not song.is_empty():
 		spoken.append("Música: %s de %s" % [song, composer])
-	spoken.append_array([story, hint, cue_name, "Toque na tela para começar a ouvir"])
+	if not story.is_empty():
+		spoken.append(story)
+	spoken.append_array([hint, cue_name, "Toque na tela para começar a ouvir"])
 	AccessibleAnnouncer.announce("focus", " ".join(spoken.map(_frase)))
 
 ## Com um ponto no fim, para a voz separar uma informação da outra.

@@ -170,7 +170,8 @@ func _button(title: String, height: float, variation: StringName, speech: String
 	var button := BotaoLinha.new(title, height, variation)
 	button.centralizado = true
 	button.pressed.connect(func(): asked.emit())
-	button.focus_entered.connect(func(): AccessibleAnnouncer.announce("focus", speech))
+	button.set_meta("fala", speech)
+	button.focus_entered.connect(func(): AccessibleAnnouncer.announce("focus", button.get_meta("fala")))
 	return button
 
 func display_result(level_data, summary: Dictionary) -> void:
@@ -213,6 +214,13 @@ func display_result(level_data, summary: Dictionary) -> void:
 	_story_panel.visible = not outro_text.is_empty()
 
 	_next_btn.visible = has_next
+	# No meio de uma música dos cadernos, o que vem é a parte seguinte, e o botão diz qual.
+	var next_part := ""
+	if level_data != null and level_data.part < level_data.parts:
+		next_part = "parte %d de %d" % [level_data.part + 1, level_data.parts]
+	_next_btn.text = "Próxima lembrança" if next_part.is_empty() else "Próxima parte"
+	_next_btn.set_meta("fala", "Seguir para a próxima lembrança. Botão principal." if next_part.is_empty()
+		else "Seguir para a %s. Botão principal." % next_part)
 	_link_focus(has_next)
 	_scroll.scroll_vertical = 0
 
@@ -220,8 +228,11 @@ func display_result(level_data, summary: Dictionary) -> void:
 	var song_extra: String = (" Peça musical: %s de %s." % [song_title, composer]) if not song_title.is_empty() else ""
 	var outro_speech: String = (" Memória resgatada: %s." % outro_text) if not outro_text.is_empty() else ""
 	var primary := _next_btn if has_next else _retry_btn
+	var focused := primary.text
+	if primary == _next_btn and not next_part.is_empty():
+		focused = "%s: %s" % [focused, next_part]
 	var speech := "Vitória! %s %s.%s %s%s Foco em %s." % [_title_lbl.text, scene_name, song_extra,
-		_narrate_stars(stars, has_ear, has_step), outro_speech, primary.text]
+		_narrate_stars(stars, has_ear, has_step), outro_speech, focused]
 	_open.call_deferred(primary, speech)
 
 ## O foco vem antes da fala: a do botão seria cortada pelo resumo, e não o contrário.

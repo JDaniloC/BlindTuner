@@ -611,12 +611,9 @@ func _cards(diary) -> Array:
 	return diary._cards_container.get_children().filter(func(c): return c is Button)
 
 func _card(diary, level_id: String) -> Button:
-	var ids: Array = []
-	for chapter in diary.CAPITULOS_DA_ABA[diary._abas.selecionado]:
-		ids.append_array(LevelCatalog.by_chapter(chapter).map(func(l): return l.id))
-	var at := ids.find(level_id)
-	assert_gte(at, 0, "%s está na aba" % level_id)
-	return _cards(diary)[at]
+	var card: Button = diary.cartao_de(level_id)
+	assert_not_null(card, "%s está na lista" % level_id)
+	return card
 
 func _assert_in_view(diary, card: Control, when: String) -> void:
 	assert_true(diary._scroll.get_global_rect().encloses(card.get_global_rect()),
@@ -624,7 +621,7 @@ func _assert_in_view(diary, card: Control, when: String) -> void:
 			diary._scroll.get_global_rect()])
 
 func _tagged(diary) -> Array:
-	return _cards(diary).filter(func(c): return c.get("etiqueta") != null)
+	return _cards(diary).filter(func(c): return c.get("etiqueta") != null and c.etiqueta.visible)
 
 func test_no_tab_of_the_diary_scrolls_sideways():
 	_fresh_save()
@@ -636,7 +633,10 @@ func test_no_tab_of_the_diary_scrolls_sideways():
 			"%s: os cartões cabem na coluna" % tab)
 		assert_false(diary._scroll.get_h_scroll_bar().visible, "%s: sem barra lateral" % tab)
 		for card: Button in _cards(diary):
-			assert_eq([card.get_global_rect().position.x, card.size.x], [48.0, 624.0], tab)
+			# As partes de uma música ficam recuadas, encostadas à direita.
+			var coluna := [96.0, 576.0] if card.size_flags_horizontal == Control.SIZE_SHRINK_END \
+				else [48.0, 624.0]
+			assert_eq([card.get_global_rect().position.x, card.size.x], coluna, tab)
 	assert_eq(diary._scroll.horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED,
 		"o dedo não arrasta a lista para os lados")
 
@@ -776,14 +776,14 @@ func test_switching_to_the_notebooks_keeps_the_focus_on_the_tab_and_shows_the_ne
 	await _open_tab(diary, 1)
 	assert_eq(diary._abas.selecionado, 1)
 	assert_true(diary._abas.botoes[1].has_focus(), "o foco fica na aba")
-	var first: Button = _card(diary, "arcade_suzuki_1_1")
+	var first: Button = _card(diary, "arcade_suzuki_1_1_1")
 	assert_eq(_tagged(diary), [first])
 	_assert_in_view(diary, first, "Cadernos")
-	var total: int = LevelCatalog.ALL.filter(func(l): return l.chapter > 100).size()
-	assert_eq(_cards(diary).size(), total)
+	# 31 músicas em partes, as duas partes da aberta e as 12 lembranças dos volumes 4 a 6.
+	assert_eq(_cards(diary).size(), 31 + 2 + 12)
 	assert_eq(AccessibleAnnouncer._last_announced_text,
-		"Cadernos. Próxima lembrança: S1.1 %s. %d lembranças." % [
-			LevelCatalog.by_id("arcade_suzuki_1_1").title, total])
+		"Cadernos. Próxima lembrança: S1.1 %s. 43 músicas." %
+			LevelCatalog.by_id("arcade_suzuki_1_1_1").title)
 	await _open_tab(diary, 0)
 	assert_eq(_cards(diary).size(), 10, "e volta aos capítulos")
 
@@ -822,7 +822,7 @@ func test_coming_back_from_a_story_scene_stays_on_the_chapters():
 func test_leaving_a_notebook_scene_for_the_diary_remembers_where_from():
 	_fresh_save()
 	LevelManager.is_sandbox = false
-	LevelManager.select_level("arcade_suzuki_1_1")
+	LevelManager.select_level("arcade_suzuki_1_1_1")
 	var scene = load("res://scenes/Playground.tscn").instantiate()
 	get_tree().root.add_child(scene)
 	get_tree().current_scene = scene
@@ -849,7 +849,26 @@ func test_the_notebooks_show_display_names_and_never_map_ids():
 		"Suzuki 3: Destreza e Encontros", "Suzuki 4: O Concerto e a Memória",
 		"Suzuki 5: Danças e Romarias", "Suzuki 6: Ecos e Catedrais"])
 	var Texto = load("res://scripts/TextoPeca.gd")
-	for level in LevelCatalog.ALL.filter(func(l): return l.chapter > 100):
+	var vistas := 0
+	# Uma música por vez: a linha dela e os cartões das partes.
+	for peca: String in diary._linhas:
+		if diary._aberta != peca:
+			diary._alternar(peca)
+		var partes: Array = LevelCatalog.ALL.filter(func(l): return l.piece_id == peca)
+		var linha: Button = diary._linhas[peca]
+		assert_eq(linha.titulo_lbl.text, partes[0].piece_title, peca)
+		assert_eq(linha.peca_lbl.text, Texto.sem_quebra(partes[0].song_title), peca)
+		assert_eq(linha.numero_lbl.text, partes[0].number_label(), peca)
+		assert_eq(linha.notas_lbl.text, "%d partes · 0 afinadas" % partes.size(), peca)
+		for level in partes:
+			var card = _card(diary, level.id)
+			assert_eq(card.titulo_lbl.text, "Parte %d de %d" % [level.part, partes.size()], level.id)
+			assert_eq(card.notas_lbl.text, "%d notas" % level.notes.size(), level.id)
+			assert_eq(card.numero_lbl.text, partes[0].number_label(), level.id)
+			vistas += 1
+		assert_false(_texts(diary._cards_container).any(func(s): return s.contains("Arcade")), peca)
+	assert_eq(vistas, 258)
+	for level in LevelCatalog.ALL.filter(func(l): return l.chapter > 100 and l.parts == 0):
 		var card = _card(diary, level.id)
 		assert_eq(card.titulo_lbl.text, level.title, level.id)
 		assert_eq(card.peca_lbl.text, Texto.sem_quebra(level.song_title), level.id)
@@ -867,14 +886,23 @@ func test_every_card_of_the_diary_holds_what_it_shows():
 		await wait_frames(2)
 		await _open_tab(diary, i)
 		for card: Button in _cards(diary):
-			var rect := card.get_global_rect()
-			assert_gte(rect.size.y, 168.0, card.accessibility_name)
-			for part: Control in [card.selo, card.titulo_lbl, card.peca_lbl, card.notas_lbl]:
-				assert_true(rect.encloses(part.get_global_rect()), "%s: %s fora de %s" % [
-					card.accessibility_name, part.get_global_rect(), rect])
-			assert_lte(card.peca_lbl.get_line_count(), 2, card.accessibility_name)
-			assert_lte(card.numero_lbl.get_combined_minimum_size().x, 82.0,
-				"%s: o número cabe no selo" % card.accessibility_name)
+			_assert_holds(card)
+	# As partes da música com mais partes, até a de dois algarismos.
+	diary._alternar("2_12")
+	await wait_frames(3)
+	for level in LevelCatalog.ALL.filter(func(l): return l.piece_id == "2_12"):
+		_assert_holds(_card(diary, level.id))
+
+func _assert_holds(card: Button) -> void:
+	var rect := card.get_global_rect()
+	assert_gte(rect.size.y, 168.0, card.accessibility_name)
+	for part: Control in [card.selo, card.titulo_lbl, card.peca_lbl, card.notas_lbl]:
+		if part.is_visible_in_tree():  # o cartão de uma parte não repete o nome da peça
+			assert_true(rect.encloses(part.get_global_rect()), "%s: %s fora de %s" % [
+				card.accessibility_name, part.get_global_rect(), rect])
+	assert_lte(card.peca_lbl.get_line_count(), 2, card.accessibility_name)
+	assert_lte(card.numero_lbl.get_combined_minimum_size().x, 82.0,
+		"%s: o número cabe no selo" % card.accessibility_name)
 
 func test_a_closed_card_says_what_is_missing_and_opens_nothing():
 	_fresh_save()

@@ -6,7 +6,7 @@ const PlaygroundScene := preload("res://scenes/Playground.tscn")
 
 const TEST_SAVE_PATH := "user://test_level_instrument_save.json"
 const CELLO_SCENE := "ch1_tempo_partitura"
-const NOTEBOOK_LEVEL := "arcade_suzuki_1_1"
+const NOTEBOOK_LEVEL := "arcade_suzuki_1_1_1"
 
 var _level_before = null
 

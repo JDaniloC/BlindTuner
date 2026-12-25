@@ -7,6 +7,12 @@ class_name LevelData
 @export var chapter: int = 1
 @export var level_number: int = 1
 @export var title: String = ""
+## Cadernos em partes: a peça da fase, o título da música e a posição dela nas partes.
+## `parts` 0: a fase é a música inteira. Ver Cadernos.gd.
+@export var piece_id: String = ""
+@export var piece_title: String = ""
+@export var part: int = 0
+@export var parts: int = 0
 @export_multiline var story_intro: String = ""
 @export_multiline var story_outro: String = ""
 ## Falas antes e depois da cena: [{ "quem": String, "texto": String }]. Ver Roteiro.gd.
@@ -79,6 +85,10 @@ func number_label() -> String:
 ## Como a cena aparece nos menus: "1.3 O Cancelamento"; nos cadernos, "S1.3 ...".
 func numbered_title() -> String:
 	return "%s %s" % [number_label(), title]
+
+## Como se pede uma fase em poucas palavras: "1.3"; uma parte, "S1.3, parte 2".
+func short_label() -> String:
+	return number_label() if parts == 0 else "%s, parte %d" % [number_label(), part]
 
 func get_note_duration_beats(idx: int) -> float:
 	if idx >= 0 and idx < note_durations.size():

@@ -72,6 +72,13 @@ const AcousticSynthScript := preload("res://scripts/AcousticSynth.gd")
 const VALID_INSTRUMENTS := ["piano", "cello", "violin", "guitar", "flute"]
 ## A nota mais grave gravada da flauta transversal (Dó4, em número MIDI).
 const FLUTE_LOWEST_MIDI := 60
+## Semitons além da faixa gravada que a gravação da ponta ainda cobre, reafinada.
+const ALCANCE_DA_REAFINACAO := 2
+## Abaixo disto a nota não dá tempo ao ataque lento das cordas e da flauta: a gravação começa já
+## soando, e a soltura fica no último quarto dela.
+const NOTA_CURTA_SEC := 0.25
+## Quanto a nota curta leva para subir do silêncio, sem estalo.
+const ENTRADA_SEC := 0.003
 
 var _instrument: String = "piano"
 var _cello_body_resonator = AcousticSynthScript.BodyResonatorBank.new()
@@ -89,6 +96,8 @@ var _mob_stream_cache: Dictionary = {}
 ## Notas já sintetizadas. Teto folgado (12 notas e algumas durações); cheio, recomeça.
 const NOTE_CACHE_MAX := 64
 var _note_stream_cache: Dictionary = {}
+## Por gravação, a amostra em que o ataque dela já soa (ver _fim_do_ataque).
+var _ataques: Dictionary = {}
 
 func _ready() -> void:
     _ensure_strings_bus()
@@ -495,36 +504,81 @@ func _on_player_finished(player: AudioStreamPlayer) -> void:
 func _midi_of(freq: float) -> float:
     return 69.0 + 12.0 * log(freq / 440.0) / log(2.0)
 
-## A gravação da nota temperada mais próxima de `freq` no instrumento ativo (ver tools/gerar_*.py), ou
-## null quando não há: fora da faixa gravada ou, no piano, desafinada de propósito (coma). Abaixo do
-## Dó4 a flauta devolve a mesma nota na oitava de cima, a primeira que ela tem.
+## A nota (MIDI) que o instrumento ativo toca para `midi`. Abaixo do Dó4 a flauta toca a mesma
+## nota na oitava de cima, a primeira que ela tem.
+func _nota_tocada(midi: float) -> int:
+    var nota := int(roundf(midi))
+    if _instrument == "flute" and nota < FLUTE_LOWEST_MIDI:
+        nota = FLUTE_LOWEST_MIDI + posmod(nota, 12)
+    return nota
+
+## A nota gravada que serve para `nota`: ela mesma ou, até ALCANCE_DA_REAFINACAO semitons além da
+## faixa gravada, a da ponta. -1 quando nenhuma serve.
+func _nota_gravada(nota: int) -> int:
+    for distancia in ALCANCE_DA_REAFINACAO + 1:
+        for candidata: int in [nota - distancia, nota + distancia]:
+            if ResourceLoader.exists("res://assets/som/%s/%d.wav" % [_instrument, candidata]):
+                return candidata
+    return -1
+
+## A gravação que toca `freq` no instrumento ativo (ver tools/gerar_*.py), à velocidade de
+## `_playback_speed`, ou null quando não há: longe da faixa gravada ou, no piano, desafinada de
+## propósito (coma).
 func _gravacao(freq: float) -> AudioStreamWAV:
     var midi := _midi_of(freq)
     # 10 cents de folga: as frequências do jogo são arredondadas para Hz inteiro.
     if _instrument == "piano" and absf(midi - roundf(midi)) > 0.10:
         return null
-    var nota := int(roundf(midi))
-    if _instrument == "flute" and nota < FLUTE_LOWEST_MIDI:
-        nota = FLUTE_LOWEST_MIDI + posmod(nota, 12)
-    var path := "res://assets/som/%s/%d.wav" % [_instrument, nota]
-    return load(path) if ResourceLoader.exists(path) else null
+    var nota := _nota_gravada(_nota_tocada(midi))
+    return load("res://assets/som/%s/%d.wav" % [_instrument, nota]) if nota >= 0 else null
 
-## Quantas vezes mais rápido a gravação de `_gravacao` precisa correr para soar em `freq`.
-## O piano toca a nota como foi gravada; os outros tocam também as alturas entre duas notas.
+## Quantas vezes mais rápido a gravação de `_gravacao` precisa correr para soar em `freq`. O piano
+## toca a nota temperada como foi gravada; os outros tocam também as alturas entre duas notas.
+## Fora da faixa, a gravação da ponta corre o que falta até a nota pedida.
 func _playback_speed(freq: float) -> float:
-    if _instrument == "piano":
-        return 1.0
     var midi := _midi_of(freq)
-    return pow(2.0, (midi - roundf(midi)) / 12.0)
+    var desvio := 0.0 if _instrument == "piano" else midi - roundf(midi)
+    var nota := _nota_tocada(midi)
+    return pow(2.0, (nota - _nota_gravada(nota) + desvio) / 12.0)
 
-## O começo da gravação, com a duração pedida e a mesma soltura das notas sintetizadas.
-## `speed` muda a altura pela taxa de reprodução; a duração continua a pedida.
+## A primeira amostra em que a gravação chega à metade do pico que tem em NOTE_DURATION_SEC, medido
+## em janelas de 5 ms. No piano e no violão é o começo; nas cordas, depois de o arco pegar.
+func _fim_do_ataque(gravacao: AudioStreamWAV) -> int:
+    var chave := gravacao.resource_path
+    if not _ataques.has(chave):
+        var data := gravacao.data
+        var janela := int(gravacao.mix_rate * 0.005)
+        var picos := PackedInt32Array()
+        for inicio in range(0, mini(data.size() / 2, int(NOTE_DURATION_SEC * gravacao.mix_rate)) - janela, janela):
+            var pico := 0
+            for i in range(inicio, inicio + janela):
+                pico = maxi(pico, absi(data.decode_s16(i * 2)))
+            picos.append(pico)
+        var topo := 0
+        for pico in picos:
+            topo = maxi(topo, pico)
+        var primeira := 0
+        while primeira < picos.size() - 1 and picos[primeira] * 2 < topo:
+            primeira += 1
+        _ataques[chave] = primeira * janela
+    return _ataques[chave]
+
+## Um trecho da gravação com a duração pedida e a soltura das notas sintetizadas: do começo dela ou,
+## numa nota curta, de onde o ataque já soa. `speed` muda a altura pela taxa de reprodução; a duração
+## continua a pedida.
 func _recorte(gravacao: AudioStreamWAV, duration: float, env: Array, speed: float) -> AudioStreamWAV:
     var rate := roundi(gravacao.mix_rate * speed)
     var total := int(duration * rate)
-    var bytes := gravacao.data.slice(0, total * 2)
+    var curta := duration < NOTA_CURTA_SEC
+    var entrada := mini(total, int(ENTRADA_SEC * rate)) if curta else 0
+    var comeco := maxi(0, _fim_do_ataque(gravacao) - entrada) if curta else 0
+    var bytes := gravacao.data.slice(comeco * 2, (comeco + total) * 2)
     bytes.resize(total * 2)  # pedido mais longo que a gravação: completa com silêncio
+    for i in range(entrada):
+        bytes.encode_s16(i * 2, int(bytes.decode_s16(i * 2) * float(i) / entrada))
     var soltura := mini(total, int(env[3] * rate / MIX_RATE))
+    if curta:
+        soltura = mini(soltura, total / 4)
     for i in range(soltura):
         var at := (total - soltura + i) * 2
         var gain := 1.0 - float(i + 1) / soltura

@@ -8,7 +8,7 @@ const Instrumentos := preload("res://scripts/Instrumentos.gd")
 const HudLayout := preload("res://scripts/HudLayout.gd")
 
 const TEST_SAVE_PATH := "user://test_escolha_de_instrumento_save.json"
-const CADERNO := "arcade_suzuki_1_1"
+const CADERNO := "arcade_suzuki_1_1_1"
 const CENA_DE_CELLO := "ch1_tempo_partitura"
 
 var _fase_antes = null
@@ -559,6 +559,8 @@ func _diario_com(feitas: int, altura: int) -> Control:
 		DirAccess.remove_absolute(TEST_SAVE_PATH)
 	SaveManager.load_data()
 	var cadernos := LevelCatalog.ALL.filter(func(n): return n.chapter >= 101)
+	if feitas < 0:  # contadas do fim
+		feitas += cadernos.size()
 	for i in feitas:
 		SaveManager.record_level_completion(cadernos[i].id, 2, 20.0, 0, 5)
 		SaveManager.unlock_level(cadernos[i + 1].id)
@@ -569,11 +571,11 @@ func _diario_com(feitas: int, altura: int) -> Control:
 	return d
 
 ## Com a linha, a lista é mais curta e rola mais. Rolada, ela abre no começo de um item: nenhum
-## título ou cartão pela metade logo abaixo da linha, e a próxima inteira à vista. Os 36 são o fim
-## da lista, onde o começo do item passa do que dava para rolar.
+## título ou cartão pela metade logo abaixo da linha, e a próxima inteira à vista. Com só a última
+## por afinar (-1) ela está no fim da lista, onde o começo do item passa do que dava para rolar.
 func test_the_list_opens_at_the_start_of_an_item_with_the_next_one_whole():
-	for caso: Array in [[2, 1280], [3, 1280], [4, 1280], [12, 1280], [36, 1280],
-			[3, 1600], [4, 1600], [6, 1600], [8, 1600], [10, 1600], [12, 1600], [36, 1600]]:
+	for caso: Array in [[2, 1280], [3, 1280], [4, 1280], [12, 1280], [36, 1280], [-1, 1280],
+			[3, 1600], [4, 1600], [6, 1600], [8, 1600], [10, 1600], [12, 1600], [36, 1600], [-1, 1600]]:
 		var d = await _diario_com(caso[0], caso[1])
 		var what := "%d afinadas em %d" % caso
 		var janela: Rect2 = d._scroll.get_global_rect()
@@ -594,7 +596,7 @@ func test_the_list_opens_on_the_notebook_name_when_it_fits():
 ## No fim, a lista ganha só o que falta para abrir no primeiro item que der: menos que um cartão. A
 ## folga sai quando se troca de aba.
 func test_the_room_added_at_the_end_of_the_list_is_small_and_leaves_with_the_tab():
-	var d = await _diario_com(36, 1280)
+	var d = await _diario_com(-1, 1280)
 	var folga: int = d._scroll.margem.get_theme_constant("margin_bottom") - 8
 	assert_lt(float(folga), d._first_focusable.size.y, "vazio embaixo da última")
 	d._abas.botoes[0].button_pressed = true

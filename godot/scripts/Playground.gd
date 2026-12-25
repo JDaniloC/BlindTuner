@@ -16,6 +16,7 @@ const CaneAcousticPulseScript := preload("res://scripts/CaneAcousticPulse.gd")
 const ProceduralFurniture25DScript := preload("res://scripts/ProceduralFurniture25D.gd")
 const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
 const SinglePathScript := preload("res://scripts/SinglePath.gd")
+const Cadernos := preload("res://scripts/Cadernos.gd")
 const CorridorSceneryScript := preload("res://scripts/CorridorScenery.gd")
 const CorridorLightScript := preload("res://scripts/CorridorLight.gd")
 const CameraFramingScript := preload("res://scripts/CameraFraming.gd")
@@ -57,6 +58,16 @@ const MIRROR_PROP := preload("res://assets/sprites/pipeline/furniture/mirror_37x
 const COAT_RACK_PROP := preload("res://assets/sprites/pipeline/furniture/coat_rack_30x60.png")
 const BLANKET_PROP := preload("res://assets/sprites/pipeline/furniture/blanket_folded_36x26.png")
 const RUG_FOLDED_PROP := preload("res://assets/sprites/obstacles/rug_folded_80x44.png")
+## Objetos de música dos cadernos que vêm do pipeline: [id no manifest, textura].
+const OBJETOS_DOS_CADERNOS := {
+	"caderno_comoda": ["dresser", DRESSER_PROP],
+	"caderno_poltrona": ["armchair", ARMCHAIR_PROP],
+	"caderno_bau": ["bau_antigo", preload("res://assets/sprites/pipeline/furniture/bau_antigo_40x38.png")],
+}
+## Nos cadernos, o quanto o objeto do objetivo se vê quando fica por cima de Arthur, e o corpo
+## dele na tela, medido dos pés.
+const ALFA_SOBRE_ARTHUR := 0.35
+const CORPO_DE_ARTHUR := Rect2(-12, -52, 24, 52)
 
 var _pause_modal: Control = null
 var _victory_modal: Control = null
@@ -986,7 +997,7 @@ func _build_room() -> void:
 	atmo.name = "AmbientAtmosphere2D"
 	_floor_node.add_child(atmo)
 	# No mapa grande, um clarão só no meio cairia como mancha num cômodo qualquer.
-	atmo.setup(_current_map_id, room_center, room_extent, not livre)
+	atmo.setup(Cadernos.cenario_do_mapa(_current_map_id), room_center, room_extent, not livre)
 	# O mapa grande se desenha sozinho (MapaLivreDesenho): cada lugar tem o seu material.
 	if not livre:
 		# Quarto em corte: a borda da frente não ganha piso nem parede (ver _is_front_border).
@@ -1520,18 +1531,6 @@ func _spawn_wall_visual(tile: Vector2i, theme) -> void:
 	if _current_map_id == "sala":
 		if tile in [Vector2i(1,1), Vector2i(1,4), Vector2i(4,6), Vector2i(10,2), Vector2i(10,3), Vector2i(10,4), Vector2i(10,5), Vector2i(3,8), Vector2i(4,8), Vector2i(5,8)]:
 			return
-	if _current_map_id == "arcade_s1_vento" and tile in [Vector2i(3, 4), Vector2i(5, 3)]:
-		return
-	if _current_map_id == "arcade_s1_oculos" and tile in [Vector2i(4, 4)]:
-		return
-	if _current_map_id == "arcade_s1_louca" and tile in [Vector2i(4, 3)]:
-		return
-	if _current_map_id == "arcade_s2_gato" and tile in [Vector2i(4, 4), Vector2i(2, 6)]:
-		return
-	if _current_map_id == "arcade_s2_valsa" and tile in [Vector2i(3, 4)]:
-		return
-	if _current_map_id == "arcade_s2_chaves" and tile in [Vector2i(3, 5)]:
-		return
 	var center: Vector2 = _character.grid_to_world(tile)
 	var node := Node2D.new()
 	node.position = center
@@ -1687,7 +1686,18 @@ func _spawn_goal_prop(center: Vector2) -> void:
 
 	var prop_path: String = ""
 	var offset := Vector2.ZERO
-	match _current_map_id:
+	# Nos cadernos o cômodo sai das notas; o objeto é o da música (Cadernos.CASA).
+	var cenario := Cadernos.cenario_do_mapa(_current_map_id)
+	if OBJETOS_DOS_CADERNOS.has(cenario):
+		_ensure_pipeline_data()
+		var movel: Array = OBJETOS_DOS_CADERNOS[cenario]
+		var info := PipelineAssets.prop_info(movel[0], _pipeline_manifest)
+		_goal_node.add_child(PipelineAssets.make_prop_sprite(movel[1], info.pivot, center, int(center.y)))
+		return
+	match cenario:
+		"caderno_abajur":
+			prop_path = "res://assets/sprites/furniture/nightstand_lamp_48x64.png"
+			offset = Vector2(0, -20)
 		"jardim_portao":
 			prop_path = "res://assets/sprites/props/iron_gate_48x64.png"
 			offset = Vector2(0, -20)
@@ -1797,24 +1807,6 @@ func _spawn_goal_prop(center: Vector2) -> void:
 
 func _spawn_thematic_scenery_furniture() -> void:
 	match _current_map_id:
-		"arcade_s1_vento":
-			_spawn_armchair(Vector2i(3, 4))
-			_spawn_coffee_table(Vector2i(5, 3))
-		"arcade_s1_oculos":
-			_spawn_armchair(Vector2i(4, 4))
-		"arcade_s1_louca":
-			_spawn_dresser(Vector2i(4, 3))
-		"arcade_s2_gato":
-			_spawn_coffee_table(Vector2i(4, 4))
-			_spawn_rug(Vector2i(2, 6))
-		"arcade_s2_valsa":
-			_spawn_armchair(Vector2i(3, 4))
-		"arcade_s2_chaves":
-			_spawn_dresser(Vector2i(3, 5))
-		"arcade_s3_carteiro":
-			_spawn_armchair(Vector2i(3, 5))
-		"arcade_s3_cha":
-			_spawn_dresser(Vector2i(2, 7))
 		"arcade_s4_vento":
 			_spawn_coffee_table(Vector2i(4, 5))
 		"arcade_s4_duo":
@@ -1913,6 +1905,7 @@ func _process(delta: float) -> void:
 			_character.grid_to_world(ahead) - _character.grid_to_world(_character.grid_position))
 		var is_moving: bool = (_character.state == _character.State.WALK or _character.state == _character.State.RUN or (_character._tween != null and _character._tween.is_valid() and _character._tween.is_running()))
 		_vision_overlay.update_motion(is_moving, delta)
+	_ver_arthur_pelo_objeto()
 	if _shake_remaining > 0.0:
 		_shake_remaining = max(0.0, _shake_remaining - delta)
 		var t := _shake_remaining / SHAKE_DURATION
@@ -1920,6 +1913,19 @@ func _process(delta: float) -> void:
 		_camera.offset = offset
 	elif _camera.offset != Vector2.ZERO:
 		_camera.offset = Vector2.ZERO
+
+## Nos cadernos o caminho sai das notas e passa pelo objetivo, e por trás dele, antes do fim:
+## desenhado por cima de Arthur, ou com ele dentro, o objeto fica translúcido.
+func _ver_arthur_pelo_objeto() -> void:
+	if not _current_map_id.begins_with(Cadernos.PREFIXO_DO_MAPA):
+		return
+	var corpo := Rect2(_character.position + CORPO_DE_ARTHUR.position, CORPO_DE_ARTHUR.size)
+	# Arthur é desenhado um acima da altura dos pés: na casa do objeto, ele fica na frente.
+	var pes := int(_character.position.y)
+	for objeto in _goal_node.get_children():
+		if objeto is Sprite2D:
+			var cobre: bool = objeto.z_index >= pes and (objeto.transform * objeto.get_rect()).intersects(corpo)
+			objeto.modulate.a = ALFA_SOBRE_ARTHUR if cobre else 1.0
 
 func _on_character_blocked(dir: Vector2i, reason: int) -> void:
 	if _character_portrait != null:

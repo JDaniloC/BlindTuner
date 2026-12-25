@@ -185,10 +185,10 @@ func _play_the_turn(p: Node, preset_id: String, hits := -1) -> void:
 ## não manda escolher uma direção que não muda nada.
 func test_in_the_notebooks_a_si_keeps_the_count_on_the_pill():
 	var p = _playground()
-	var notes: Array = LevelCatalog.by_id("arcade_suzuki_1_7").notes
+	var notes: Array = LevelCatalog.by_id("arcade_suzuki_1_7_1").notes
 	var si: int = notes.find("B4")
 	assert_gt(si, -1, "pré-condição: o caderno tem um Si")
-	_play_the_turn(p, "arcade_suzuki_1_7", si + 1)
+	_play_the_turn(p, "arcade_suzuki_1_7_1", si + 1)
 	assert_true(p._special_actions._armed[3], "o botão Pular continua acendendo")
 	assert_false(p._note_panel._armed_row.visible, "nada a escolher")
 	assert_true(p._note_panel._counter.visible)

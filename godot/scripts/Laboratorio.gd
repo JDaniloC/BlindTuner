@@ -13,7 +13,7 @@ const NOMES: Array = ["Como hoje", "Só soam", "S1.1 em Dó"]
 const FALAS: Array = [
 	"Como hoje: nos cadernos, Sol sustenido, Lá, Lá sustenido e Si fazem o gesto e armam a corrida e o salto.",
 	"Só soam: nos cadernos, as notas de ação tocam, mas Arthur não faz o gesto nem arma nada.",
-	"Brilha, Brilha em Dó: o primeiro caderno é tocado em Dó maior, que cabe numa oitava, e só os dois Lás são notas de ação. Os outros cadernos ficam como hoje.",
+	"Brilha, Brilha em Dó: a primeira parte do primeiro caderno é tocada em Dó maior, que cabe numa oitava, e só os dois Lás são notas de ação. O resto dos cadernos fica como hoje.",
 ]
 ## Uma linha para ler na tela, sob a escolha.
 const LEGENDA := "Só vale para os cadernos Suzuki, e na próxima vez que uma sequência começar. A campanha e a Prática Livre não mudam."
@@ -24,7 +24,7 @@ const PRIMEIRO_CAPITULO_DE_CADERNO := 101
 ## A sequência que ganha versão em Dó: a melodia (todas as notas dentro de C4..B4) e o mapa
 ## dela (o caminho que essa melodia desenha tem de caber no cômodo).
 const VERSAO_EM_DO := {
-	"arcade_suzuki_1_1": {
+	"arcade_suzuki_1_1_1": {
 		"mapa": "arcade_s1_twinkle_do",
 		"notas": ["C4", "C4", "G4", "G4", "A4", "A4", "G4", "F4", "F4", "E4", "E4", "D4", "D4", "C4"],
 	},

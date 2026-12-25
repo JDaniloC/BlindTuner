@@ -14,19 +14,20 @@ func test_chapters_101_to_106_metadata_present():
 
 func _get_all_arcade_level_ids() -> Array[String]:
 	var ids: Array[String] = []
-	# Volume 1: 17 fases canônicas do Livro 1
-	for lvl_num in range(1, 18):
-		ids.append("arcade_suzuki_1_%d" % lvl_num)
-	# Volumes 2 a 6: 4 fases por volume
-	for vol in [2, 3, 4, 5, 6]:
+	# Volumes 1 a 3: uma fase por parte de cada música
+	for fase in LevelCatalog.ALL:
+		if fase.chapter >= 101 and fase.chapter <= 103:
+			ids.append(fase.id)
+	# Volumes 4 a 6: 4 fases por volume
+	for vol in [4, 5, 6]:
 		for lvl_num in [1, 2, 3, 4]:
 			ids.append("arcade_suzuki_%d_%d" % [vol, lvl_num])
 	return ids
 
 func test_all_expanded_arcade_levels_registered():
 	var all_arcade_ids := _get_all_arcade_level_ids()
-	assert_eq(all_arcade_ids.size(), 37, "Devem existir exatamente 37 fases no Modo Arcade Suzuki (17 no Vol 1 + 20 nos Vols 2-6)")
-	
+	assert_eq(all_arcade_ids.size(), 270, "258 partes nos volumes 1 a 3 e 12 fases nos 4 a 6")
+
 	for lvl_id in all_arcade_ids:
 		var lvl = LevelCatalog.by_id(lvl_id)
 		assert_not_null(lvl, "Nível %s deve estar no LevelCatalog" % lvl_id)
@@ -73,9 +74,9 @@ func test_new_procedural_beacons_generate_valid_audio():
 
 func test_arcade_initial_levels_unlocked_by_default():
 	var entry_levels: Array[String] = [
-		"arcade_suzuki_1_1",
-		"arcade_suzuki_2_1",
-		"arcade_suzuki_3_1",
+		"arcade_suzuki_1_1_1",
+		"arcade_suzuki_2_1_1",
+		"arcade_suzuki_3_1_1",
 		"arcade_suzuki_4_1",
 		"arcade_suzuki_5_1",
 		"arcade_suzuki_6_1"
@@ -83,17 +84,9 @@ func test_arcade_initial_levels_unlocked_by_default():
 	for lvl_id in entry_levels:
 		assert_true(SaveManager.is_level_unlocked(lvl_id), "Nível de entrada %s deve estar desbloqueado por padrão" % lvl_id)
 
+## A dos volumes 1 a 3, parte a parte, está em test_cadernos.
 func test_intra_volume_next_level_progression():
-	# Volume 1: progressão sequencial pelas 17 fases
-	for lvl_num in range(1, 17):
-		var current_id := "arcade_suzuki_1_%d" % lvl_num
-		var expected_next_id := "arcade_suzuki_1_%d" % (lvl_num + 1)
-		var next_lvl = LevelCatalog.get_next_level(current_id)
-		assert_not_null(next_lvl, "Nível seguinte a %s deve existir" % current_id)
-		assert_eq(next_lvl.id, expected_next_id, "Nível seguinte a %s deve ser %s" % [current_id, expected_next_id])
-	
-	# Volumes 2 a 6: progressão pelas fases 1 a 4
-	for vol in [2, 3, 4, 5, 6]:
+	for vol in [4, 5, 6]:
 		for lvl_num in [1, 2, 3]:
 			var current_id := "arcade_suzuki_%d_%d" % [vol, lvl_num]
 			var expected_next_id := "arcade_suzuki_%d_%d" % [vol, lvl_num + 1]

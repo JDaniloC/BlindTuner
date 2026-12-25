@@ -182,10 +182,10 @@ func test_level_catalog_neighborhood_mobs_registered():
 	assert_eq(lvl_2_4.mobs_data[0].get("type"), "pedestrian")
 	assert_eq(lvl_2_4.mobs_data[1].get("type"), "baker")
 
-	var lvl_s3_1: Resource = LevelCatalog.by_id("arcade_suzuki_3_1")
-	assert_not_null(lvl_s3_1)
-	assert_gte(lvl_s3_1.mobs_data.size(), 2)
-	assert_eq(lvl_s3_1.mobs_data[0].get("type"), "postman")
+	var carteiro: Resource = LevelCatalog.by_id("arcade_suzuki_3_4_1")  # A Bicicleta do Carteiro
+	assert_not_null(carteiro)
+	assert_gte(carteiro.mobs_data.size(), 2)
+	assert_eq(carteiro.mobs_data[0].get("type"), "postman")
 
 func test_mob_scaling_proportional_to_character():
 	var rosa = PedestrianMobScript.new()

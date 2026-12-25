@@ -54,6 +54,12 @@ func _playground() -> Node:
 	add_child_autofree(p)
 	return p
 
+## Uma cena por vez: o quadro libera os nós da anterior (sem ele, centenas de cenas deixam a
+## conta ao quadrado).
+func _begin(p: Node, preset_id: String) -> void:
+	await get_tree().process_frame
+	p._begin_preset(preset_id, 1, 0, false)
+
 func _all_melodies() -> Array:
 	var out: Array = []
 	out.append_array(LevelCatalog.ALL)
@@ -186,7 +192,7 @@ func test_nothing_tall_stands_in_front_of_where_the_player_looks():
 	var p = _playground()
 	var offenders: Array = []
 	for preset in _all_melodies():
-		p._begin_preset(preset.id, 1, 0, false)
+		await _begin(p, preset.id)
 		var map = MapPresets.by_id(preset.map_id)
 		var jumps: bool = SinglePath.jumps_in(preset)
 		var walked: Array = SinglePath.path_cells(map.start_grid, preset.notes, jumps)
@@ -205,7 +211,7 @@ func test_the_manhole_stands_out_from_what_surrounds_it():
 	var offenders: Array = []
 	var holes_seen := 0
 	for preset in _all_melodies():
-		p._begin_preset(preset.id, 1, 0, false)
+		await _begin(p, preset.id)
 		var map = MapPresets.by_id(preset.map_id)
 		var props := _props(p)
 		for hole in SinglePath.holes(map.start_grid, preset.notes, SinglePath.jumps_in(preset)):
@@ -250,7 +256,7 @@ func test_nothing_covers_the_lid_beside_the_manhole():
 	var p = _playground()
 	var lids := 0
 	for preset in _all_melodies():
-		p._begin_preset(preset.id, 1, 0, false)
+		await _begin(p, preset.id)
 		var map = MapPresets.by_id(preset.map_id)
 		var jumps: bool = SinglePath.jumps_in(preset)
 		var path: Array = SinglePath.path_cells(map.start_grid, preset.notes, jumps)
@@ -292,7 +298,7 @@ func test_notebooks_get_objects_too_and_never_the_manhole():
 	var p = _playground()
 	var wrong: Array = []
 	for preset in LevelCatalog.ALL:
-		p._begin_preset(preset.id, 1, 0, false)
+		await _begin(p, preset.id)
 		var nodes := _obstacles(p)
 		if nodes.is_empty():
 			wrong.append("%s: sem corredor" % preset.id)
@@ -306,13 +312,13 @@ func test_notebooks_get_objects_too_and_never_the_manhole():
 
 func test_a_tile_that_already_has_furniture_gets_no_second_object():
 	var p = _playground()
-	p._begin_preset("arcade_suzuki_1_3", 0, 0, false)  # poltrona em (3,4), no corredor
+	p._begin_preset("arcade_suzuki_4_2", 0, 0, false)  # poltrona em (3,4), no corredor
 	var taken := Vector2i(3, 4)
 	assert_true(p._wall_tiles.has(taken), "continua fechada")
 	assert_false(_obstacles(p).has(taken), "a poltrona já é o obstáculo")
 	var on_top: Array = []
 	for preset in _all_melodies():
-		p._begin_preset(preset.id, 1, 0, false)
+		await _begin(p, preset.id)
 		var map = MapPresets.by_id(preset.map_id)
 		for cell in _obstacles(p):
 			if p._furniture_cells.has(cell) or map.walls.has(cell):

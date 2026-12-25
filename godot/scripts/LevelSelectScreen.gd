@@ -2,7 +2,8 @@ extends Control
 ## O Diário de memórias: duas abas, os capítulos da história e os cadernos, cada uma numa lista
 ## única com um cartão por lembrança. Abre nos capítulos, rolado até a próxima a afinar; quem
 ## volta de uma lembrança dos cadernos cai nos cadernos, no cartão dela. Nos cadernos, uma linha
-## acima da lista diz o instrumento e abre a folha da escolha.
+## acima da lista diz o instrumento e abre a folha da escolha, e cada música em partes é uma
+## linha que abre os cartões das partes (uma música aberta por vez).
 ## Teclado, controle e voz andam pelos mesmos cartões.
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
@@ -11,6 +12,7 @@ const ListaArrastavel := preload("res://scripts/ListaArrastavel.gd")
 const Segmentado := preload("res://scripts/Segmentado.gd")
 const CartaoMemoria := preload("res://scripts/CartaoMemoria.gd")
 const CartaoFechado := preload("res://scripts/CartaoFechado.gd")
+const CartaoMusica := preload("res://scripts/CartaoMusica.gd")
 const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
 const LinhaDeInstrumento := preload("res://scripts/LinhaDeInstrumento.gd")
 const FolhaDeInstrumento := preload("res://scripts/FolhaDeInstrumento.gd")
@@ -41,6 +43,8 @@ const LINHA_EM := Rect2(48, CONTEUDO_EM, 624, 96)
 const SOBRA_DA_ETIQUETA := 26
 ## Marca o bloco do nome de um caderno na lista.
 const NOME_DE_CADERNO := &"nome_de_caderno"
+## As partes de uma música: mais estreitas que a linha dela, encostadas à direita.
+const LARGURA_DA_PARTE := 576.0
 
 var _back_btn: Button
 var _abas: Segmentado
@@ -53,6 +57,13 @@ var _cards_container: VBoxContainer
 ## O próximo a afinar da aba, ou o primeiro cartão: é quem recebe o foco ao abrir.
 var _first_focusable: Button = null
 var _proximo: LevelData = null
+## Os cartões de fase à vista, pelo id da fase.
+var _cartoes := {}
+## As músicas em partes da aba, pela peça: a linha de cada uma e as fases das partes.
+var _linhas := {}
+var _musicas := {}
+## A peça cujas partes estão à vista, ou "".
+var _aberta := ""
 
 func _ready() -> void:
 	add_to_group(SceneManager.BACK_GROUP)
@@ -121,7 +132,13 @@ func _resumo(titulo: String) -> String:
 	var quantas := _cards_container.get_children().filter(func(c): return c is Button).size()
 	var proxima := "" if _proximo == null \
 		else "Próxima lembrança: %s. " % _proximo.numbered_title()
-	return "%s. %s%d lembranças." % [titulo, proxima, quantas]
+	if _abas.selecionado != ABA_DOS_CADERNOS:
+		return "%s. %s%d lembranças." % [titulo, proxima, quantas]
+	# Nos cadernos contam as músicas, abertas ou não as partes.
+	var musicas := 0
+	for capitulo: int in CAPITULOS_DA_ABA[ABA_DOS_CADERNOS]:
+		musicas += LevelCatalog.by_chapter(capitulo).filter(func(l): return l.part <= 1).size()
+	return "%s. %s%d músicas." % [titulo, proxima, musicas]
 
 func _falar_aba(indice: int) -> void:
 	AccessibleAnnouncer.announce("focus", "%s. Aba %d de %d%s." % [ABAS[indice], indice + 1,
@@ -141,22 +158,29 @@ func _mostrar_aba(indice: int, alvo: LevelData = null) -> void:
 		child.queue_free()
 	_proximo = _proxima_de(indice)
 	var foco := _proximo if alvo == null else alvo
-	_first_focusable = null
-	var primeiro: Button = null
+	_cartoes.clear()
+	_linhas.clear()
+	_musicas.clear()
+	_aberta = "" if foco == null else foco.piece_id
 	for capitulo: int in CAPITULOS_DA_ABA[indice]:
 		var info: Dictionary = LevelCatalog.get_chapter_info(capitulo)
 		_cabecalho(capitulo, info)
-		var cartoes: Array = LevelCatalog.by_chapter(capitulo).map(_cartao)
-		if cartoes.is_empty():
-			cartoes = info.get("teasers", []).map(_cartao_em_breve)
-			if cartoes.is_empty():
+		var fases: Array = LevelCatalog.by_chapter(capitulo)
+		for lvl: LevelData in fases:
+			if lvl.parts == 0:
+				_cartao(lvl)
+			elif lvl.part == 1:
+				_musica(fases.filter(func(l): return l.piece_id == lvl.piece_id))
+		if fases.is_empty():
+			var teasers: Array = info.get("teasers", []).map(_cartao_em_breve)
+			if teasers.is_empty():
 				_texto_solto("Novas memórias serão desbloqueadas em breve.", &"LegendaPapel80")
-		if primeiro == null and not cartoes.is_empty():
-			primeiro = cartoes[0]
-		if foco != null and foco.chapter == capitulo:
-			_first_focusable = cartoes[LevelCatalog.by_chapter(capitulo).find(foco)]
+	_first_focusable = null if foco == null else _cartoes.get(foco.id)
 	if _first_focusable == null:
-		_first_focusable = primeiro
+		for item in _cards_container.get_children():
+			if item is Button:
+				_first_focusable = item
+				break
 	_scroll.margem.add_theme_constant_override("margin_bottom", FocusRing.OUTSET)
 	_scroll.scroll_vertical = 0
 	_rolar_ate_a_proxima()
@@ -223,8 +247,8 @@ func _alcance() -> int:
 
 ## A lista rolada abre no começo de um item (o nome de um caderno ou um cartão), sem título nem cartão
 ## pela metade no alto. Dos começos que deixam `cartao` inteiro à vista, com a etiqueta e o anel de
-## foco, vale o do nome do caderno dele, se couber; senão, o mais perto de `meio`, de preferência um
-## que a lista já alcança.
+## foco, vale o do nome do caderno dele, se couber, ou o da linha da música aberta; senão, o mais
+## perto de `meio`, de preferência um que a lista já alcança.
 func _comeco_de_item(meio: int, cartao: Control) -> int:
 	var y := _cards_container.position.y + cartao.position.y
 	var de := int(y + cartao.size.y) + FocusRing.OUTSET - int(_scroll.size.y)
@@ -233,12 +257,15 @@ func _comeco_de_item(meio: int, cartao: Control) -> int:
 	var melhor := meio
 	var perto := INF
 	var nome := -1
+	var musica := -1
 	for item: Control in _cards_container.get_children():
 		var comeco := int(_cards_container.position.y + item.position.y) - FocusRing.OUTSET
 		if comeco > ate:
 			break
 		if item.has_meta(NOME_DE_CADERNO):
 			nome = comeco
+		elif item == _linhas.get(_aberta):
+			musica = comeco
 		# Depois do alcance só vale se nenhum antes servir, e então o primeiro deles.
 		var longe := float(absi(comeco - mini(meio, alcance)))
 		if comeco > alcance:
@@ -246,7 +273,10 @@ func _comeco_de_item(meio: int, cartao: Control) -> int:
 		if comeco >= de and longe < perto:
 			melhor = comeco
 			perto = longe
-	return nome if nome >= maxi(de, 0) and nome <= alcance else melhor
+	for titulo: int in [nome, musica]:
+		if titulo >= maxi(de, 0) and titulo <= alcance:
+			return titulo
+	return melhor
 
 func _cabecalho(capitulo: int, info: Dictionary) -> void:
 	var bloco := VBoxContainer.new()
@@ -278,11 +308,18 @@ func _anterior(lvl: LevelData) -> LevelData:
 	var at: int = LevelCatalog.ALL.find(lvl)
 	return LevelCatalog.ALL[at - 1] if at > 0 else null
 
+## "Afine 1.2 para abrir"; depois de uma parte, "Afine S1.1, parte 2, para abrir".
+func _o_que_falta(lvl: LevelData) -> String:
+	var antes := _anterior(lvl)
+	return "Afine %s%s para abrir" % [antes.short_label(), "," if antes.parts > 0 else ""]
+
 func _cartao(lvl: LevelData) -> Button:
 	var numero := lvl.number_label()
 	if not SaveManager.is_level_unlocked(lvl.id):
-		var falta := "Afine %s para abrir" % _anterior(lvl).number_label()
-		return _fechado("%s · %s" % [numero, falta], "Memória %s bloqueada. %s." % [numero, falta])
+		var falta := _o_que_falta(lvl)
+		var fechado := _fechado("%s · %s" % [numero, falta], "Memória %s bloqueada. %s." % [numero, falta])
+		_cartoes[lvl.id] = fechado
+		return fechado
 
 	var estrelas := SaveManager.get_level_stars(lvl.id)
 	var e_proxima := _proximo != null and lvl.id == _proximo.id
@@ -297,12 +334,140 @@ func _cartao(lvl: LevelData) -> Button:
 		numero, lvl.title, " Próxima lembrança." if e_proxima else "", musica,
 		_stars_taxonomy_text(estrelas), lvl.total_steps()]
 	cartao.focus_entered.connect(func(): AccessibleAnnouncer.announce("focus", fala))
+	_ligar(cartao, lvl)
+	return cartao
+
+func _ligar(cartao: Button, lvl: LevelData) -> void:
 	cartao.pressed.connect(func():
 		AccessibleAnnouncer.announce("confirm", "Iniciando memória %s" % lvl.title)
 		SceneManager.start_level(lvl.id)
 	)
 	_cards_container.add_child(cartao)
+	_cartoes[lvl.id] = cartao
+
+## O cartão da fase, se estiver à vista na lista (a parte de uma música fechada não está).
+func cartao_de(level_id: String) -> Button:
+	return _cartoes.get(level_id)
+
+## A linha de uma música em partes e, se for a aberta, as partes logo abaixo.
+func _musica(partes: Array) -> void:
+	var primeira: LevelData = partes[0]
+	var peca: String = primeira.piece_id
+	var numero := primeira.number_label()
+	_musicas[peca] = partes
+	if not partes.any(func(l): return SaveManager.is_level_unlocked(l.id)):
+		var falta := _o_que_falta(primeira)
+		_linhas[peca] = _fechado("%s · %d partes · %s" % [numero, partes.size(), falta],
+			"Memória %s bloqueada, %d partes. %s." % [numero, partes.size(), falta])
+		return
+	var e_proxima := _proximo != null and _proximo.piece_id == peca
+	var linha := CartaoMusica.new(numero, primeira.piece_title, primeira.song_title, partes.size(),
+		_afinadas(partes), e_proxima)
+	linha.focus_entered.connect(func(): AccessibleAnnouncer.announce("focus", _fala_da_musica(peca)))
+	linha.pressed.connect(_alternar.bind(peca))
+	_cards_container.add_child(linha)
+	_linhas[peca] = linha
+	_marcar(linha, peca == _aberta)
+	if peca == _aberta:
+		_abrir_partes(peca)
+
+func _afinadas(partes: Array) -> int:
+	return partes.filter(func(l): return SaveManager.get_level_stars(l.id) > 0).size()
+
+## Nome, peça, quantas partes, quantas afinadas e se está aberta.
+func _fala_da_musica(peca: String) -> String:
+	var partes: Array = _musicas[peca]
+	var primeira: LevelData = partes[0]
+	var afinadas := _afinadas(partes)
+	var proxima := " Próxima lembrança." if _proximo != null and _proximo.piece_id == peca else ""
+	return "Memória %s: %s.%s Música: %s de %s. %d partes, %d %s. %s" % [primeira.number_label(),
+		primeira.piece_title, proxima, primeira.song_title, primeira.composer, partes.size(), afinadas,
+		"afinada" if afinadas == 1 else "afinadas",
+		"Aberta. Toque para fechar." if _aberta == peca else "Fechada. Toque para abrir as partes."]
+
+func _marcar(linha: Button, aberta: bool) -> void:
+	linha.abrir(aberta)
+	linha.accessibility_name = "%s as partes de %s, memória %s" % [
+		"Fechar" if aberta else "Abrir", linha.titulo_lbl.text, linha.numero_lbl.text]
+	linha.set_meta(ListaArrastavel.SOBRA_EM_CIMA,
+		SOBRA_DA_ETIQUETA if linha.etiqueta != null and linha.etiqueta.visible else 0)
+
+## Os cartões das partes, em ordem, logo abaixo da linha da música.
+func _abrir_partes(peca: String) -> void:
+	var em: int = _linhas[peca].get_index() + 1
+	for lvl: LevelData in _musicas[peca]:
+		_cards_container.move_child(_cartao_da_parte(lvl), em)
+		em += 1
+
+func _fechar_partes(peca: String) -> void:
+	for lvl: LevelData in _musicas[peca]:
+		var cartao: Button = _cartoes[lvl.id]
+		_cartoes.erase(lvl.id)
+		_cards_container.remove_child(cartao)
+		cartao.queue_free()
+
+func _cartao_da_parte(lvl: LevelData) -> Button:
+	var numero := lvl.number_label()
+	if not SaveManager.is_level_unlocked(lvl.id):
+		var antes := _anterior(lvl)
+		var falta := "Afine a parte %d para abrir" % antes.part if antes.piece_id == lvl.piece_id \
+			else _o_que_falta(lvl)
+		var fechado := _fechado("Parte %d · %s" % [lvl.part, falta],
+			"Memória %s, parte %d, bloqueada. %s." % [numero, lvl.part, falta])
+		fechado.custom_minimum_size.x = LARGURA_DA_PARTE
+		fechado.size_flags_horizontal = Control.SIZE_SHRINK_END
+		_cartoes[lvl.id] = fechado
+		return fechado
+	var estrelas := SaveManager.get_level_stars(lvl.id)
+	var e_proxima := _proximo != null and lvl.id == _proximo.id
+	var titulo := "Parte %d de %d" % [lvl.part, lvl.parts]
+	# O selo é o da música: numa parte adiantada a linha dela já saiu da tela.
+	var cartao := CartaoMemoria.new(numero, titulo, "", lvl.total_steps(), estrelas, e_proxima)
+	cartao.estreitar(LARGURA_DA_PARTE)
+	cartao.accessibility_name = "Reviver %s de %s, memória %s" % [titulo, lvl.piece_title, numero]
+	if e_proxima:
+		cartao.set_meta(ListaArrastavel.SOBRA_EM_CIMA, SOBRA_DA_ETIQUETA)
+	var fala := "%s de %s, memória %s.%s %s. %d notas. Pressione Enter ou A para reviver." % [
+		titulo, lvl.piece_title, numero, " Próxima lembrança." if e_proxima else "",
+		_stars_taxonomy_text(estrelas), lvl.total_steps()]
+	cartao.focus_entered.connect(func(): AccessibleAnnouncer.announce("focus", fala))
+	_ligar(cartao, lvl)
 	return cartao
+
+## Abre ou fecha as partes de uma música. A linha tocada fica onde está, com o foco, e as partes
+## vêm para a vista.
+func _alternar(peca: String) -> void:
+	var linha: Button = _linhas[peca]
+	var estava_em := linha.global_position.y
+	var fechar := _aberta == peca
+	if _linhas.has(_aberta):
+		_marcar(_linhas[_aberta], false)
+		_fechar_partes(_aberta)
+	_aberta = "" if fechar else peca
+	if not fechar:
+		_marcar(linha, true)
+		_abrir_partes(peca)
+	_first_focusable = linha
+	_scroll.margem.add_theme_constant_override("margin_bottom", FocusRing.OUTSET)
+	_scroll.focar_sem_rolar(linha)
+	AccessibleAnnouncer.announce("confirm", "%s: fechada." % linha.titulo_lbl.text if fechar
+		else "%s: aberta, %d partes." % [linha.titulo_lbl.text, _musicas[peca].size()])
+	_manter_no_lugar(peca, estava_em)
+
+func _manter_no_lugar(peca: String, estava_em: float) -> void:
+	var linha: Button = _linhas[peca]
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(linha) or linha != _linhas.get(peca):
+		return
+	_scroll.scroll_vertical += int(linha.global_position.y - estava_em)
+	if _aberta != peca:
+		return
+	var ultima: Control = _cartoes[_musicas[peca].back().id]
+	var topo := int(_cards_container.position.y + linha.position.y) - FocusRing.OUTSET
+	var fim := int(_cards_container.position.y + ultima.position.y + ultima.size.y) + FocusRing.OUTSET
+	# O grupo inteiro, se couber; senão, da linha para baixo.
+	_scroll.scroll_vertical = clampi(_scroll.scroll_vertical, mini(topo, fim - int(_scroll.size.y)), topo)
 
 ## Capítulo que ainda não tem cenas: o catálogo só anuncia os nomes.
 func _cartao_em_breve(teaser: Dictionary) -> Button:

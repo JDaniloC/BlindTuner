@@ -93,7 +93,7 @@ func test_act_three_controls_have_neither_color_nor_name():
 
 func test_names_come_back_in_act_one_the_notebooks_and_free_play():
 	var p = _playground()
-	for id in ["ch1_tempo_partitura", "arcade_suzuki_1_1", "curto"]:
+	for id in ["ch1_tempo_partitura", "arcade_suzuki_1_1_1", "curto"]:
 		_load(p, "ch2_sem_baba")
 		_load(p, id)
 		assert_eq(_control_names(p).size(), NAMES_ON_ALL_CONTROLS, id)
@@ -153,6 +153,7 @@ func test_the_hud_is_night_paper_only_in_acts_two_and_three():
 		_load(p, lvl.id)
 		_assert_hud_paper(p, night, lvl.id)
 		seen[night] += 1
+		await get_tree().process_frame  # libera a cena anterior antes da próxima
 	assert_eq(seen[true], ACT_TWO.size() + ACT_THREE.size(), "todas as cenas com cone ou apagão")
 	assert_gt(seen[false], 10, "Ato I e cadernos")
 	_load(p, "ch2_sem_baba")

@@ -7,7 +7,7 @@ const PlaygroundScene := preload("res://scenes/Playground.tscn")
 const Laboratorio := preload("res://scripts/Laboratorio.gd")
 
 const TEST_SAVE_PATH := "user://test_note_octaves_save.json"
-const LEVEL := "arcade_suzuki_1_1" # A4 A4 E5 E5 ...
+const LEVEL := "arcade_suzuki_1_1_1" # A4 A4 E5 E5 ...
 
 var _level_before = null
 

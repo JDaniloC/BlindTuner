@@ -4,7 +4,11 @@ const NovaHistoria := preload("res://scripts/NovaHistoria.gd")
 
 func test_all_maps_exist():
     # + as três entradas do mapa grande da Prática Livre
-    assert_eq(MapPresets.ALL.size(), 52 + NovaHistoria.CENAS.size() + 3)
+    # + um cômodo por parte dos cadernos (volumes 1 a 3)
+    assert_eq(MapPresets.ALL.size(), 27 + NovaHistoria.CENAS.size() + _partes().size() + 3)
+
+func _partes() -> Array:
+    return LevelCatalog.ALL.filter(func(l): return l.parts > 0).map(func(l): return l.map_id)
 
 func test_all_maps_have_unique_ids():
     var seen := {}
@@ -18,19 +22,14 @@ func test_known_map_ids():
         ids.append(m.id)
     assert_eq(ids, [
         "quarto", "banheiro", "sala", "quarto_lullaby", "jardim_portao", "padaria_calcada", "praca_chafariz", "largo_matriz",
-        "arcade_s1_twinkle", "arcade_s1_twinkle_do", "arcade_s1_remo", "arcade_s1_vento", "arcade_s1_rhody",
-		"arcade_s1_criancas", "arcade_s1_maio", "arcade_s1_lembrancas", "arcade_s1_allegro",
-		"arcade_s1_perpetuo", "arcade_s1_allegretto", "arcade_s1_andantino", "arcade_s1_etude",
-		"arcade_s1_louca", "arcade_s1_minueto2", "arcade_s1_minueto3", "arcade_s1_planta",
-		"arcade_s1_oculos",
-        "arcade_s2_gato", "arcade_s2_valsa", "arcade_s2_chaves", "arcade_s2_pendulo",
-        "arcade_s3_carteiro", "arcade_s3_cha", "arcade_s3_moedor", "arcade_s3_chaleira",
+        "arcade_s1_twinkle_do",
         "arcade_s4_vento", "arcade_s4_duo", "arcade_s4_patio", "arcade_s4_tear",
         "arcade_s5_flores", "arcade_s5_sanfona", "arcade_s5_castanholas", "arcade_s5_ancoradouro",
         "arcade_s6_igreja", "arcade_s6_orgao", "arcade_s6_tamborim", "arcade_s6_catedral",
         "praia_mirante", "estacao_plataforma", "estudio_conservatorio", "teatro_palco",
         "casa_estudio", "casa_cozinha"
     ] + NovaHistoria.CENAS.map(func(c): return NovaHistoria.map_id(c))
+      + _partes()
       + ["livre_curto", "livre_medio", "livre_longo"])
 
 func test_all_map_themes_resolve():

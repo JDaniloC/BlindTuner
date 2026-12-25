@@ -7,6 +7,7 @@ const UiIcon := preload("res://scripts/UiIcon.gd")
 const TextoPeca := preload("res://scripts/TextoPeca.gd")
 
 const ALTURA := 168.0
+const LARGURA := 624.0
 const SELO := 88.0
 const COLUNA := 480.0
 const VAO := 16.0
@@ -28,6 +29,7 @@ var estrelas: Array[Control] = []
 var etiqueta: PanelContainer
 
 var _miolo: MarginContainer
+var _coluna: VBoxContainer
 
 func _init(numero := "", titulo := "", peca := "", notas := 0, ganhas := 0, proximo := false) -> void:
 	theme_type_variation = &"CartaoProximo" if proximo else &"CartaoMemoria"
@@ -59,6 +61,7 @@ func _init(numero := "", titulo := "", peca := "", notas := 0, ganhas := 0, prox
 	coluna.custom_minimum_size = Vector2(COLUNA, 0)
 	coluna.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(coluna)
+	_coluna = coluna
 	titulo_lbl = _texto(coluna, titulo, &"TituloCartao")
 	titulo_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	peca_lbl = _texto(coluna, TextoPeca.sem_quebra(peca), &"ApoioCartao")
@@ -94,6 +97,14 @@ func _init(numero := "", titulo := "", peca := "", notas := 0, ganhas := 0, prox
 	# Nada dentro do cartão pega o toque: o botão é ele inteiro.
 	for node: Control in find_children("*", "Control", true, false):
 		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+## O cartão de uma parte: mais estreito, encostado à direita, debaixo da linha da música.
+func estreitar(largura: float) -> void:
+	custom_minimum_size.x = largura
+	size_flags_horizontal = Control.SIZE_SHRINK_END
+	_coluna.custom_minimum_size.x = COLUNA - (LARGURA - largura)
+	if etiqueta != null:
+		etiqueta.position.x = largura - 24.0 - ETIQUETA.x
 
 func _ready() -> void:
 	# O Button não mede os filhos: a altura acompanha o que eles pedem.

@@ -67,7 +67,7 @@ func test_every_mode_has_a_name_and_a_spoken_line():
 	assert_eq(Lab.NOMES, ["Como hoje", "Só soam", "S1.1 em Dó"])
 
 func test_only_sound_is_for_the_notebooks_alone():
-	var notebook = LevelCatalog.by_id("arcade_suzuki_1_1")
+	var notebook = LevelCatalog.by_id("arcade_suzuki_1_1_1")
 	var campaign = LevelCatalog.by_id(SaveManager.FIRST_LEVEL_ID)
 	assert_false(Lab.acoes_so_soam(notebook), "hoje, o gesto")
 	Lab.definir(Lab.SO_SOAM)
@@ -82,7 +82,7 @@ func test_only_sound_is_for_the_notebooks_alone():
 # --- "Brilha, Brilha" em Dó --------------------------------------------------
 
 func test_in_c_the_first_notebook_changes_its_notes_and_its_scene_only():
-	var original = LevelCatalog.by_id("arcade_suzuki_1_1")
+	var original = LevelCatalog.by_id("arcade_suzuki_1_1_1")
 	var notes_before: Array = original.notes.duplicate()
 	assert_same(Lab.variante(original), original, "hoje: o mesmo nível")
 	Lab.definir(Lab.EM_DO)
@@ -94,14 +94,14 @@ func test_in_c_the_first_notebook_changes_its_notes_and_its_scene_only():
 	assert_eq(variant.note_durations, original.note_durations)
 	assert_eq(variant.note_rests, original.note_rests)
 	assert_eq(original.notes, notes_before, "o catálogo não muda")
-	assert_eq(original.map_id, "arcade_s1_twinkle")
-	var other = LevelCatalog.by_id("arcade_suzuki_1_2")
-	assert_same(Lab.variante(other), other, "só o S1.1 tem versão em Dó")
+	assert_eq(original.map_id, "mapa_arcade_suzuki_1_1_1")
+	var other = LevelCatalog.by_id("arcade_suzuki_1_1_2")
+	assert_same(Lab.variante(other), other, "só a primeira parte de S1.1 tem versão em Dó")
 	assert_null(Lab.variante(null))
 
 func test_the_c_scene_has_one_clear_path_from_start_to_goal():
 	Lab.definir(Lab.EM_DO)
-	var variant = Lab.variante(LevelCatalog.by_id("arcade_suzuki_1_1"))
+	var variant = Lab.variante(LevelCatalog.by_id("arcade_suzuki_1_1_1"))
 	var map = MapPresets.by_id(variant.map_id)
 	assert_not_null(map)
 	var path := SinglePathScript.path_cells(map.start_grid, variant.notes, false)
@@ -117,7 +117,7 @@ func test_the_c_scene_has_one_clear_path_from_start_to_goal():
 func test_beginning_the_first_notebook_in_c_plays_the_c_version():
 	Lab.definir(Lab.EM_DO)
 	var p = _playground()
-	p._begin_preset("arcade_suzuki_1_1", 0)
+	p._begin_preset("arcade_suzuki_1_1_1", 0)
 	var map = MapPresets.by_id("arcade_s1_twinkle_do")
 	assert_eq(p._conductor._preset.notes, S11_EM_DO)
 	assert_eq(p._current_map_id, "arcade_s1_twinkle_do")
@@ -125,16 +125,16 @@ func test_beginning_the_first_notebook_in_c_plays_the_c_version():
 
 func test_beginning_it_today_keeps_the_stored_melody():
 	var p = _playground()
-	p._begin_preset("arcade_suzuki_1_1", 0)
+	p._begin_preset("arcade_suzuki_1_1_1", 0)
 	assert_eq(p._conductor._preset.notes[0], "A4")
 	assert_eq(p._conductor._preset.notes[2], "E4")
-	assert_eq(p._current_map_id, "arcade_s1_twinkle")
+	assert_eq(p._current_map_id, "mapa_arcade_suzuki_1_1_1")
 
 # --- Só soam -----------------------------------------------------------------
 
 func test_today_the_action_note_of_the_demonstration_does_its_gesture():
 	var p = _playground()
-	p._begin_preset("arcade_suzuki_1_1", 0)
+	p._begin_preset("arcade_suzuki_1_1_1", 0)
 	var gestures := _gestures_of(p)
 	p._on_replay_note("B4", 11)
 	assert_eq(gestures, ["pular"])
@@ -143,7 +143,7 @@ func test_today_the_action_note_of_the_demonstration_does_its_gesture():
 func test_only_sound_the_demonstration_plays_the_action_note_and_does_no_gesture():
 	Lab.definir(Lab.SO_SOAM)
 	var p = _playground()
-	p._begin_preset("arcade_suzuki_1_1", 0)
+	p._begin_preset("arcade_suzuki_1_1_1", 0)
 	var gestures := _gestures_of(p)
 	for pair in [["A4", 0], ["B4", 11]]:
 		p._on_replay_note(pair[0], pair[1])
@@ -154,21 +154,21 @@ func test_only_sound_the_demonstration_plays_the_action_note_and_does_no_gesture
 
 func test_today_the_players_action_note_does_its_gesture():
 	var p = _playground()
-	p._begin_preset("arcade_suzuki_1_1", 0)
+	p._begin_preset("arcade_suzuki_1_1_1", 0)
 	var gestures := _gestures_of(p)
 	p._on_note_resolved(true, 0)  # Lá (a melodia guardada começa nele)
 	assert_eq(gestures, ["pegar"])
 
 func test_today_the_players_si_arms_the_jump():
 	var p = _playground()
-	p._begin_preset("arcade_suzuki_1_1", 0)
+	p._begin_preset("arcade_suzuki_1_1_1", 0)
 	p._on_note_resolved(true, 11)  # Si
 	assert_true(p._character._jump_next)
 
 func test_only_sound_the_players_action_note_does_no_gesture_and_still_counts():
 	Lab.definir(Lab.SO_SOAM)
 	var p = _playground()
-	p._begin_preset("arcade_suzuki_1_1", 0)
+	p._begin_preset("arcade_suzuki_1_1_1", 0)
 	var gestures := _gestures_of(p)
 	var position_before: Vector2i = p._character.grid_position
 	p._on_note_resolved(true, 0)   # Lá

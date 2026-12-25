@@ -228,7 +228,7 @@ func test_the_sheet_and_its_fixed_footer():
 ## chega. Vem antes dos critérios, que continuam rolando por baixo.
 func test_the_closing_line_is_in_view_without_scrolling():
 	var levels: Array = LevelCatalog.ALL.filter(func(l): return l.chapter <= 3)
-	levels.append(LevelCatalog.by_id("arcade_suzuki_1_1"))  # a frase mais comprida
+	levels.append(LevelCatalog.by_id("arcade_suzuki_1_1_1"))  # a frase mais comprida
 	# As fases com objeto, que entra acima da frase; o vagão é o mais alto.
 	for id in ["hist_porta_do_vagao", "hist_escada_da_estacao", "hist_primeira_aula"]:
 		levels.append(LevelCatalog.by_id(id))

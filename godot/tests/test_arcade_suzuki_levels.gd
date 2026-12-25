@@ -1,5 +1,5 @@
 extends GutTest
-## Testes de validação dos níveis do Modo Arcade (Repertório Suzuki Volumes 1 e 2)
+## Testes de validação dos níveis do Modo Arcade (cadernos dos volumes 1 a 3, em partes).
 ## Valida capítulos, metadados, faróis procedurais, mobs (Canário, Gato, Cão) e caminhos livres de colisão.
 
 const CanaryMobScript := preload("res://scripts/mobs/CanaryMob.gd")
@@ -28,74 +28,30 @@ func test_the_notebooks_play_the_violin_with_recordings():
 					"%s: %s na oitava %d" % [level.id, note, level.octave_of(i)])
 	AudioManager.set_instrument("piano")
 
-func test_suzuki_volume_1_levels():
-	var s1_levels = LevelCatalog.by_chapter(101)
-	assert_eq(s1_levels.size(), 17, "Volume 1 deve conter as 17 fases canônicas do Livro 1 (S1.1 a S1.17)")
-	
-	var s1_1 = LevelCatalog.by_id("arcade_suzuki_1_1")
-	assert_not_null(s1_1)
-	assert_eq(s1_1.title, "A Janela e as Estrelas da Noite")
-	assert_eq(s1_1.beacon_sound_id, "music_box")
-	assert_true(s1_1.song_title.contains("Brilha, Brilha Estrelinha"))
-	assert_eq(s1_1.instrument, "violin")
-	
-	var s1_2 = LevelCatalog.by_id("arcade_suzuki_1_2")
-	assert_not_null(s1_2)
-	assert_eq(s1_2.title, "O Barquinho no Riacho")
-	assert_eq(s1_2.beacon_sound_id, "watering_can")
-	assert_true(s1_2.song_title.contains("Remando Suavemente"))
-	
-	var s1_3 = LevelCatalog.by_id("arcade_suzuki_1_3")
-	assert_not_null(s1_3)
-	assert_eq(s1_3.title, "A Janela Batendo no Vento")
-	assert_eq(s1_3.beacon_sound_id, "window_wind")
-	assert_true(s1_3.song_title.contains("Canção do Vento"))
-	
-	var s1_4 = LevelCatalog.by_id("arcade_suzuki_1_4")
-	assert_not_null(s1_4)
-	assert_eq(s1_4.title, "O Recado da Tia Rhody")
-	assert_eq(s1_4.beacon_sound_id, "keys_jingle")
-	assert_true(s1_4.song_title.contains("Tia Rhody"))
+## [peça, título, farol, trecho do nome da música]: o que a casa diz de cada uma.
+const CASAS := [
+	["1_1", "A Janela e as Estrelas da Noite", "music_box", "Brilha, Brilha Estrelinha"],
+	["1_2", "O Barquinho no Riacho", "watering_can", "Remando Suavemente"],
+	["1_3", "A Janela Batendo no Vento", "window_wind", "Canção do Vento"],
+	["1_4", "O Recado da Tia Rhody", "keys_jingle", "Tia Rhody"],
+	["1_16", "A Samambaia da Sala", "watering_can", "O Fazendeiro Alegre"],
+	["1_17", "Cadê os Meus Óculos?", "wrist_watch", "Gavotte"],
+	["2_3", "A Fuga do Gato Mimi", "cat_bell", "Hunters' Chorus"],
+	["2_5", "A Valsa da Vassoura", "broom_sweep", "Waltz"],
+	["2_10", "O Pêndulo da Meia-Noite", "clock", "Gavotte"],
+	["2_11", "O Molho de Chaves Antigo", "keys_jingle", "Minuet in G"],
+	["3_3", "O Aroma do Café Moído", "coffee_grinder", "Gavotte in G Minor"],
+	["3_7", "O Chá na Cozinha Tarde da Noite", "tea_cup", "Bourrée"],
+]
 
-	var s1_16 = LevelCatalog.by_id("arcade_suzuki_1_16")
-	assert_not_null(s1_16)
-	assert_eq(s1_16.title, "A Samambaia da Sala")
-	assert_eq(s1_16.beacon_sound_id, "watering_can")
-	assert_true(s1_16.song_title.contains("O Fazendeiro Alegre"))
-
-	var s1_17 = LevelCatalog.by_id("arcade_suzuki_1_17")
-	assert_not_null(s1_17)
-	assert_eq(s1_17.title, "Cadê os Meus Óculos?")
-	assert_eq(s1_17.beacon_sound_id, "wrist_watch")
-	assert_eq(s1_17.song_title, "Gavotte")
-
-func test_suzuki_volume_2_levels():
-	var s2_levels = LevelCatalog.by_chapter(102)
-	assert_eq(s2_levels.size(), 4, "Volume 2 deve conter 4 fases (S2.1 a S2.4)")
-	
-	var s2_1 = LevelCatalog.by_id("arcade_suzuki_2_1")
-	assert_not_null(s2_1)
-	assert_eq(s2_1.title, "A Fuga do Gato Mimi")
-	assert_eq(s2_1.beacon_sound_id, "cat_bell")
-	assert_eq(s2_1.song_title, "Coro dos Caçadores (Der Freischütz)")
-	
-	var s2_2 = LevelCatalog.by_id("arcade_suzuki_2_2")
-	assert_not_null(s2_2)
-	assert_eq(s2_2.title, "A Valsa da Vassoura")
-	assert_eq(s2_2.beacon_sound_id, "broom_sweep")
-	assert_eq(s2_2.song_title, "Valsa Op. 39 nº 15")
-	
-	var s2_3 = LevelCatalog.by_id("arcade_suzuki_2_3")
-	assert_not_null(s2_3)
-	assert_eq(s2_3.title, "O Molho de Chaves Antigo")
-	assert_eq(s2_3.beacon_sound_id, "keys_jingle")
-	assert_eq(s2_3.song_title, "Minueto em Sol Maior")
-
-	var s2_4 = LevelCatalog.by_id("arcade_suzuki_2_4")
-	assert_not_null(s2_4)
-	assert_eq(s2_4.title, "O Pêndulo da Meia-Noite")
-	assert_eq(s2_4.beacon_sound_id, "clock")
-	assert_eq(s2_4.song_title, "Gavotte")
+func test_each_song_keeps_its_name_in_the_house():
+	for casa: Array in CASAS:
+		var fase = LevelCatalog.by_id("arcade_suzuki_%s_1" % casa[0])
+		assert_not_null(fase, casa[0])
+		assert_eq(fase.piece_title, casa[1], casa[0])
+		assert_eq(fase.beacon_sound_id, casa[2], casa[0])
+		assert_string_contains(fase.song_title, casa[3], casa[0])
+		assert_eq(fase.instrument, "violin", casa[0])
 
 func test_suzuki_audio_beacons():
 	var beacons := [
@@ -110,26 +66,15 @@ func test_suzuki_audio_beacons():
 		assert_eq(stream.format, AudioStreamWAV.FORMAT_16_BITS)
 		assert_gt(stream.data.size(), 0, "Dados de áudio para %s não podem ser vazios" % b)
 
+## Os bichos acompanham a música: todas as partes dela têm os mesmos.
 func test_suzuki_mobs_placement():
-	var s1_17 = LevelCatalog.by_id("arcade_suzuki_1_17")
-	assert_eq(s1_17.mobs_data.size(), 1)
-	assert_eq(s1_17.mobs_data[0].get("type"), "cat")
-	assert_eq(s1_17.mobs_data[0].get("grid"), Vector2i(6, 4))
-	
-	var s1_16 = LevelCatalog.by_id("arcade_suzuki_1_16")
-	assert_eq(s1_16.mobs_data.size(), 1)
-	assert_eq(s1_16.mobs_data[0].get("type"), "canary")
-	assert_eq(s1_16.mobs_data[0].get("grid"), Vector2i(5, 3))
-	
-	var s2_1 = LevelCatalog.by_id("arcade_suzuki_2_1")
-	assert_eq(s2_1.mobs_data.size(), 1)
-	assert_eq(s2_1.mobs_data[0].get("type"), "cat")
-	assert_eq(s2_1.mobs_data[0].get("grid"), Vector2i(6, 4))
-	
-	var s2_3 = LevelCatalog.by_id("arcade_suzuki_2_3")
-	assert_eq(s2_3.mobs_data.size(), 1)
-	assert_eq(s2_3.mobs_data[0].get("type"), "dog")
-	assert_eq(s2_3.mobs_data[0].get("grid"), Vector2i(7, 3))
+	var bichos := {"1_6": ["canary"], "1_17": ["cat"], "2_3": ["cat"], "2_11": ["dog"],
+		"3_4": ["postman", "pigeon"]}
+	for peca: String in bichos:
+		var partes: Array = LevelCatalog.ALL.filter(func(l): return l.piece_id == peca)
+		assert_gt(partes.size(), 0, peca)
+		for fase in partes:
+			assert_eq(fase.mobs_data.map(func(m): return m["type"]), bichos[peca], fase.id)
 
 func test_canary_mob_properties_and_reactions():
 	var canary = CanaryMobScript.new()
@@ -164,5 +109,5 @@ func test_canary_audio_streams():
 		assert_eq(stream.mix_rate, int(AudioManager.MIX_RATE))
 
 func test_suzuki_initial_unlocked_levels():
-	assert_true(SaveManager.is_level_unlocked("arcade_suzuki_1_1"), "S1.1 deve estar desbloqueada inicialmente para estudo livre")
-	assert_true(SaveManager.is_level_unlocked("arcade_suzuki_2_1"), "S2.1 deve estar desbloqueada inicialmente para estudo livre")
+	assert_true(SaveManager.is_level_unlocked("arcade_suzuki_1_1_1"), "S1.1 deve estar desbloqueada inicialmente para estudo livre")
+	assert_true(SaveManager.is_level_unlocked("arcade_suzuki_2_1_1"), "S2.1 deve estar desbloqueada inicialmente para estudo livre")

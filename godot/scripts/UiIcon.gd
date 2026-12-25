@@ -5,7 +5,7 @@ extends Control
 
 const SpeakerGlyph := preload("res://scripts/SpeakerGlyph.gd")
 
-const GLIFOS: Array[StringName] = [&"play", &"chevron", &"voltar", &"estrela",
+const GLIFOS: Array[StringName] = [&"play", &"chevron", &"chevron_baixo", &"voltar", &"estrela",
 	&"estrela_vazia", &"check", &"cadeado", &"falante", &"sair", &"recomecar", &"tela",
 	&"menos", &"mais", &"piano", &"violino", &"violoncelo", &"flauta", &"violao"]
 
@@ -92,6 +92,8 @@ func _draw() -> void:
 			_traco([triangle[0], triangle[1], triangle[2], triangle[0]], 1.0, tinta)
 		&"chevron":
 			_traco([Vector2(17, 9), Vector2(32, 24), Vector2(17, 39)], 5.0, tinta)
+		&"chevron_baixo":
+			_traco([Vector2(9, 17), Vector2(24, 32), Vector2(39, 17)], 5.0, tinta)
 		&"voltar":
 			_traco([Vector2(30, 9), Vector2(15, 24), Vector2(30, 39)], 5.0, tinta)
 		&"check":

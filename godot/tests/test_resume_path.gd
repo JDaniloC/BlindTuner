@@ -61,7 +61,7 @@ func test_replaying_an_old_scene_does_not_send_the_player_back():
 	assert_eq(_scene_opened_by_the_play_button(), _campaign[3])
 
 func test_the_notebooks_do_not_move_the_story():
-	_finish("arcade_suzuki_1_1")
+	_finish("arcade_suzuki_1_1_1")
 	_reopen()
 	assert_eq(_scene_opened_by_the_play_button(), SaveManager.FIRST_LEVEL_ID)
 

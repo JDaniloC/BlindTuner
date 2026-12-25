@@ -44,7 +44,7 @@ func test_setup_populates_data_from_level_data():
 ## Os cadernos aparecem como S1.1 no Diário, na Pausa e na Vitória: o Bilhete não mostra nem
 ## diz o número interno do capítulo (101.1).
 func test_a_notebook_scene_is_numbered_like_in_the_other_screens():
-	var lvl = LevelCatalog.by_id("arcade_suzuki_1_1")
+	var lvl = LevelCatalog.by_id("arcade_suzuki_1_1_1")
 	_modal.setup(lvl)
 	assert_eq(_modal._chapter_tag_lbl.text, "MEMÓRIA S1.1")
 	assert_string_starts_with(AccessibleAnnouncer._last_announced_text, "Memória S1.1: %s." % lvl.title)

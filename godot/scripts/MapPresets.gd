@@ -4,6 +4,7 @@ extends Node
 
 const MapPresetRes := preload("res://scripts/MapPreset.gd")
 const NovaHistoria := preload("res://scripts/NovaHistoria.gd")
+const Cadernos := preload("res://scripts/Cadernos.gd")
 const SinglePathRes := preload("res://scripts/SinglePath.gd")
 const MapaLivre := preload("res://scripts/MapaLivre.gd")
 
@@ -11,7 +12,7 @@ var ALL: Array = []
 
 func _ready() -> void:
     if ALL.is_empty():
-        ALL = _build_all() + _historia_maps() + _livre_maps()
+        ALL = _build_all() + _historia_maps() + _caderno_maps() + _livre_maps()
 
 ## A Prática Livre: um mapa grande só (MapaLivre), com um id por sequência para cada uma
 ## ter o seu começo e o seu fim.
@@ -41,6 +42,15 @@ func _historia_maps() -> Array:
             [] as Array[Vector2i], start, start + cells[-1], cena["tema"]))
     return out
 
+## O cômodo de cada parte dos cadernos também sai das notas (Cadernos.sala).
+func _caderno_maps() -> Array:
+    var out: Array = []
+    for f: Dictionary in Cadernos.fases():
+        var sala: Dictionary = Cadernos.sala(f["notas"])
+        out.append(_make(Cadernos.id_do_mapa(f["id"]), f["casa"]["titulo"], sala["tamanho"],
+            [] as Array[Vector2i], sala["inicio"], sala["fim"], f["casa"]["tema"]))
+    return out
+
 func _build_all() -> Array:
     return [
         _make("quarto", "Quarto", Vector2i(8, 8),
@@ -59,62 +69,9 @@ func _build_all() -> Array:
             _praca_chafariz_walls(), Vector2i(3, 3), Vector2i(5, 7), "banheiro"),
         _make("largo_matriz", "Largo da Matriz", Vector2i(8, 10),
             _largo_matriz_walls(), Vector2i(5, 3), Vector2i(4, 6), "sala"),
-        # Modo Arcade: Caderno Suzuki Volume 1 (17 Fases Canônicas)
-_make("arcade_s1_twinkle", "A Janela e as Estrelas da Noite", Vector2i(10, 10),
-            _arcade_s1_twinkle_walls(), Vector2i(3, 2), Vector2i(6, 3), "quarto"),
-        # Só para o Laboratório (Laboratorio.gd): o mesmo cômodo, com o caminho de "Brilha, Brilha" em Dó.
+        # Só para o Laboratório (Laboratorio.gd): o cômodo de "Brilha, Brilha" tocado em Dó.
         _make("arcade_s1_twinkle_do", "A Janela e as Estrelas da Noite (em Dó)", Vector2i(10, 10),
             _arcade_s1_twinkle_walls(), Vector2i(7, 4), Vector2i(5, 3), "quarto"),
-        _make("arcade_s1_remo", "O Barquinho no Riacho", Vector2i(10, 10),
-            _arcade_s1_remo_walls(), Vector2i(1, 6), Vector2i(7, 5), "sala"),
-        _make("arcade_s1_vento", "A Janela Batendo no Vento", Vector2i(10, 10),
-            _arcade_s1_vento_walls(), Vector2i(2, 3), Vector2i(7, 7), "sala"),
-        _make("arcade_s1_rhody", "O Recado da Tia Rhody", Vector2i(10, 10),
-            _arcade_s1_rhody_walls(), Vector2i(3, 7), Vector2i(6, 2), "sala"),
-        _make("arcade_s1_criancas", "O Convite das Crianças", Vector2i(10, 10),
-            _arcade_s1_criancas_walls(), Vector2i(1, 4), Vector2i(7, 5), "sala"),
-        _make("arcade_s1_maio", "A Canção de Maio e as Flores", Vector2i(10, 10),
-            _arcade_s1_maio_walls(), Vector2i(4, 3), Vector2i(6, 5), "sala"),
-        _make("arcade_s1_lembrancas", "O Baú das Lembranças", Vector2i(10, 10),
-            _arcade_s1_lembrancas_walls(), Vector2i(2, 6), Vector2i(7, 2), "quarto"),
-        _make("arcade_s1_allegro", "O Passo Rápido pela Sala", Vector2i(10, 10),
-            _arcade_s1_allegro_walls(), Vector2i(2, 1), Vector2i(6, 2), "sala"),
-        _make("arcade_s1_perpetuo", "O Relógio de Movimento Perpétuo", Vector2i(10, 12),
-            _arcade_s1_perpetuo_walls(), Vector2i(2, 9), Vector2i(8, 2), "sala"),
-        _make("arcade_s1_allegretto", "A Dança Ligeira no Corredor", Vector2i(10, 10),
-            _arcade_s1_allegretto_walls(), Vector2i(5, 4), Vector2i(2, 6), "sala"),
-        _make("arcade_s1_andantino", "O Entardecer Calmo", Vector2i(10, 10),
-            _arcade_s1_andantino_walls(), Vector2i(6, 2), Vector2i(5, 7), "quarto"),
-        _make("arcade_s1_etude", "O Estudo da Destreza", Vector2i(10, 10),
-            _arcade_s1_etude_walls(), Vector2i(4, 7), Vector2i(5, 2), "sala"),
-        _make("arcade_s1_louca", "O Pão da Tarde e a Louça de Domingo", Vector2i(10, 10),
-            _arcade_s1_louca_walls(), Vector2i(3, 7), Vector2i(5, 2), "sala"),
-        _make("arcade_s1_minueto2", "O Brilho dos Candelabros", Vector2i(10, 10),
-            _arcade_s1_minueto2_walls(), Vector2i(7, 7), Vector2i(1, 6), "sala"),
-        _make("arcade_s1_minueto3", "A Harmonia das Três Vozes", Vector2i(10, 10),
-            _arcade_s1_minueto3_walls(), Vector2i(5, 6), Vector2i(2, 4), "sala"),
-        _make("arcade_s1_planta", "A Samambaia da Sala", Vector2i(10, 10),
-            _arcade_s1_planta_walls(), Vector2i(4, 6), Vector2i(5, 4), "sala"),
-        _make("arcade_s1_oculos", "Cadê os Meus Óculos?", Vector2i(10, 10),
-            _arcade_s1_oculos_walls(), Vector2i(2, 5), Vector2i(1, 1), "sala"),
-        # Modo Arcade: Caderno Suzuki Volume 2
-        _make("arcade_s2_gato", "Sala de Estar do Mimi", Vector2i(10, 10),
-            _arcade_s2_gato_walls(), Vector2i(2, 5), Vector2i(3, 7), "sala"),
-        _make("arcade_s2_valsa", "Corredor Ensolarado", Vector2i(10, 10),
-            _arcade_s2_valsa_walls(), Vector2i(2, 5), Vector2i(5, 5), "quarto"),
-        _make("arcade_s2_chaves", "Aparador da Entrada", Vector2i(10, 10),
-            _arcade_s2_chaves_walls(), Vector2i(2, 5), Vector2i(6, 4), "sala"),
-        _make("arcade_s2_pendulo", "Corredor do Relógio Alto", Vector2i(10, 10),
-            _arcade_s2_pendulo_walls(), Vector2i(2, 5), Vector2i(5, 5), "quarto"),
-        # Modo Arcade: Caderno Suzuki Volume 3
-        _make("arcade_s3_carteiro", "Calçada da Caixa de Correio", Vector2i(10, 10),
-            _arcade_s3_carteiro_walls(), Vector2i(2, 8), Vector2i(7, 2), "sala"),
-        _make("arcade_s3_cha", "Cozinha da Caneca Noturna", Vector2i(10, 10),
-            _arcade_s3_cha_walls(), Vector2i(2, 8), Vector2i(7, 3), "sala"),
-        _make("arcade_s3_moedor", "Despensa do Café Torrado", Vector2i(10, 10),
-            _arcade_s3_moedor_walls(), Vector2i(1, 8), Vector2i(7, 2), "sala"),
-        _make("arcade_s3_chaleira", "Cozinha da Chaleira Fumegante", Vector2i(10, 10),
-            _arcade_s3_chaleira_walls(), Vector2i(2, 8), Vector2i(7, 2), "sala"),
         # Modo Arcade: Caderno Suzuki Volume 4
         _make("arcade_s4_vento", "Varanda das Partituras", Vector2i(10, 10),
             _arcade_s4_vento_walls(), Vector2i(2, 8), Vector2i(7, 2), "sala"),
@@ -206,167 +163,11 @@ func _praca_chafariz_walls() -> Array[Vector2i]:
 func _largo_matriz_walls() -> Array[Vector2i]:
     return []
 
-# arcade_suzuki_1_1 A Janela e as Estrelas da Noite
+# Brilha, Brilha em Dó (Laboratório).
 func _arcade_s1_twinkle_walls() -> Array[Vector2i]:
     return [
         Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 8), Vector2i(8, 8),
         Vector2i(1, 3), Vector2i(1, 5), Vector2i(8, 3), Vector2i(8, 5),
-    ]
-
-# arcade_suzuki_1_2 O Barquinho no Riacho
-func _arcade_s1_remo_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 8), Vector2i(8, 8),
-        Vector2i(1, 3), Vector2i(1, 5), Vector2i(8, 3), Vector2i(8, 5),
-    ]
-
-# arcade_suzuki_1_3 A Janela Batendo no Vento
-func _arcade_s1_vento_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(2, 5), Vector2i(3, 5), Vector2i(4, 5), Vector2i(5, 1),
-        Vector2i(1, 2), Vector2i(1, 3), Vector2i(7, 3), Vector2i(8, 5),
-    ]
-
-# arcade_suzuki_1_4 O Recado da Tia Rhody
-func _arcade_s1_rhody_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 8), Vector2i(8, 8),
-        Vector2i(1, 3), Vector2i(1, 5), Vector2i(8, 3), Vector2i(8, 5),
-    ]
-
-# arcade_suzuki_1_5 O Convite das Crianças
-func _arcade_s1_criancas_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 8), Vector2i(8, 8),
-        Vector2i(1, 3), Vector2i(1, 5), Vector2i(8, 3), Vector2i(8, 5),
-    ]
-
-# arcade_suzuki_1_6 A Canção de Maio e as Flores
-func _arcade_s1_maio_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 8), Vector2i(8, 8),
-        Vector2i(1, 3), Vector2i(1, 5), Vector2i(8, 3), Vector2i(8, 5),
-    ]
-
-# arcade_suzuki_1_7 O Baú das Lembranças
-func _arcade_s1_lembrancas_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 8), Vector2i(8, 8),
-        Vector2i(1, 3), Vector2i(1, 5), Vector2i(8, 3), Vector2i(8, 5),
-    ]
-
-# arcade_suzuki_1_8 O Passo Rápido pela Sala
-func _arcade_s1_allegro_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 8), Vector2i(8, 8),
-        Vector2i(1, 3), Vector2i(1, 5), Vector2i(8, 3), Vector2i(8, 5),
-    ]
-
-# arcade_suzuki_1_9 O Relógio de Movimento Perpétuo
-func _arcade_s1_perpetuo_walls() -> Array[Vector2i]:
-    # O cômodo é mais alto (10x12): a melodia certa sobe 8 casas.
-    return [
-        Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 10), Vector2i(8, 10),
-        Vector2i(1, 3), Vector2i(1, 5), Vector2i(1, 7), Vector2i(8, 3), Vector2i(8, 5), Vector2i(8, 7),
-    ]
-
-# arcade_suzuki_1_10 A Dança Ligeira no Corredor
-func _arcade_s1_allegretto_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 8), Vector2i(8, 8),
-        Vector2i(1, 3), Vector2i(1, 5), Vector2i(8, 3), Vector2i(8, 5),
-    ]
-
-# arcade_suzuki_1_11 O Entardecer Calmo
-func _arcade_s1_andantino_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 8), Vector2i(8, 8),
-        Vector2i(1, 3), Vector2i(1, 5), Vector2i(8, 3), Vector2i(8, 5),
-    ]
-
-# arcade_suzuki_1_12 O Estudo da Destreza
-func _arcade_s1_etude_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 8), Vector2i(8, 8),
-        Vector2i(1, 3), Vector2i(1, 5), Vector2i(8, 3), Vector2i(8, 5),
-    ]
-
-# arcade_suzuki_1_13 O Pão da Tarde e a Louça de Domingo
-func _arcade_s1_louca_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 3), Vector2i(1, 4), Vector2i(1, 5), Vector2i(7, 4),
-        Vector2i(7, 5), Vector2i(2, 2), Vector2i(5, 1), Vector2i(1, 2), Vector2i(7, 7),
-    ]
-
-# arcade_suzuki_1_14 O Brilho dos Candelabros
-func _arcade_s1_minueto2_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 8), Vector2i(8, 8),
-        Vector2i(1, 3), Vector2i(1, 5), Vector2i(8, 3), Vector2i(8, 5),
-    ]
-
-# arcade_suzuki_1_15 A Harmonia das Três Vozes
-func _arcade_s1_minueto3_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 8), Vector2i(8, 8),
-        Vector2i(1, 3), Vector2i(1, 5), Vector2i(8, 3), Vector2i(8, 5),
-    ]
-
-# arcade_suzuki_1_16 A Samambaia da Sala
-func _arcade_s1_planta_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(2, 6), Vector2i(2, 7), Vector2i(5, 6), Vector2i(6, 6),
-        Vector2i(7, 4), Vector2i(4, 7), Vector2i(2, 4), Vector2i(1, 2), Vector2i(4, 1),
-    ]
-
-# arcade_suzuki_1_17 Cadê os Meus Óculos?
-func _arcade_s1_oculos_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 4), Vector2i(2, 7), Vector2i(3, 7), Vector2i(4, 7),
-        Vector2i(5, 6), Vector2i(7, 2), Vector2i(6, 3), Vector2i(3, 2), Vector2i(2, 2),
-    ]
-
-# S2.1 Sala de Estar do Mimi: sofá e mesas onde o gato se esconde
-func _arcade_s2_gato_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(2, 7), Vector2i(4, 7),
-        Vector2i(4, 4), Vector2i(5, 3), Vector2i(5, 5),
-        Vector2i(7, 4), Vector2i(7, 5),
-    ]
-
-# S2.2 Corredor Ensolarado: móveis laterais contornados pelo trajeto de varredura
-func _arcade_s2_valsa_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(2, 6), Vector2i(2, 7),
-        Vector2i(3, 6), Vector2i(5, 6),
-        Vector2i(6, 3), Vector2i(7, 2), Vector2i(7, 5),
-        Vector2i(4, 2),
-    ]
-
-# S2.3 Aparador da Entrada: aparador, cabideiro e sapateira
-func _arcade_s2_chaves_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(2, 6),
-        Vector2i(3, 5), Vector2i(3, 6),
-        Vector2i(4, 6),
-        Vector2i(6, 5), Vector2i(6, 2),
-        Vector2i(7, 4),
-    ]
-
-# S3.1 Calçada da Caixa de Correio: cerca viva e pedras
-func _arcade_s3_carteiro_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(2, 6), Vector2i(3, 5),
-        Vector2i(4, 7), Vector2i(5, 4),
-        Vector2i(6, 6), Vector2i(7, 5),
-    ]
-
-# S3.2 Cozinha da Caneca Noturna: mesa de jantar e cadeiras
-func _arcade_s3_cha_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(2, 7), Vector2i(3, 8),
-        Vector2i(4, 6), Vector2i(5, 3),
-        Vector2i(6, 5),
     ]
 
 # S4.1 Varanda das Partituras: jardineiras e porta da varanda
@@ -399,33 +200,6 @@ func _arcade_s6_igreja_walls() -> Array[Vector2i]:
         Vector2i(2, 6), Vector2i(3, 5),
         Vector2i(5, 6), Vector2i(6, 2),
         Vector2i(7, 5),
-    ]
-
-# S2.4 Corredor do Relógio Alto: relógio de pêndulo, aparadores e poltrona
-func _arcade_s2_pendulo_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(2, 6), Vector2i(2, 7),
-        Vector2i(3, 7), Vector2i(4, 7),
-        Vector2i(6, 3), Vector2i(7, 4),
-        Vector2i(8, 3), Vector2i(4, 2),
-    ]
-
-# S3.3 Despensa do Café Torrado: moedor manual, balcões e sacas de grãos
-func _arcade_s3_moedor_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(1, 6), Vector2i(2, 5),
-        Vector2i(3, 7), Vector2i(4, 5),
-        Vector2i(5, 6), Vector2i(6, 4),
-        Vector2i(7, 4), Vector2i(7, 1),
-    ]
-
-# S3.4 Cozinha da Chaleira Fumegante: fogão a lenha, mesa e bancada do bule
-func _arcade_s3_chaleira_walls() -> Array[Vector2i]:
-    return [
-        Vector2i(2, 6), Vector2i(3, 8),
-        Vector2i(4, 6), Vector2i(5, 4),
-        Vector2i(5, 6), Vector2i(7, 3),
-        Vector2i(7, 4),
     ]
 
 # S4.3 Pátio das Laranjeiras: pérgola, vasos de barro e canteiros

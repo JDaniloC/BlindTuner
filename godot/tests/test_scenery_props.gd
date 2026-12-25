@@ -56,20 +56,21 @@ func test_chapter_2_goal_props_instantiated():
 
 func test_suzuki_arcade_goal_props_and_furniture():
 	# S1.3 Sala da Veneziana (Canção do Vento)
-	_pg._begin_preset("arcade_suzuki_1_3", 0, 0, false)
-	assert_eq(_pg._current_map_id, "arcade_s1_vento")
+	_pg._begin_preset("arcade_suzuki_1_3_1", 0, 0, false)
+	assert_eq(_pg._current_map_id, "mapa_arcade_suzuki_1_3_1", "o cômodo sai das notas da parte")
 	var has_window := false
 	for child in _pg._goal_node.get_children():
 		if child is Sprite2D and child.texture != null:
 			has_window = true
 	assert_true(has_window, "Veneziana deve estar no objetivo do S1.3")
 	
-	# Verifica mobílias temáticas spawnadas
+	# Verifica mobílias temáticas spawnadas: nos cadernos, as dos volumes 4 a 6
+	_pg._begin_preset("arcade_suzuki_4_2", 0, 0, false)
 	var furniture_count := 0
 	for child in _pg._walls_node.get_children():
 		if child is Sprite2D and child.texture != null:
 			furniture_count += 1
-	assert_gt(furniture_count, 0, "Poltrona e mesa devem ser instanciadas na sala da veneziana")
+	assert_gt(furniture_count, 0, "A poltrona deve ser instanciada no salão dos dois violinos")
 
 func test_praia_mirante_goal_prop_instantiated():
 	# O mapa saiu da campanha, mas continua no jogo: nenhum nível o carrega.
