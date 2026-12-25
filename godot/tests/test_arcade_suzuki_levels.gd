@@ -35,12 +35,12 @@ const CASAS := [
 	["1_3", "A Janela Batendo no Vento", "window_wind", "Canção do Vento"],
 	["1_4", "O Recado da Tia Rhody", "keys_jingle", "Tia Rhody"],
 	["1_16", "A Samambaia da Sala", "watering_can", "O Fazendeiro Alegre"],
-	["1_17", "Cadê os Meus Óculos?", "wrist_watch", "Gavotte"],
-	["2_3", "A Fuga do Gato Mimi", "cat_bell", "Hunters' Chorus"],
-	["2_5", "A Valsa da Vassoura", "broom_sweep", "Waltz"],
-	["2_10", "O Pêndulo da Meia-Noite", "clock", "Gavotte"],
-	["2_11", "O Molho de Chaves Antigo", "keys_jingle", "Minuet in G"],
-	["3_3", "O Aroma do Café Moído", "coffee_grinder", "Gavotte in G Minor"],
+	["1_17", "Cadê os Meus Óculos?", "wrist_watch", "Gavota"],
+	["2_3", "A Fuga do Gato Mimi", "cat_bell", "Coro dos Caçadores"],
+	["2_5", "A Valsa da Vassoura", "broom_sweep", "Valsa"],
+	["2_10", "O Pêndulo da Meia-Noite", "clock", "Gavota"],
+	["2_11", "O Molho de Chaves Antigo", "keys_jingle", "Minueto em Sol Maior"],
+	["3_3", "O Aroma do Café Moído", "coffee_grinder", "Gavota em Sol menor"],
 	["3_7", "O Chá na Cozinha Tarde da Noite", "tea_cup", "Bourrée"],
 ]
 

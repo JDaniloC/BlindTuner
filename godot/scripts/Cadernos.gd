@@ -18,8 +18,8 @@ const ATRAS := [Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(0, -1)]
 
 ## Uma música por id de peça. "pistas": o nível de pista das partes. "cenario": o objeto do
 ## objetivo e o ar do cômodo (os nomes de Playground._spawn_goal_prop).
-## "compositor" só onde o da partitura traz nota de edição, e "musica" só onde o nome dela não
-## cabe no cartão (o " - Tema" do 1_1: as variações, do próprio Suzuki, saíram).
+## "compositor" só onde o da partitura traz nota de edição, e "musica" onde o nome da partitura
+## está em inglês ou não cabe no cartão (o " - Tema" do 1_1, cujas variações saíram).
 const CASA := {
 	"1_1": {
 		"titulo": "A Janela e as Estrelas da Noite",
@@ -106,6 +106,7 @@ const CASA := {
 	},
 	"1_17": {
 		"titulo": "Cadê os Meus Óculos?",
+		"musica": "Gavota",
 		"abertura": "Tenho certeza de que deixei meus óculos de leitura em cima da escrivaninha. Sem eles, as partituras viram névoa. Sigo o estalo ritmado da gaveta até alcançar o veludo do estojo.",
 		"fechamento": "Encontrei! O aro de metal frio se encaixa no rosto. As linhas da pauta voltam a ter contornos nítidos.",
 		"farol": "wrist_watch", "dica": "Siga o tique-taque suave do relógio de pulso junto ao estojo.",
@@ -114,6 +115,7 @@ const CASA := {
 	},
 	"2_1": {
 		"titulo": "A Poltrona das Visitas",
+		"musica": "Coro de \"Judas Macabeu\"",
 		"abertura": "Domingo tem visita. Antes da campainha, quero a poltrona boa virada para a porta e o piano sem os jornais de ontem. Vou pelo tapete contando os passos.",
 		"fechamento": "Poltrona no lugar, jornais dobrados. Podem bater: a casa está pronta para receber.",
 		"farol": "radio", "dica": "Siga o rádio baixinho até a poltrona.",
@@ -121,6 +123,7 @@ const CASA := {
 	},
 	"2_2": {
 		"titulo": "O Botão do Casaco",
+		"musica": "Musette",
 		"abertura": "O botão do casaco soltou e a cesta de costura não está onde sempre esteve. O estalo das agulhas no pote de vidro me chama lá do canto.",
 		"fechamento": "Linha, agulha e botão na palma da mão. Costurar sem ver é questão de paciência.",
 		"farol": "loom_shuttle", "dica": "Siga o estalo seco das agulhas na cesta de costura.",
@@ -128,6 +131,7 @@ const CASA := {
 	},
 	"2_3": {
 		"titulo": "A Fuga do Gato Mimi",
+		"musica": "Coro dos Caçadores",
 		"abertura": "Mimi pegou meu novelo de linha favorito e saiu correndo pela sala de estar. O sininho na coleira dele me diz exatamente por onde ele passou: embaixo do sofá e atrás da estante!",
 		"fechamento": "Peguei o novelo de volta e ainda ganhei um carinho ronronado nos tornozelos.",
 		"farol": "cat_bell", "dica": "Siga o tilintar do sininho na coleira travessa do Mimi.",
@@ -136,6 +140,7 @@ const CASA := {
 	},
 	"2_4": {
 		"titulo": "O Álbum de Retratos",
+		"musica": "Há Muito, Muito Tempo (tema e variação)",
 		"abertura": "Há um álbum de capa mole em cima da cristaleira. Já não enxergo os rostos, mas sei cada página de cor. Sigo a caixinha de música até ele.",
 		"fechamento": "Abri no meio. Pelo relevo da moldura, reconheci a foto: Helena pequena, de pijama, ao lado do piano.",
 		"farol": "music_box", "dica": "Siga a caixinha de música em cima da cristaleira.",
@@ -143,6 +148,7 @@ const CASA := {
 	},
 	"2_5": {
 		"titulo": "A Valsa da Vassoura",
+		"musica": "Valsa",
 		"abertura": "Varrer o chão no escuro é como dançar: um passo para frente, dois balanços de vassoura. O som da palha recolhendo as folhas secas me diz onde o piso já está limpo.",
 		"fechamento": "O chão ficou brilhante e limpo, sem uma única folha para trás. Um passo de valsa perfeito.",
 		"farol": "broom_sweep", "dica": "Siga o roçar cadenciado das cerdas da vassoura de palha.",
@@ -150,6 +156,7 @@ const CASA := {
 	},
 	"2_6": {
 		"titulo": "As Compras da Feira",
+		"musica": "Bourrée",
 		"abertura": "Dona Rosa deixou as compras na entrada: laranjas, pão e um maço de cheiro-verde. Preciso levar tudo para a cozinha antes que o gato descubra o pacote.",
 		"fechamento": "Laranjas na fruteira, pão no saco de pano. A cozinha voltou a cheirar a dia de feira.",
 		"farol": "shop_bell", "dica": "Siga o sininho amarrado na sacola da feira.",
@@ -157,6 +164,7 @@ const CASA := {
 	},
 	"2_7": {
 		"titulo": "As Botas no Capacho",
+		"musica": "Os Dois Granadeiros",
 		"abertura": "Choveu a tarde inteira e as botas ficaram largadas no meio do caminho. Antes de tropeçar nelas, marcho devagar até a entrada para pô-las no lugar.",
 		"fechamento": "As duas botas lado a lado no capacho, em posição de sentido. O corredor está livre.",
 		"farol": "drip", "dica": "Siga o pingar das botas molhadas na entrada.",
@@ -164,6 +172,7 @@ const CASA := {
 	},
 	"2_8": {
 		"titulo": "O Vento no Corredor",
+		"musica": "Tema da \"Dança das Bruxas\"",
 		"abertura": "Uma janela ficou aberta e o vento faz a casa dançar: papel que gira, cortina que estala, tábua que range. Vou atrás do barulho, um passo de cada vez.",
 		"fechamento": "Janela fechada, trinco passado. A bruxaria era só uma corrente de ar.",
 		"farol": "window_wind", "dica": "Siga o vento assobiando na janela esquecida.",
@@ -171,6 +180,7 @@ const CASA := {
 	},
 	"2_9": {
 		"titulo": "O Vaso de Violetas",
+		"musica": "Gavota de \"Mignon\"",
 		"abertura": "As violetas pedem água, pouca e devagar. Sigo o gotejar até o regador e volto sem encostar nos móveis.",
 		"fechamento": "A terra bebeu tudo. Passo o dedo nas folhas aveludadas e viro o vaso para o sol.",
 		"farol": "watering_can", "dica": "Siga o gotejar do regador ao lado das violetas.",
@@ -178,6 +188,7 @@ const CASA := {
 	},
 	"2_10": {
 		"titulo": "O Pêndulo da Meia-Noite",
+		"musica": "Gavota",
 		"abertura": "O tique-taque ritmado do relógio de parede no corredor marca a cadência da casa que adormece. Sigo o compasso das badaladas leves para conferir os trincos antes de deitar.",
 		"fechamento": "O pêndulo de latão oscila calmo à minha frente. A casa inteira respira no mesmo compasso sereno.",
 		"farol": "clock", "dica": "Siga o tique-taque constante e metálico do grande relógio de pêndulo.",
@@ -186,6 +197,7 @@ const CASA := {
 	},
 	"2_11": {
 		"titulo": "O Molho de Chaves Antigo",
+		"musica": "Minueto em Sol Maior",
 		"abertura": "Três chaves de dentes grandes e uma redondinha do guarda-comida. Preciso chegar até o aparador da entrada para pegar o chaveiro antes que o entregador chegue.",
 		"fechamento": "O chaveiro de latão tilintou na minha mão. A porta está pronta para ser aberta.",
 		"farol": "keys_jingle", "dica": "Siga o tinir metálico das chaves pesadas penduradas no aparador.",
@@ -194,6 +206,7 @@ const CASA := {
 	},
 	"2_12": {
 		"titulo": "As Cortinas da Sala",
+		"musica": "Minueto",
 		"abertura": "A tarde pede cortinas abertas. Sei o caminho até a janela: o braço do sofá, a quina da mesa e, por fim, o cordão que sempre se esconde atrás do pano.",
 		"fechamento": "O cordão correu e o calor entrou na sala. Não vejo o sol, mas ele está aqui, no rosto.",
 		"farol": "wind_chimes", "dica": "Siga o mensageiro dos ventos pendurado na janela.",
@@ -201,6 +214,7 @@ const CASA := {
 	},
 	"3_1": {
 		"titulo": "A Toalha de Domingo",
+		"musica": "Gavota",
 		"abertura": "A toalha bordada mora na última gaveta e só sai em dia de festa. Vou até a cômoda alisando o que encontro pelo caminho.",
 		"fechamento": "Estendi a toalha na mesa e alisei as pontas. O bordado me conta, ponto por ponto, quem o fez.",
 		"farol": "keys_jingle", "dica": "Siga o tilintar dos puxadores de latão da cômoda.",
@@ -208,6 +222,7 @@ const CASA := {
 	},
 	"3_2": {
 		"titulo": "A Luz do Abajur",
+		"musica": "Minueto",
 		"abertura": "A sala escureceu sem eu perceber. O minueto volta por outro caminho, mais baixo, e me leva até o abajur.",
 		"fechamento": "Um clique e uma mancha morna se acende no canto. Para ler já não serve, mas ainda serve de farol.",
 		"farol": "clock", "dica": "Siga o tique-taque até o abajur.",
@@ -215,6 +230,7 @@ const CASA := {
 	},
 	"3_3": {
 		"titulo": "O Aroma do Café Moído",
+		"musica": "Gavota em Sol menor",
 		"abertura": "Na despensa de madeira, o velho moedor manual guarda os grãos torrados da manhã. Pelo ranger ritmado da manivela de ferro e o aroma tostado, encontro o caminho até a bancada rústica.",
 		"fechamento": "O pó fino de café perfuma o ar da cozinha. A madeira áspera do balcão me dá as boas-vindas ao novo dia.",
 		"farol": "coffee_grinder", "dica": "Siga o ranger cadenciado e seco da manivela do moedor de café na bancada.",
@@ -223,6 +239,7 @@ const CASA := {
 	},
 	"3_4": {
 		"titulo": "A Bicicleta do Carteiro",
+		"musica": "Humoresca",
 		"abertura": "A campainha da bicicleta anuncia uma carta de longe. O carteiro tem pressa, então conto os passos na calçada até a caixa de correio.",
 		"fechamento": "A carta de papel encorpado está segura na minha mão. O cheiro de maresia e tinta fresca me lembra velhos amigos.",
 		"farol": "bike_bell", "dica": "Siga o trim-trim alegre da campainha da bicicleta encostada no portão.",
@@ -231,6 +248,7 @@ const CASA := {
 	},
 	"3_5": {
 		"titulo": "O Apito da Chaleira",
+		"musica": "Gavota",
 		"abertura": "A água ferveu sobre o fogão de lenha. O apito fino e constante da chaleira corta a penumbra da cozinha com um calor amigo.",
 		"fechamento": "Retirei a chaleira da chama com a luva acolchoada. O chiado cessa devagar, deixando apenas a fumaça acolhedora.",
 		"farol": "kettle_whistle", "dica": "Siga o apito contínuo e aveludado do vapor subindo da chaleira.",
@@ -239,6 +257,7 @@ const CASA := {
 	},
 	"3_6": {
 		"titulo": "As Duas Janelas",
+		"musica": "Gavota em Ré maior (I e II)",
 		"abertura": "São duas janelas, uma na sala e outra no fim do corredor, e a noite vem fria. Fecho uma, volto e vou à outra.",
 		"fechamento": "Duas trancas, dois estalos. A casa fica morna, e o último eco da gavota ainda gira no corredor.",
 		"farol": "window_wind", "dica": "Siga o assobio do vento pela fresta da janela.",
@@ -246,6 +265,7 @@ const CASA := {
 	},
 	"3_7": {
 		"titulo": "O Chá na Cozinha Tarde da Noite",
+		"musica": "Bourrée",
 		"abertura": "Duas da manhã e o sono não vem. Caminho descalço pela cozinha fria até a bancada do bule, sentindo a mudança de temperatura nos azulejos.",
 		"fechamento": "A caneca esmaltada aquece minhas mãos. O aroma de camomila e mel traz a calma de que a noite precisava.",
 		"farol": "tea_cup", "dica": "Siga o vapor quente e o tilintar da colher de chá na caneca esmaltada.",
