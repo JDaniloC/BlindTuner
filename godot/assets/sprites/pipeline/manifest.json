@@ -570,7 +570,7 @@
         "h": 128,
         "path": "character/arthur_bengala_poses_sn_64x128.png",
         "rows": 2,
-        "sha256": "c0f327e17e3e5afa4071b7e4218a5cb2e0cf38578401b50556f3a1100365eff5",
+        "sha256": "c27355655381c7ac0c09b74aaadd5f2a87f8874e21eec39e0ebb95f285960956",
         "w": 64
       },
       "palette": {
@@ -580,6 +580,7 @@
       },
       "params": {
         "cane": "layer",
+        "clear_trapped_bg": true,
         "fill_missing": {},
         "flip_views": [],
         "grid_fallback": "none",
@@ -1048,7 +1049,7 @@
         "h": 64,
         "path": "character/arthur_pegar_poses_n_64x64.png",
         "rows": 1,
-        "sha256": "d72d20e986b09a093ab804688fc9c105b30e7b259ed4829e010755099d154227",
+        "sha256": "81b539090ddd8b1ff69a8be799a4bb0c6cd22c1a709ea08d66622d5438fabb15",
         "w": 64
       },
       "palette": {
@@ -1058,6 +1059,7 @@
       },
       "params": {
         "cane": "layer",
+        "clear_trapped_bg": true,
         "fill_missing": {},
         "flip_views": [],
         "grid_fallback": "none",
@@ -1129,7 +1131,7 @@
         "h": 128,
         "path": "character/arthur_pegar_poses_sn_64x128.png",
         "rows": 2,
-        "sha256": "c0c18812a408f0a8d7f4b250ce47f1a0482b9a9393def8b9290f232a56d3a6f3",
+        "sha256": "50805d9a13aab99f94038b8b8abf3d1dc104cba4e5706b2edc50d0725824ce83",
         "w": 64
       },
       "palette": {
@@ -1139,6 +1141,7 @@
       },
       "params": {
         "cane": "layer",
+        "clear_trapped_bg": true,
         "fill_missing": {},
         "flip_views": [],
         "grid_fallback": "none",
@@ -1587,7 +1590,7 @@
         "h": 320,
         "path": "character/arthur_walk_64x64.png",
         "rows": 5,
-        "sha256": "6d889d446661d10d83770073e4578e33fad183313e1d14d612e18415371e0230",
+        "sha256": "2e9d33086896d19023cbd315258018aed6db886029951318b5ca9aa120d41d81",
         "w": 256
       },
       "palette": {
@@ -1652,11 +1655,11 @@
           },
           {
             "path": "tools/pixelpipe/data/walk_rig_arthur.json",
-            "sha256": "02d2ec6f8ecfbff13ee9e9c8fcdf79af6d1f4c5b299b98e20d8ae275e8f7f405"
+            "sha256": "e5fa4d0564fe630f50dbe63b75899e9405b069f1ed5ace5ae9243d00d02b05aa"
           },
           {
             "path": "godot/assets/sprites/pipeline/character/arthur_walk_poses_s_64x128.png",
-            "sha256": "5cc817d9df6be090f6399345ce402f6118ae1bb462c8808456070beb06fd935e"
+            "sha256": "097d385c57ca5ecad843d2001f4ea90fdda14185f8d2a61de7d2e1d36dfebf0c"
           },
           {
             "path": "godot/assets/sprites/pipeline/character/arthur_walk_poses_e_64x128.png",
@@ -1860,7 +1863,7 @@
         "h": 128,
         "path": "character/arthur_walk_poses_s_64x128.png",
         "rows": 2,
-        "sha256": "5cc817d9df6be090f6399345ce402f6118ae1bb462c8808456070beb06fd935e",
+        "sha256": "097d385c57ca5ecad843d2001f4ea90fdda14185f8d2a61de7d2e1d36dfebf0c",
         "w": 64
       },
       "palette": {
@@ -1870,6 +1873,7 @@
       },
       "params": {
         "cane": "layer",
+        "clear_trapped_bg": true,
         "fill_missing": {},
         "flip_views": [],
         "grid_fallback": "none",
