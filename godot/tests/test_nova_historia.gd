@@ -105,5 +105,5 @@ func test_the_trial_chapter_is_open():
 func test_the_diary_lists_the_new_story_in_its_own_tab():
 	var screen := preload("res://scripts/LevelSelectScreen.gd")
 	assert_eq(screen.ABAS[2], "Em teste")
-	assert_eq(screen.CAPITULOS_DA_ABA, [[1, 2, 3], [101, 102, 103, 104, 105, 106], [4]])
+	assert_eq(screen.CAPITULOS_DA_ABA, [[1, 2, 3], [101, 102, 103], [4]])
 	assert_false(LevelCatalog.get_chapter_info(4).get("title", "").is_empty())

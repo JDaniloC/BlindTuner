@@ -779,10 +779,10 @@ func test_switching_to_the_notebooks_keeps_the_focus_on_the_tab_and_shows_the_ne
 	var first: Button = _card(diary, "arcade_suzuki_1_1_1")
 	assert_eq(_tagged(diary), [first])
 	_assert_in_view(diary, first, "Cadernos")
-	# 31 músicas em partes, as duas partes da aberta e as 12 lembranças dos volumes 4 a 6.
-	assert_eq(_cards(diary).size(), 31 + 2 + 12)
+	# 31 músicas em partes e as duas partes da aberta.
+	assert_eq(_cards(diary).size(), 31 + 2)
 	assert_eq(AccessibleAnnouncer._last_announced_text,
-		"Cadernos. Próxima lembrança: S1.1 %s. 43 músicas." %
+		"Cadernos. Próxima lembrança: C1.1 %s. 31 músicas." %
 			LevelCatalog.by_id("arcade_suzuki_1_1_1").title)
 	await _open_tab(diary, 0)
 	assert_eq(_cards(diary).size(), 10, "e volta aos capítulos")
@@ -793,13 +793,14 @@ func test_coming_back_from_a_notebook_reopens_the_notebooks_on_it():
 	_fresh_save()
 	for level in LevelCatalog.ALL.filter(func(l): return l.chapter > 100):
 		SaveManager.unlock_level(level.id)
-	SceneManager.set("level_left", "arcade_suzuki_4_3")
+	SceneManager.set("level_left", "arcade_suzuki_3_7_26")  # o último cartão da lista
 	var diary = _diary_on_a_phone()
 	# A rolagem até o cartão espera dois quadros de desenho, e `wait_frames` conta os de física.
-	for i in 4:
+	# No fim da lista são mais dois: ela primeiro ganha embaixo o que falta para rolar.
+	for i in 6:
 		await get_tree().process_frame
 	assert_eq(diary._abas.selecionado, 1, "Cadernos")
-	var card := _card(diary, "arcade_suzuki_4_3")
+	var card := _card(diary, "arcade_suzuki_3_7_26")
 	assert_eq(diary._first_focusable, card)
 	assert_true(card.has_focus())
 	_assert_in_view(diary, card, "na volta")
@@ -844,10 +845,9 @@ func test_the_notebooks_show_display_names_and_never_map_ids():
 	var texts := _texts(diary._cards_container)
 	for text: String in texts:
 		assert_false(text.contains("Arcade"), "nome interno no cartão: %s" % text)
-	var headers := texts.filter(func(t: String): return t.begins_with("Suzuki "))
-	assert_eq(headers, ["Suzuki 1: Primeiros Passos", "Suzuki 2: A Casa em Movimento",
-		"Suzuki 3: Destreza e Encontros", "Suzuki 4: O Concerto e a Memória",
-		"Suzuki 5: Danças e Romarias", "Suzuki 6: Ecos e Catedrais"])
+	var headers := texts.filter(func(t: String): return t.begins_with("Caderno "))
+	assert_eq(headers, ["Caderno 1: Primeiros Passos", "Caderno 2: A Casa em Movimento",
+		"Caderno 3: Destreza e Encontros"])
 	var Texto = load("res://scripts/TextoPeca.gd")
 	var vistas := 0
 	# Uma música por vez: a linha dela e os cartões das partes.
@@ -868,12 +868,6 @@ func test_the_notebooks_show_display_names_and_never_map_ids():
 			vistas += 1
 		assert_false(_texts(diary._cards_container).any(func(s): return s.contains("Arcade")), peca)
 	assert_eq(vistas, 258)
-	for level in LevelCatalog.ALL.filter(func(l): return l.chapter > 100 and l.parts == 0):
-		var card = _card(diary, level.id)
-		assert_eq(card.titulo_lbl.text, level.title, level.id)
-		assert_eq(card.peca_lbl.text, Texto.sem_quebra(level.song_title), level.id)
-		assert_eq(card.notas_lbl.text, "%d notas" % level.notes.size(), level.id)
-		assert_eq(card.numero_lbl.text, "S%d.%d" % [level.chapter - 100, level.level_number])
 
 ## Nenhum cartão pode cortar o que mostra: o selo, o título, a peça e a linha das estrelas
 ## ficam dentro dele, em todas as lembranças.

@@ -76,7 +76,7 @@ func test_the_list_has_one_row_per_song_with_its_parts_and_how_many_are_tuned():
 	assert_has(_textos(d._linhas["2_1"]), "4 partes · 0 afinadas")
 	# A música ainda fechada também diz quantas partes tem e o que falta.
 	var fechada: Button = d._linhas["1_2"]
-	assert_eq(fechada.text, "S1.2 · 3 partes · Afine S1.1, parte 2, para abrir")
+	assert_eq(fechada.text, "C1.2 · 3 partes · Afine C1.1, parte 2, para abrir")
 	var ordem := _itens(d)
 	assert_lt(ordem.find(d._linhas["1_1"]), ordem.find(d._linhas["1_2"]))
 	assert_lt(ordem.find(d._linhas["1_17"]), ordem.find(d._linhas["2_1"]))
@@ -137,7 +137,7 @@ func test_every_row_and_part_is_a_big_target_that_speaks():
 		assert_string_contains(fala, trecho)
 	d._linhas["1_1"].grab_focus()
 	fala = AccessibleAnnouncer._last_announced_text
-	for trecho in ["S1.1", "2 partes, 1 afinada", "Aberta"]:
+	for trecho in ["C1.1", "2 partes, 1 afinada", "Aberta"]:
 		assert_string_contains(fala, trecho)
 	d._linhas["1_1"].pressed.emit()
 	await _quadros()
@@ -154,7 +154,7 @@ func test_a_part_still_closed_says_which_one_opens_it():
 	var fechada: Button = d.cartao_de("arcade_suzuki_1_1_2")
 	assert_eq(fechada.text, "Parte 2 · Afine a parte 1 para abrir")
 	fechada.grab_focus()
-	assert_string_contains(AccessibleAnnouncer._last_announced_text, "Memória S1.1, parte 2, bloqueada")
+	assert_string_contains(AccessibleAnnouncer._last_announced_text, "Memória C1.1, parte 2, bloqueada")
 
 func test_coming_back_from_a_part_reopens_the_song_on_it():
 	for level in LevelCatalog.ALL.filter(func(l): return l.chapter > 100):
@@ -177,7 +177,7 @@ func test_every_part_card_says_which_song_it_belongs_to():
 	var parte: Button = d.cartao_de("arcade_suzuki_3_7_13")
 	assert_false(d._scroll.get_global_rect().intersects(d._linhas["3_7"].get_global_rect()),
 		"pré-condição: a linha da música está fora da tela")
-	assert_eq(parte.numero_lbl.text, "S3.7")
+	assert_eq(parte.numero_lbl.text, "C3.7")
 	assert_eq(parte.titulo_lbl.text, "Parte 13 de 26")
 
 func test_the_notebooks_count_songs_and_name_the_next_part():
@@ -185,11 +185,4 @@ func test_the_notebooks_count_songs_and_name_the_next_part():
 	d._abas.botoes[1].button_pressed = true
 	await _quadros()
 	assert_eq(AccessibleAnnouncer._last_announced_text,
-		"Cadernos. Próxima lembrança: S1.1 A Janela e as Estrelas da Noite, parte 1 de 2. 43 músicas.")
-
-func test_the_volumes_4_to_6_keep_one_card_each():
-	var d = await _diario()
-	var cartao: Button = d.cartao_de("arcade_suzuki_4_1")
-	assert_not_null(cartao)
-	assert_eq(cartao.titulo_lbl.text, "O Vento Espalhou as Partituras")
-	assert_eq(cartao.size.x, 624.0)
+		"Cadernos. Próxima lembrança: C1.1 A Janela e as Estrelas da Noite, parte 1 de 2. 31 músicas.")

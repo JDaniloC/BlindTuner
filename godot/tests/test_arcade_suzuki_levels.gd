@@ -8,11 +8,11 @@ const BaseMobScript := preload("res://scripts/mobs/BaseMob.gd")
 func test_suzuki_chapters_in_catalog():
 	var ch101 = LevelCatalog.get_chapter_info(101)
 	assert_eq(ch101.get("status"), "available")
-	assert_true(str(ch101.get("title")).contains("Vol. 1"))
-	
+	assert_true(str(ch101.get("title")).contains("Caderno 1"))
+
 	var ch102 = LevelCatalog.get_chapter_info(102)
 	assert_eq(ch102.get("status"), "available")
-	assert_true(str(ch102.get("title")).contains("Vol. 2"))
+	assert_true(str(ch102.get("title")).contains("Caderno 2"))
 
 ## Os cadernos são partituras para violino, e nenhuma nota deles cai no som sintetizado.
 func test_the_notebooks_play_the_violin_with_recordings():
@@ -109,5 +109,5 @@ func test_canary_audio_streams():
 		assert_eq(stream.mix_rate, int(AudioManager.MIX_RATE))
 
 func test_suzuki_initial_unlocked_levels():
-	assert_true(SaveManager.is_level_unlocked("arcade_suzuki_1_1_1"), "S1.1 deve estar desbloqueada inicialmente para estudo livre")
-	assert_true(SaveManager.is_level_unlocked("arcade_suzuki_2_1_1"), "S2.1 deve estar desbloqueada inicialmente para estudo livre")
+	assert_true(SaveManager.is_level_unlocked("arcade_suzuki_1_1_1"), "C1.1 deve estar desbloqueada inicialmente para estudo livre")
+	assert_true(SaveManager.is_level_unlocked("arcade_suzuki_2_1_1"), "C2.1 deve estar desbloqueada inicialmente para estudo livre")

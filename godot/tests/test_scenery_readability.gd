@@ -84,12 +84,18 @@ func test_the_floor_is_not_a_checkerboard():
 			continue  # tábua do atlas: a variação é da própria madeira
 		assert_lt(colors.max() / maxf(colors.min(), 0.001), 1.15, "%s: um só material" % id)
 
+## O cômodo em Dó do Laboratório, o único de mapa desenhado com parede interna.
+const MAPA_COM_PAREDES := "arcade_s1_twinkle_do"
+
 func test_back_walls_are_tall_and_the_inner_ones_are_not():
 	var inner := 0
-	# Nenhuma cena da campanha tem parede interna: um caderno (vol. 4, de mapa desenhado) cobre
-	# essa metade.
-	for id in CENAS + ["arcade_suzuki_4_1"]:
-		var p = await _scene(id)
+	# Nenhuma cena do catálogo tem parede interna: o mapa do Laboratório cobre essa metade.
+	for id in CENAS + [MAPA_COM_PAREDES]:
+		var p = await _scene("ch1_cancelamento" if id == MAPA_COM_PAREDES else id)
+		if id == MAPA_COM_PAREDES:
+			p._current_map_id = MAPA_COM_PAREDES
+			p._build_room()
+			await get_tree().process_frame
 		var back := 0
 		for node in p._walls_node.get_children():
 			if node.is_queued_for_deletion() or not node.has_meta("wall_cell"):

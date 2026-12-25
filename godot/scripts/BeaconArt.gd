@@ -37,17 +37,11 @@ const PATHS := {
 	"coffee_grinder": "res://assets/sprites/props/reading_desk_56x48.png",
 	"kettle_whistle": "res://assets/sprites/props/porcelain_cupboard_48x64.png",
 	"loom_shuttle": "res://assets/sprites/props/yarn_basket_40x36.png",
-	"accordion_drone": "res://assets/sprites/props/bakery_counter_64x48.png",
-	"castanets_click": "res://assets/sprites/props/hallway_stand_48x64.png",
-	"dock_bell": "res://assets/sprites/props/station_lantern_40x64.png",
-	"organ_pipe": "res://assets/sprites/props/church_portal_64x80.png",
-	"tambourine_shake": "res://assets/sprites/props/fountain_stone_64x64.png",
-	"cathedral_echo": "res://assets/sprites/props/church_portal_64x80.png",
 }
 
 ## Faróis que existem no catálogo mas ainda não têm sprite. Explícito de
 ## propósito: o teste reprova farol novo que não esteja em PATHS nem aqui.
-const SEM_ARTE := ["bike_bell", "paper_rustle"]
+const SEM_ARTE := ["bike_bell"]
 
 static var _cache: Dictionary = {}
 

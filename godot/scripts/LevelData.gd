@@ -76,17 +76,17 @@ func is_valid() -> bool:
 func total_steps() -> int:
 	return notes.size()
 
-## O número como o jogador o vê: "1.3"; nos cadernos (capítulos 101 a 106), "S1.3".
+## O número como o jogador o vê: "1.3"; nos cadernos (capítulos 101 a 103), "C1.3".
 func number_label() -> String:
 	if chapter >= 100:
-		return "S%d.%d" % [chapter - 100, level_number]
+		return "C%d.%d" % [chapter - 100, level_number]
 	return "%d.%d" % [chapter, level_number]
 
-## Como a cena aparece nos menus: "1.3 O Cancelamento"; nos cadernos, "S1.3 ...".
+## Como a cena aparece nos menus: "1.3 O Cancelamento"; nos cadernos, "C1.3 ...".
 func numbered_title() -> String:
 	return "%s %s" % [number_label(), title]
 
-## Como se pede uma fase em poucas palavras: "1.3"; uma parte, "S1.3, parte 2".
+## Como se pede uma fase em poucas palavras: "1.3"; uma parte, "C1.3, parte 2".
 func short_label() -> String:
 	return number_label() if parts == 0 else "%s, parte %d" % [number_label(), part]
 

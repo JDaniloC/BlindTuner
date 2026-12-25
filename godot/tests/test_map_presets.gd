@@ -5,7 +5,7 @@ const NovaHistoria := preload("res://scripts/NovaHistoria.gd")
 func test_all_maps_exist():
     # + as três entradas do mapa grande da Prática Livre
     # + um cômodo por parte dos cadernos (volumes 1 a 3)
-    assert_eq(MapPresets.ALL.size(), 27 + NovaHistoria.CENAS.size() + _partes().size() + 3)
+    assert_eq(MapPresets.ALL.size(), 15 + NovaHistoria.CENAS.size() + _partes().size() + 3)
 
 func _partes() -> Array:
     return LevelCatalog.ALL.filter(func(l): return l.parts > 0).map(func(l): return l.map_id)
@@ -23,9 +23,6 @@ func test_known_map_ids():
     assert_eq(ids, [
         "quarto", "banheiro", "sala", "quarto_lullaby", "jardim_portao", "padaria_calcada", "praca_chafariz", "largo_matriz",
         "arcade_s1_twinkle_do",
-        "arcade_s4_vento", "arcade_s4_duo", "arcade_s4_patio", "arcade_s4_tear",
-        "arcade_s5_flores", "arcade_s5_sanfona", "arcade_s5_castanholas", "arcade_s5_ancoradouro",
-        "arcade_s6_igreja", "arcade_s6_orgao", "arcade_s6_tamborim", "arcade_s6_catedral",
         "praia_mirante", "estacao_plataforma", "estudio_conservatorio", "teatro_palco",
         "casa_estudio", "casa_cozinha"
     ] + NovaHistoria.CENAS.map(func(c): return NovaHistoria.map_id(c))

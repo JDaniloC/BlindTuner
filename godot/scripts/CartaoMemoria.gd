@@ -52,7 +52,7 @@ func _init(numero := "", titulo := "", peca := "", notas := 0, ganhas := 0, prox
 	numero_lbl = _texto(selo, numero, &"TituloCartao")
 	numero_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	numero_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	# "S1.1" e "S1.17" não cabem no selo no tamanho de "1.1".
+	# "C1.1" e "C1.17" não cabem no selo no tamanho de "1.1".
 	if numero.length() > 3:
 		numero_lbl.add_theme_font_size_override("font_size", 32 if numero.length() == 4 else 26)
 

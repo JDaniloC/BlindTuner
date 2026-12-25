@@ -63,7 +63,7 @@ static func _classify_mode(id: String) -> String:
 			return "nocturne"
 		"banheiro", "praca_chafariz", "praia_mirante":
 			return "mist"
-		"jardim", "jardim_portao", "padaria_calcada", "largo_matriz", "arcade_s1_vento", "arcade_s4_vento", "arcade_s5_flores":
+		"jardim", "jardim_portao", "padaria_calcada", "largo_matriz", "arcade_s1_vento", "arcade_s4_vento":
 			return "breeze"
 		_:
 			return "dust"
@@ -74,11 +74,11 @@ static func _backdrop_color_for(id: String) -> Color:
 			return Color(0.06, 0.08, 0.15, 1.0)
 		"banheiro":
 			return Color(0.11, 0.15, 0.19, 1.0)
-		"jardim", "jardim_portao", "praca_chafariz", "arcade_s5_flores":
+		"jardim", "jardim_portao", "praca_chafariz":
 			return Color(0.08, 0.13, 0.10, 1.0)
 		"praia_mirante", "estacao_plataforma":
 			return Color(0.07, 0.11, 0.18, 1.0)
-		"estudio_conservatorio", "teatro_palco", "largo_matriz", "arcade_s6_igreja":
+		"estudio_conservatorio", "teatro_palco", "largo_matriz":
 			return Color(0.12, 0.08, 0.09, 1.0)
 		_:
 			return Color(0.11, 0.08, 0.06, 1.0)

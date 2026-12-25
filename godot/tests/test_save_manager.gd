@@ -60,12 +60,12 @@ func _write_save(content: String) -> void:
 ## Save como a campanha anterior gravava: sem campaign_version.
 func _old_save() -> Dictionary:
 	return {
-		"unlocked_levels": ["ch1_tempo_partitura", "ch1_quarto_radio", "ch3_praia_mare", "arcade_suzuki_4_2"],
+		"unlocked_levels": ["ch1_tempo_partitura", "ch1_quarto_radio", "ch3_praia_mare", "arcade_suzuki_1_1_2"],
 		"completed_levels": {
 			"ch1_tempo_partitura": {"stars": 3},
 			"ch1_quarto_radio": {"stars": 3},
 			"ch3_praia_mare": {"stars": 3},
-			"arcade_suzuki_4_1": {"stars": 2, "best_time": 12.5},
+			"arcade_suzuki_1_1_1": {"stars": 2, "best_time": 12.5},
 		},
 		"preferences": {"master_volume": 0.3, "talkback_enabled": true},
 	}
@@ -77,7 +77,7 @@ func test_stars_from_levels_that_left_the_catalog_do_not_count():
 	data["completed_levels"] = {
 		"ch1_quarto_radio": {"stars": 3},
 		"ch3_praia_mare": {"stars": 3},
-		"arcade_suzuki_4_1": {"stars": 2},
+		"arcade_suzuki_1_1_1": {"stars": 2},
 	}
 	_write_save(JSON.stringify(data))
 	SaveManager.load_data()
@@ -102,16 +102,16 @@ func test_an_old_save_loses_the_campaign_and_keeps_notebooks_and_preferences():
 	assert_false(SaveManager.is_level_unlocked("ch1_quarto_radio"))
 	assert_false(SaveManager.is_level_unlocked("ch3_praia_mare"))
 	assert_true(SaveManager.is_level_unlocked("ch1_tempo_partitura"), "a cena 1.1 fica liberada")
-	assert_eq(SaveManager.get_level_stars("arcade_suzuki_4_1"), 2)
-	assert_eq(SaveManager.get_level_record("arcade_suzuki_4_1").get("best_time"), 12.5)
-	assert_true(SaveManager.is_level_unlocked("arcade_suzuki_4_2"))
+	assert_eq(SaveManager.get_level_stars("arcade_suzuki_1_1_1"), 2)
+	assert_eq(SaveManager.get_level_record("arcade_suzuki_1_1_1").get("best_time"), 12.5)
+	assert_true(SaveManager.is_level_unlocked("arcade_suzuki_1_1_2"))
 	assert_eq(SaveManager.get_preference("master_volume"), 0.3)
 	assert_eq(SaveManager.get_preference("talkback_enabled"), true)
 
 	var on_disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE_PATH))
 	assert_true(on_disk.has("campaign_version"), "a migração grava a versão")
-	assert_eq(on_disk["unlocked_levels"], ["ch1_tempo_partitura", "arcade_suzuki_4_2"])
-	assert_eq(on_disk["completed_levels"].keys(), ["arcade_suzuki_4_1"])
+	assert_eq(on_disk["unlocked_levels"], ["ch1_tempo_partitura", "arcade_suzuki_1_1_2"])
+	assert_eq(on_disk["completed_levels"].keys(), ["arcade_suzuki_1_1_1"])
 
 func test_the_campaign_is_discarded_only_once():
 	_write_save(JSON.stringify(_old_save()))
@@ -172,23 +172,23 @@ func test_a_corrupted_save_falls_back_to_defaults_without_overwriting_it():
 func test_wrong_types_neither_break_the_game_nor_wipe_the_notebooks():
 	_write_save(JSON.stringify({
 		"campaign_version": "2",
-		"unlocked_levels": [null, 7, "arcade_suzuki_4_2", "ch2_sem_baba"],
+		"unlocked_levels": [null, 7, "arcade_suzuki_1_1_2", "ch2_sem_baba"],
 		"completed_levels": {
-			"arcade_suzuki_4_1": {"stars": 2},
-			"arcade_suzuki_4_2": 7,
-			"arcade_suzuki_4_3": {"stars": null, "best_time": "rápido", "min_trips": []},
+			"arcade_suzuki_1_1_1": {"stars": 2},
+			"arcade_suzuki_1_1_2": 7,
+			"arcade_suzuki_1_2_1": {"stars": null, "best_time": "rápido", "min_trips": []},
 		},
 		"preferences": "alto",
 	}))
 	SaveManager.load_data()
 	assert_false(SaveManager.is_level_unlocked("ch2_sem_baba"), "versão ilegível: campanha antiga")
-	assert_true(SaveManager.is_level_unlocked("arcade_suzuki_4_2"))
-	assert_eq(SaveManager.get_level_stars("arcade_suzuki_4_1"), 2)
-	assert_eq(SaveManager.get_level_record("arcade_suzuki_4_2"), {})
-	assert_eq(SaveManager.get_level_stars("arcade_suzuki_4_3"), 0)
+	assert_true(SaveManager.is_level_unlocked("arcade_suzuki_1_1_2"))
+	assert_eq(SaveManager.get_level_stars("arcade_suzuki_1_1_1"), 2)
+	assert_eq(SaveManager.get_level_record("arcade_suzuki_1_1_2"), {})
+	assert_eq(SaveManager.get_level_stars("arcade_suzuki_1_2_1"), 0)
 	assert_eq(SaveManager.get_total_stars(), 2)
 	assert_eq(SaveManager.get_preference("master_volume"), 1.0)
-	for id in ["arcade_suzuki_4_2", "arcade_suzuki_4_3"]:
+	for id in ["arcade_suzuki_1_1_2", "arcade_suzuki_1_2_1"]:
 		SaveManager.record_level_completion(id, 3, 10.0, 1, 4)
 		var record := SaveManager.get_level_record(id)
 		assert_eq(record.get("stars"), 3, id)
@@ -198,11 +198,11 @@ func test_wrong_types_neither_break_the_game_nor_wipe_the_notebooks():
 func test_wrong_types_of_the_lists_themselves_are_replaced():
 	_write_save(JSON.stringify({
 		"unlocked_levels": "tudo",
-		"completed_levels": {"arcade_suzuki_4_1": {"stars": 2}},
+		"completed_levels": {"arcade_suzuki_1_1_1": {"stars": 2}},
 	}))
 	SaveManager.load_data()
 	assert_true(SaveManager.is_level_unlocked("ch1_tempo_partitura"))
-	assert_eq(SaveManager.get_level_stars("arcade_suzuki_4_1"), 2)
+	assert_eq(SaveManager.get_level_stars("arcade_suzuki_1_1_1"), 2)
 	_write_save(JSON.stringify({"campaign_version": [], "completed_levels": "nada"}))
 	SaveManager.load_data()
 	assert_eq(SaveManager.get_total_stars(), 0)

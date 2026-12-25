@@ -1761,39 +1761,9 @@ func _spawn_goal_prop(center: Vector2) -> void:
 		"arcade_s4_vento":
 			prop_path = "res://assets/sprites/props/window_breeze_48x64.png"
 			offset = Vector2(0, -20)
-		"arcade_s4_duo":
-			prop_path = "res://assets/sprites/props/cello_stand_48x64.png"
-			offset = Vector2(0, -20)
-		"arcade_s4_patio":
-			prop_path = "res://assets/sprites/props/wind_chimes_stand_48x64.png"
-			offset = Vector2(0, -20)
-		"arcade_s4_tear":
-			prop_path = "res://assets/sprites/props/yarn_basket_40x36.png"
-			offset = Vector2(0, -10)
-		"arcade_s5_flores":
-			prop_path = "res://assets/sprites/props/fountain_stone_64x64.png"
-			offset = Vector2(0, -24)
 		"arcade_s5_sanfona":
 			prop_path = "res://assets/sprites/props/bakery_counter_64x48.png"
 			offset = Vector2(0, -16)
-		"arcade_s5_castanholas":
-			prop_path = "res://assets/sprites/props/hallway_stand_48x64.png"
-			offset = Vector2(0, -20)
-		"arcade_s5_ancoradouro":
-			prop_path = "res://assets/sprites/props/station_lantern_40x64.png"
-			offset = Vector2(0, -22)
-		"arcade_s6_igreja":
-			prop_path = "res://assets/sprites/props/church_portal_64x80.png"
-			offset = Vector2(0, -30)
-		"arcade_s6_orgao":
-			prop_path = "res://assets/sprites/props/church_portal_64x80.png"
-			offset = Vector2(0, -30)
-		"arcade_s6_tamborim":
-			prop_path = "res://assets/sprites/props/fountain_stone_64x64.png"
-			offset = Vector2(0, -24)
-		"arcade_s6_catedral":
-			prop_path = "res://assets/sprites/props/church_portal_64x80.png"
-			offset = Vector2(0, -30)
 
 	if not prop_path.is_empty():
 		var tex = _load_prop_texture(prop_path)
@@ -1807,14 +1777,6 @@ func _spawn_goal_prop(center: Vector2) -> void:
 
 func _spawn_thematic_scenery_furniture() -> void:
 	match _current_map_id:
-		"arcade_s4_vento":
-			_spawn_coffee_table(Vector2i(4, 5))
-		"arcade_s4_duo":
-			_spawn_armchair(Vector2i(3, 4))
-		"arcade_s5_flores":
-			_spawn_coffee_table(Vector2i(4, 3))
-		"arcade_s6_igreja":
-			_spawn_armchair(Vector2i(3, 5))
 		"estudio_conservatorio":
 			_spawn_armchair(Vector2i(1, 2))
 		# 1.1 e 1.3: nos cantos, onde nada tapa quem anda

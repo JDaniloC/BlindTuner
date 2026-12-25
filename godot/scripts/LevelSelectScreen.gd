@@ -22,16 +22,7 @@ const FocusRing := preload("res://scripts/FocusRing.gd")
 const TITULO := "Diário de memórias"
 const ABAS: Array = ["Capítulos", "Cadernos", "Em teste"]
 const ABA_DOS_CADERNOS := 1
-const CAPITULOS_DA_ABA: Array = [[1, 2, 3], [101, 102, 103, 104, 105, 106], [4]]
-## Nomes curtos dos cadernos (o título do catálogo é comprido).
-const NOMES_DOS_CADERNOS := {
-	101: "Suzuki 1: Primeiros Passos",
-	102: "Suzuki 2: A Casa em Movimento",
-	103: "Suzuki 3: Destreza e Encontros",
-	104: "Suzuki 4: O Concerto e a Memória",
-	105: "Suzuki 5: Danças e Romarias",
-	106: "Suzuki 6: Ecos e Catedrais",
-}
+const CAPITULOS_DA_ABA: Array = [[1, 2, 3], [101, 102, 103], [4]]
 ## As abas ficam a 16 da base do Voltar.
 const ABAS_EM := Rect2(48, MolduraEscura.PRIMEIRO_BLOCO_EM, 624, 96)
 ## Onde o primeiro item da lista começa: 16 abaixo das abas.
@@ -288,8 +279,10 @@ func _cabecalho(capitulo: int, info: Dictionary) -> void:
 		respiro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bloco.add_child(respiro)
 	_cards_container.add_child(bloco)
-	var nome: String = NOMES_DOS_CADERNOS.get(capitulo,
-		str(info.get("title", "")).replace(": ", " · "))
+	var nome := str(info.get("title", ""))
+	# Nos capítulos o ":" vira "·"; o título de um caderno já é o nome dele.
+	if not CAPITULOS_DA_ABA[ABA_DOS_CADERNOS].has(capitulo):
+		nome = nome.replace(": ", " · ")
 	_texto_solto(nome, &"RotuloPapel", bloco)
 	var frase := str(info.get("subtitle", ""))
 	if not frase.is_empty():

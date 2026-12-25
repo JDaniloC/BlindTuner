@@ -146,11 +146,11 @@ func test_each_part_says_which_one_it_is_and_the_song_keeps_its_place_in_the_vol
 	assert_eq(fase.parts, 3)
 	assert_eq(fase.piece_title, "O Barquinho no Riacho")
 	assert_eq(fase.title, "O Barquinho no Riacho, parte 2 de 3")
-	assert_eq(fase.number_label(), "S1.2")
-	assert_eq(fase.numbered_title(), "S1.2 O Barquinho no Riacho, parte 2 de 3")
+	assert_eq(fase.number_label(), "C1.2")
+	assert_eq(fase.numbered_title(), "C1.2 O Barquinho no Riacho, parte 2 de 3")
 	# Os números seguem a lista do caderno: o Minueto nº 1 é a oitava música do volume 1.
-	assert_eq(LevelCatalog.by_id("arcade_suzuki_1_13_1").number_label(), "S1.8")
-	assert_eq(LevelCatalog.by_id("arcade_suzuki_3_7_26").number_label(), "S3.7")
+	assert_eq(LevelCatalog.by_id("arcade_suzuki_1_13_1").number_label(), "C1.8")
+	assert_eq(LevelCatalog.by_id("arcade_suzuki_3_7_26").number_label(), "C3.7")
 
 ## Os títulos e os textos de antes: a abertura na primeira parte, o fecho na última.
 func test_the_story_opens_on_the_first_part_and_closes_on_the_last():
@@ -188,7 +188,7 @@ func test_the_next_level_is_the_next_part_and_then_the_next_song():
 	assert_eq(LevelCatalog.get_next_level("arcade_suzuki_1_2_3").id, "arcade_suzuki_1_3_1")
 	assert_eq(LevelCatalog.get_next_level("arcade_suzuki_1_7_3").id, "arcade_suzuki_1_13_1")
 	assert_eq(LevelCatalog.get_next_level("arcade_suzuki_1_17_13").id, "arcade_suzuki_2_1_1")
-	assert_eq(LevelCatalog.get_next_level("arcade_suzuki_3_7_26").id, "arcade_suzuki_4_1")
+	assert_null(LevelCatalog.get_next_level("arcade_suzuki_3_7_26"), "os cadernos acabam aqui")
 
 func test_the_first_part_of_each_volume_starts_open_and_the_rest_in_order():
 	var abertas := _todas().filter(func(f): return SaveManager.is_level_unlocked(f.id)) \

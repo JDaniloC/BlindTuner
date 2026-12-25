@@ -312,10 +312,14 @@ func test_notebooks_get_objects_too_and_never_the_manhole():
 
 func test_a_tile_that_already_has_furniture_gets_no_second_object():
 	var p = _playground()
-	p._begin_preset("arcade_suzuki_4_2", 0, 0, false)  # poltrona em (3,4), no corredor
-	var taken := Vector2i(3, 4)
+	# Nas cenas os móveis ficam nos cantos: um móvel posto à mão numa casa do corredor.
+	p._begin_preset("ch1_cancelamento", 0, 0, false)
+	var taken: Vector2i = _obstacles(p).keys()[0]
+	var cozinha = MapPresets.by_id("casa_cozinha")
+	p._furniture_cells[taken] = true
+	p._spawn_single_path_obstacles(cozinha, SceneryThemes.by_id(cozinha.theme_id))
 	assert_true(p._wall_tiles.has(taken), "continua fechada")
-	assert_false(_obstacles(p).has(taken), "a poltrona já é o obstáculo")
+	assert_false(_obstacles(p).has(taken), "o móvel já é o obstáculo")
 	var on_top: Array = []
 	for preset in _all_melodies():
 		await _begin(p, preset.id)

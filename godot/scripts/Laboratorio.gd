@@ -8,7 +8,7 @@ const HOJE := "hoje"
 const SO_SOAM := "so_soam"
 const EM_DO := "em_do"
 const MODOS: Array = [HOJE, SO_SOAM, EM_DO]
-const NOMES: Array = ["Como hoje", "Só soam", "S1.1 em Dó"]
+const NOMES: Array = ["Como hoje", "Só soam", "C1.1 em Dó"]
 ## O que se ouve ao escolher: o que muda e o que não muda.
 const FALAS: Array = [
 	"Como hoje: nos cadernos, Sol sustenido, Lá, Lá sustenido e Si fazem o gesto e armam a corrida e o salto.",
@@ -16,9 +16,9 @@ const FALAS: Array = [
 	"Brilha, Brilha em Dó: a primeira parte do primeiro caderno é tocada em Dó maior, que cabe numa oitava, e só os dois Lás são notas de ação. O resto dos cadernos fica como hoje.",
 ]
 ## Uma linha para ler na tela, sob a escolha.
-const LEGENDA := "Só vale para os cadernos Suzuki, e na próxima vez que uma sequência começar. A campanha e a Prática Livre não mudam."
+const LEGENDA := "Só vale para os cadernos, e na próxima vez que uma sequência começar. A campanha e a Prática Livre não mudam."
 
-## Os cadernos Suzuki são os capítulos 101 em diante.
+## Os cadernos são os capítulos 101 em diante.
 const PRIMEIRO_CAPITULO_DE_CADERNO := 101
 
 ## A sequência que ganha versão em Dó: a melodia (todas as notas dentro de C4..B4) e o mapa

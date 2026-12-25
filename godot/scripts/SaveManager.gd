@@ -126,12 +126,9 @@ func is_level_unlocked(level_id: String) -> bool:
 		load_data()
 	var default_unlocked := [
 		FIRST_LEVEL_ID,
-		"arcade_suzuki_1_1_1",  # volumes 1 a 3: a primeira parte da primeira música
+		"arcade_suzuki_1_1_1",  # cadernos 1 a 3: a primeira parte da primeira música
 		"arcade_suzuki_2_1_1",
-		"arcade_suzuki_3_1_1",
-		"arcade_suzuki_4_1",
-		"arcade_suzuki_5_1",
-		"arcade_suzuki_6_1"
+		"arcade_suzuki_3_1_1"
 	]
 	# A história nova está em teste: todas as fases abertas.
 	if level_id in default_unlocked or level_id.begins_with("hist_"):

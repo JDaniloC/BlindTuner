@@ -735,26 +735,12 @@ func get_beacon_stream(beacon_type: String) -> AudioStreamWAV:
             stream = _generate_wind_chimes_beacon_stream()
         "bike_bell":
             stream = _generate_bike_bell_beacon_stream()
-        "paper_rustle":
-            stream = _generate_paper_rustle_beacon_stream()
         "coffee_grinder":
             stream = _generate_coffee_grinder_beacon_stream()
         "kettle_whistle":
             stream = _generate_kettle_whistle_beacon_stream()
         "loom_shuttle":
             stream = _generate_loom_shuttle_beacon_stream()
-        "accordion_drone":
-            stream = _generate_accordion_drone_beacon_stream()
-        "castanets_click":
-            stream = _generate_castanets_click_beacon_stream()
-        "dock_bell":
-            stream = _generate_dock_bell_beacon_stream()
-        "organ_pipe":
-            stream = _generate_organ_pipe_beacon_stream()
-        "tambourine_shake":
-            stream = _generate_tambourine_shake_beacon_stream()
-        "cathedral_echo":
-            stream = _generate_cathedral_echo_beacon_stream()
         _:
             stream = _generate_radio_beacon_stream()
     _beacon_stream_cache[beacon_type] = stream
@@ -1410,19 +1396,6 @@ func _generate_bike_bell_beacon_stream() -> AudioStreamWAV:
         samples[i] = total * 0.45
     return _create_pcm16_wav(samples)
 
-func _generate_paper_rustle_beacon_stream() -> AudioStreamWAV:
-    var duration := 0.7
-    var total_samples := int(MIX_RATE * duration)
-    var samples := PackedFloat32Array()
-    samples.resize(total_samples)
-    var noise := 0.0
-    for i in range(total_samples):
-        var t := float(i) / float(MIX_RATE)
-        var env := sin((t / duration) * PI) * (sin(t * TAU * 4.5) * 0.35 + 0.65)
-        noise = lerpf(noise, randf_range(-1.0, 1.0), 0.25)
-        samples[i] = noise * env * 0.35
-    return _create_pcm16_wav(samples)
-
 func _generate_coffee_grinder_beacon_stream() -> AudioStreamWAV:
     var duration := 0.65
     var total_samples := int(MIX_RATE * duration)
@@ -1486,150 +1459,4 @@ func _generate_loom_shuttle_beacon_stream() -> AudioStreamWAV:
             var env2 := exp(-dt * 38.0)
             sound += (sin(p_wood * TAU * 1.2) * 0.7 + noise * 0.3) * env2 * 0.8
         samples[i] = sound * 0.45
-    return _create_pcm16_wav(samples)
-
-func _generate_accordion_drone_beacon_stream() -> AudioStreamWAV:
-    var duration := 0.85
-    var total_samples := int(MIX_RATE * duration)
-    var samples := PackedFloat32Array()
-    samples.resize(total_samples)
-    var p1 := 0.0
-    var p2 := 0.0
-    var p3 := 0.0
-    var f1 := 220.0 # A3
-    var f2 := 330.0 # E4
-    var f3 := 221.5 # Detune reed para tremolo natural de sanfona (~1.5Hz)
-    for i in range(total_samples):
-        var t := float(i) / float(MIX_RATE)
-        var env := sin((t / duration) * PI)
-        p1 = fposmod(p1 + (f1 / MIX_RATE), 1.0)
-        p2 = fposmod(p2 + (f2 / MIX_RATE), 1.0)
-        p3 = fposmod(p3 + (f3 / MIX_RATE), 1.0)
-        # Timbre palhetado rico em harmônicos ímpares
-        var s1 := (1.0 if p1 < 0.5 else -1.0) * 0.35 + sin(p1 * TAU) * 0.35
-        var s2 := sin(p2 * TAU) * 0.30
-        var s3 := (1.0 if p3 < 0.5 else -1.0) * 0.35 + sin(p3 * TAU) * 0.35
-        samples[i] = (s1 * 0.45 + s2 * 0.30 + s3 * 0.45) * env * 0.38
-    return _create_pcm16_wav(samples)
-
-func _generate_castanets_click_beacon_stream() -> AudioStreamWAV:
-    var duration := 0.45
-    var total_samples := int(MIX_RATE * duration)
-    var samples := PackedFloat32Array()
-    samples.resize(total_samples)
-    var p1 := 0.0
-    var p2 := 0.0
-    var t2 := 0.11
-    for i in range(total_samples):
-        var t := float(i) / float(MIX_RATE)
-        var sound := 0.0
-        # Primeiro clique da castanhola ("ta")
-        var env1 := exp(-t * 55.0)
-        p1 = fposmod(p1 + (1150.0 / MIX_RATE), 1.0)
-        sound += (sin(p1 * TAU) * 0.65 + randf_range(-0.35, 0.35)) * env1
-        # Segundo clique decisivo ("tac")
-        if t >= t2:
-            var dt: float = t - t2
-            var env2 := exp(-dt * 48.0)
-            p2 = fposmod(p2 + (980.0 / MIX_RATE), 1.0)
-            sound += (sin(p2 * TAU) * 0.70 + randf_range(-0.30, 0.30)) * env2 * 1.15
-        samples[i] = sound * 0.45
-    return _create_pcm16_wav(samples)
-
-func _generate_dock_bell_beacon_stream() -> AudioStreamWAV:
-    var duration := 1.20
-    var total_samples := int(MIX_RATE * duration)
-    var samples := PackedFloat32Array()
-    samples.resize(total_samples)
-    var p1 := 0.0
-    var p2 := 0.0
-    var p3 := 0.0
-    var noise := 0.0
-    var f1 := 349.23 # F4
-    var f2 := 698.46 # F5
-    var f3 := 880.00 # A5
-    for i in range(total_samples):
-        var t := float(i) / float(MIX_RATE)
-        var bell_env := exp(-t * 2.8)
-        p1 = fposmod(p1 + (f1 / MIX_RATE), 1.0)
-        p2 = fposmod(p2 + (f2 / MIX_RATE), 1.0)
-        p3 = fposmod(p3 + (f3 / MIX_RATE), 1.0)
-        var bell := sin(p1 * TAU) * 0.55 + sin(p2 * TAU) * 0.30 + sin(p3 * TAU) * 0.15
-        # Marulho suave de água no fundo
-        noise = lerpf(noise, randf_range(-1.0, 1.0), 0.05)
-        var tide := noise * sin((t / duration) * PI) * 0.12
-        samples[i] = (bell * bell_env * 0.45 + tide)
-    return _create_pcm16_wav(samples)
-
-func _generate_organ_pipe_beacon_stream() -> AudioStreamWAV:
-    var duration := 1.10
-    var total_samples := int(MIX_RATE * duration)
-    var samples := PackedFloat32Array()
-    samples.resize(total_samples)
-    var p1 := 0.0
-    var p2 := 0.0
-    var p3 := 0.0
-    var f1 := 130.81 # C3
-    var f2 := 261.63 # C4
-    var f3 := 392.00 # G4
-    var noise := 0.0
-    for i in range(total_samples):
-        var t := float(i) / float(MIX_RATE)
-        var env := sin((t / duration) * PI)
-        # Chiff de ar no ataque do tubo
-        var chiff := exp(-t * 25.0) * 0.20
-        noise = lerpf(noise, randf_range(-1.0, 1.0), 0.15)
-        p1 = fposmod(p1 + (f1 / MIX_RATE), 1.0)
-        p2 = fposmod(p2 + (f2 / MIX_RATE), 1.0)
-        p3 = fposmod(p3 + (f3 / MIX_RATE), 1.0)
-        var organ := sin(p1 * TAU) * 0.55 + sin(p2 * TAU) * 0.30 + sin(p3 * TAU) * 0.15
-        samples[i] = (organ + noise * chiff) * env * 0.45
-    return _create_pcm16_wav(samples)
-
-func _generate_tambourine_shake_beacon_stream() -> AudioStreamWAV:
-    var duration := 0.55
-    var total_samples := int(MIX_RATE * duration)
-    var samples := PackedFloat32Array()
-    samples.resize(total_samples)
-    var p_zil1 := 0.0
-    var p_zil2 := 0.0
-    var p_skin := 0.0
-    var noise := 0.0
-    for i in range(total_samples):
-        var t := float(i) / float(MIX_RATE)
-        var env := sin((t / duration) * PI)
-        var shake_lfo := maxf(0.0, sin(t * TAU * 14.0))
-        p_zil1 = fposmod(p_zil1 + (3400.0 / MIX_RATE), 1.0)
-        p_zil2 = fposmod(p_zil2 + (4600.0 / MIX_RATE), 1.0)
-        noise = lerpf(noise, randf_range(-1.0, 1.0), 0.30)
-        var zils := (sin(p_zil1 * TAU) * 0.4 + sin(p_zil2 * TAU) * 0.3 + noise * 0.3) * shake_lfo
-        # Toque suave na pele do tamborim no início
-        var tap := exp(-t * 40.0)
-        p_skin = fposmod(p_skin + (240.0 / MIX_RATE), 1.0)
-        var skin := sin(p_skin * TAU) * tap * 0.4
-        samples[i] = (zils * 0.65 + skin * 0.35) * env * 0.45
-    return _create_pcm16_wav(samples)
-
-func _generate_cathedral_echo_beacon_stream() -> AudioStreamWAV:
-    var duration := 1.40
-    var total_samples := int(MIX_RATE * duration)
-    var samples := PackedFloat32Array()
-    samples.resize(total_samples)
-    var p1 := 0.0
-    var p2 := 0.0
-    var p3 := 0.0
-    var f1 := 146.83 # D3
-    var f2 := 220.00 # A3
-    var f3 := 293.66 # D4
-    for i in range(total_samples):
-        var t := float(i) / float(MIX_RATE)
-        # Ataque suave com longa curva de reverberação de abóbada de pedra
-        var attack: float = clampf(t / 0.12, 0.0, 1.0)
-        var decay: float = exp(-(t - 0.12) * 1.8) if t > 0.12 else 1.0
-        var env: float = attack * decay
-        p1 = fposmod(p1 + (f1 / MIX_RATE), 1.0)
-        p2 = fposmod(p2 + (f2 / MIX_RATE), 1.0)
-        p3 = fposmod(p3 + (f3 / MIX_RATE), 1.0)
-        var tone := sin(p1 * TAU) * 0.50 + sin(p2 * TAU) * 0.30 + sin(p3 * TAU) * 0.20
-        samples[i] = tone * env * 0.45
     return _create_pcm16_wav(samples)

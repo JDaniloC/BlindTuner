@@ -64,7 +64,7 @@ func test_every_mode_has_a_name_and_a_spoken_line():
 	assert_eq(Lab.MODOS.size(), 3)
 	assert_eq(Lab.NOMES.size(), 3)
 	assert_eq(Lab.FALAS.size(), 3)
-	assert_eq(Lab.NOMES, ["Como hoje", "Só soam", "S1.1 em Dó"])
+	assert_eq(Lab.NOMES, ["Como hoje", "Só soam", "C1.1 em Dó"])
 
 func test_only_sound_is_for_the_notebooks_alone():
 	var notebook = LevelCatalog.by_id("arcade_suzuki_1_1_1")
@@ -96,7 +96,7 @@ func test_in_c_the_first_notebook_changes_its_notes_and_its_scene_only():
 	assert_eq(original.notes, notes_before, "o catálogo não muda")
 	assert_eq(original.map_id, "mapa_arcade_suzuki_1_1_1")
 	var other = LevelCatalog.by_id("arcade_suzuki_1_1_2")
-	assert_same(Lab.variante(other), other, "só a primeira parte de S1.1 tem versão em Dó")
+	assert_same(Lab.variante(other), other, "só a primeira parte de C1.1 tem versão em Dó")
 	assert_null(Lab.variante(null))
 
 func test_the_c_scene_has_one_clear_path_from_start_to_goal():
