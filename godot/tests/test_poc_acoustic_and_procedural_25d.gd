@@ -21,7 +21,7 @@ func after_each() -> void:
 func test_audio_manager_supports_piano_cello_violin_and_guitar_instruments() -> void:
 	assert_eq(AudioManager.get_instrument(), "piano")
 
-	for inst in ["piano", "cello", "violin", "guitar"]:
+	for inst in ["piano", "cello", "violin", "guitar", "flute"]:
 		AudioManager.set_instrument(inst)
 		assert_eq(AudioManager.get_instrument(), inst)
 		var player := AudioManager.play_note("A4", 0.35)

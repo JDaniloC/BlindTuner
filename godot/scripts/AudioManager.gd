@@ -69,9 +69,9 @@ const STRINGS_EQ_BOOST_TARGETS_HZ := [300.0, 700.0, 2500.0]
 const EQ10_BAND_FREQS := [31.0, 62.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0]
 const BEACON_BUS_NAME := "Beacon"
 const AcousticSynthScript := preload("res://scripts/AcousticSynth.gd")
-const VALID_INSTRUMENTS := ["piano", "cello", "violin", "guitar"]
-## Cordas de arco: sem trastes, tocam também as alturas entre duas notas (comas).
-const BOWED_INSTRUMENTS := ["cello", "violin"]
+const VALID_INSTRUMENTS := ["piano", "cello", "violin", "guitar", "flute"]
+## A nota mais grave gravada da flauta transversal (Dó4, em número MIDI).
+const FLUTE_LOWEST_MIDI := 60
 
 var _instrument: String = "piano"
 var _cello_body_resonator = AcousticSynthScript.BodyResonatorBank.new()
@@ -149,7 +149,7 @@ func _eq10_band_index_for(target_hz: float) -> int:
             best_idx = i
     return best_idx
 
-## Define o instrumento acústico ativo ("piano", "cello", "violin" ou "guitar").
+## Define o instrumento acústico ativo ("piano", "cello", "violin", "guitar" ou "flute").
 func set_instrument(inst_name: String) -> void:
     if inst_name in VALID_INSTRUMENTS:
         _instrument = inst_name
@@ -496,19 +496,23 @@ func _midi_of(freq: float) -> float:
     return 69.0 + 12.0 * log(freq / 440.0) / log(2.0)
 
 ## A gravação da nota temperada mais próxima de `freq` no instrumento ativo (ver tools/gerar_*.py), ou
-## null quando não há: fora da faixa gravada ou, sem ser corda de arco, desafinada de propósito (coma).
+## null quando não há: fora da faixa gravada ou, no piano, desafinada de propósito (coma). Abaixo do
+## Dó4 a flauta devolve a mesma nota na oitava de cima, a primeira que ela tem.
 func _gravacao(freq: float) -> AudioStreamWAV:
     var midi := _midi_of(freq)
     # 10 cents de folga: as frequências do jogo são arredondadas para Hz inteiro.
-    if _instrument not in BOWED_INSTRUMENTS and absf(midi - roundf(midi)) > 0.10:
+    if _instrument == "piano" and absf(midi - roundf(midi)) > 0.10:
         return null
-    var path := "res://assets/som/%s/%d.wav" % [_instrument, int(roundf(midi))]
+    var nota := int(roundf(midi))
+    if _instrument == "flute" and nota < FLUTE_LOWEST_MIDI:
+        nota = FLUTE_LOWEST_MIDI + posmod(nota, 12)
+    var path := "res://assets/som/%s/%d.wav" % [_instrument, nota]
     return load(path) if ResourceLoader.exists(path) else null
 
 ## Quantas vezes mais rápido a gravação de `_gravacao` precisa correr para soar em `freq`.
-## O piano toca a nota como foi gravada.
+## O piano toca a nota como foi gravada; os outros tocam também as alturas entre duas notas.
 func _playback_speed(freq: float) -> float:
-    if _instrument not in BOWED_INSTRUMENTS:
+    if _instrument == "piano":
         return 1.0
     var midi := _midi_of(freq)
     return pow(2.0, (midi - roundf(midi)) / 12.0)

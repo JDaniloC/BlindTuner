@@ -1,11 +1,12 @@
 extends GutTest
 
-# Cada gravação das cordas está na altura da nota, para as comas valerem também entre notas
-# diferentes (uma coma tem 21,5 cents). O jogo toca 0,6 s de uma nota e até o fim nas longas.
+# Cada gravação das cordas, da flauta e do violão está na altura da nota, para as comas valerem
+# também entre notas diferentes (uma coma tem 21,5 cents). O jogo toca 0,6 s de uma nota e até o
+# fim nas longas.
 
 const Medidor := preload("res://tests/medidor_de_altura.gd")
 
-const FAIXA := {"cello": [48, 83], "violin": [55, 83]}
+const FAIXA := {"cello": [48, 83], "violin": [55, 83], "flute": [60, 83], "guitar": [48, 83]}
 const TOLERANCIA_CENTS := 3.0
 const TRECHOS := [[0.06, 0.6], [0.06, 1.0], [0.06, 9.0]]
 const NOMES_DOS_TRECHOS := ["0,6 s", "1,0 s", "inteira"]
@@ -34,10 +35,14 @@ func test_the_meter_reads_a_known_pitch():
 		var medido := Medidor.desvios(_sintetico(caso[0], caso[1]), 44100, caso[0], [[0.06, 1.0]])
 		assert_almost_eq(medido[0], caso[1], 1.0, "%s Hz" % caso[0])
 
-func test_every_string_recording_is_in_tune():
+func test_every_recording_that_takes_commas_is_in_tune():
 	for instrumento in FAIXA:
 		for midi in range(FAIXA[instrumento][0], FAIXA[instrumento][1] + 1):
-			var gravacao: AudioStreamWAV = load("res://assets/som/%s/%d.wav" % [instrumento, midi])
+			var caminho := "res://assets/som/%s/%d.wav" % [instrumento, midi]
+			if not ResourceLoader.exists(caminho):
+				fail_test("falta " + caminho)
+				continue
+			var gravacao: AudioStreamWAV = load(caminho)
 			var medido := Medidor.desvios(Medidor.amostras_de(gravacao), gravacao.mix_rate, _freq(midi), TRECHOS)
 			for i in TRECHOS.size():
 				assert_almost_eq(medido[i], 0.0, TOLERANCIA_CENTS,
