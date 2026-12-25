@@ -141,6 +141,19 @@ def afinar(x, alvo):
     return y, float(np.ptp(correcao[:len(x)]))
 
 
+def entrada_suave(som):
+    """O mp3 salta do silêncio do codificador para o som por volta de 6,8 ms: um estalo."""
+    logo = np.abs(som[int(0.0065 * SR):int(0.0085 * SR)]).max()
+    if logo <= max(0.03, 0.3 * np.abs(som[:int(0.1 * SR)]).max()):
+        return som
+    ini, fim = int(0.006 * SR), int(0.020 * SR)
+    ganho = np.zeros(fim)
+    ganho[ini:] = 0.5 - 0.5 * np.cos(np.pi * np.arange(fim - ini) / (fim - ini))
+    som = som.copy()
+    som[:fim] *= ganho
+    return som
+
+
 def escolher(pasta, instrumento, midi):
     nota = f"{NOMES[midi % 12]}{midi // 12 - 1}"
     for dur in ("1", "15", "05"):
@@ -170,6 +183,7 @@ def main():
         som *= min(1.0, 0.95 / np.abs(som).max())
         cauda = min(int(0.15 * SR), len(som))
         som[-cauda:] *= np.linspace(1, 0, cauda)
+        som = entrada_suave(som)
         pcm = (som * 32767).astype("<i2")
         with wave.open(str(destino / f"{midi}.wav"), "wb") as w:
             w.setnchannels(1)
