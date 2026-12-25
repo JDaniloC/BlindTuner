@@ -51,9 +51,10 @@ const PRACTICE_GAP := 16.0
 const PRACTICE_VAO := 8.0
 const PRACTICE_ROWS := 3
 const PRACTICE_HEIGHT := PRACTICE_ROWS * TARGET + (PRACTICE_ROWS - 1) * PRACTICE_VAO
-## O menor vão a que as três linhas encolhem no Braço (é o dos recuos de 48). Sem altura nem para ele,
-## o instrumento vira um botão na linha do Caminho e a faixa fica com duas.
-const PRACTICE_VAO_MIN := 7.0
+## A menor altura útil (a da tela menos os recuos) em que a linha inteira do instrumento cabe: 2:1.
+## Abaixo dela, como em 16:9, ela esconderia os móveis do fundo: o instrumento vira um botão na linha
+## do Caminho e a faixa fica com duas.
+const TALL_HEIGHT := 1440.0
 const CLOCK_HEIGHT := 80.0
 
 ## `viewport`: o tamanho da tela em unidades do projeto. `top_inset` e `bottom_inset`: o que o
@@ -96,21 +97,18 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 	# O braço sai da faixa: na Prática ele começa 16 abaixo dela.
 	var pitch_y := 332.0 + drop
 	var vao := PRACTICE_VAO
-	var compacta := false
+	var compacta := practice and viewport.y - top_inset - bottom_inset < TALL_HEIGHT
 	if practice:
+		var linhas := PRACTICE_ROWS - (1 if compacta else 0)
 		var vao_do_braco := MARGIN
 		if mode == Modes.Mode.PITCH_SCROLL:
-			# Em 16:9 com recuo o braço não tem para onde descer: os vãos da faixa e o dele
-			# encolhem juntos, o bastante para ele caber. Abaixo do vão mínimo sai uma linha.
+			# Com recuos enormes o braço não tem para onde descer: os vãos da faixa e o dele
+			# encolhem juntos, o bastante para ele caber.
 			var livre := viewport.y - bottom_inset - PitchScroll.BOARD_SIZE.y - practice_bar.position.y
-			var linhas := PRACTICE_ROWS
-			compacta = floorf((livre - linhas * TARGET) / linhas) < PRACTICE_VAO_MIN
-			if compacta:
-				linhas -= 1
 			var sobra := maxf(0.0, livre - linhas * TARGET)
 			vao = minf(vao, floorf(sobra / linhas))
 			vao_do_braco = minf(vao_do_braco, sobra - (linhas - 1) * vao)
-			practice_bar.size.y = linhas * TARGET + (linhas - 1) * vao
+		practice_bar.size.y = linhas * TARGET + (linhas - 1) * vao
 		board_top = maxf(board_top, practice_bar.end.y - top_inset)
 		pitch_y = maxf(pitch_y, practice_bar.end.y + vao_do_braco)
 	var board := Rect2(0.0, board_top + top_inset,

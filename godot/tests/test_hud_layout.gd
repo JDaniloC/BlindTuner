@@ -125,31 +125,51 @@ func test_everything_below_the_top_row_starts_from_its_lowest_piece():
 			var practice := _layout(mode, case[0], case[1], case[2], false, true)
 			assert_eq(practice.practice_bar.position.y - row_end, 16.0, "%s: a faixa a 16 da linha" % what)
 
-## A faixa da Prática: três linhas de 96 com 8 de vão (o instrumento, o caminho com a pista e o
-## controle com o Começar), a 16 do fim da linha de cima, e o tabuleiro logo abaixo. O fim da linha é a base da Pausa (126), que passa da pílula (120): a faixa fica a 16 da
-## Pausa (142) e a 22 da pílula.
-func test_the_practice_strip_is_three_rows_of_96_below_the_top_row():
+## A faixa da Prática fica a 16 do fim da linha de cima, e o tabuleiro logo abaixo dela. O fim da
+## linha é a base da Pausa (126), que passa da pílula (120): a faixa fica a 16 da Pausa (142) e a 22
+## da pílula.
+func _assert_the_strip_hangs_from_the_top_row(l: Dictionary, what: String) -> void:
+	assert_eq(l.practice_vao, 8.0, what)
+	assert_eq(l.practice_bar.position.y, l.pause.end.y + 16.0, "%s: 16 de vão até a Pausa" % what)
+	assert_eq(l.practice_bar.position.y, maxf(l.pause.end.y, l.pill.end.y) + 16.0,
+		"%s: 16 de vão até o mais baixo da linha de cima" % what)
+	assert_eq(l.board.position.y, l.practice_bar.end.y, what)
+
+## Em 16:9 a linha inteira do instrumento esconderia os móveis do fundo: ela vira um botão na linha
+## do Caminho (`practice_compact`), em todos os controles, e a faixa fica com duas linhas de 96.
+func test_on_a_low_screen_the_practice_strip_is_two_rows():
 	for mode in Modes.Mode.values():
 		var l := _layout(mode, SCREEN, 0.0, 0.0, false, true)
-		assert_eq(l.practice_bar, Rect2(16, 142, 688, 304), "modo %d" % mode)
-		assert_eq(l.practice_vao, 8.0, "modo %d" % mode)
-		assert_eq(l.practice_bar.position.y, l.pause.end.y + 16.0, "16 de vão até a Pausa, modo %d" % mode)
-		assert_gte(l.practice_bar.position.y, l.pill.end.y + 16.0, "16 de vão até a pílula, modo %d" % mode)
-		assert_eq(l.practice_bar.position.y, maxf(l.pause.end.y, l.pill.end.y) + 16.0,
-			"16 de vão até o mais baixo da linha de cima, modo %d" % mode)
-		assert_eq(l.board.position.y, l.practice_bar.end.y, "modo %d" % mode)
-		assert_eq(l.board.position.y, 446.0, "modo %d" % mode)
-	assert_eq(_layout(Modes.Mode.JOYSTICK, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 446, 720, 388))
-	assert_eq(_layout(Modes.Mode.PIANO, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 446, 720, 382))
-	assert_eq(_layout(Modes.Mode.PITCH_SCROLL, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 446, 538, 698))
-	# Em 1600 só o que é de baixo desce 320: a faixa e a pílula ficam onde estão.
-	var tall := _layout(Modes.Mode.JOYSTICK, TALL, 0.0, 0.0, false, true)
-	assert_eq(tall.practice_bar, Rect2(16, 142, 688, 304))
-	assert_eq(tall.pill, Rect2(135, 8, 464, 112))
+		assert_true(l.practice_compact, "modo %d" % mode)
+		assert_eq(l.practice_bar, Rect2(16, 142, 688, 200), "modo %d" % mode)
+		_assert_the_strip_hangs_from_the_top_row(l, "modo %d" % mode)
+	assert_eq(_layout(Modes.Mode.JOYSTICK, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 342, 720, 492))
+	assert_eq(_layout(Modes.Mode.PIANO, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 342, 720, 486))
+	assert_eq(_layout(Modes.Mode.PITCH_SCROLL, SCREEN, 0.0, 0.0, false, true).board, Rect2(0, 342, 538, 802))
 
-## No braço, a faixa de 304 chegaria ao braço (que começava em 332): na Prática ele desce. Em 16:9
-## com recuo ele não tem para onde descer: aí os vãos da faixa e o dele encolhem juntos, até 7. Menos
-## que isso as linhas ficariam coladas, e a do instrumento entra na do Caminho (`practice_compact`).
+## Nas telas altas o instrumento fica com a linha inteira, no alto: três linhas. Em 1600 só o que é
+## de baixo desce 320, e a faixa e a pílula ficam onde estariam em 1280.
+func test_on_a_tall_screen_the_practice_strip_keeps_the_whole_line():
+	for mode in Modes.Mode.values():
+		var l := _layout(mode, TALL, 0.0, 0.0, false, true)
+		assert_false(l.practice_compact, "modo %d" % mode)
+		assert_eq(l.practice_bar, Rect2(16, 142, 688, 304), "modo %d" % mode)
+		assert_eq(l.pill, Rect2(135, 8, 464, 112), "modo %d" % mode)
+		_assert_the_strip_hangs_from_the_top_row(l, "modo %d" % mode)
+	assert_eq(_layout(Modes.Mode.JOYSTICK, TALL, 0.0, 0.0, false, true).board, Rect2(0, 446, 720, 708))
+
+## Alta é a tela com pelo menos 1440 de altura útil (2:1): o que o aparelho reserva não conta. Fora
+## da Prática não há faixa para encurtar.
+func test_the_whole_line_needs_1440_of_usable_height():
+	for mode in Modes.Mode.values():
+		for case in [[1439.0, 0.0, 0.0, true], [1440.0, 0.0, 0.0, false], [1600.0, 96.0, 64.0, false],
+				[1600.0, 96.0, 65.0, true], [1520.0, 48.0, 48.0, true]]:
+			var l := _layout(mode, Vector2(720, case[0]), case[1], case[2], false, true)
+			assert_eq(l.practice_compact, case[3], "modo %d: %s" % [mode, case])
+		assert_false(_layout(mode, SCREEN, 0.0, 0.0).practice_compact, "modo %d, fora da Prática" % mode)
+
+## O braço começava em 332, dentro da faixa: na Prática ele desce para baixo dela, sem encolher as
+## linhas de 96 nem colar uma na outra.
 func test_the_arm_in_practice_never_starts_inside_the_strip():
 	for case in ARM_CASES:
 		var l := _layout(Modes.Mode.PITCH_SCROLL, case[0], case[1], case[2], false, true)
@@ -157,33 +177,22 @@ func test_the_arm_in_practice_never_starts_inside_the_strip():
 		var linhas := 2 if l.practice_compact else 3
 		assert_eq(l.practice_bar.size.y, linhas * 96.0 + (linhas - 1) * l.practice_vao,
 			"linhas de 96, %s" % [case])
-		assert_gte(l.practice_vao, 7.0, "as linhas não se colam, %s" % [case])
-		assert_eq(l.practice_compact, case[1] + case[2] > 49.0 and case[0] == SCREEN, "%s" % [case])
+		assert_eq(l.practice_vao, 8.0, "as linhas não se colam, %s" % [case])
+		assert_eq(l.practice_compact, case[0] == SCREEN, "%s" % [case])
 		assert_lte(l.pitch.end.y, case[0].y - case[2], "o braço inteiro na área útil, %s" % [case])
 		assert_false(l.pitch.intersects(l.practice_bar), "braço cruza a faixa, %s" % [case])
 		assert_false(l.pitch.intersects(l.replay), "braço cruza o Ouvir, %s" % [case])
 	var l := _layout(Modes.Mode.PITCH_SCROLL, SCREEN, 0.0, 0.0, false, true)
-	assert_eq(l.pitch, Rect2(554, 462, 150, 780))
-	assert_eq(l.replay, Rect2(218, 1160, 320, 96), "o braço vai até 1242: o Ouvir passa para o lado")
-	# Nas telas com folga os vãos são os de sempre e o Ouvir fica no canto.
+	assert_eq(l.pitch, Rect2(554, 358, 150, 780), "a 16 da faixa")
+	assert_eq(l.replay, Rect2(384, 1160, 320, 96), "o braço vai até 1138: o Ouvir fica no canto")
+	# Nas telas altas a faixa tem três linhas e o braço sobra.
 	var alta := _layout(Modes.Mode.PITCH_SCROLL, TALL, 48.0, 24.0, false, true)
 	assert_eq(alta.practice_vao, 8.0)
 	assert_eq(alta.replay.end.x, 704.0)
-	# Até 49 de recuo os vãos encolhem um pouco e a faixa segue com três linhas.
-	var encolhida := _layout(Modes.Mode.PITCH_SCROLL, SCREEN, 48.0, 0.0, false, true)
-	assert_eq(encolhida.practice_vao, 7.0)
-	assert_false(encolhida.practice_compact)
-	assert_eq(encolhida.pitch.end.y, 1280.0)
-	# Com o maior entalhe, duas linhas com o vão de sempre.
+	# Com o maior entalhe o braço desce com a faixa.
 	var aperto := _layout(Modes.Mode.PITCH_SCROLL, SCREEN, 96.0, 0.0, false, true)
-	assert_true(aperto.practice_compact)
-	assert_eq(aperto.practice_vao, 8.0)
 	assert_eq(aperto.practice_bar, Rect2(16, 238, 688, 200))
 	assert_eq(aperto.pitch.position.y, 454.0, "o braço a 16 da faixa")
-	# Só o Braço aperta, e só na Prática.
-	for mode in [Modes.Mode.JOYSTICK, Modes.Mode.PIANO]:
-		assert_false(_layout(mode, SCREEN, 96.0, 0.0, false, true).practice_compact, "modo %d" % mode)
-	assert_false(_layout(Modes.Mode.PITCH_SCROLL, SCREEN, 96.0, 0.0).practice_compact)
 	# Fora da Prática o braço segue onde estava.
 	assert_eq(_layout(Modes.Mode.PITCH_SCROLL).pitch.position.y, 332.0)
 
@@ -202,9 +211,9 @@ func test_the_listen_button_makes_way_for_the_arm_in_practice():
 		assert_false(l.replay.intersects(l.practice_bar), "o Ouvir cruza a faixa, %s" % what)
 		assert_true(usable.encloses(l.replay), "o Ouvir fora da área útil, %s" % what)
 		assert_eq(l.replay.size, Vector2(320, 96), "o Ouvir mantém o alvo, %s" % what)
-	# Sem recuo o braço já alcança o Ouvir (três linhas na faixa), e ele passa para o lado.
+	# Sem recuo o braço termina acima do Ouvir, que fica no canto.
 	assert_eq(_layout(Modes.Mode.PITCH_SCROLL, SCREEN, 0.0, 0.0, false, true).replay,
-		Rect2(218, 1160, 320, 96))
+		Rect2(384, 1160, 320, 96))
 	assert_eq(_layout(Modes.Mode.PITCH_SCROLL, TALL, 48.0, 24.0, false, true).replay.end.x, 704.0)
 	# Aperta: o Ouvir fica à esquerda do braço, 16 de vão, na mesma altura de sempre.
 	var tight := _layout(Modes.Mode.PITCH_SCROLL, SCREEN, 24.0, 24.0, false, true)

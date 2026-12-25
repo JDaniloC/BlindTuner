@@ -327,10 +327,10 @@ func test_coming_back_from_a_notebook_shows_the_line_with_the_choice():
 
 const PlaygroundScene := preload("res://scenes/Playground.tscn")
 
-## A partida numa tela de 720x1280: a Prática Livre, ou a cena `fase`.
-func _jogo(fase := "") -> Node:
+## A partida numa tela de 720 por `altura`: a Prática Livre, ou a cena `fase`.
+func _jogo(fase := "", altura := 1280) -> Node:
 	var tela := SubViewport.new()
-	tela.size = Vector2i(720, 1280)
+	tela.size = Vector2i(720, altura)
 	add_child_autofree(tela)
 	LevelManager.is_sandbox = fase == ""
 	if fase != "":
@@ -339,15 +339,18 @@ func _jogo(fase := "") -> Node:
 	tela.add_child(p)
 	return p
 
-func test_the_practice_strip_opens_with_the_line():
-	var p = _jogo()
-	await wait_frames(3)
-	var linha: Button = p._hud._linha
-	assert_true(linha.is_visible_in_tree())
-	assert_eq(p._hud._top_panel.get_child(0), linha, "no alto da faixa")
-	assert_has(_textos(linha), "Piano")
-	assert_eq(linha.get_global_rect(), Rect2(16, 142, 688, 96))
-	assert_eq(p._hud._row1.get_global_rect(), Rect2(16, 246, 688, 96), "vão de 8")
+func test_on_a_tall_screen_the_practice_strip_opens_with_the_whole_line():
+	for modo in InputModeSettings.Mode.values():
+		InputModeSettings.set_mode(modo)
+		var p = _jogo("", 1600)
+		await wait_frames(3)
+		var linha: Button = p._hud._linha
+		assert_true(linha.is_visible_in_tree(), "modo %d" % modo)
+		assert_eq(p._hud._top_panel.get_child(0), linha, "no alto da faixa, modo %d" % modo)
+		assert_eq(_textos_visiveis(linha), ["Instrumento", "Piano", "Trocar"], "modo %d" % modo)
+		assert_eq(linha.get_global_rect(), Rect2(16, 142, 688, 96), "modo %d" % modo)
+		assert_eq(p._hud._row1.get_global_rect(), Rect2(16, 246, 688, 96), "vão de 8, modo %d" % modo)
+		_encerrar(p)
 
 func test_the_practice_opens_on_the_choice():
 	Instrumentos.escolher("guitar")
@@ -427,23 +430,28 @@ func test_opening_the_sheet_during_the_countdown_keeps_the_game_waiting():
 	_folha_aberta(p.get_node("UI")).pronto.pressed.emit()
 	assert_false(c._timer.paused, "fechada a folha, o jogo anda")
 
-## No Braço sem altura (16:9 com recuo grande) a linha vira um botão na linha do Caminho.
-func test_without_room_for_the_arm_the_instrument_joins_the_path_row():
-	InputModeSettings.set_mode(InputModeSettings.Mode.PITCH_SCROLL)
+## Em 16:9 a linha vira um botão na linha do Caminho, em todos os controles.
+func test_on_a_low_screen_the_instrument_joins_the_path_row():
+	for modo in InputModeSettings.Mode.values():
+		InputModeSettings.set_mode(modo)
+		var q = _jogo()
+		await wait_frames(3)
+		var da_vez: Button = q._hud._linha
+		assert_true(da_vez.is_visible_in_tree(), "modo %d" % modo)
+		assert_eq(da_vez.get_parent(), q._hud._row1, "modo %d" % modo)
+		assert_eq(_textos_visiveis(da_vez), ["Trocar"], "modo %d" % modo)
+		assert_eq(q._hud._top_panel.get_global_rect(), Rect2(16, 142, 688, 200), "modo %d" % modo)
+		_encerrar(q)
 	var p = _jogo()
 	await wait_frames(2)
 	var hud = p._hud
-	var layout := HudLayout.compute(Vector2(720, 1280), 96.0, 0.0,
-		InputModeSettings.Mode.PITCH_SCROLL, false, true)
-	hud.place(layout.pause, layout.practice_bar, layout.practice_vao, layout.practice_compact)
-	await wait_frames(2)
 	var linha: Button = hud._linha
 	assert_eq(linha.get_parent(), hud._row1, "na linha do Caminho")
 	assert_eq(linha.get_index(), 0, "antes dele, na ordem do Tab")
 	var botao := linha.get_global_rect()
 	assert_gte(minf(botao.size.x, botao.size.y), 96.0, "alvo de toque")
-	assert_eq(hud._top_panel.get_global_rect(), Rect2(16, 238, 688, 200), "duas linhas, sem estourar a largura")
-	assert_eq(hud._row1.get_global_rect(), Rect2(16, 238, 688, 96))
+	assert_eq(hud._top_panel.get_global_rect(), Rect2(16, 142, 688, 200), "duas linhas, sem estourar a largura")
+	assert_eq(hud._row1.get_global_rect(), Rect2(16, 142, 688, 96))
 	assert_false(botao.intersects(hud._preset_opt.get_global_rect()))
 	assert_eq(_textos_visiveis(linha), ["Trocar"], "o desenho e a palavra")
 	assert_eq(linha.accessibility_name, "Instrumento: Piano. Trocar. Botão.")
@@ -466,8 +474,8 @@ func test_without_room_for_the_arm_the_instrument_joins_the_path_row():
 	# Com altura, a linha inteira volta ao alto da faixa. O painel de resultado aberto segue
 	# alcançável pelas setas.
 	hud.show_stats({"first_try_hits": 1, "total_trips": 0, "elapsed_sec": 1.0})
-	var folgado := HudLayout.compute(Vector2(720, 1280), 0.0, 0.0,
-		InputModeSettings.Mode.PITCH_SCROLL, false, true)
+	var folgado := HudLayout.compute(Vector2(720, 1600), 0.0, 0.0,
+		InputModeSettings.mode, false, true)
 	hud.place(folgado.pause, folgado.practice_bar, folgado.practice_vao, folgado.practice_compact)
 	await wait_frames(2)
 	assert_eq(linha.get_parent(), hud._top_panel)
@@ -476,6 +484,11 @@ func test_without_room_for_the_arm_the_instrument_joins_the_path_row():
 	assert_eq(linha.find_valid_focus_neighbor(SIDE_BOTTOM), hud._preset_opt)
 	assert_eq(hud._preset_opt.find_valid_focus_neighbor(SIDE_LEFT), hud._preset_opt)
 	assert_eq(hud._start_btn.find_valid_focus_neighbor(SIDE_BOTTOM), hud._again_btn, "até o Repetir")
+
+## Tira a partida de `_jogo` da árvore antes de abrir a próxima.
+func _encerrar(p: Node) -> void:
+	p.get_parent().remove_child(p)
+	p.free()
 
 func _textos_visiveis(botao: Button) -> Array:
 	return botao.find_children("*", "Label", true, false).filter(
@@ -494,8 +507,9 @@ func test_the_story_keeps_its_instrument_and_the_notebooks_follow_the_choice():
 	await wait_frames(2)
 	assert_eq(AudioManager.get_instrument(), "flute")
 
-# A linha cobre 104 px a mais do alto. O cômodo desce o que dá sem entrar nos controles, e o
-# resto é parede atrás da faixa.
+# Em 16:9 a faixa tem a altura de antes da linha do instrumento, e a sala é enquadrada como antes.
+# Nas telas altas a linha cobre 104 px a mais do alto: o cômodo desce o que dá sem entrar nos
+# controles, e o resto é parede atrás da faixa.
 
 ## Onde um ponto do mundo cai na tela, com a câmera onde ela quer estar.
 func _na_tela(p, mundo: Vector2) -> Vector2:
@@ -512,6 +526,21 @@ func _chao_do_quarto(p) -> PackedVector2Array:
 func _por_cima(chao: PackedVector2Array, r: Rect2) -> bool:
 	return not Geometry2D.intersect_polygons(chao, PackedVector2Array([r.position,
 		Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])).is_empty()
+
+func test_on_a_low_screen_the_room_is_framed_in_the_whole_board():
+	for modo in InputModeSettings.Mode.values():
+		InputModeSettings.set_mode(modo)
+		var p = _jogo()
+		await wait_frames(2)
+		assert_eq(p._quadro_da_sala(p.board_rect()), p.board_rect(), "modo %d" % modo)
+		_encerrar(p)
+
+func test_on_a_tall_screen_the_room_is_framed_higher_than_the_shorter_board():
+	var p = _jogo("", 1600)
+	await wait_frames(2)
+	var quadro: Rect2 = p._quadro_da_sala(p.board_rect())
+	assert_eq(quadro.position.y, p.board_rect().position.y - 64.0, "104 da linha menos os 40 que o chão desce")
+	assert_eq(quadro.size.y, p.board_rect().size.y + 104.0)
 
 func test_the_room_goes_down_as_far_as_the_wheel_controls_allow():
 	var p = _jogo()

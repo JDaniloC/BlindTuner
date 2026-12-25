@@ -4,7 +4,8 @@ extends Control
 ## (NotePanel); "Cores" e as pistas nos controles moram na Pausa.
 ##
 ## A faixa da Prática são três linhas de 96, sem cartão por trás (cada peça já tem contorno e
-## papel): o instrumento, Caminho e Pista, e o controle (Roda, Piano, Braço) com o Começar. O
+## papel): o instrumento, Caminho e Pista, e o controle (Roda, Piano, Braço) com o Começar. Nas
+## telas baixas (16:9) são duas: o instrumento vira um botão antes do Caminho (ver HudLayout). O
 ## controle vale na hora, sem escolher caminho nem apertar Começar: `control_chosen` diz ao jogo.
 ## A linha do instrumento pede a folha da escolha (`instrument_requested`).
 
@@ -141,7 +142,7 @@ func _ready() -> void:
 ## setas, e o direcional de um controle de jogo não tem Tab.
 ##
 ## Na faixa compacta o instrumento é a primeira peça da linha do Caminho: a saída para a Pausa segue
-## sendo só dele, e a Roda sobe para ele.
+## sendo só dele, e a Roda sobe para ele. O Curto, empurrado para a direita, fica em cima do Piano.
 func _wire_strip_focus() -> void:
 	var wheel: Control = _mode_seg.botoes[Modes.Mode.JOYSTICK]
 	var piano: Control = _mode_seg.botoes[Modes.Mode.PIANO]
@@ -158,7 +159,7 @@ func _wire_strip_focus() -> void:
 	]
 	if _linha.compacta:
 		rows[0] = [_linha, _linha, _preset_opt, _pause_btn, wheel]
-		rows[1] = [_preset_opt, _linha, _cue_opt, _preset_opt, wheel]
+		rows[1] = [_preset_opt, _linha, _cue_opt, _preset_opt, piano]
 		rows[2] = [_cue_opt, _preset_opt, _cue_opt, _cue_opt, _start_btn]
 		rows[3] = [wheel, wheel, piano, _linha, wheel]
 	for row in rows:
@@ -194,7 +195,7 @@ func _strip_option(ratio: float) -> OptionButton:
 	return option
 
 ## Onde ficam a Pausa e a faixa da Prática (retângulos do HudLayout), e o vão entre as linhas
-## dela, que encolhe onde o braço não caberia. `compacta`: nem assim, e a linha do instrumento vira
+## dela, que encolhe onde o braço não caberia. `compacta` (telas baixas): a linha do instrumento vira
 ## um botão na linha do Caminho.
 func place(pause: Rect2, practice_bar: Rect2, vao := HudLayout.PRACTICE_VAO, compacta := false) -> void:
 	_pause_btn.position = pause.position

@@ -341,7 +341,8 @@ func test_the_strip_and_the_settings_say_the_controls_the_same_way():
 ## faixa da Prática a 16 da base dela (126 + 16 = 142). Os dois mexeram no mesmo trecho ao mesmo tempo.
 func test_the_default_places_are_the_layouts():
 	var h = _hud()
-	var l := HudLayout.compute(Vector2(720, 1280), 0.0, 0.0, Modes.Mode.JOYSTICK, false, true)
+	# A faixa de quando ninguém diz outra é a inteira, a das telas altas.
+	var l := HudLayout.compute(Vector2(720, 1600), 0.0, 0.0, Modes.Mode.JOYSTICK, false, true)
 	assert_eq(h.PAUSE_RECT, l.pause, "Pausa")
 	assert_eq(h.PRACTICE_RECT, l.practice_bar, "faixa da Prática")
 	assert_eq(h.PRACTICE_RECT, BAND, "a faixa dos testes é a do layout")

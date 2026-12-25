@@ -1351,12 +1351,14 @@ func _room_rect() -> Rect2:
 	var right: float = _character.grid_to_world(Vector2i(last.x, first.y)).x + half.x
 	return Rect2(left, top, right - left, bottom - top)
 
-## Onde o cômodo é enquadrado, na tela. No geral, no tabuleiro. Na Prática Livre a linha do
-## instrumento tirou 104 px do alto dele: nos cômodos com parede, o quadro de antes dela é mantido,
-## só um pouco mais baixo. Assim o chão desce o que dá sem entrar nos controles e o resto é parede
-## que passa por trás da faixa. No braço sobra altura, e o tabuleiro serve.
+## Onde o cômodo é enquadrado, na tela. No geral, no tabuleiro. Na Prática Livre das telas altas a
+## linha do instrumento tira 104 px do alto dele: nos cômodos com parede, o quadro de antes dela é
+## mantido, só um pouco mais baixo. Assim o chão desce o que dá sem entrar nos controles e o resto é
+## parede que passa por trás da faixa. No braço sobra altura, e nas telas baixas a faixa não tem a
+## linha: nos dois o tabuleiro serve.
 func _quadro_da_sala(board: Rect2) -> Rect2:
-	if not LevelManager.is_sandbox or InputModeSettings.mode == InputModeSettings.Mode.PITCH_SCROLL \
+	if not LevelManager.is_sandbox or _layout.practice_compact \
+			or InputModeSettings.mode == InputModeSettings.Mode.PITCH_SCROLL \
 			or not MapaLivreScript.e_livre(_current_map_id) \
 			or not MapaLivreScript.comodo(_camera_room).fundo:
 		return board
