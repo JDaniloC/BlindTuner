@@ -6,7 +6,7 @@ const PlaygroundScene := preload("res://scenes/Playground.tscn")
 
 const TEST_SAVE_PATH := "user://test_level_instrument_save.json"
 const CELLO_SCENE := "ch1_tempo_partitura"
-const PIANO_LEVEL := "arcade_suzuki_1_1"
+const NOTEBOOK_LEVEL := "arcade_suzuki_1_1"
 
 var _level_before = null
 
@@ -81,13 +81,13 @@ func test_leaving_a_cello_scene_gives_the_menus_the_piano_back():
 	remove_child(p)  # a troca de cena tira a antiga da árvore
 	assert_eq(AudioManager.get_instrument(), "piano")
 
-func test_a_piano_level_after_a_cello_scene_is_on_the_piano():
-	assert_eq(LevelCatalog.by_id(PIANO_LEVEL).instrument, "piano")
+func test_a_notebook_after_a_cello_scene_is_on_the_violin():
+	assert_eq(LevelCatalog.by_id(NOTEBOOK_LEVEL).instrument, "violin")
 	remove_child(_open(CELLO_SCENE))
-	var p = _open(PIANO_LEVEL)
+	var p = _open(NOTEBOOK_LEVEL)
 	_start_scene(p)
 	p._conductor._advance()
-	assert_eq(_heard(), "piano")
+	assert_eq(_heard(), "violin")
 
 func test_free_practice_after_a_cello_scene_is_on_the_piano():
 	remove_child(_open(CELLO_SCENE))

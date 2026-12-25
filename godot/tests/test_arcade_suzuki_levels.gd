@@ -14,6 +14,20 @@ func test_suzuki_chapters_in_catalog():
 	assert_eq(ch102.get("status"), "available")
 	assert_true(str(ch102.get("title")).contains("Vol. 2"))
 
+## Os cadernos são partituras para violino, e nenhuma nota deles cai no som sintetizado.
+func test_the_notebooks_play_the_violin_with_recordings():
+	var notebooks: Array = LevelCatalog.ALL.filter(func(l): return l.chapter >= 101)
+	assert_gt(notebooks.size(), 17)
+	AudioManager.set_instrument("violin")
+	for level in notebooks:
+		assert_eq(level.instrument, "violin", level.id)
+		for i in level.notes.size():
+			var note: String = level.notes[i]
+			if not NoteMapping.is_rest(note):
+				assert_not_null(AudioManager._gravacao(NoteMapping.frequency_for(note, level.octave_of(i))),
+					"%s: %s na oitava %d" % [level.id, note, level.octave_of(i)])
+	AudioManager.set_instrument("piano")
+
 func test_suzuki_volume_1_levels():
 	var s1_levels = LevelCatalog.by_chapter(101)
 	assert_eq(s1_levels.size(), 17, "Volume 1 deve conter as 17 fases canônicas do Livro 1 (S1.1 a S1.17)")
@@ -23,7 +37,7 @@ func test_suzuki_volume_1_levels():
 	assert_eq(s1_1.title, "A Janela e as Estrelas da Noite")
 	assert_eq(s1_1.beacon_sound_id, "music_box")
 	assert_true(s1_1.song_title.contains("Brilha, Brilha Estrelinha"))
-	assert_eq(s1_1.instrument, "piano")
+	assert_eq(s1_1.instrument, "violin")
 	
 	var s1_2 = LevelCatalog.by_id("arcade_suzuki_1_2")
 	assert_not_null(s1_2)
