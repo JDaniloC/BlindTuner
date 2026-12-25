@@ -1,0 +1,46 @@
+{
+  "batch": "lote10",
+  "palette": "blindtuner_v1",
+  "items": [
+    {
+      "id": "portrait_bravo",
+      "recipe": "portrait",
+      "src": "art_in/lote10/raw/retrato_bravo.jpg",
+      "output": "character/portrait_bravo_98x98.png",
+      "scale": 0.853333,
+      "grid_fallback": "none"
+    },
+    {
+      "id": "portrait_serio",
+      "recipe": "portrait",
+      "src": "art_in/lote10/raw/retrato_serio.jpg",
+      "output": "character/portrait_serio_98x98.png",
+      "scale": 0.853333,
+      "grid_fallback": "none"
+    },
+    {
+      "id": "portrait_teimoso",
+      "recipe": "portrait",
+      "src": "art_in/lote10/raw/retrato_teimoso.jpg",
+      "output": "character/portrait_teimoso_98x98.png",
+      "scale": 0.853333,
+      "grid_fallback": "none"
+    },
+    {
+      "id": "portrait_triste",
+      "recipe": "portrait",
+      "src": "art_in/lote10/raw/retrato_triste.jpg",
+      "output": "character/portrait_triste_98x98.png",
+      "scale": 0.853333,
+      "grid_fallback": "none"
+    },
+    {
+      "id": "portrait_vendado",
+      "recipe": "portrait",
+      "src": "art_in/lote10/raw/retrato_vendado.jpg",
+      "output": "character/portrait_vendado_98x98.png",
+      "scale": 0.853333,
+      "grid_fallback": "none"
+    }
+  ]
+}

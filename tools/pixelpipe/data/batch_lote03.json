@@ -1,0 +1,30 @@
+{
+  "batch": "lote03",
+  "palette": "blindtuner_v1",
+  "items": [
+    {
+      "id": "arthur_agacha_poses", "symmetric": ["s", "n"],
+      "recipe": "character_sheet",
+      "src": "art_in/lote03/raw/arthur_agacha5.jpg",
+      "views": ["s", "se", "e", "ne", "n"],
+      "rows": ["s", "se", "e", "ne", "n"],
+      "fill_missing": {},
+      "flip_views": ["se"],
+      "clear_trapped_bg": true,
+      "nudge": {"s": [2, 2], "se": [3, 0], "ne": [-2, 0]}, "scale": 0.63,
+      "output": "character/arthur_agacha_poses_64x320.png"
+    },
+    {
+      "id": "arthur_largada_poses", "symmetric": ["s", "n"],
+      "recipe": "character_sheet",
+      "src": "art_in/lote03/raw/arthur_largada5.jpg",
+      "views": ["s", "se", "e", "ne", "n"],
+      "rows": ["s", "se", "e", "ne", "n"],
+      "fill_missing": {},
+      "flip_views": ["se"],
+      "clear_trapped_bg": true,
+      "nudge": {"s": [5, 2], "e": [-3, 0], "ne": [-2, 0], "n": [3, 0]}, "scale": 0.63,
+      "output": "character/arthur_largada_poses_64x320.png"
+    }
+  ]
+}

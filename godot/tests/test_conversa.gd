@@ -73,6 +73,29 @@ func test_every_line_shows_the_face_of_who_speaks():
 	assert_eq(d._rosto.expressao, "neutro")
 	assert_null(d._rosto.textura, "sem arte ainda: rosto provisório com a inicial")
 
+const RETRATO_DO_ARTHUR := "res://assets/sprites/pipeline/character/portrait_%s_98x98.png"
+## Os retratos de conversa que já chegaram (lote10) e o rosto do HUD que cobre o que falta.
+const DESENHADOS := ["bravo", "serio", "teimoso", "triste", "vendado"]
+const AINDA_DO_HUD := { "neutro": "idle", "feliz": "happy", "assustado": "confused",
+	"disfarcando": "idle", "orgulhoso": "idle" }
+
+func test_arthur_wears_the_drawn_face_and_the_hud_one_covers_what_is_missing():
+	for qual: String in DESENHADOS:
+		assert_eq(Fala.retrato("Arthur", qual).resource_path, RETRATO_DO_ARTHUR % qual, qual)
+	for qual: String in AINDA_DO_HUD:
+		assert_eq(Fala.retrato("Arthur", qual).resource_path, RETRATO_DO_ARTHUR % AINDA_DO_HUD[qual], qual)
+	var d = _open()
+	assert_eq(d._rosto.textura.resource_path, RETRATO_DO_ARTHUR % "bravo", "a fala brava mostra o rosto bravo")
+
+## Retrato que nenhuma fala pede não foi ligado a nada.
+func test_every_drawn_face_is_asked_for_by_some_line_of_the_game():
+	var pedidas := {}
+	for fala: Dictionary in Fala.todas():
+		if fala.quem == "Arthur":
+			pedidas[fala.expressao] = true
+	for qual: String in DESENHADOS:
+		assert_true(pedidas.has(qual), "alguma fala do Arthur pede o rosto %s" % qual)
+
 func test_a_voice_file_is_named_after_who_speaks_and_what_is_said():
 	var path := Fala.caminho_da_voz({ "quem": "Seu Alberto", "texto": "Pão quentinho!" })
 	assert_string_starts_with(path, "res://assets/voz/seu_alberto/")

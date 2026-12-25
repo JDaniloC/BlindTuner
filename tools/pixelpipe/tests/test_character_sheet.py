@@ -17,7 +17,7 @@ from pixelpipe.io_utils import load_rgb
 from pixelpipe.manifest import merge_entry, new_manifest, release_blockers
 from pixelpipe.palette import SYSTEM_TOKENS, Palette, build_palette
 from pixelpipe.recipes import RECIPES, RunContext
-from pixelpipe.recipes.character_sheet import _render_view, run
+from pixelpipe.recipes.character_sheet import cap_issues, _render_view, run
 from pixelpipe.recipes.common import auto_scale, ingest_image
 from pixelpipe.segment import split_views
 from pixelpipe.snap import snap_to_grid
@@ -211,6 +211,11 @@ class CharacterSheetTests(unittest.TestCase):
         self.assertTrue(any("boina" in t for t in rows["n"]["known_issues"]))
         for d in ("s", "se", "e", "ne"):
             self.assertEqual(rows[d]["known_issues"], [])
+
+    def test_the_cap_brim_issue_is_only_arthurs(self):
+        self.assertTrue(cap_issues("arthur_agacha", "n"))
+        self.assertEqual(cap_issues("helena", "n"), [])
+        self.assertEqual(cap_issues("arthur", "s"), [])
 
     def test_flip_for_in_entry(self):
         self.assertEqual(self.entry["flip_for"], {"sw": "se", "w": "e", "nw": "ne"})
@@ -494,6 +499,93 @@ class NoCaneTests(unittest.TestCase):
     def test_an_unknown_cane_value_is_an_error(self):
         with self.assertRaisesRegex(ValueError, "cane"):
             run(_item("art_in/lote01/raw/nao_existe.png", cane="sim"), _ctx(Path(tempfile.gettempdir()), Palette("t", 1, "draft", dict(SYSTEM_TOKENS), tuple(SYSTEM_TOKENS.values()), {})))
+
+
+class ClearTrappedBackgroundTests(unittest.TestCase):
+    """`clear_trapped_bg`: a fresta entre as pernas com o fundo um pouco fora da tolerância do recorte
+    fica vazada, em vez de virar um ponto vermelho no sprite."""
+
+    BG = (255, 0, 255)
+    SLIT = (slice(56, 86), slice(19, 22))  # entre as duas pernas de `banded_figure`
+
+    def _render(self, **options):
+        fig = banded_figure()
+        fig[self.SLIT] = (244, 6, 244, 255)  # quase o fundo: o recorte deixa dentro da figura
+        rgb, alpha = fig[..., :3].copy(), fig[..., 3] > 0
+        rgb[~alpha] = self.BG
+        pal = Palette("t", 1, "draft", dict(SYSTEM_TOKENS), tuple(SYSTEM_TOKENS.values()) + ("#785032", "#E6B496"), {})
+        idx, out_alpha, _, _ = _render_view(rgb, alpha, pal, 1.0, self.BG, **options)
+        return out_alpha, out_alpha & (idx == pal.colors.index(pal.system["danger_blocked"]))
+
+    def test_by_default_the_slit_is_kept_as_it_always_was(self):
+        _, stray = self._render()
+        self.assertGreater(int(stray.sum()), 0, "sem a opção, a fresta continua como sempre saiu")
+
+    def test_with_the_option_the_slit_is_see_through_and_nothing_turns_red(self):
+        out_alpha, stray = self._render(clear_trapped_bg=True)
+        self.assertEqual(int(stray.sum()), 0, "o fundo preso virou danger_blocked")
+        pad = 2  # margem em blocos que `_render_view` põe em volta da vista
+        self.assertFalse(out_alpha[pad + 70, pad + 20], "o meio da fresta tem de ficar vazado")
+        self.assertTrue(out_alpha[pad + 70, pad + 15], "a perna continua lá")
+
+    def test_the_item_option_reaches_the_sheet_and_is_recorded_only_when_on(self):
+        sprite = np.zeros((93, 200, 4), dtype=np.uint8)
+        for i in range(4):
+            sprite[:, 4 + 50 * i : 46 + 50 * i] = banded_figure()
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        raw = root / "art_in" / "lote01" / "raw"
+        raw.mkdir(parents=True)
+        make_ai_render(sprite, period=(COARSE, COARSE), seed=1).save(raw / "arthur.png")
+        ctx = _ctx(root, _palette_from(raw / "arthur.png"))
+        src = "art_in/lote01/raw/arthur.png"
+
+        self.assertNotIn("clear_trapped_bg", run(_item(src), ctx).entries["arthur"]["params"])
+        cleared = run(_item(src, clear_trapped_bg=True, output="character/fresta_64x320.png"), ctx)
+        self.assertIs(cleared.entries["arthur"]["params"]["clear_trapped_bg"], True)
+
+    def test_a_value_that_is_not_a_boolean_is_an_error(self):
+        pal = Palette("t", 1, "draft", dict(SYSTEM_TOKENS), tuple(SYSTEM_TOKENS.values()), {})
+        with self.assertRaisesRegex(ValueError, "clear_trapped_bg"):
+            run(_item("art_in/lote01/raw/nao_existe.png", clear_trapped_bg="sim"), _ctx(Path(tempfile.gettempdir()), pal))
+
+
+class NudgeTests(unittest.TestCase):
+    """`nudge`: acerto de registro por vista, em px inteiros. O pivô sai dos sapatos, e numa pose de
+    pés escalonados isso joga o corpo para o lado em relação ao idle."""
+
+    def setUp(self):
+        sprite = np.zeros((93, 200, 4), dtype=np.uint8)
+        for i in range(4):
+            sprite[:, 4 + 50 * i : 46 + 50 * i] = banded_figure()
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        raw = self.root / "art_in" / "lote01" / "raw"
+        raw.mkdir(parents=True)
+        make_ai_render(sprite, period=(COARSE, COARSE), seed=1).save(raw / "arthur.png")
+        self.ctx = _ctx(self.root, _palette_from(raw / "arthur.png"))
+        self.src = "art_in/lote01/raw/arthur.png"
+
+    def _sheet(self, output, **over):
+        result = run(_item(self.src, output=output, scale=0.5, **over), self.ctx)  # folga no quadro para mover
+        return np.array(Image.open(result.files[0])), result.entries["arthur"]["params"]
+
+    def test_it_moves_only_the_named_view_by_whole_pixels_and_is_recorded(self):
+        plain, plain_params = self._sheet("character/parado_64x320.png")
+        moved, params = self._sheet("character/acertado_64x320.png", nudge={"se": [3, -2]})
+
+        self.assertNotIn("nudge", plain_params)
+        self.assertEqual(params["nudge"], {"se": [3, -2]})
+        se = slice(64, 128)  # a 2ª linha da folha
+        np.testing.assert_array_equal(moved[se][:-2, 3:], plain[se][2:, :-3])
+        self.assertFalse(moved[se][-2:, :, 3].any() or moved[se][:, :3, 3].any(), "o que entra pela borda é vazio")
+        np.testing.assert_array_equal(moved[:64], plain[:64])
+        np.testing.assert_array_equal(moved[128:], plain[128:])
+
+    def test_an_unknown_view_or_a_bad_value_is_an_error(self):
+        for bad in ({"x": [1, 0]}, {"s": [1]}, {"s": [0.5, 0]}, {"s": [True, 0]}, [1, 0]):
+            with self.subTest(nudge=bad), self.assertRaisesRegex(ValueError, "nudge"):
+                run(_item(self.src, nudge=bad), self.ctx)
 
 
 class SymmetryTests(unittest.TestCase):

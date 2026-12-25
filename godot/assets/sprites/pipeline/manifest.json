@@ -175,6 +175,135 @@
       },
       "waiver": null
     },
+    "arthur_agacha_poses": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_agacha_poses",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 320,
+        "path": "character/arthur_agacha_poses_64x320.png",
+        "rows": 5,
+        "sha256": "0c0671d4fe433a84f5e861c8bb41d4b26b05971b8076f43187b219857951986e",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "clear_trapped_bg": true,
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "nudge": {
+          "ne": [
+            -2,
+            0
+          ],
+          "s": [
+            2,
+            2
+          ],
+          "se": [
+            3,
+            0
+          ]
+        },
+        "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 52,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 52,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 52,
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 52,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 52,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote03/raw/arthur_agacha5.jpg",
+            "sha256": "ff46c235a87dc5a116125ce3a454225461eda5519747532dbc8d372ca0ef2bca"
+          }
+        ],
+        "grid": {
+          "bx": 11.4658,
+          "by": 11.4635,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 36.8,
+          "z_y": 27.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "arthur_bengala_poses_diag": {
       "flip_for": {
         "nw": "ne",
@@ -591,6 +720,139 @@
             "sha256": "e953ed93c7f3118927a193a89e021339c334178f0a8185037ae869405d08e0ce"
           }
         ]
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_largada_poses": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "arthur_largada_poses",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 320,
+        "path": "character/arthur_largada_poses_64x320.png",
+        "rows": 5,
+        "sha256": "4ea6764f7e2b1696926fa501ae050a12285120a2d8dd1d50ceb210d67a9b7c43",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "layer",
+        "clear_trapped_bg": true,
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "nudge": {
+          "e": [
+            -3,
+            0
+          ],
+          "n": [
+            3,
+            0
+          ],
+          "ne": [
+            -2,
+            0
+          ],
+          "s": [
+            5,
+            2
+          ]
+        },
+        "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 57,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 57,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 57,
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 57,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 57,
+          "dir": "n",
+          "known_issues": [
+            "aba da boina não visível de costas (style.md §3)"
+          ],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote03/raw/arthur_largada5.jpg",
+            "sha256": "e986a50b7e890f4d9651afa73f131b74f716648c2043cc20387ce795bddcb8e5"
+          }
+        ],
+        "grid": {
+          "bx": 11.4658,
+          "by": 11.4603,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 34.8,
+          "z_y": 33.5
+        }
       },
       "status": "candidate",
       "tools": {
@@ -3269,9 +3531,7 @@
         {
           "body_height_px": 60,
           "dir": "n",
-          "known_issues": [
-            "aba da boina não visível de costas (style.md §3)"
-          ],
+          "known_issues": [],
           "status": "candidate",
           "waiver": null
         }
@@ -3383,9 +3643,7 @@
         {
           "body_height_px": 40,
           "dir": "n",
-          "known_issues": [
-            "aba da boina não visível de costas (style.md §3)"
-          ],
+          "known_issues": [],
           "status": "candidate",
           "waiver": null
         }
@@ -4758,6 +5016,60 @@
       },
       "waiver": null
     },
+    "portrait_bravo": {
+      "id": "portrait_bravo",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_bravo_98x98.png",
+        "sha256": "391280102f9e6e9377eaf6abb5c17475093f58242bbb82b9c2b56e41ba3ea299",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 83,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 76,
+        "head_fraction": 0.567,
+        "head_top_row": 12,
+        "px_per_block": 1,
+        "scale": 0.853333,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote10/raw/retrato_bravo.jpg",
+            "sha256": "dbe7ba84ac43280e06689e1982314e3480b1d5b95f0dfc8d12c8d849a4d70082"
+          }
+        ],
+        "grid": {
+          "bx": 11.4688,
+          "by": 11.4597,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 27.1,
+          "z_y": 26.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "portrait_bump": {
       "id": "portrait_bump",
       "kind": "portrait",
@@ -5016,6 +5328,222 @@
           "mode": "prior",
           "z_x": 24.7,
           "z_y": 23.9
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_serio": {
+      "id": "portrait_serio",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_serio_98x98.png",
+        "sha256": "db8d43f4e73d3b52c6791fe8016da795cf382a56c5380fcbfafb11054a9f3d91",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 82,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 75,
+        "head_fraction": 0.5596,
+        "head_top_row": 12,
+        "px_per_block": 1,
+        "scale": 0.853333,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote10/raw/retrato_serio.jpg",
+            "sha256": "401464f1adb60033b34776c54f7970ed422d24fa9beea6fd45eb1e2b1f998561"
+          }
+        ],
+        "grid": {
+          "bx": 11.4685,
+          "by": 11.4603,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 28.6,
+          "z_y": 28.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_teimoso": {
+      "id": "portrait_teimoso",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_teimoso_98x98.png",
+        "sha256": "467aa2b58136608ec7ade0268e7a2ac35dbdd131f601aa20a450a43c8723bcd8",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 82,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 76,
+        "head_fraction": 0.5673,
+        "head_top_row": 12,
+        "px_per_block": 1,
+        "scale": 0.853333,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote10/raw/retrato_teimoso.jpg",
+            "sha256": "2528ef77930124e08716e95f96be31f6e551da678db54962c0b383e81a911a74"
+          }
+        ],
+        "grid": {
+          "bx": 11.4667,
+          "by": 11.4662,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 30.1,
+          "z_y": 30.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_triste": {
+      "id": "portrait_triste",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_triste_98x98.png",
+        "sha256": "7945ba0509a5bdbf3cb7bbd06715273664c4c52b37cb383d66a4ed3aecf4c197",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 83,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 77,
+        "head_fraction": 0.5748,
+        "head_top_row": 12,
+        "px_per_block": 1,
+        "scale": 0.853333,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote10/raw/retrato_triste.jpg",
+            "sha256": "fbb98a2da963e965c659fecacc32240610de27d74ddadfb35984949ade5409ef"
+          }
+        ],
+        "grid": {
+          "bx": 11.4655,
+          "by": 11.4656,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 31.4,
+          "z_y": 30.9
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_vendado": {
+      "id": "portrait_vendado",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_vendado_98x98.png",
+        "sha256": "f0490c24455064e61355e9d1c896b686142cd63104c84694e72a506197e8f83b",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 81,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 75,
+        "head_fraction": 0.5599,
+        "head_top_row": 12,
+        "px_per_block": 1,
+        "scale": 0.853333,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote10/raw/retrato_vendado.jpg",
+            "sha256": "2762794a3f9de7506262feb2bfc6b9c7ff0276b15bcff2835fac0aeea43ec3b6"
+          }
+        ],
+        "grid": {
+          "bx": 11.4667,
+          "by": 11.4662,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 23.4,
+          "z_y": 33.5
         }
       },
       "status": "candidate",

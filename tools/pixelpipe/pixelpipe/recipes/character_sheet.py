@@ -8,7 +8,7 @@ from scipy import ndimage as ndi
 
 from pixelpipe.background import drop_edge_frame
 from pixelpipe.canvas import FRAME, FRAME_PIVOT, place_in_frame, shoe_pivot
-from pixelpipe.cane import CaneAxis, find_cane, keep_hand, paint_cane, remove_cane
+from pixelpipe.cane import TRAPPED_BG_TOL, CaneAxis, find_cane, keep_hand, paint_cane, remove_cane
 from pixelpipe.color import hex_to_rgb
 from pixelpipe.errors import Warn
 from pixelpipe.io_utils import sha256_file
@@ -34,7 +34,12 @@ DEFAULT_VIEWS = ["s", "se", "e", "n"]
 DEFAULT_ROWS = ["s", "se", "e", "ne", "n"]
 DEFAULT_FILL = {"ne": "n"}
 FLIP_FOR = {"sw": "se", "w": "e", "nw": "ne"}  # o jogo espelha (flip_h); não são gravadas
+# Só o Arthur usa boina.
 KNOWN_ISSUES = {"n": ["aba da boina não visível de costas (style.md §3)"]}
+
+
+def cap_issues(asset_id: str, direction: str) -> list[str]:
+    return list(KNOWN_ISSUES.get(direction, [])) if asset_id.startswith("arthur") else []
 PAD = 2  # margem (blocos) em volta da vista, para o contorno da bengala não ser cortado
 CLOSE_ITERATIONS = 2  # a bengala que cruza o corpo (3/4) fica preenchida se o fecho do corpo a cobre
 _BOX = np.ones((3, 3), dtype=bool)
@@ -65,11 +70,18 @@ def _center_on_head(rgb: np.ndarray, alpha: np.ndarray) -> tuple[np.ndarray, np.
     return np.pad(rgb, ((0, 0), sides, (0, 0))), np.pad(alpha, ((0, 0), sides))
 
 
-def _render_view(rgb: np.ndarray, alpha: np.ndarray, pal: Palette, scale: float, bg: np.ndarray | None = None, *, with_cane: bool = True, symmetric: bool = False):
+def _render_view(rgb: np.ndarray, alpha: np.ndarray, pal: Palette, scale: float, bg: np.ndarray | None = None, *, with_cane: bool = True, symmetric: bool = False, clear_trapped_bg: bool = False):
     """Uma vista do snap (rgb, alfa) -> `(idx, alfa, máscara da bengala, pivô)` na resolução de saída, sem quadro."""
     outline_hex = pal.system["outline_espresso"]
     outline_i = pal.colors.index(outline_hex)
     rgb, alpha = np.pad(rgb, ((PAD, PAD), (PAD, PAD), (0, 0))), np.pad(alpha, PAD)
+
+    if clear_trapped_bg and bg is not None:
+        # o recorte deixa na figura o magenta um pouco fora da tolerância (frestas entre as pernas, halo):
+        # vira vazio; o que é mistura com o traço assume a cor limpa vizinha
+        like_bg = np.abs(rgb.astype(np.int16) - np.asarray(bg, dtype=np.int16)).max(axis=-1) <= TRAPPED_BG_TOL
+        alpha = alpha & ~like_bg
+        rgb = clean_magenta(rgb, alpha)
 
     if symmetric:
         rgb, alpha = _center_on_head(rgb, alpha)
@@ -107,6 +119,9 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     if cane_mode not in ("layer", "none"):
         raise ValueError(f"cane {cane_mode!r} inválido; use \"layer\" (bengala pintada por cima) ou \"none\"")
     with_cane = cane_mode == "layer"
+    clear_trapped = item.get("clear_trapped_bg", False)
+    if not isinstance(clear_trapped, bool):
+        raise ValueError(f"clear_trapped_bg {clear_trapped!r} inválido; use true ou false")
     symmetric = item.get("symmetric", [])  # vistas de frente ou de costas: redução centrada no eixo da cabeça
     if not isinstance(symmetric, list) or any(v not in item.get("views", DEFAULT_VIEWS) for v in symmetric):
         raise ValueError(f"symmetric {symmetric!r} inválido; use uma lista com nomes de views")
@@ -125,6 +140,14 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     if not isinstance(flip, list) or any(f not in names for f in flip):
         raise ValueError(f"flip_views {flip!r} inválido; use uma lista com nomes de views: {', '.join(names)}")
     scale =auto_scale(ing.grid) if item.get("scale", "auto") == "auto" else float(item["scale"])
+    # acerto de registro por vista, em px do quadro: o pivô sai dos sapatos, e numa pose de pés
+    # escalonados isso joga o corpo para o lado em relação ao idle
+    nudge = item.get("nudge", {})
+    if not isinstance(nudge, dict) or any(
+        view not in names or not isinstance(d, list) or len(d) != 2 or any(type(v) is not int for v in d)
+        for view, d in nudge.items()
+    ):
+        raise ValueError(f"nudge {nudge!r} inválido; use {{vista: [dx, dy]}} em px inteiros, com vistas de: {', '.join(names)}")
 
     min_area = math.ceil(MIN_AREA_PX / (ing.grid.bx * ing.grid.by))
     alpha = drop_edge_frame(ing.alpha)  # a moldura fina do upscaler não é uma vista (como no check-raw)
@@ -137,11 +160,12 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             continue
         x0, y0, x1, y1 = view.bbox
         mirror = -1 if name in flip else 1
-        idx, alpha, cane_mask, pivot = _render_view(ing.rgb[y0:y1, x0:x1][:, ::mirror], view.mask[:, ::mirror], pal, scale, ing.bg.color, with_cane=with_cane, symmetric=name in symmetric)
+        idx, alpha, cane_mask, pivot = _render_view(ing.rgb[y0:y1, x0:x1][:, ::mirror], view.mask[:, ::mirror], pal, scale, ing.bg.color, with_cane=with_cane, symmetric=name in symmetric, clear_trapped_bg=clear_trapped)
         if with_cane and not cane_mask.any():
             warnings.append(Warn("BENGALA_AUSENTE", f"vista {name}: nenhuma bengala isolada; a linha sai sem bengala"))
         height = _body_height(alpha, cane_mask)
-        frames[name] = (*place_in_frame(idx, alpha, pivot), height)
+        dx, dy = nudge.get(name, (0, 0))
+        frames[name] = (*place_in_frame(idx, alpha, (pivot[0] - dx, pivot[1] - dy)), height)
 
     rows, sheet_idx, sheet_alpha = [], [], []
     for d in order:
@@ -153,7 +177,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             {
                 "dir": d,
                 "status": "candidate" if d in frames and not placeholder else "placeholder",
-                "known_issues": list(KNOWN_ISSUES.get(d, [])) if d in frames else [],
+                "known_issues": cap_issues(item["id"], d) if d in frames else [],
                 "waiver": None,
                 "body_height_px": height,
             }
@@ -187,6 +211,8 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             "cane": cane_mode,
             "symmetric": symmetric,
             "grid_fallback": item.get("grid_fallback", "none"),
+            **({"clear_trapped_bg": True} if clear_trapped else {}),  # só quando ligada: os manifests antigos não mudam
+            **({"nudge": nudge} if nudge else {}),
         },
         "palette": palette_record(pal),
         "output": {

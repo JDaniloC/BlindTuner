@@ -464,18 +464,20 @@ func test_the_lean_keeps_the_cane_tip_and_the_shoes_where_they_were():
 			var label := "%s[%d]" % [case[0], case[1]]
 			var tip := _lowest_cane_pixel(frame)
 			assert_ne(tip, Vector2.INF, "%s: bengala visível" % label)
-			# a inclinação não mexe na ponta: ela fica onde estava no quadro de origem...
+			var is_pose := String(case[0]).begins_with("runprep") or String(case[0]).begins_with("runset")
+			# a ponta fica perto da do idle, onde o pulso sonoro nasce (a caminhada em se[2] já tem a
+			# bengala 2,7 px fora dela: por isso a folga nos quadros da corrida). Vale para a arte desenhada.
+			assert_lte(tip.distance_to(c.CANE_TIP_BY_KEY[row]), 2.0 if is_pose else 3.0,
+				"%s: ponta %s, a do idle %s (o pulso sonoro nasce ali)" % [label, tip, c.CANE_TIP_BY_KEY[row]])
+			# a arte desenhada não sai da caminhada: não tem "quadro de origem" para repetir
+			if drawn and is_pose:
+				continue
+			# a inclinação não mexe na ponta: ela fica onde estava no quadro de origem
 			var origin_tip := _lowest_cane_pixel(case[2]) + Vector2(0, down)
 			assert_lte(tip.distance_to(origin_tip), 1.0,
 				"%s: ponta %s, a do quadro de origem %s" % [label, tip, origin_tip])
-			# ...e perto da ponta do idle, onde o pulso sonoro nasce (a caminhada em se[2] já tem a
-			# bengala 2,7 px fora dela: por isso a folga nos quadros da corrida)
-			var is_pose := String(case[0]).begins_with("runprep") or String(case[0]).begins_with("runset")
-			assert_lte(tip.distance_to(c.CANE_TIP_BY_KEY[row]), 2.0 if is_pose else 3.0,
-				"%s: ponta %s, a do idle %s (o pulso sonoro nasce ali)" % [label, tip, c.CANE_TIP_BY_KEY[row]])
-			if not (drawn and is_pose):  # a arte desenhada não precisa repetir os pixels da caminhada
-				assert_eq(_rows(frame, 60 + down, 64), _rows(case[2], 60, 64 - down),
-					"%s: as 4 últimas linhas (pés e ponta da bengala) não saem do lugar" % label)
+			assert_eq(_rows(frame, 60 + down, 64), _rows(case[2], 60, 64 - down),
+				"%s: as 4 últimas linhas (pés e ponta da bengala) não saem do lugar" % label)
 
 # --- O que o armado faz com o resto das ações ------------------------------------------
 
