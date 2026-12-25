@@ -64,6 +64,15 @@ func test_a_wide_object_hides_the_cells_behind_it_and_not_the_far_ones():
 	assert_false(Marcos.tapa(Vector2i(5, 5), { Vector2i(6, 6): true }, size), "na frente")
 	assert_false(Marcos.tapa(Vector2i(5, 5), { Vector2i(2, 8): true }, size), "longe, para o lado")
 
+## Nas cartas da turnê: o telefone da mercearia, o piano com os adesivos que ficaram e a banca.
+func test_the_letters_of_the_tour_show_their_objects() -> void:
+	for id: String in ["hist_alo_daqui", "hist_meio_tom"]:
+		assert_has(Marcos.DA_FASE.get(id, []), "telefone_mesa", id)
+	for id: String in ["hist_o_adesivo", "hist_dorme_gata", "hist_gata_no_piano",
+			"hist_tecla_por_tecla", "hist_o_recital"]:
+		assert_has(Marcos.DA_FASE.get(id, []), "piano_adesivos", id)
+	assert_has(Marcos.DA_FASE.get("hist_sova_a_massa", []), "banca_alberto")
+
 func test_the_fights_show_the_baton_and_the_phone() -> void:
 	var marcos = load("res://scripts/Marcos.gd")
 	assert_has(marcos.DA_FASE["hist_a_batuta"], "batuta")

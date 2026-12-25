@@ -118,7 +118,7 @@ func _joga(p: Node, lvl, modo: int) -> void:
 ## Uma sala por cena, jogada três vezes: troca-se o controle e recomeça-se, como o jogador faria.
 func test_every_scene_of_the_story_ends_with_each_of_the_three_controls():
 	var cenas := _cenas()
-	assert_gte(cenas.size(), 80, "a campanha e a história nova")
+	assert_gte(cenas.size(), 96, "a campanha e a história nova")
 	for lvl in cenas:
 		SaveManager.set_preference("preferred_input_mode", Modos.Mode.JOYSTICK)
 		InputModeSettings.set_mode(Modos.Mode.JOYSTICK)

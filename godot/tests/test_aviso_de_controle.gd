@@ -10,9 +10,11 @@ const TEST_SAVE_PATH := "user://test_aviso_de_controle.json"
 const RODA := Modos.Mode.JOYSTICK
 const PIANO := Modos.Mode.PIANO
 const BRACO := Modos.Mode.PITCH_SCROLL
-## As aulas da infância, a fita de Helena aos sete anos e a volta ao piano.
-const NO_PIANO := ["T00-005", "T00-010", "T00-020", "T00-030", "T05-110", "T06-010"]
-const NO_BRACO := ["T02-060", "T06-020", "T06-030", "T07-020", "T09-030", "T09-050", "T09-060"]
+## As aulas da infância, a fita de Helena aos sete anos, a volta ao piano e as aulas da aluna.
+const NO_PIANO := ["T00-005", "T00-010", "T00-020", "T00-030", "T05-110", "T06-010",
+	"T11-020", "T11-025", "T11-030", "T12-025", "T12-030"]
+const NO_BRACO := ["T02-060", "T06-020", "T06-030", "T07-020", "T09-030", "T09-050", "T09-060",
+	"T10-030"]
 const FRASE := "Para mais imersão, esta cena pode ser jogada no Piano."
 
 var _level_before = null

@@ -7,7 +7,8 @@ const PlaygroundScene := preload("res://scenes/Playground.tscn")
 
 const TEST_SAVE_PATH := "user://test_instrumentos_da_historia.json"
 ## As cenas de Helena, no violoncelo dela.
-const NO_VIOLONCELO := ["T02-060", "T06-020", "T06-030", "T07-020", "T09-030", "T09-050", "T09-060"]
+const NO_VIOLONCELO := ["T02-060", "T06-020", "T06-030", "T07-020", "T09-030", "T09-050", "T09-060",
+	"T10-030"]
 ## O canário (duas cenas) e o assovio de Arthur.
 const NA_FLAUTA := ["T03-070", "T07-040", "T08-010"]
 

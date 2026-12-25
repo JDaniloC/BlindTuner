@@ -47,6 +47,17 @@ const DA_FASE := {
 	"hist_ultima_chamada": ["poste_altofalante", "banco_estacao"],
 	"hist_porta_do_vagao": ["vagao_porta"],
 	"hist_epilogo": ["banco_estacao"],
+	# Cartas da Turnê (o violoncelo foi com Helena: nenhum deles fica em casa).
+	"hist_alo_daqui": ["telefone_mesa"],
+	"hist_meio_tom": ["telefone_mesa"],
+	"hist_vejam_so": ["caixa_frutas"],
+	"hist_o_adesivo": ["piano_adesivos"],
+	"hist_dorme_gata": ["piano_adesivos"],
+	"hist_gata_no_piano": ["piano_adesivos"],
+	"hist_bolo_da_rosa": ["bancada_cozinha"],
+	"hist_sova_a_massa": ["banca_alberto"],
+	"hist_tecla_por_tecla": ["piano_adesivos"],
+	"hist_o_recital": ["piano_adesivos"],
 }
 
 ## Objetos mais largos que uma casa precisam de um lugar em que o desenho todo não cubra o caminho.

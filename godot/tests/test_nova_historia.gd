@@ -13,13 +13,49 @@ func _ids() -> Array:
 func _levels() -> Array:
 	return LevelCatalog.by_chapter(4)
 
-func test_the_chapter_has_the_seventy_scenes_in_the_order_of_the_script():
+func test_the_chapter_has_the_eighty_six_scenes_in_the_order_of_the_script():
 	assert_eq(_levels().map(func(l): return l.id), _ids())
-	assert_eq(_ids().size(), 70)
+	assert_eq(_ids().size(), 86)
 	var fases: Array = NovaHistoria.CENAS.map(func(c): return c["fase"])
 	var ordem := fases.duplicate()
 	ordem.sort()
 	assert_eq(fases, ordem)
+
+## As dezesseis músicas do volume 2 do método: [fase, música, bpm, notas, batidas somadas].
+const VOLUME_2 := [
+	["T10-010", "Tem carta!", 96, 20, 24.0], ["T10-020", "Alô, daqui!", 84, 24, 24.0],
+	["T10-030", "Meio tom", 76, 27, 32.0], ["T10-040", "Vejam só!", 92, 25, 18.0],
+	["T11-010", "Bate na porta", 88, 28, 16.0], ["T11-020", "O adesivo", 90, 28, 24.0],
+	["T11-025", "Dorme, gata", 72, 15, 12.0], ["T11-030", "Gata no piano", 80, 28, 16.0],
+	["T11-040", "Marcha do Thor", 92, 20, 16.0], ["T11-045", "Bota o banco", 92, 20, 16.0],
+	["T11-050", "Três pingos", 72, 21, 12.0], ["T11-055", "Bolo da Rosa", 72, 21, 12.0],
+	["T12-010", "A cadeira dela", 66, 29, 32.0], ["T12-020", "Sova a massa", 80, 24, 12.0],
+	["T12-025", "Tecla por tecla", 88, 22, 24.0], ["T12-030", "O recital", 88, 21, 24.0],
+]
+
+func test_the_sixteen_songs_of_the_second_volume_close_the_story_after_the_epilogue():
+	var novas := NovaHistoria.CENAS.slice(70)
+	assert_eq(NovaHistoria.CENAS[69]["id"], "hist_epilogo")
+	assert_eq(novas.size(), VOLUME_2.size())
+	for i in mini(novas.size(), VOLUME_2.size()):
+		var esperada: Array = VOLUME_2[i]
+		var lvl = LevelCatalog.by_id(novas[i]["id"])
+		assert_eq(novas[i]["fase"], esperada[0])
+		assert_eq(lvl.song_title, esperada[1], esperada[0])
+		assert_eq(lvl.title, esperada[1], esperada[0])
+		assert_eq(lvl.bpm, float(esperada[2]), esperada[0])
+		assert_eq(lvl.notes.size(), esperada[3], esperada[0])
+		var batidas: float = lvl.note_durations.reduce(func(a, b): return a + b, 0.0)
+		assert_almost_eq(batidas, esperada[4], 0.01, esperada[0])
+		assert_eq(lvl.note_rests, [] as Array[float], "%s: sem pausa" % esperada[0])
+		assert_eq(novas[i]["tipo"], "checkpoint" if esperada[0] == "T12-030" else "ponte", esperada[0])
+	assert_eq(LevelCatalog.get_next_level("hist_epilogo").song_title, "Tem carta!")
+
+## O aluno cola de novo os adesivos: nessa cena a cor volta aos controles.
+func test_the_sticker_lesson_of_the_new_student_shows_the_colors_again():
+	var com_cor: Array = NovaHistoria.CENAS.filter(func(c): return c.get("cores", false)) \
+		.map(func(c): return c["fase"])
+	assert_eq(com_cor, ["T00-005", "T00-010", "T11-020"])
 
 func test_each_level_has_a_duration_and_an_octave_per_note():
 	for lvl in _levels():
