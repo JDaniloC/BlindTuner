@@ -34,10 +34,14 @@ from pixelpipe.recipes.common import (
     RecipeResult,
     RunContext,
     clean_magenta,
+    cleanup_options,
+    cleanup_params,
     grid_record,
     ingest_image,
     load_or_new_manifest,
     palette_record,
+    peel_halo,
+    recolor_rgb,
     relative_to_root,
     tool_versions,
 )
@@ -152,6 +156,7 @@ def _check_item(item: dict) -> tuple[float | None, float | None]:
 def run(item: dict, ctx: RunContext) -> RecipeResult:
     pal = ctx.palette
     fixed_scale, chin_pct = _check_item(item)
+    peel, recolor, recolor_tol = cleanup_options(item)
     manifest = load_or_new_manifest(ctx)
     if "output" in item:
         safe_output_path(ctx.out_dir, item["output"], manifest, asset_id=item["id"])  # caminho inseguro falha antes de ler qualquer imagem
@@ -166,7 +171,8 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     n_labels, n_figs = significant_components(native_alpha)
     band = np.concatenate([n_labels[:EDGE_PX].ravel(), n_labels[-EDGE_PX:].ravel(), n_labels[:, :EDGE_PX].ravel(), n_labels[:, -EDGE_PX:].ravel()])
     native_clipped = bool(n_figs and np.isin(band, n_figs).any())
-    bust, keep = _bust_masks(ing.alpha, src.name, native_clipped=native_clipped)
+    alpha = peel_halo(ing.rgb, ing.alpha) if peel else ing.alpha
+    bust, keep = _bust_masks(alpha, src.name, native_clipped=native_clipped)
 
     chin_row = None
     if chin_pct is not None:
@@ -186,7 +192,10 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
 
     outline_hex = pal.system["outline_espresso"]
     outline_i = pal.colors.index(outline_hex)
-    rgb = defringe(clean_magenta(ing.rgb, keep), keep, hex_to_rgb(outline_hex))
+    rgb = clean_magenta(ing.rgb, keep)
+    if recolor:
+        rgb = recolor_rgb(rgb, recolor, recolor_tol)
+    rgb = defringe(rgb, keep, hex_to_rgb(outline_hex))
     idx = quantize_rgb(normalize_outline(rgb), pal)
     frame_idx, frame_alpha = frame_from_bust(idx, keep, top, axis, scale, outline_i)
     if not frame_alpha.any():
@@ -224,6 +233,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             "head_fraction": float(round(head_fraction, 4)),
             "chin_row_native": chin,
             "grid_fallback": item.get("grid_fallback", "none"),
+            **cleanup_params(peel, recolor, recolor_tol),
         },
         "palette": palette_record(pal),
         "output": {"path": rel, "w": OUTPUT_PX, "h": OUTPUT_PX, "sha256": sha256_file(target)},

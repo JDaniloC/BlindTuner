@@ -1,6 +1,7 @@
 """Peças comuns às receitas: contexto de execução, resultado e a ingestão S1-S3 de uma imagem."""
 
 import platform
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -11,6 +12,7 @@ import scipy
 from scipy import ndimage as ndi
 import pixelpipe
 from pixelpipe.background import BgModel, drop_edge_frame, estimate_bg, keyout
+from pixelpipe.color import hex_to_rgb
 from pixelpipe.errors import EscalaIndefinida, GradeNaoDetectada, Warn
 from pixelpipe.grid import GridResult, block_lattice, detect_grid, detect_grid_local
 from pixelpipe.io_utils import load_rgb
@@ -20,6 +22,8 @@ from pixelpipe.snap import snap_to_grid
 
 GRID_FALLBACKS = ("none", "local", "area_placeholder")
 COARSE_SCALE = 2 / 3  # a grade grossa (~11,5 px) vira ~7,6 px de sprite por bloco
+RECOLOR_TOL = 14  # por canal: cobre o ruído do JPEG num material liso sem alcançar o material vizinho
+HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
 
 
 @dataclass(frozen=True)
@@ -218,11 +222,53 @@ def load_or_new_manifest(ctx: RunContext) -> dict:
 MAGENTA_EXCESS = 60  # vermelho e azul acima do verde por mais que isto: resto do fundo
 
 
+def _tinted(rgb: np.ndarray) -> np.ndarray:
+    """Blocos puxados para o magenta do fundo (vermelho e azul bem acima do verde)."""
+    channels = rgb.astype(np.int16)
+    return (channels[..., 0] - channels[..., 1] > MAGENTA_EXCESS) & (channels[..., 2] - channels[..., 1] > MAGENTA_EXCESS)
+
+
+def peel_halo(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
+    """`alpha` sem o brilho magenta em volta da figura: os blocos puxados para o fundo que se ligam a
+    ele (em 8 direções). O que está preso dentro do contorno fica, e `clean_magenta` o repinta."""
+    outside = ndi.binary_propagation(~alpha, structure=np.ones((3, 3), dtype=bool), mask=~alpha | _tinted(rgb))
+    return alpha & ~outside
+
+
+def recolor_rgb(rgb: np.ndarray, mapping: dict[str, str], tol: int) -> np.ndarray:
+    """Todo bloco a até `tol` (por canal) de uma cor de origem vira a cor de destino; a origem mais
+    próxima ganha. Serve para igualar um material que o gerador desviou de uma imagem para outra."""
+    sources = np.array([hex_to_rgb(k) for k in mapping], dtype=np.int16)
+    targets = np.array([hex_to_rgb(v) for v in mapping.values()], dtype=np.uint8)
+    distance = np.abs(rgb[..., None, :].astype(np.int16) - sources).max(axis=-1)
+    nearest = distance.argmin(axis=-1)
+    hit = distance.min(axis=-1) <= tol
+    out = rgb.copy()
+    out[hit] = targets[nearest[hit]]
+    return out
+
+
+def cleanup_options(item: dict) -> tuple[bool, dict[str, str], int]:
+    """`(peel_halo, recolor, recolor_tol)` do item do lote, validados."""
+    peel, mapping, tol = item.get("peel_halo", False), item.get("recolor", {}), item.get("recolor_tol", RECOLOR_TOL)
+    if not isinstance(peel, bool):
+        raise ValueError(f"peel_halo {peel!r} inválido; use true ou false")
+    if not isinstance(mapping, dict) or not all(isinstance(v, str) and HEX_COLOR.fullmatch(v) for pair in mapping.items() for v in pair):
+        raise ValueError(f"recolor {mapping!r} inválido; use {{\"#RRGGBB\" de origem: \"#RRGGBB\" de destino}}")
+    if type(tol) is not int or not 0 <= tol <= 255:
+        raise ValueError(f"recolor_tol {tol!r} inválido; use um inteiro de 0 a 255")
+    return peel, mapping, tol
+
+
+def cleanup_params(peel: bool, mapping: dict[str, str], tol: int) -> dict:
+    """Só o que foi ligado entra no manifest: as entradas antigas não mudam."""
+    return {**({"peel_halo": True} if peel else {}), **({"recolor": dict(mapping), "recolor_tol": tol} if mapping else {})}
+
+
 def clean_magenta(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
     """O que sobrou do fundo dentro da figura (preso entre fios de cabelo ou misturado na borda) assume
     a cor limpa mais próxima: sem isto ele aparece como pontos vermelhos."""
-    channels = rgb.astype(np.int16)
-    tinted = alpha & (channels[..., 0] - channels[..., 1] > MAGENTA_EXCESS) & (channels[..., 2] - channels[..., 1] > MAGENTA_EXCESS)
+    tinted = alpha & _tinted(rgb)
     clean = alpha & ~tinted
     if not tinted.any() or not clean.any():
         return rgb

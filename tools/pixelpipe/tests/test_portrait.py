@@ -249,6 +249,52 @@ class PiecesTests(PortraitBase):
         self.assertFalse(self.ctx.out_dir.exists())
 
 
+def haloed(sprite: np.ndarray) -> np.ndarray:
+    """O busto com um anel de blocos magenta escurecido em volta, como o brilho que o gerador deixa."""
+    padded = np.pad(sprite, ((1, 1), (1, 1), (0, 0)))
+    solid = padded[..., 3] > 0
+    grown = solid.copy()
+    grown[1:] |= solid[:-1]
+    grown[:-1] |= solid[1:]
+    grown[:, 1:] |= solid[:, :-1]
+    grown[:, :-1] |= solid[:, 1:]
+    padded[grown & ~solid] = (180, 0, 170, 255)
+    return padded
+
+
+class CleanupOptionTests(PortraitBase):
+    def test_peel_halo_gives_the_same_portrait_as_the_bust_without_the_halo(self):
+        plain = self.rgba(run(self.item(self.save(make_bust(), "plain.png", origin=(77, 35))), self.ctx))
+        src = self.save(haloed(make_bust()), "halo.png", origin=(76, 34))
+        kept = self.rgba(run(self.item(src, id="portrait_h", output="character/portrait_h.png"), self.ctx))
+        result = run(self.item(src, id="portrait_p", output="character/portrait_p.png", peel_halo=True), self.ctx)
+        self.assertFalse((kept == plain).all(), "sem a opção o halo engrossa a silhueta")
+        self.assertTrue((self.rgba(result) == plain).all())
+        self.assertTrue(result.entries["portrait_p"]["params"]["peel_halo"])
+
+    def test_recolor_swaps_a_material_and_is_recorded_only_when_used(self):
+        src = self.save(make_bust())
+        plain = run(self.item(src), self.ctx)
+        self.assertNotIn("recolor", plain.entries["portrait_idle"]["params"])
+        self.assertNotIn("peel_halo", plain.entries["portrait_idle"]["params"])
+        swap = {"#D6A080": "#6E96BE"}  # a pele vira a cor da gota, que já está na paleta de teste
+        result = run(self.item(src, id="portrait_r", output="character/portrait_r.png", recolor=swap), self.ctx)
+        skin, new = np.array(SKIN[:3]), np.array(DROP[:3])
+        before, after = self.rgba(plain)[..., :3], self.rgba(result)[..., :3]
+        self.assertTrue((before == skin).all(axis=-1).any())
+        self.assertFalse((after == skin).all(axis=-1).any())
+        self.assertTrue((after == new).all(axis=-1).any())
+        params = result.entries["portrait_r"]["params"]
+        self.assertEqual((params["recolor"], params["recolor_tol"]), (swap, 14))
+
+    def test_a_bad_cleanup_option_is_an_error_before_anything_is_read(self):
+        for over in ({"peel_halo": "sim"}, {"recolor": {"#D6A080": "azul"}}, {"recolor_tol": -2}):
+            with self.subTest(over):
+                with self.assertRaises(ValueError):
+                    run(self.item("art_in/lote04/raw/nao_existe.png", **over), self.ctx)
+        self.assertFalse(self.ctx.out_dir.exists())
+
+
 class BatchTests(PortraitBase):
     def test_a_batch_writes_png_and_manifest_and_they_agree(self):
         src = self.save(make_bust())

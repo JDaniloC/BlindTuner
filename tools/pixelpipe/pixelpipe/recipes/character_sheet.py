@@ -19,11 +19,15 @@ from pixelpipe.recipes.common import (
     RecipeResult,
     RunContext,
     clean_magenta,
+    cleanup_options,
+    cleanup_params,
     auto_scale,
     grid_record,
     ingest_image,
     load_or_new_manifest,
     palette_record,
+    peel_halo,
+    recolor_rgb,
     relative_to_root,
     tool_versions,
 )
@@ -125,10 +129,12 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     symmetric = item.get("symmetric", [])  # vistas de frente ou de costas: redução centrada no eixo da cabeça
     if not isinstance(symmetric, list) or any(v not in item.get("views", DEFAULT_VIEWS) for v in symmetric):
         raise ValueError(f"symmetric {symmetric!r} inválido; use uma lista com nomes de views")
+    peel, recolor, recolor_tol = cleanup_options(item)
     src = ctx.root / item["src"]
     ing = ingest_image(src, item)
     warnings: list[Warn] = list(ing.warnings)
     placeholder = ing.grid.mode == "area"  # reduzido por área, sem grade: nada aqui é arte final
+    snapped = recolor_rgb(ing.rgb, recolor, recolor_tol) if recolor else ing.rgb
 
     names = list(item.get("views", DEFAULT_VIEWS))
     order = list(item.get("rows", DEFAULT_ROWS))
@@ -151,6 +157,8 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
 
     min_area = math.ceil(MIN_AREA_PX / (ing.grid.bx * ing.grid.by))
     alpha = drop_edge_frame(ing.alpha)  # a moldura fina do upscaler não é uma vista (como no check-raw)
+    if peel:
+        alpha = peel_halo(ing.rgb, alpha)
     views = split_views(alpha, expected=len(names), min_area_blocks=min_area, grid=ing.grid)
 
     used = {d if d in names else fill[d] for d in order}  # o que nenhuma linha usa não precisa caber no quadro
@@ -160,7 +168,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             continue
         x0, y0, x1, y1 = view.bbox
         mirror = -1 if name in flip else 1
-        idx, alpha, cane_mask, pivot = _render_view(ing.rgb[y0:y1, x0:x1][:, ::mirror], view.mask[:, ::mirror], pal, scale, ing.bg.color, with_cane=with_cane, symmetric=name in symmetric, clear_trapped_bg=clear_trapped)
+        idx, alpha, cane_mask, pivot = _render_view(snapped[y0:y1, x0:x1][:, ::mirror], view.mask[:, ::mirror], pal, scale, ing.bg.color, with_cane=with_cane, symmetric=name in symmetric, clear_trapped_bg=clear_trapped)
         if with_cane and not cane_mask.any():
             warnings.append(Warn("BENGALA_AUSENTE", f"vista {name}: nenhuma bengala isolada; a linha sai sem bengala"))
         height = _body_height(alpha, cane_mask)
@@ -213,6 +221,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
             "grid_fallback": item.get("grid_fallback", "none"),
             **({"clear_trapped_bg": True} if clear_trapped else {}),  # só quando ligada: os manifests antigos não mudam
             **({"nudge": nudge} if nudge else {}),
+            **cleanup_params(peel, recolor, recolor_tol),
         },
         "palette": palette_record(pal),
         "output": {

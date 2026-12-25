@@ -550,6 +550,59 @@ class ClearTrappedBackgroundTests(unittest.TestCase):
             run(_item("art_in/lote01/raw/nao_existe.png", clear_trapped_bg="sim"), _ctx(Path(tempfile.gettempdir()), pal))
 
 
+class CleanupOptionTests(unittest.TestCase):
+    """`peel_halo` e `recolor` na folha de vistas: o brilho em volta da figura sai e um material muda de cor."""
+
+    SKIN, NEW = (230, 180, 150), (110, 150, 190)
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        (self.root / "art_in" / "lote01" / "raw").mkdir(parents=True)
+        self.palette = Palette("t", 1, "draft", dict(SYSTEM_TOKENS), tuple(SYSTEM_TOKENS.values()) + ("#785032", "#E6B496", "#6E96BE"), {})
+
+    def _sheet(self, name: str, *, halo: bool, **over):
+        figure = np.zeros((93, 42, 4), dtype=np.uint8)
+        figure[1:92, 8:34] = (120, 80, 50, 255)
+        figure[1:30, 12:30] = (*self.SKIN, 255)
+        texture = np.random.default_rng(3).integers(-8, 9, size=(93, 42, 1))
+        figure[..., :3] = np.clip(figure[..., :3].astype(np.int16) + texture, 0, 255).astype(np.uint8)
+        if halo:
+            solid = figure[..., 3] > 0
+            grown = ndi.binary_dilation(solid)
+            figure[grown & ~solid] = (180, 0, 170, 255)
+        sprite = np.zeros((93, 200, 4), dtype=np.uint8)
+        for i in range(4):
+            sprite[:, 4 + 50 * i : 46 + 50 * i] = figure
+        make_ai_render(sprite, period=(COARSE, COARSE), bg=(255, 0, 255), jpeg_quality=None, noise_sigma=0).save(self.root / "art_in" / "lote01" / "raw" / name)
+        item = _item(f"art_in/lote01/raw/{name}", cane="none", scale=0.5, output=f"character/{name[:-4]}_64x320.png", **over)
+        result = run(item, _ctx(self.root, self.palette))
+        return result.entries["arthur"]["params"], np.array(Image.open(result.files[0]).convert("RGBA"))
+
+    def test_peel_halo_gives_the_same_sheet_as_the_figure_without_the_halo(self):
+        _, plain = self._sheet("limpa.png", halo=False)
+        _, kept = self._sheet("halo.png", halo=True)
+        params, peeled = self._sheet("casca.png", halo=True, peel_halo=True)
+        self.assertFalse((kept == plain).all(), "sem a opção o halo engrossa a figura")
+        self.assertTrue((peeled == plain).all())
+        self.assertTrue(params["peel_halo"])
+
+    def test_recolor_swaps_a_material_and_is_recorded_only_when_used(self):
+        swap = {"#E6B496": "#6E96BE"}
+        plain_params, plain = self._sheet("a.png", halo=False)
+        params, sheet = self._sheet("b.png", halo=False, recolor=swap)
+        self.assertNotIn("recolor", plain_params)
+        self.assertNotIn("peel_halo", plain_params)
+        self.assertEqual((params["recolor"], params["recolor_tol"]), (swap, 14))
+        self.assertTrue((plain[..., :3] == np.array(self.SKIN)).all(axis=-1).any())
+        self.assertFalse((sheet[..., :3] == np.array(self.SKIN)).all(axis=-1).any())
+        self.assertTrue((sheet[..., :3] == np.array(self.NEW)).all(axis=-1).any())
+
+    def test_a_bad_cleanup_option_is_an_error_before_anything_is_read(self):
+        with self.assertRaisesRegex(ValueError, "recolor"):
+            run(_item("art_in/lote01/raw/nao_existe.png", recolor={"pele": "#6E96BE"}), _ctx(self.root, self.palette))
+
+
 class NudgeTests(unittest.TestCase):
     """`nudge`: acerto de registro por vista, em px inteiros. O pivô sai dos sapatos, e numa pose de
     pés escalonados isso joga o corpo para o lado em relação ao idle."""

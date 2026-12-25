@@ -104,6 +104,15 @@ Opções do item: `scale` (blocos finais por bloco do bruto; fixa a escala em ve
 
 **As cinco precisam ser a mesma cabeça no mesmo lugar.** Rode o `idle`, leia `params.scale` dele no `manifest.json` e ponha esse número como `scale` nos outros quatro itens: assim os cinco saem com a mesma escala e só o topo da boina e o eixo (medidos em cada imagem) as alinham. Confira na contact sheet, lado a lado, antes de ligar no jogo.
 
+### Limpeza de imagens editadas (`peel_halo`, `recolor`)
+
+Vale nas receitas `portrait` e `character_sheet`. Cada edição de uma imagem no gerador desvia um pouco as cores e deixa um brilho magenta em volta da figura: a pele muda de tom de uma expressão para outra e a silhueta engorda 1 bloco.
+
+- `peel_halo` (`true`): tira da figura os blocos puxados para o magenta que se ligam ao fundo.
+- `recolor` (`{"#origem": "#destino"}`, com `recolor_tol`, padrão 14 por canal): todo bloco perto da cor de origem vira a de destino, antes de quantizar. Use como destino uma cor da paleta; a origem é a cor do material **naquele bruto**. Também acaba com o salpicado de um material liso que caía entre duas cores da paleta.
+
+Os retratos e as poses da Helena (`data/batch_lote11.json` e `data/batch_lote12.json`) usam as duas, com `scale` 0,8 em todos os retratos dela.
+
 ## Testes
 
 Python (`unittest`; não há pytest). De `tools/pixelpipe`:
