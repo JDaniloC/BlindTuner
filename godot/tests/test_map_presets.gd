@@ -3,7 +3,8 @@ extends GutTest
 const NovaHistoria := preload("res://scripts/NovaHistoria.gd")
 
 func test_all_maps_exist():
-    assert_eq(MapPresets.ALL.size(), 52 + NovaHistoria.CENAS.size())
+    # + as três entradas do mapa grande da Prática Livre
+    assert_eq(MapPresets.ALL.size(), 52 + NovaHistoria.CENAS.size() + 3)
 
 func test_all_maps_have_unique_ids():
     var seen := {}
@@ -29,7 +30,8 @@ func test_known_map_ids():
         "arcade_s6_igreja", "arcade_s6_orgao", "arcade_s6_tamborim", "arcade_s6_catedral",
         "praia_mirante", "estacao_plataforma", "estudio_conservatorio", "teatro_palco",
         "casa_estudio", "casa_cozinha"
-    ] + NovaHistoria.CENAS.map(func(c): return NovaHistoria.map_id(c)))
+    ] + NovaHistoria.CENAS.map(func(c): return NovaHistoria.map_id(c))
+      + ["livre_curto", "livre_medio", "livre_longo"])
 
 func test_all_map_themes_resolve():
     for m in MapPresets.ALL:

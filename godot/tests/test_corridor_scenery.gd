@@ -287,10 +287,11 @@ func test_the_long_corridors_of_the_house_use_at_least_five_objects():
 
 # --- Todos os corredores ------------------------------------------------------
 
-func test_notebooks_and_free_practice_get_objects_too_and_never_the_manhole():
+## A Prática Livre não tem corredor: joga no mapa grande (test_mapa_livre).
+func test_notebooks_get_objects_too_and_never_the_manhole():
 	var p = _playground()
 	var wrong: Array = []
-	for preset in _all_melodies():
+	for preset in LevelCatalog.ALL:
 		p._begin_preset(preset.id, 1, 0, false)
 		var nodes := _obstacles(p)
 		if nodes.is_empty():

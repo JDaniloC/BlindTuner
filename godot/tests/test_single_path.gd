@@ -67,25 +67,38 @@ func test_only_the_path_is_reachable_in_every_level():
 		assert_eq(lost, [], "%s: casas do caminho inalcançáveis" % preset.id)
 
 func test_playground_corridor_is_built_even_when_the_room_was_already_up():
-	LevelManager.is_sandbox = true
 	var p = PlaygroundScene.instantiate()
-	add_child_autofree(p)  # _ready monta o quarto sem melodia
-	p._begin_preset("curto", 0)  # mesmo mapa
-	assert_true(p._wall_tiles.has(Vector2i(2, 6)), "a casa ao lado do início deve estar ocupada")
-	var path: Array = SinglePath.path_cells(Vector2i(1, 6), SequencePresets.by_id("curto").notes)
+	add_child_autofree(p)
+	var preset = LevelCatalog.by_id("ch1_tempo_partitura")
+	p._current_map_id = preset.map_id
+	p._build_room()  # a sala já montada, sem melodia
+	p._begin_preset(preset.id, 0)  # mesmo mapa
+	var map = MapPresets.by_id(preset.map_id)
+	var path: Array = SinglePath.path_cells(map.start_grid, preset.notes, SinglePath.jumps_in(preset))
 	var open: Array = []
 	for c in path:
 		for dx in range(-1, 2):
 			for dy in range(-1, 2):
 				var n: Vector2i = c + Vector2i(dx, dy)
-				if not path.has(n) and not p._wall_tiles.has(n):
+				if not path.has(n) and not p._wall_tiles.has(n) and not p._hazard_tiles.has(n):
 					open.append(n)
 	assert_eq(open, [])
+
+## O corredor de uma melodia no quarto 8x8, de (1,6).
+func _melody_in_the_bedroom(p: Node, notes: Array) -> void:
+	p._current_map_id = "quarto"
+	var preset = preload("res://scripts/SequencePreset.gd").new()
+	preset.map_id = "quarto"
+	var typed: Array[String] = []
+	typed.assign(notes)
+	preset.notes = typed
+	p._conductor.load_preset(preset)
+	p._build_room()
 
 func test_every_new_obstacle_is_visible():
 	var p = PlaygroundScene.instantiate()
 	add_child_autofree(p)
-	p._begin_preset("curto", 0)
+	_melody_in_the_bedroom(p, SequencePresets.by_id("curto").notes)
 	var drawn := {}
 	for node in p._walls_node.get_children():
 		if not node.is_queued_for_deletion() and node.has_meta("obstacle_cell"):
@@ -100,7 +113,7 @@ func test_every_new_obstacle_is_visible():
 func test_a_new_melody_in_the_same_room_replaces_the_old_corridor():
 	var p = PlaygroundScene.instantiate()
 	add_child_autofree(p)
-	p._begin_preset("curto", 0)
+	_melody_in_the_bedroom(p, SequencePresets.by_id("curto").notes)
 	assert_true(p._wall_tiles.has(Vector2i(2, 6)))
 	var other = preload("res://scripts/SequencePreset.gd").new()
 	other.map_id = "quarto"

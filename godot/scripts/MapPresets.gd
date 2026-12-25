@@ -5,12 +5,24 @@ extends Node
 const MapPresetRes := preload("res://scripts/MapPreset.gd")
 const NovaHistoria := preload("res://scripts/NovaHistoria.gd")
 const SinglePathRes := preload("res://scripts/SinglePath.gd")
+const MapaLivre := preload("res://scripts/MapaLivre.gd")
 
 var ALL: Array = []
 
 func _ready() -> void:
     if ALL.is_empty():
-        ALL = _build_all() + _historia_maps()
+        ALL = _build_all() + _historia_maps() + _livre_maps()
+
+## A Prática Livre: um mapa grande só (MapaLivre), com um id por sequência para cada uma
+## ter o seu começo e o seu fim.
+func _livre_maps() -> Array:
+    var out: Array = []
+    for id: String in MapaLivre.SEQUENCIAS:
+        var seq: Dictionary = MapaLivre.SEQUENCIAS[id]
+        var walls: Array[Vector2i] = []
+        walls.assign(MapaLivre.paredes())
+        out.append(_make(id, "Prática livre", MapaLivre.TAMANHO, walls, seq.inicio, seq.fim, MapaLivre.TEMA))
+    return out
 
 ## O cômodo de cada fase da história nova sai das notas: o trajeto, a parede e uma casa de folga
 ## de cada lado para os objetos do corredor.
@@ -139,7 +151,7 @@ _make("arcade_s1_twinkle", "A Janela e as Estrelas da Noite", Vector2i(10, 10),
             _estudio_conservatorio_walls(), Vector2i(2, 4), Vector2i(6, 2), "sala"),
         _make("teatro_palco", "Palco do Grande Teatro", Vector2i(9, 14),
             _teatro_palco_walls(), Vector2i(5, 2), Vector2i(4, 10), "sala"),
-        # Cenas 1.1 e 1.3: mapas só da campanha; a Prática Livre segue no quarto e na sala.
+        # Cenas 1.1 e 1.3: mapas só da campanha.
         _make("casa_estudio", "Sala de Ensaio", Vector2i(11, 12),
             [] as Array[Vector2i], Vector2i(4, 2), Vector2i(8, 9), "quarto"),
         _make("casa_cozinha", "Cozinha", Vector2i(8, 14),

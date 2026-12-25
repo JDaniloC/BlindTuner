@@ -125,6 +125,8 @@ func test_pitch_scroll_sweep_direction_matches_actual_walk_direction_for_all_mov
 func test_playground_attaches_procedural_25d_furniture_to_room_props() -> void:
 	var pg = PlaygroundScene.instantiate()
 	add_child_autofree(pg)
+	pg._current_map_id = "quarto"  # o _ready monta o mapa grande da Prática Livre
+	pg._build_room()
 
 	var found_procedural_prop := false
 	for child in pg._walls_node.get_children():

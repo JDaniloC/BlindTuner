@@ -24,6 +24,8 @@ const SceneryLookScript := preload("res://scripts/SceneryLook.gd")
 const BackWallScript := preload("res://scripts/BackWall.gd")
 const Vibracao := preload("res://scripts/Vibracao.gd")
 const Laboratorio := preload("res://scripts/Laboratorio.gd")
+const MapaLivreScript := preload("res://scripts/MapaLivre.gd")
+const MapaLivreDesenhoScript := preload("res://scripts/MapaLivreDesenho.gd")
 const BaseMobScript := preload("res://scripts/mobs/BaseMob.gd")
 const CatMobScript := preload("res://scripts/mobs/CatMob.gd")
 const DogMobScript := preload("res://scripts/mobs/DogMob.gd")
@@ -81,6 +83,8 @@ var _mobs: Array = []
 @onready var _slice_echo: Control = $UI/SliceEcho
 @onready var _goal_node: Node2D = $Goal
 var _current_map_id: String = ""
+## No mapa grande, o último cômodo pisado: é ele que a câmera enquadra.
+var _camera_room: String = "quarto"
 ## Melodia para a qual o corredor da sala atual foi montado (vazia: sala sem corredor).
 var _built_notes: Array = []
 ## Casas ocupadas pelo corredor (não inclui as paredes do mapa nem a borda).
@@ -96,6 +100,8 @@ var _pitch_scroll_input_default_filter: int
 const TILE_WIDTH := 64
 const TILE_HEIGHT := 32
 const WALL_HEIGHT := 32
+const OPEN_AIR_HEADROOM := 48.0  # folga acima de um lugar sem parede alta: a altura de uma pessoa
+const SEEN_MARGIN := Vector2(40.0, 64.0)  # o mínimo entre Arthur e a borda do quadro
 ## Cubo de reserva do corredor, para objeto sem arte. Baixo: cercando Arthur, um bloco
 ## alto o esconderia.
 const OBSTACLE_HEIGHT := 10
@@ -153,9 +159,10 @@ func _ready() -> void:
 	_special_actions_default_filter = _special_actions.mouse_filter
 	_piano_input_default_filter = _piano_input.mouse_filter
 	_pitch_scroll_input_default_filter = _pitch_scroll_input.mouse_filter
-	# Sala inicial = primeiro mapa (quarto). Será re-buildada se o usuário
-	# selecionar outro preset com map_id diferente.
-	var first_map = MapPresets.ALL[0]
+	# Sala inicial: na Prática Livre, o mapa grande da primeira sequência. Será
+	# re-buildada se o usuário selecionar outro preset com map_id diferente.
+	var first_map = MapPresets.by_id(SequencePresets.ALL[0].map_id) if LevelManager.is_sandbox \
+			else MapPresets.ALL[0]
 	_current_map_id = first_map.id
 	_build_room()
 	_character.grid_position = first_map.start_grid
@@ -333,9 +340,9 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 			_spawn_single_path_obstacles(map, SceneryThemes.by_id(map.theme_id))
 		_spawn_mobs()
 		if _goal_beacon != null and is_instance_valid(_goal_beacon):
-			var beacon_s = str(preset.get("beacon_sound_id"))
-			if not beacon_s.is_empty():
-				_goal_beacon.setup(beacon_s)
+			var beacon_s = preset.get("beacon_sound_id")
+			if beacon_s != null and not str(beacon_s).is_empty():
+				_goal_beacon.setup(str(beacon_s))
 				_goal_beacon.start()
 	_apply_level_visual_cues(preset)
 	_character._last_direction = _facing_into_room(map)
@@ -426,7 +433,11 @@ func _on_time_expired() -> void:
 ## Arthur começa virado para dentro do cômodo: é o que o cone mostra primeiro.
 ## Virá-lo para o primeiro passo entregaria a resposta.
 func _facing_into_room(map) -> Vector2i:
-	var to_center: Vector2i = map.size / 2 - map.start_grid
+	var meio: Vector2i = map.size / 2
+	if MapaLivreScript.e_livre(map.id):
+		var area: Rect2i = MapaLivreScript.comodo(MapaLivreScript.comodo_de(map.start_grid)).casas
+		meio = area.position + area.size / 2
+	var to_center: Vector2i = meio - map.start_grid
 	var dir := Vector2i(signi(to_center.x), signi(to_center.y))
 	return dir if dir != Vector2i.ZERO else Vector2i(0, 1)
 
@@ -932,24 +943,32 @@ func _build_room() -> void:
 	RenderingServer.set_default_clear_color(AmbientAtmosphere2DScript._backdrop_color_for(_current_map_id))
 	var map = MapPresets.by_id(_current_map_id)
 	var theme = SceneryThemes.by_id(map.theme_id)
+	var livre := MapaLivreScript.e_livre(_current_map_id)
 	var room_center: Vector2 = _character.grid_to_world(Vector2i(map.size.x / 2, map.size.y / 2))
 	var room_extent := Vector2(float(map.size.x + map.size.y) * TILE_WIDTH * 0.28, float(map.size.x + map.size.y) * TILE_HEIGHT * 0.28)
 	var atmo = AmbientAtmosphere2DScript.new()
 	atmo.name = "AmbientAtmosphere2D"
 	_floor_node.add_child(atmo)
-	atmo.setup(_current_map_id, room_center, room_extent)
-	# Quarto em corte: a borda da frente não ganha piso nem parede (ver _is_front_border).
-	for x in range(map.size.x - 1):
-		for y in range(map.size.y - 1):
-			_spawn_floor_tile(Vector2i(x, y), theme, map.size)
+	# No mapa grande, um clarão só no meio cairia como mancha num cômodo qualquer.
+	atmo.setup(_current_map_id, room_center, room_extent, not livre)
+	# O mapa grande se desenha sozinho (MapaLivreDesenho): cada lugar tem o seu material.
+	if not livre:
+		# Quarto em corte: a borda da frente não ganha piso nem parede (ver _is_front_border).
+		for x in range(map.size.x - 1):
+			for y in range(map.size.y - 1):
+				_spawn_floor_tile(Vector2i(x, y), theme, map.size)
 	var all_walls: Array[Vector2i] = _border_walls(map.size)
 	# Manual append em vez de `+` concat porque GDScript 4 perde Array[Vector2i] no concat.
 	for w in map.walls:
 		all_walls.append(w)
 	for tile in all_walls:
 		_wall_tiles[tile] = true
-		if not _is_front_border(tile, map.size):
+		if not livre and not _is_front_border(tile, map.size):
 			_spawn_wall_visual(tile, theme)
+	if livre:
+		_ensure_pipeline_data()
+		MapaLivreDesenhoScript.montar(_floor_node, _walls_node, _character.grid_to_world,
+				_pipeline_manifest, _floor_wood_pools)
 	_spawn_goal_marker(map.goal_grid, theme)
 	if _current_map_id == "quarto" or _current_map_id == "quarto_lullaby":
 		_spawn_quarto_furniture()
@@ -957,7 +976,7 @@ func _build_room() -> void:
 		_spawn_banheiro_furniture()
 	elif _current_map_id == "sala":
 		_spawn_sala_furniture()
-	else:
+	elif not livre:
 		_spawn_thematic_scenery_furniture()
 	# Depois dos móveis: o corredor não põe um objeto em cima deles.
 	_spawn_single_path_obstacles(map, theme)
@@ -972,6 +991,11 @@ func _spawn_single_path_obstacles(map, theme) -> void:
 	var preset = _conductor._preset
 	_built_notes = preset.notes.duplicate() if preset != null else []
 	if preset == null:
+		return
+	# No mapa grande os cômodos ficam arrumados: a sequência é só marcada no chão.
+	if MapaLivreScript.e_livre(_current_map_id):
+		MapaLivreDesenhoScript.marcar_caminho(_floor_node, SinglePathScript.path_cells(
+				map.start_grid, preset.notes, SinglePathScript.jumps_in(preset)), _character.grid_to_world)
 		return
 	var occupied := {}
 	var mobs = preset.get("mobs_data")
@@ -1075,7 +1099,7 @@ func _clear_corridor() -> void:
 			node.queue_free()
 	_hazard_tiles.clear()
 	for node in _floor_node.get_children():
-		if node.has_meta("hole_cell"):
+		if node.has_meta("hole_cell") or node.has_meta("trail_cell"):
 			node.queue_free()
 		elif node.has_meta("floor_cell"):
 			node.modulate = Color.WHITE
@@ -1125,12 +1149,15 @@ func _spawn_mobs() -> void:
 		if m != null and is_instance_valid(m):
 			m.queue_free()
 	_mobs.clear()
-	var lvl = _conductor._preset if _conductor != null and _conductor._preset != null else null
-	if lvl == null and not LevelManager.is_sandbox:
-		lvl = LevelManager.get_current_level()
-	if lvl == null:
-		return
-	var m_data = lvl.get("mobs_data")
+	var m_data: Variant = null
+	if MapaLivreScript.e_livre(_current_map_id):
+		m_data = MapaLivreScript.MORADORES  # moram no mapa, com ou sem sequência
+	else:
+		var lvl = _conductor._preset if _conductor != null and _conductor._preset != null else null
+		if lvl == null and not LevelManager.is_sandbox:
+			lvl = LevelManager.get_current_level()
+		if lvl != null:
+			m_data = lvl.get("mobs_data")
 	if m_data == null or not (m_data is Array):
 		return
 	for entry in m_data:
@@ -1156,6 +1183,7 @@ func _spawn_mobs() -> void:
 			_:
 				mob_node = CatMobScript.new()
 		mob_node.setup(grid, m_name)
+		mob_node.scale = Vector2.ONE * float(entry.get("escala", 1.0))  # o nó todo, com a sombra
 		add_child(mob_node)
 		_mobs.append(mob_node)
 
@@ -1190,12 +1218,24 @@ func _spawn_contact_shadow(parent: Node2D, world_pos: Vector2, rx: float, ry: fl
 ## O retângulo do mundo que a sala desenha: piso, laje e a parede do fundo.
 func _room_rect() -> Rect2:
 	var map = MapPresets.by_id(_current_map_id)
+	var first := Vector2i.ZERO
 	var last := Vector2i(map.size.x - 2, map.size.y - 2)
+	var headroom: float = BackWallScript.HEIGHT
+	if MapaLivreScript.e_livre(_current_map_id):
+		# No mapa grande o quadro é o cômodo onde Arthur está; numa porta, o de antes.
+		var onde := MapaLivreScript.comodo_de(_character.grid_position)
+		if not onde.is_empty():
+			_camera_room = onde
+		var comodo := MapaLivreScript.comodo(_camera_room)
+		first = comodo.casas.position
+		last = comodo.casas.end - Vector2i.ONE
+		if not comodo.fundo:
+			headroom = OPEN_AIR_HEADROOM
 	var half := Vector2(TILE_WIDTH, TILE_HEIGHT) * 0.5
-	var top: float = _character.grid_to_world(Vector2i.ZERO).y - half.y - BackWallScript.HEIGHT
+	var top: float = _character.grid_to_world(first).y - half.y - headroom
 	var bottom: float = _character.grid_to_world(last).y + half.y
-	var left: float = _character.grid_to_world(Vector2i(0, last.y)).x - half.x
-	var right: float = _character.grid_to_world(Vector2i(last.x, 0)).x + half.x
+	var left: float = _character.grid_to_world(Vector2i(first.x, last.y)).x - half.x
+	var right: float = _character.grid_to_world(Vector2i(last.x, first.y)).x + half.x
 	return Rect2(left, top, right - left, bottom - top)
 
 ## A sala é enquadrada no tabuleiro, que não fica no meio da tela: a câmera se desloca o
@@ -1204,6 +1244,10 @@ func _camera_target() -> Vector2:
 	var zoom := _camera.zoom
 	var board := board_rect()
 	var focus := CameraFramingScript.target(_character.position, _room_rect(), board.size / zoom)
+	if MapaLivreScript.e_livre(_current_map_id):
+		# Numa passagem comprida o cômodo enquadrado fica para trás: Arthur não sai do quadro.
+		var folga: Vector2 = board.size / zoom * 0.5 - SEEN_MARGIN
+		focus = focus.clamp(_character.position - folga, _character.position + folga)
 	return focus + (get_viewport_rect().size * 0.5 - board.get_center()) / zoom
 
 ## Acende o caminho e escurece o resto do piso.
@@ -1550,6 +1594,9 @@ func _load_prop_texture(path: String) -> Texture2D:
 	return null
 
 func _spawn_goal_prop(center: Vector2) -> void:
+	# No mapa grande o objetivo é o losango e o som: os objetos já estão no cômodo.
+	if MapaLivreScript.e_livre(_current_map_id):
+		return
 	_spawn_contact_shadow(_goal_node, center + Vector2(0, 2), 20.0, 10.0, int(center.y) - 1)
 	if _current_map_id in ["quarto", "casa_estudio"]:
 		_ensure_pipeline_data()
@@ -1776,7 +1823,9 @@ func _spawn_goal_audio_beacon(pos: Vector2) -> void:
 	var lvl = _conductor._preset if _conductor != null and _conductor._preset != null else null
 	if lvl == null and not LevelManager.is_sandbox:
 		lvl = LevelManager.get_current_level()
-	if lvl != null and not str(lvl.get("beacon_sound_id")).is_empty():
+	if MapaLivreScript.e_livre(_current_map_id):
+		sound_id = MapaLivreScript.SEQUENCIAS[_current_map_id].som
+	elif lvl != null and not str(lvl.get("beacon_sound_id")).is_empty():
 		sound_id = str(lvl.get("beacon_sound_id"))
 	elif _current_map_id == "quarto_lullaby":
 		sound_id = "music_box"

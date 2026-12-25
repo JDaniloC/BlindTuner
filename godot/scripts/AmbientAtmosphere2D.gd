@@ -27,7 +27,7 @@ func _ready() -> void:
 	_ensure_layers()
 	_rebuild_particles()
 
-func setup(p_map_id: String, p_center: Vector2, p_extent: Vector2) -> void:
+func setup(p_map_id: String, p_center: Vector2, p_extent: Vector2, beams := true) -> void:
 	map_id = p_map_id
 	room_center = p_center
 	room_extent = p_extent
@@ -35,6 +35,7 @@ func setup(p_map_id: String, p_center: Vector2, p_extent: Vector2) -> void:
 	_ensure_layers()
 	_backdrop_layer.configure(room_center, _backdrop_color_for(map_id))
 	_light_layer.configure(room_center, room_extent, _beam_color_for(map_id), mode)
+	_light_layer.visible = beams
 	_rebuild_particles()
 	_motes_layer.queue_redraw()
 
