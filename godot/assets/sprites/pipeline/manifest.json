@@ -3678,6 +3678,310 @@
       },
       "waiver": null
     },
+    "helena_walk_poses_e": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "helena_walk_poses_e",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/helena_walk_poses_e_64x128.png",
+        "rows": 2,
+        "sha256": "3bc1555b97df4fe140afd98cf9b2123a44a7eddc4190bdbc7d26194e980f8d53",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "none",
+        "clear_trapped_bg": true,
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "nudge": {
+          "a": [
+            -2,
+            0
+          ]
+        },
+        "peel_halo": true,
+        "recolor": {
+          "#281516": "#231213",
+          "#3F2720": "#422E28",
+          "#4A0C27": "#371815",
+          "#661532": "#722D23",
+          "#EBB59A": "#F0BE9D"
+        },
+        "recolor_tol": 14,
+        "scale": 0.63,
+        "symmetric": [],
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 60,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote12/raw/helena_walk_e.jpg",
+            "sha256": "313bb8ba534d537f614e8d24a20845aee1ace39e380784a3b5e011f24151ed44"
+          }
+        ],
+        "grid": {
+          "bx": 11.4637,
+          "by": 11.4635,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 38.6,
+          "z_y": 20.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena_walk_poses_ne": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "helena_walk_poses_ne",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/helena_walk_poses_ne_64x128.png",
+        "rows": 2,
+        "sha256": "d2203e1b3b1945fcd83b0b324f23781ceedd0e2d594cefd234a921f146982943",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "none",
+        "clear_trapped_bg": true,
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "nudge": {
+          "b": [
+            -8,
+            0
+          ]
+        },
+        "peel_halo": true,
+        "recolor": {
+          "#261516": "#231213",
+          "#3D2821": "#422E28",
+          "#440926": "#371815",
+          "#5D152E": "#722D23",
+          "#E5AB97": "#F0BE9D"
+        },
+        "recolor_tol": 14,
+        "scale": 0.63,
+        "symmetric": [],
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 60,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote12/raw/helena_walk_ne.jpg",
+            "sha256": "700e579a061f53267b2053396683d43a00eaa40ce7fe5f5793854dc5fbcb6ee9"
+          }
+        ],
+        "grid": {
+          "bx": 11.4714,
+          "by": 11.4608,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 19.3,
+          "z_y": 22.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena_walk_poses_s": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "helena_walk_poses_s",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 128,
+        "path": "character/helena_walk_poses_s_64x128.png",
+        "rows": 2,
+        "sha256": "e20981e078f90e11d7dfac97b13524e419131c9ead840d7958cce7e38ceb139e",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "none",
+        "clear_trapped_bg": true,
+        "fill_missing": {},
+        "flip_views": [],
+        "grid_fallback": "none",
+        "nudge": {
+          "a": [
+            -4,
+            0
+          ],
+          "b": [
+            1,
+            0
+          ]
+        },
+        "peel_halo": true,
+        "recolor": {
+          "#281616": "#231213",
+          "#3D2720": "#422E28",
+          "#490B26": "#371815",
+          "#61152F": "#722D23",
+          "#EAB598": "#F0BE9D"
+        },
+        "recolor_tol": 14,
+        "scale": 0.63,
+        "symmetric": [
+          "a",
+          "b"
+        ],
+        "views": [
+          "a",
+          "b"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 59,
+          "dir": "a",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 59,
+          "dir": "b",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote12/raw/helena_walk_s.jpg",
+            "sha256": "8c26d1c224a98c0943b96cadd7d8a681d53aa257dbead2d6e8fc6d60d5f5e378"
+          }
+        ],
+        "grid": {
+          "bx": 11.4622,
+          "by": 11.4613,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 33.8,
+          "z_y": 34.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "laudo_papel": {
       "footprint": [
         1,
@@ -5224,6 +5528,715 @@
           "mode": "prior",
           "z_x": 28.4,
           "z_y": 28.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_helena_7_cansado": {
+      "id": "portrait_helena_7_cansado",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_helena_7_cansado_98x98.png",
+        "sha256": "c19b03dbc9db05191264b9e2f26aeba59eb01b0c5720c2b4fd6380e3b865a1e0",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 88,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 81,
+        "head_fraction": 0.6043,
+        "head_top_row": 12,
+        "peel_halo": true,
+        "px_per_block": 1,
+        "recolor": {
+          "#2B1919": "#2F1D1D",
+          "#3C1124": "#371815",
+          "#492E25": "#4E3329",
+          "#5A162B": "#4D2822",
+          "#BC746B": "#B67463",
+          "#DCCA9C": "#FBE6B8",
+          "#E4A88B": "#F0B995"
+        },
+        "recolor_tol": 14,
+        "scale": 0.8,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote11/raw/retrato_helena_7_cansado.jpg",
+            "sha256": "1e4a8618a7d1b8e78059804364ec31f805edfeadeef7e21eb4165964af026cce"
+          }
+        ],
+        "grid": {
+          "bx": 11.4676,
+          "by": 11.4587,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 25.1,
+          "z_y": 18.9
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_helena_7_feliz": {
+      "id": "portrait_helena_7_feliz",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_helena_7_feliz_98x98.png",
+        "sha256": "f637227eb3958f0bcf36f8498bce66e0e9894f76cb4d7080b6d5dacf247c0b23",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 88,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 81,
+        "head_fraction": 0.6045,
+        "head_top_row": 12,
+        "peel_halo": true,
+        "px_per_block": 1,
+        "recolor": {
+          "#291717": "#2F1D1D",
+          "#3B0E22": "#371815",
+          "#482D26": "#4E3329",
+          "#5E162E": "#4D2822",
+          "#C3786B": "#B67463",
+          "#E0CDA2": "#FBE6B8",
+          "#E58174": "#D28D77",
+          "#E6AB8D": "#F0B995"
+        },
+        "recolor_tol": 14,
+        "scale": 0.8,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote11/raw/retrato_helena_7_feliz.jpg",
+            "sha256": "31e23b81077c65befc64443015d40d8ae9f5022905d47a27f8464f99034110a9"
+          }
+        ],
+        "grid": {
+          "bx": 11.4676,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 22.4,
+          "z_y": 20.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_helena_calmo": {
+      "id": "portrait_helena_calmo",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_helena_calmo_98x98.png",
+        "sha256": "bb5b9d8349f92e436153386183bbbdbc3836bf9b357f82448635e112b1d19e87",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 94,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 87,
+        "head_fraction": 0.6492,
+        "head_top_row": 12,
+        "peel_halo": true,
+        "px_per_block": 1,
+        "recolor": {
+          "#2D1B17": "#2F1D1D",
+          "#420820": "#371815",
+          "#51362B": "#4E3329",
+          "#69172E": "#722D23",
+          "#88483F": "#8A462F",
+          "#CA7A63": "#D28D77",
+          "#FAAD7D": "#F0BE9D"
+        },
+        "recolor_tol": 14,
+        "scale": 0.8,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote11/raw/retrato_helena_calmo.jpg",
+            "sha256": "ee3baf11807489e4538869e4473594f35934817bc92b579ff9d45823779d2cb1"
+          }
+        ],
+        "grid": {
+          "bx": 11.4697,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 29.9,
+          "z_y": 17.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_helena_chorando": {
+      "id": "portrait_helena_chorando",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_helena_chorando_98x98.png",
+        "sha256": "1481a458846e96d057647c77aba669c0b7a8f4e83b8eef1cc1d32aa430ac9d85",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 94,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 87,
+        "head_fraction": 0.6492,
+        "head_top_row": 12,
+        "peel_halo": true,
+        "px_per_block": 1,
+        "recolor": {
+          "#301D17": "#2F1D1D",
+          "#3E0820": "#371815",
+          "#51352A": "#4E3329",
+          "#5B1B2B": "#722D23",
+          "#BE725E": "#D28D77",
+          "#F1A173": "#F0BE9D"
+        },
+        "recolor_tol": 14,
+        "scale": 0.8,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote11/raw/retrato_helena_chorando.jpg",
+            "sha256": "8ff830d36d731cc04f918cbe0bf2ade22311f46639b8a7de2aaacabad75516c1"
+          }
+        ],
+        "grid": {
+          "bx": 11.4714,
+          "by": 11.4613,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 39.8,
+          "z_y": 21.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_helena_desconfiado": {
+      "id": "portrait_helena_desconfiado",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_helena_desconfiado_98x98.png",
+        "sha256": "8fca7a958a8f6904b4ee87a720d46c65053b46d17f9f12ec2760cffea012915e",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 94,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 87,
+        "head_fraction": 0.6491,
+        "head_top_row": 12,
+        "peel_halo": true,
+        "px_per_block": 1,
+        "recolor": {
+          "#2F1C18": "#2F1D1D",
+          "#410720": "#371815",
+          "#52362B": "#4E3329",
+          "#66172D": "#722D23",
+          "#C77761": "#D28D77",
+          "#F7A979": "#F0BE9D"
+        },
+        "recolor_tol": 14,
+        "scale": 0.8,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote11/raw/retrato_helena_desconfiado.jpg",
+            "sha256": "d03c2965e2128704843f094960b7c25ed5046d9c9f4ef103674f653ed8f81b76"
+          }
+        ],
+        "grid": {
+          "bx": 11.4694,
+          "by": 11.4608,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 35.3,
+          "z_y": 17.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_helena_emocionado": {
+      "id": "portrait_helena_emocionado",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_helena_emocionado_98x98.png",
+        "sha256": "9fa9613805dde0299ef3b30adb25a55b6e39a4551a0fc9085a455851760920ba",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 94,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 87,
+        "head_fraction": 0.6492,
+        "head_top_row": 12,
+        "peel_halo": true,
+        "px_per_block": 1,
+        "recolor": {
+          "#33201A": "#2F1D1D",
+          "#3A091F": "#371815",
+          "#50352A": "#4E3329",
+          "#581A29": "#722D23",
+          "#BC7260": "#D28D77",
+          "#F1A172": "#F0BE9D"
+        },
+        "recolor_tol": 14,
+        "scale": 0.8,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote12/raw/retrato_helena_emocionado.jpg",
+            "sha256": "aeed06fb943efd97bb70c0cdf456e459acfe5067b6671b23e8f386c1f68aeb83"
+          }
+        ],
+        "grid": {
+          "bx": 11.4714,
+          "by": 11.4613,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 34.6,
+          "z_y": 21.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_helena_magoado": {
+      "id": "portrait_helena_magoado",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_helena_magoado_98x98.png",
+        "sha256": "ead37078ec9d795d202491c7e5477db5928782722b5b2b76312962f1f4d44e94",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 94,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 87,
+        "head_fraction": 0.6491,
+        "head_top_row": 12,
+        "peel_halo": true,
+        "px_per_block": 1,
+        "recolor": {
+          "#321D18": "#2F1D1D",
+          "#400720": "#371815",
+          "#503429": "#4E3329",
+          "#62192D": "#722D23",
+          "#C37560": "#D28D77",
+          "#F5A476": "#F0BE9D"
+        },
+        "recolor_tol": 14,
+        "scale": 0.8,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote11/raw/retrato_helena_magoado.jpg",
+            "sha256": "a981a0964c3fd7db11cde807cf0ec71c158c756338c94a59b513f8b97aee6339"
+          }
+        ],
+        "grid": {
+          "bx": 11.4697,
+          "by": 11.4603,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 36.1,
+          "z_y": 19.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_helena_preocupado": {
+      "id": "portrait_helena_preocupado",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_helena_preocupado_98x98.png",
+        "sha256": "0661f7054838996bfd5540d39045315420cc0aa45a4cbe76d04a792fdcfab2ac",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 94,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 87,
+        "head_fraction": 0.6493,
+        "head_top_row": 12,
+        "peel_halo": true,
+        "px_per_block": 1,
+        "recolor": {
+          "#371F1B": "#2F1D1D",
+          "#400A22": "#371815",
+          "#54382D": "#4E3329",
+          "#5A1E2A": "#722D23",
+          "#BB705C": "#D28D77",
+          "#EE9D6F": "#F0BE9D"
+        },
+        "recolor_tol": 14,
+        "scale": 0.8,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote11/raw/retrato_helena_preocupado.jpg",
+            "sha256": "0fbfbe753ecb3d09dbe00ce4248a5d5a6acfaaa681588d8a7fb91a3dbd58309b"
+          }
+        ],
+        "grid": {
+          "bx": 11.4709,
+          "by": 11.4635,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 42.2,
+          "z_y": 23.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_helena_rindo": {
+      "id": "portrait_helena_rindo",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_helena_rindo_98x98.png",
+        "sha256": "331177919945bc03275bf03d2387ab700f8530f40bac16799ef42ebe0da47d8a",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 94,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 87,
+        "head_fraction": 0.6494,
+        "head_top_row": 12,
+        "peel_halo": true,
+        "px_per_block": 1,
+        "recolor": {
+          "#38201C": "#2F1D1D",
+          "#3F0B22": "#371815",
+          "#573B2F": "#4E3329",
+          "#58202B": "#722D23",
+          "#B56E5E": "#D28D77",
+          "#D26352": "#D28D77",
+          "#EA996C": "#F0BE9D"
+        },
+        "recolor_tol": 14,
+        "scale": 0.8,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote11/raw/retrato_helena_rindo.jpg",
+            "sha256": "9e0362b28f10ee2b80cf145217fdc97b8e84e4f438f5d2696bf332fee03e72f3"
+          }
+        ],
+        "grid": {
+          "bx": 11.472,
+          "by": 11.4651,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 35.1,
+          "z_y": 22.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_helena_surpreso": {
+      "id": "portrait_helena_surpreso",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_helena_surpreso_98x98.png",
+        "sha256": "5beb28c7928d727db4245d7027b77e324bfc9ed5c5c4ae88142b7ac5c3c0a203",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 94,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 87,
+        "head_fraction": 0.6491,
+        "head_top_row": 12,
+        "peel_halo": true,
+        "px_per_block": 1,
+        "recolor": {
+          "#311E18": "#2F1D1D",
+          "#3F0720": "#371815",
+          "#4F3429": "#4E3329",
+          "#61162B": "#722D23",
+          "#C27560": "#D28D77",
+          "#F8A877": "#F0BE9D"
+        },
+        "recolor_tol": 14,
+        "scale": 0.8,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote12/raw/retrato_helena_surpreso.jpg",
+            "sha256": "7c2b3256f42c6b1b365b94c84357897b45e641d86759c692a41de31ea24c5a27"
+          }
+        ],
+        "grid": {
+          "bx": 11.4706,
+          "by": 11.4592,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 30.5,
+          "z_y": 17.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_helena_travesso": {
+      "id": "portrait_helena_travesso",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_helena_travesso_98x98.png",
+        "sha256": "a33b831759835247822fb573d31baa6cf801c854dab700bfcf9beb0e09495c33",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 94,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 87,
+        "head_fraction": 0.6491,
+        "head_top_row": 12,
+        "peel_halo": true,
+        "px_per_block": 1,
+        "recolor": {
+          "#321F19": "#2F1D1D",
+          "#3C081F": "#371815",
+          "#4F3429": "#4E3329",
+          "#5C172A": "#722D23",
+          "#BE7360": "#D28D77",
+          "#F5A474": "#F0BE9D"
+        },
+        "recolor_tol": 14,
+        "scale": 0.8,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote12/raw/retrato_helena_travesso.jpg",
+            "sha256": "42fef4bd1c8fa1a1821fa8d0a1a81dabfbecc812f8e577ee9e07e831b61b1317"
+          }
+        ],
+        "grid": {
+          "bx": 11.4709,
+          "by": 11.4608,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 33.0,
+          "z_y": 20.2
         }
       },
       "status": "candidate",
