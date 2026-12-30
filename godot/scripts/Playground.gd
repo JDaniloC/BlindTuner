@@ -24,6 +24,7 @@ const HudLayoutScript := preload("res://scripts/HudLayout.gd")
 const SceneryLookScript := preload("res://scripts/SceneryLook.gd")
 const BackWallScript := preload("res://scripts/BackWall.gd")
 const Vibracao := preload("res://scripts/Vibracao.gd")
+const ApoioScript := preload("res://scripts/ApoioNaPartida.gd")
 const Laboratorio := preload("res://scripts/Laboratorio.gd")
 const Instrumentos := preload("res://scripts/Instrumentos.gd")
 const FolhaDeInstrumento := preload("res://scripts/FolhaDeInstrumento.gd")
@@ -95,6 +96,8 @@ var _mobs: Array = []
 @onready var _piano_input: Control = $UI/PianoInput
 @onready var _pitch_scroll_input: Control = $UI/PitchScrollInput
 @onready var _slice_echo: Control = $UI/SliceEcho
+## Medidor, ajuda e teste da confiança (ver ApoioNaPartida.gd).
+var _apoio: ApoioScript
 @onready var _goal_node: Node2D = $Goal
 var _current_map_id: String = ""
 ## No mapa grande, o último cômodo pisado: é ele que a câmera enquadra.
@@ -190,6 +193,9 @@ func _ready() -> void:
 	_character.hazard_tiles = _hazard_tiles
 	_character.position = _character.grid_to_world(first_map.start_grid)
 	_build_clock_label()
+	_apoio = ApoioScript.new()
+	add_child(_apoio)
+	_apoio.montar(self)
 	_apply_layout()
 	_camera.position = _camera_target()
 	get_viewport().size_changed.connect(_on_screen_resized)
@@ -409,13 +415,16 @@ func _on_restart_requested() -> void:
 	if _conductor._preset != null:
 		_begin_preset(_conductor._preset.id, CueSettings.cue_level, InputModeSettings.mode)
 
-func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputModeSettings.Mode.JOYSTICK, start_conductor: bool = true) -> void:
+## `trecho`: a fase reduzida às notas do treino (ver ApoioNaPartida); a sala continua a mesma.
+func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputModeSettings.Mode.JOYSTICK, start_conductor: bool = true, trecho: Resource = null) -> void:
 	var preset = LevelCatalog.by_id(preset_id)
 	if preset == null:
 		preset = SequencePresets.by_id(preset_id)
 	if preset == null:
 		return
 	preset = Laboratorio.variante(preset)  # Ajustes > Laboratório; fora dele, o próprio nível
+	if trecho != null:
+		preset = trecho
 	if _vision_overlay != null:
 		_vision_overlay.setup_from_level_data(preset)
 	var map = MapPresets.by_id(preset.map_id)
@@ -430,7 +439,9 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 	if _character_portrait != null:
 		_character_portrait.reset()
 	_note_panel.reset()
+	_apoio.preparar(preset, trecho != null)
 	_conductor.load_preset(preset)
+	_apoio.atualizar()
 	_apply_layout()  # com ou sem relógio o tabuleiro começa em alturas diferentes
 	# Na história o instrumento é o da cena; nos cadernos e na Prática, o que se escolheu.
 	AudioManager.set_instrument(Instrumentos.para(preset))
@@ -438,7 +449,7 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 		_current_map_id = map.id
 		_build_room()
 	else:
-		if _built_notes != preset.notes:
+		if _built_notes != preset.notes and trecho == null:
 			_spawn_single_path_obstacles(map, SceneryThemes.by_id(map.theme_id))
 		_spawn_mobs()
 		if _goal_beacon != null and is_instance_valid(_goal_beacon):
@@ -479,6 +490,7 @@ func _apply_level_visual_cues(preset: Resource) -> void:
 			and CueSettings.vision_effects_enabled
 	_hud.set_night(night)
 	_note_panel.set_night(night)
+	_apoio.set_night(night)
 	_replay_button.set_night(night)
 	_special_actions.set_night(night)
 	_joystick.set_night(night)
@@ -590,6 +602,7 @@ func _apply_input_mode() -> void:
 		# seguro se nada estiver tocando.
 		AudioManager.stop_continuous_pitch()
 	_apply_layout()
+	_apoio.posicionar_a_dica()
 
 ## A faixa livre da tela, em que a sala é enquadrada. Os cenários se guiam por ela.
 func board_rect() -> Rect2:
@@ -599,7 +612,9 @@ func board_rect() -> Rect2:
 func _apply_layout() -> void:
 	var insets := _safe_insets()
 	_layout = HudLayoutScript.compute(get_viewport_rect().size, insets.x, insets.y,
-		InputModeSettings.mode, _conductor.time_limit_sec() > 0.0, LevelManager.is_sandbox)
+		InputModeSettings.mode, _conductor.time_limit_sec() > 0.0, LevelManager.is_sandbox,
+		_apoio.ajuda())
+	_apoio.dispor(_layout)
 	_place(_joystick, _layout.wheel)
 	_place(_special_actions, _layout.actions)
 	_place(_slice_echo, _layout.echo)
@@ -720,7 +735,7 @@ func _on_armed_state_changed(running: bool, jumping: bool) -> void:
 ## Um erro entre o Si e a direção apaga o salto, mas a melodia segue esperando a direção:
 ## ao se recompor, Arthur volta a agachar e o botão Pular reacende. Não conta como nota.
 func _rearm_pending_jump() -> void:
-	if _conductor == null or _conductor.phase != _conductor.Phase.CALL:
+	if _conductor == null or _conductor.phase != _conductor.Phase.CALL or _apoio.treinando:
 		return
 	var preset = _conductor._preset
 	if SinglePathScript.is_jump(preset.notes, _conductor._index, SinglePathScript.jumps_in(preset)):
@@ -763,6 +778,9 @@ func _on_note_triggered(note_key: String) -> void:
 		AudioManager.play_trip_blocked_sfx()
 		if OS.has_feature("mobile"):
 			Vibracao.vibrar(25)
+		return
+	if _conductor.ouvindo_a_frase:
+		AudioManager.play_trip_blocked_sfx()
 		return
 	_last_triggered_note = note_key
 	match _conductor.phase:
@@ -812,10 +830,12 @@ func _on_note_resolved(hit: bool, index: int) -> void:
 		# Pelo mesmo motivo, o deslizar do braço já soa na oitava da seguinte.
 		_pitch_scroll_input.sound_octave = _octave_at(mini(index + 1, total - 1))
 	else:
-		_note_panel.display_miss(_last_triggered_note, note_key)
+		_note_panel.display_miss(_last_triggered_note, note_key, _conductor.confianca.diz_o_sentido())
 	if not hit:
 		_punish_miss()
 		return
+	if _apoio.treinando:
+		return  # no treino só se ouve e se repete: nada anda
 	if NoteMapping.is_action_note(note_key):
 		_perform_action(note_key)
 		return
@@ -863,6 +883,9 @@ func _on_sequence_complete(stats: Dictionary) -> void:
 		_goal_beacon.stop()
 	if _character_portrait != null:
 		_character_portrait.on_victory()
+	if _apoio.treinando:
+		_apoio.treino_concluido()
+		return
 	if not _goal_reached():
 		push_warning("BlindTuner: sequence completed at %s but goal is %s (map=%s)" % [_character.grid_position, MapPresets.by_id(_current_map_id).goal_grid, _current_map_id])
 
@@ -985,6 +1008,7 @@ func _on_pause_requested(automatica := false) -> void:
 		_resume_countdown.kill()
 	if _time_up_restart != null:
 		_time_up_restart.pause()
+	_apoio.pausar(true)
 	_set_card_paused(true)
 	var dialogue := _current_dialogue()
 	if dialogue != null:
@@ -1011,6 +1035,7 @@ func _on_resume_from_pause() -> void:
 	if _pause_modal != null:
 		_pause_modal.queue_free()
 		_pause_modal = null
+	_apoio.pausar(false)
 	_set_card_paused(false)
 	# Nas falas de depois a cena acabou e o farol já se calou.
 	if _goal_beacon != null and is_instance_valid(_goal_beacon) and _dialogue_modal == null:

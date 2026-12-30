@@ -180,8 +180,26 @@ func record_level_completion(
 	
 	completed[level_id] = entry
 	_data["completed_levels"] = completed
+	_defeats().erase(level_id)
 	save_data()
 	return entry
+
+## Derrotas por falta de confiança em cada fase; concluir a fase zera.
+func get_defeats(level_id: String) -> int:
+	return int(_number(_defeats().get(level_id), 0))
+
+func record_defeat(level_id: String) -> int:
+	var total := get_defeats(level_id) + 1
+	_defeats()[level_id] = total
+	save_data()
+	return total
+
+func _defeats() -> Dictionary:
+	if _data.is_empty():
+		load_data()
+	if not (_data.get("defeats") is Dictionary):
+		_data["defeats"] = {}
+	return _data["defeats"]
 
 func get_level_stars(level_id: String) -> int:
 	return int(_number(get_level_record(level_id).get("stars"), 0))

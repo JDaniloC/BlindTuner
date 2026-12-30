@@ -889,6 +889,22 @@ func _on_gesture_timeout(gen: int) -> void:
 	if gen == _gesture_gen:
 		_return_to_idle_if_static()
 
+## Testar antes de pisar (Confianca.gd): aponta a bengala (ou estende a mão) para o lado, sem
+## andar, sem som e sem nenhum efeito de ação. Nota de ação não tem lado: vale o de antes.
+func apontar(dir: Vector2i, com_bengala: bool) -> void:
+	if state != State.IDLE or is_tripping():
+		return
+	if dir != Vector2i.ZERO:
+		_last_direction = dir
+	_play_animation("attack" if com_bengala else "interact", _last_direction)
+	_animated_sprite.set_frame_and_progress(0, 0.0)
+	_start_gesture_timer(ATTACK_DURATION_SEC if com_bengala else INTERACT_DURATION_SEC)
+
+## Sem confiança, senta-se: a pose agachada, enquanto a sentada não é desenhada.
+func sentar() -> void:
+	_gesture_gen += 1
+	_play_animation("crouch", _last_direction)
+
 func _do_tatear() -> void:
 	_do_interagir()
 

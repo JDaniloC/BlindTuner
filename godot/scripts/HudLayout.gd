@@ -56,12 +56,20 @@ const PRACTICE_HEIGHT := PRACTICE_ROWS * TARGET + (PRACTICE_ROWS - 1) * PRACTICE
 ## do Caminho e a faixa fica com duas.
 const TALL_HEIGHT := 1440.0
 const CLOCK_HEIGHT := 80.0
+## A fileira da ajuda (ouvir a frase, dica, passo), na faixa de baixo do tabuleiro, e o medidor
+## da confiança: o medalhão e as cinco marcas debaixo dele.
+const HELP_HEIGHT := 104.0
+## Folga grande embaixo dela: errar o passo pode encerrar a fase, e ele não fica colado no
+## que se toca sem medo (o Ouvir, os adesivos das ações).
+const HELP_GAP := 24.0
+const METER_HEIGHT := 140.0
 
 ## `viewport`: o tamanho da tela em unidades do projeto. `top_inset` e `bottom_inset`: o que o
 ## aparelho reserva. `mode`: InputModeSettings.Mode. `timed`: cena com relógio. `practice`:
-## Prática Livre, que tem a sua faixa de escolhas abaixo da linha de cima.
+## Prática Livre, que tem a sua faixa de escolhas abaixo da linha de cima. `helps`: fase com a
+## fileira da ajuda (Confianca.gd).
 static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mode: int,
-		timed := false, practice := false) -> Dictionary:
+		timed := false, practice := false, helps := false) -> Dictionary:
 	var width := viewport.x
 	var drop := viewport.y - DESIGN_HEIGHT - bottom_inset
 	var right := width - MARGIN
@@ -113,6 +121,10 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 		pitch_y = maxf(pitch_y, practice_bar.end.y + vao_do_braco)
 	var board := Rect2(0.0, board_top + top_inset,
 		board_right, board_bottom + drop - board_top - top_inset)
+	var help := Rect2()
+	if helps:
+		board.size.y -= HELP_HEIGHT + HELP_GAP
+		help = Rect2(MARGIN, board.end.y, board_right - 2.0 * MARGIN, HELP_HEIGHT)
 	# O braço tem 780 e não encolhe (menos que isso o semitom do agudo fica abaixo de 44). Na Prática,
 	# com recuos, ele desce até o Ouvir: então o Ouvir passa para o lado livre, à esquerda do braço,
 	# onde o tabuleiro termina. Onde o braço cabe, o Ouvir fica no canto de sempre.
@@ -124,6 +136,8 @@ static func compute(viewport: Vector2, top_inset: float, bottom_inset: float, mo
 		"pause": Rect2(MARGIN, top_row, PAUSE_SIDE, PAUSE_SIDE),
 		"pill": Rect2(pill_x, top_row - PILL_RISE, PILL_WIDTH, PILL_HEIGHT),
 		"medallion": Rect2(right - TARGET, top_row, TARGET, TARGET),
+		"meter": Rect2(right - TARGET, top_row, TARGET, METER_HEIGHT),
+		"help": help,
 		"wheel": Rect2(MARGIN, 919.0 + drop, wheel_side, wheel_side),
 		"actions": actions,
 		"action_buttons": action_buttons,

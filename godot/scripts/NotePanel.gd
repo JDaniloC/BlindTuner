@@ -77,6 +77,9 @@ var _total := 0
 var _armed_action := ""
 var _time_up := false
 var _title_on := false
+## Confianca.gd: testando, e o sentido da nota forçado no 2º erro.
+var _testing := false
+var _force_direction := false
 ## Prática Livre: antes de Começar a pílula diz LIVRE, e a dica pede uma nota.
 var free_play := false
 var _chip_tween: Tween
@@ -175,11 +178,13 @@ func show_time_up() -> void:
 	_end_title()
 	_refresh()
 
-func display_miss(played_note: String, target_note: String) -> void:
+## `force_direction`: no 2º erro o sentido vai à tela e à voz mesmo nas fases sem nome.
+func display_miss(played_note: String, target_note: String, force_direction := false) -> void:
+	_force_direction = force_direction
 	var played_freq := NoteMapping.frequency_for(played_note)
 	var target_freq := NoteMapping.frequency_for(target_note)
 	var is_lower := played_freq < target_freq
-	var shows_direction := CueSettings.shows_name() or CueSettings.shows_freq()
+	var shows_direction := force_direction or CueSettings.shows_name() or CueSettings.shows_freq()
 
 	_guide_lbl.text = "Suba: mais agudo" if is_lower else "Desça: mais grave"
 	_error_icon.set_icon_name("north" if is_lower else "south")
@@ -204,6 +209,12 @@ func clear_guide() -> void:
 		_miss_tween.kill()
 		_miss_tween = null
 	_guide_lbl.text = ""
+	_force_direction = false
+	_refresh()
+
+## Na vez do jogador, o selo diz que a nota só soa.
+func set_testing(on: bool) -> void:
+	_testing = on
 	_refresh()
 
 ## Ligado a Character.armed_state_changed.
@@ -237,6 +248,7 @@ func reset() -> void:
 	_phase = Conductor.Phase.IDLE
 	_time_up = false
 	_armed_action = ""
+	_testing = false
 	_end_title()
 	clear_guide()
 	set_progress(0, 0)
@@ -377,7 +389,8 @@ func _refresh() -> void:
 
 	# A linha 2 é de um só: tempo esgotado, erro, ação armada ou as cabeças, nesta ordem.
 	var free := not _title_on and not _time_up
-	var miss := free and _guide_lbl.text != "" and (shows_name or CueSettings.shows_freq())
+	var miss := free and _guide_lbl.text != "" \
+			and (_force_direction or shows_name or CueSettings.shows_freq())
 	# Fora da vez quem anda é a melodia (os passos armam o personagem): nada a escolher.
 	var can_act := _phase == Conductor.Phase.CALL or _phase == Conductor.Phase.IDLE
 	var armed := free and not miss and can_act and _armed_action != ""
@@ -422,6 +435,8 @@ func _free_idle() -> bool:
 func _refresh_badge() -> void:
 	var paper := 1 if _night else 0
 	var text: String = BADGE_TEXT.get(_phase, "")
+	if _testing and _phase == Conductor.Phase.CALL:
+		text = "TESTAR"
 	if text == "" and _free_idle():
 		text = "LIVRE"
 	var filled := _phase == Conductor.Phase.CALL

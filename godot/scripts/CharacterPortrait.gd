@@ -20,6 +20,17 @@ const TEXTURES: Dictionary = {
 	State.HAPPY: preload("res://assets/sprites/pipeline/character/portrait_happy_98x98.png"),
 }
 
+## A confiança no rosto em repouso (Confianca.gd): 5 sorrindo, 4 como sempre, 3 em dúvida e, de
+## 2 para baixo, triste (o choro ainda não foi desenhado).
+const HUMORES: Dictionary = {
+	5: preload("res://assets/sprites/pipeline/character/portrait_happy_98x98.png"),
+	4: preload("res://assets/sprites/pipeline/character/portrait_idle_98x98.png"),
+	3: preload("res://assets/sprites/pipeline/character/portrait_confused_98x98.png"),
+	2: preload("res://assets/sprites/pipeline/character/portrait_triste_98x98.png"),
+	1: preload("res://assets/sprites/pipeline/character/portrait_triste_98x98.png"),
+	0: preload("res://assets/sprites/pipeline/character/portrait_triste_98x98.png"),
+}
+
 const SHAKE_OFFSET := 3.0
 const SHAKE_DURATION := 0.2
 # No escuro o cartão vai quase todo para o papel noturno e a moldura clareia; um resto
@@ -51,6 +62,7 @@ var _border_tween: Tween
 var _happy_priority_until_ms: int = 0
 var _night := false
 var _mask: ShaderMaterial
+var _humor := -1  # sem medidor
 
 @onready var _texture_rect: TextureRect = $Margin/TextureRect
 
@@ -93,6 +105,11 @@ func set_state(state: State) -> void:
 	_reaction_timer_id += 1
 	persistent_state = state
 	_apply_state(state)
+
+## O rosto em repouso segue a confiança; -1 nas fases sem medidor.
+func set_mood(confianca: int) -> void:
+	_humor = confianca
+	_apply_state(current_state)
 
 ## Dispara uma reação transitória que retorna ao estado persistente após duration segundos.
 func trigger_reaction(state: State, duration: float = 0.8) -> void:
@@ -192,7 +209,8 @@ func _shudder() -> void:
 func _apply_state(state: State) -> void:
 	current_state = state
 	if _texture_rect and TEXTURES.has(state):
-		_texture_rect.texture = TEXTURES[state]
+		_texture_rect.texture = HUMORES[_humor] \
+			if state == State.IDLE and HUMORES.has(_humor) else TEXTURES[state]
 	_update_frame_style(state)
 
 func _update_frame_style(state: State) -> void:

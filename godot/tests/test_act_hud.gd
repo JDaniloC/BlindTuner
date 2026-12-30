@@ -284,6 +284,8 @@ func test_tapping_listen_does_not_talk_over_the_note():
 
 func test_a_miss_in_the_station_is_spoken_without_note_or_direction():
 	var p = await _station_on_the_player_turn()
+	# Sem o medidor: na história a voz diz a confiança logo depois do erro (test_confianca_na_partida).
+	p._conductor.confianca.regra = p._conductor.confianca.Regra.ESTUDO
 	p._on_note_triggered("A4")  # nota de ação: errada em qualquer melodia
 	assert_eq(p._conductor._stats.pitch_misses, 1, "pré-condição: errou")
 	assert_eq(AccessibleAnnouncer._last_announced_text, "Nota errada.")

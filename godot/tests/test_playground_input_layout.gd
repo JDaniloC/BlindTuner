@@ -56,8 +56,9 @@ func _campaign_at(size: Vector2i, level_id: String) -> Node:
 	return _playground_at(size)
 
 func _expected(size: Vector2i, timed := false) -> Dictionary:
+	# Na campanha há a fileira da ajuda (Confianca.gd); na Prática Livre, não.
 	return HudLayout.compute(Vector2(size), 0.0, 0.0, InputModeSettings.mode,
-		timed, LevelManager.is_sandbox)
+		timed, LevelManager.is_sandbox, not LevelManager.is_sandbox)
 
 func _assert_on_screen(rect: Rect2, what: String) -> void:
 	var screen := _screen.get_visible_rect()

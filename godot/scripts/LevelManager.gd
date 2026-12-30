@@ -49,6 +49,15 @@ func calculate_stars(level, stats: Dictionary) -> int:
 	
 	return stars
 
+## "Pular", depois de 3 derrotas: abre a próxima fase sem gravar estrela nem conclusão, e a
+## pulada continua aberta. Devolve o id dela, ou "" se não há próxima.
+func skip_level() -> String:
+	var next_level = LevelCatalog.get_next_level(current_level.id) if current_level != null else null
+	if next_level == null:
+		return ""
+	SaveManager.unlock_level(next_level.id)
+	return next_level.id
+
 func complete_level(stats: Dictionary) -> Dictionary:
 	if current_level == null:
 		return {}
