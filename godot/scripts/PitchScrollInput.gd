@@ -10,6 +10,10 @@ extends Control
 ## nunca; fita é material didático que some quando o jogador desliga o
 ## interruptor, e é essa opcionalidade que reconcilia as duas coisas. A fita é a
 ## manifestação do interruptor neste modo, como a cor da tecla é no piano.
+##
+## Nas cenas que tiram a cor dos controles (os adesivos arrancados), as fitas ficam, neutras: a
+## posição continua à vista, como no desenho do teclado. A cor volta só na marca da nota que o
+## jogador está fazendo soar, e só enquanto soa (ver `acender`).
 
 signal note_triggered(note_key: String)
 signal pitch_swept(freq_hz: float)
@@ -105,16 +109,23 @@ const TAPE_HEIGHT := 12.0
 ## sólida. O tamanho EXTERNO da fita não muda, então a folga de madeira entre
 ## duas vizinhas continua sendo os ~33px de sempre.
 const TAPE_EDGE := 2.0
+## Miolo da fita nas cenas sem cor: cinza, sem matiz, à vista contra a madeira.
+const TAPE_NEUTRAL := Color(0.56, 0.56, 0.56)
 
 var _dragging := false
 var _finger_y := 0.0
 var _drag_samples: Array[Dictionary] = []
 var _level_cues_allowed: bool = true
+## A nota que o jogador está fazendo soar e o som que a dá: a marca dela só tem cor enquanto ele
+## tocar.
+var _nota_acesa := ""
+var _voz: AudioStreamPlayer = null
 
 func _ready() -> void:
 	custom_minimum_size = BOARD_SIZE
 	mouse_filter = MOUSE_FILTER_STOP
 	_finger_y = NECK_TOP + BOARD_MARGIN.y
+	set_process(false)
 	# Repinta ao trocar de paleta e ao virar o interruptor de pistas, sem
 	# reiniciar a fase. Aqui o braço é _draw() e não StyleBox, então o handler
 	# chama queue_redraw() em vez de remontar estilo.
@@ -140,6 +151,26 @@ func _on_scheme_changed(_id: String) -> void:
 
 func _on_control_cues_changed(_enabled: bool) -> void:
 	queue_redraw()
+
+## `voz` é o som que está dando `note_key`. Acaba ou é cortado por outro, a marca apaga.
+func acender(note_key: String, voz: AudioStreamPlayer) -> void:
+	_nota_acesa = note_key
+	_voz = voz
+	set_process(voz != null)
+	queue_redraw()
+
+func _apagar() -> void:
+	acender("", null)
+
+## "" quando nada que o jogador tocou está soando.
+func _nota_soando() -> String:
+	if not is_instance_valid(_voz) or not _voz.playing:
+		return ""
+	return _nota_acesa
+
+func _process(_delta: float) -> void:
+	if _nota_soando().is_empty():
+		_apagar()
 
 func _draw() -> void:
 	var cx := BOARD_SIZE.x * 0.5
@@ -237,9 +268,9 @@ func _move_finger_to(local_y: float) -> void:
 	_drag_samples.append({ "y": _finger_y, "time": now })
 	while _drag_samples.size() > 12 or (not _drag_samples.is_empty() and now - _drag_samples[0]["time"] > 180):
 		_drag_samples.pop_front()
-	queue_redraw()
 	var current_freq := _frequency_for_finger_y()
-	AudioManager.play_continuous_pitch(current_freq * pow(2.0, sound_octave - 4))
+	var voz := AudioManager.play_continuous_pitch(current_freq * pow(2.0, sound_octave - 4))
+	acender(NoteMapping.nearest_note_for_frequency(current_freq), voz)
 	pitch_swept.emit(current_freq)
 
 ## Extremos do trecho de braço que o dedo percorre: do topo (logo abaixo do
@@ -285,7 +316,8 @@ func _y_for_frequency(freq: float) -> float:
 ## passe de render -- e pra que o teste vigie o que o _draw() realmente pinta, e
 ## não uma segunda régua paralela.
 ##
-## Lista VAZIA com o interruptor de pistas desligado: aí sobra o braço liso.
+## Lista VAZIA com o interruptor de pistas desligado: aí sobra o braço liso. Com ele ligado e a
+## cena sem cor, o miolo é TAPE_NEUTRAL, menos o da nota que está soando (nunca no "só som").
 ##
 ## Cada fita vem com a madeira que está por baixo ("wood") e as CAMADAS que ela
 ## pinta ("layers"), na ordem de desenho -- cada camada cobre a anterior, como no
@@ -302,8 +334,10 @@ func _y_for_frequency(freq: float) -> float:
 ## pinta, senão a régua duplica.
 func _tapes() -> Array[Dictionary]:
 	var tapes: Array[Dictionary] = []
-	if not _effective_show_cues():
+	if not ColorSchemeSettings.shows_control_cues():
 		return tapes
+	var colorida := _effective_show_cues()
+	var soando := _nota_soando() if CueSettings.shows_color() else ""
 	# Largura do BRAÇO (84px, de x=33 a x=117), não a do board (150px): este nó
 	# não tem clip_contents, então uma fita da largura do board pintaria 33px de
 	# cor de cada lado, por fora da madeira e sobre fundo transparente.
@@ -336,7 +370,8 @@ func _tapes() -> Array[Dictionary]:
 			"wood": wood,
 			"layers": [
 				{"rect": rect, "color": ColorDistance.icon_tint_for(wood)},
-				{"rect": rect.grow(-TAPE_EDGE), "color": NoteMapping.color_for(key)},
+				{"rect": rect.grow(-TAPE_EDGE),
+					"color": NoteMapping.color_for(key) if colorida or key == soando else TAPE_NEUTRAL},
 			],
 		})
 	return tapes
@@ -377,7 +412,7 @@ func _highest_frequency() -> float:
 func _on_drag_ended(canceled: bool = false) -> void:
 	AudioManager.stop_continuous_pitch()
 	pitch_sweep_ended.emit()
-	queue_redraw()
+	_apagar()  # o tom parou; se a nota vier, quem a toca acende de novo
 	if canceled:
 		_drag_samples.clear()
 		return

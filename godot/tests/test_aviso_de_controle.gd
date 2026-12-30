@@ -205,22 +205,102 @@ func test_a_double_enter_does_not_answer_the_warning():
 	assert_not_null(p._aviso_de_controle)
 	assert_eq(_fase_da_melodia(p), p._conductor.Phase.IDLE)
 
-func test_going_back_keeps_the_current_control():
-	for gesto in ["voltar", "esc"]:
-		InputModeSettings.recusados.clear()
-		var p = await _no_aviso("T00-010")
-		if gesto == "voltar":
+## O gesto do Android, o Esc e o B, como a tela os recebe.
+func _voltar(p: Node, gesto: String) -> void:
+	match gesto:
+		"voltar":
 			SceneManager._go_back()
-		else:
+		"esc":
 			var tecla := InputEventKey.new()
 			tecla.keycode = KEY_ESCAPE
 			tecla.physical_keycode = KEY_ESCAPE
 			tecla.pressed = true
 			p.get_viewport().push_input(tecla)
-		assert_null(p._aviso_de_controle, gesto)
+		"b":
+			var botao := InputEventJoypadButton.new()
+			botao.button_index = JOY_BUTTON_B
+			botao.pressed = true
+			p.get_viewport().push_input(botao)
+
+## Como no bilhete: volta à tela de onde a cena foi aberta, sem começar a melodia nem contar
+## recusa. Recusar é só no botão.
+func test_going_back_leaves_the_scene_like_on_the_card_and_refuses_nothing():
+	var origem_antes: String = SceneManager.level_origin
+	watch_signals(SceneManager)
+	var vezes := 0
+	for gesto in ["voltar", "esc", "b"]:
+		SceneManager.level_origin = SceneManager.MAIN_MENU_SCENE
+		var p = await _no_aviso("T00-010")
+		_voltar(p, gesto)
+		vezes += 1
+		assert_signal_emit_count(SceneManager, "transition_started", vezes, gesto)
+		var pedido: Variant = get_signal_parameters(SceneManager, "transition_started")
+		assert_eq(pedido[0] if pedido != null else null, SceneManager.MAIN_MENU_SCENE, gesto)
+		assert_eq(InputModeSettings.recusados, [] as Array[int], gesto + ": não é recusa")
+		assert_eq(_fase_da_melodia(p), p._conductor.Phase.IDLE, gesto + ": a melodia não começa")
 		assert_true(p._pause_modal == null, gesto)
 		_so_o_controle(p, RODA)
-		assert_eq(_fase_da_melodia(p), p._conductor.Phase.PREVIEW, gesto)
+		# Enquanto a tela troca, o aviso que sobrou não responde mais.
+		if p._aviso_de_controle != null:
+			p._aviso_de_controle.manter_btn.pressed.emit()
+		assert_eq(InputModeSettings.recusados, [] as Array[int], gesto)
+		assert_eq(_fase_da_melodia(p), p._conductor.Phase.IDLE, gesto)
+		if SceneManager._is_transitioning:
+			await wait_for_signal(SceneManager.transition_finished, 3.0)
+			get_tree().unload_current_scene()
+		p.free()
+		# Aberta de novo, a cena pergunta outra vez.
+		p = _abrir("T00-010")
+		_ouvir(p)
+		assert_not_null(p._aviso_de_controle, gesto + ": pergunta de novo")
+		p.free()
+		await wait_frames(2)
+	SceneManager.level_origin = origem_antes
+
+# --- O Braço nas cenas de violoncelo --------------------------------------------------------------
+
+## O dedo encosta na altura da nota e levanta.
+func _no_braco(p: Node, nota: String) -> void:
+	var braco = p._pitch_scroll_input
+	var altura: float = braco._y_for_frequency(float(NoteMapping.NOTES[nota]["freq"]))
+	for apertado in [true, false]:
+		var evento := InputEventMouseButton.new()
+		evento.button_index = MOUSE_BUTTON_LEFT
+		evento.pressed = apertado
+		evento.position = Vector2(braco.size.x / 2.0, altura)
+		braco._gui_input(evento)
+
+## As notas cuja marca no braço pinta alguma cor agora.
+func _marcas_coloridas(p: Node) -> Array:
+	var notas: Array = NoteMapping.NOTES.keys()
+	var tapes: Array = p._pitch_scroll_input._tapes()
+	var coloridas: Array = []
+	for i in tapes.size():
+		if tapes[i]["layers"].any(func(l): return l["color"].s >= 0.15):
+			coloridas.append(notas[i])
+	return coloridas
+
+## Sem os adesivos, o braço marca as posições (como o teclado do piano) e a cor só aparece na
+## nota que o jogador está tocando. O chamado do jogo não acende nada: seria a resposta.
+func test_in_the_cello_scenes_the_neck_marks_the_positions_and_colours_only_what_sounds():
+	for fase in NO_BRACO:
+		InputModeSettings.recusados.clear()
+		InputModeSettings.set_mode(RODA)
+		var p = _abrir(fase)
+		_ouvir(p)
+		p._aviso_de_controle.usar_btn.pressed.emit()
+		assert_eq(p._pitch_scroll_input._tapes().size(), 12, fase + ": uma marca por nota")
+		var c = p._conductor
+		while c.phase == c.Phase.PREVIEW:
+			assert_eq(_marcas_coloridas(p), [], fase + ": a escuta não acende o braço")
+			c._advance()
+		assert_eq(c.phase, c.Phase.CALL, fase)
+		assert_eq(_marcas_coloridas(p), [], fase + ": o chamado não acende o braço")
+		var nota: String = c._preset.notes[0]
+		_no_braco(p, nota)
+		assert_eq(_marcas_coloridas(p), [nota], fase + ": a nota tocada soa na cor dela")
+		c.replay_current_cue()
+		assert_eq(_marcas_coloridas(p), [], fase + ": o chamado cortou a nota do jogador")
 		p.free()
 
 # --- Nada toca atrás do aviso --------------------------------------------------------------------

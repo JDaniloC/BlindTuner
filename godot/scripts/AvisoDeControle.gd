@@ -1,9 +1,11 @@
 extends Control
 ## O aviso antes da melodia: a cena combina com outro controle. Duas respostas grandes; usar
-## o sugerido vale só naquela cena. O Voltar é continuar como se está, e quem abre segura o
-## jogo até `respondido`. Sem class_name (usar por preload).
+## o sugerido vale só naquela cena. Quem abre segura o jogo até `respondido`. O Voltar não é
+## resposta: pede `voltar`, e quem abre faz o mesmo que no bilhete. Sem class_name (usar por
+## preload).
 
 signal respondido(usar: bool)
+signal voltar
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
@@ -24,6 +26,8 @@ var sugerido: int
 var _atual: int
 var _folha: FolhaInferior
 var _aberto_ms := 0
+## Pediu para voltar: a tela está saindo e o aviso não responde mais.
+var _saindo := false
 ## Com a Pausa (ou os Ajustes dela) por cima, o teclado e o Voltar não são do aviso.
 var paused := false:
 	set(value):
@@ -84,15 +88,20 @@ func retomar(atual: int) -> void:
 	_abrir()
 
 func responder(usar: bool) -> void:
-	if is_queued_for_deletion():
+	if _saindo or is_queued_for_deletion():
 		return
 	AccessibleAnnouncer.stop_speech()  # a fala não cobre a melodia que vem agora
 	hide()
 	queue_free()
 	respondido.emit(usar)
 
+## O aviso fica na tela enquanto ela troca, como o bilhete.
 func handle_go_back() -> void:
-	responder(false)
+	if _saindo:
+		return
+	_saindo = true
+	AccessibleAnnouncer.stop_speech()
+	voltar.emit()
 
 ## O Enter repetido de quem começou a cena não responde por quem não ouviu.
 func _input(event: InputEvent) -> void:
@@ -100,7 +109,7 @@ func _input(event: InputEvent) -> void:
 			and Time.get_ticks_msec() - _aberto_ms < int(FolhaInferior.GUARDA_SEC * 1000.0):
 		get_viewport().set_input_as_handled()
 
-## Esc e o B continuam como se está; P e Start seguem para a partida, que pausa.
+## Esc e o B voltam; P e Start seguem para a partida, que pausa.
 func _unhandled_input(event: InputEvent) -> void:
 	if not paused and FolhaInferior.pede_voltar(event):
 		get_viewport().set_input_as_handled()

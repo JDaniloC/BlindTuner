@@ -463,6 +463,85 @@ func test_the_note_colour_sits_centred_inside_the_frame():
 		assert_eq(faixas[1]["color"], NoteMapping.color_for(keys[i]),
 			"o miolo de %s tem que ser a cor da nota" % keys[i])
 
+# --- Cena sem os adesivos: marcas neutras, cor só enquanto a nota soa -----------------------------
+
+## Acima disto, uma tinta tem cor (as madeiras e as notas passam; o papel e o cinza, não).
+const SATURACAO_DE_COR := 0.15
+
+func _sem_adesivos() -> Node:
+	var p = _make()
+	p.set_level_cues_allowed(false)
+	CueSettings.set_level(2)  # a pílula mostra a cor, como nas cenas da história
+	return p
+
+## As notas cuja marca pinta alguma cor agora.
+func _marcas_coloridas(p) -> Array:
+	var coloridas: Array = []
+	var keys: Array = NoteMapping.NOTES.keys()
+	var tapes: Array = p._tapes()
+	for i in tapes.size():
+		if tapes[i]["layers"].any(func(l): return l["color"].s >= SATURACAO_DE_COR):
+			coloridas.append(keys[i])
+	return coloridas
+
+func test_a_scene_without_stickers_keeps_a_neutral_mark_on_every_note():
+	# A mesma informação de posição que o teclado do piano dá sem as cores.
+	var p = _sem_adesivos()
+	var tapes: Array = p._tapes()
+	assert_eq(tapes.size(), 12, "uma marca por nota")
+	assert_eq(_marcas_coloridas(p), [], "marca neutra não tem cor")
+	var keys: Array = NoteMapping.NOTES.keys()
+	for i in tapes.size():
+		var r := _tape_rect(tapes[i])
+		var y: float = p._y_for_frequency(float(NoteMapping.NOTES[keys[i]]["freq"]))
+		assert_almost_eq(r.get_center().y, y, 0.001, "a marca de %s fica em cima da nota" % keys[i])
+		assert_almost_eq(r.size.y, p.TAPE_HEIGHT, 0.001, keys[i])
+	assert_eq(p.find_children("*", "Label", true, false), [], "sem nome")
+
+func test_the_neutral_marks_stand_out_from_the_wood():
+	var p = _sem_adesivos()
+	var tapes: Array = p._tapes()
+	assert_eq(tapes.size(), 12, "uma marca por nota")
+	for t in tapes:
+		var faixas := _visible_bands(t)
+		assert_eq(faixas.size(), 3, "a mesma forma da fita: moldura, miolo, moldura")
+		for b in faixas:
+			assert_gte(ColorDistance.contrast_ratio(b["color"], t["wood"]), ColorDistance.GRAPHIC_MIN)
+
+func test_the_mark_takes_the_note_colour_while_the_finger_sounds_the_note():
+	var p = _sem_adesivos()
+	p._move_finger_to(p._y_for_frequency(440.0))
+	assert_eq(_marcas_coloridas(p), ["A4"], "só a nota que soa")
+	assert_eq(_tape_main_color(_tape_for(p, "A4")), NoteMapping.color_for("A4"))
+	p._move_finger_to(p._y_for_frequency(330.0))
+	assert_eq(_marcas_coloridas(p), ["E4"], "a cor acompanha o dedo")
+	p._on_drag_ended()
+	assert_eq(_marcas_coloridas(p), [], "o tom parou, a cor sai")
+
+func test_the_colour_leaves_when_the_note_stops_sounding():
+	var p = _sem_adesivos()
+	p.acender("A4", AudioManager.play_note("A4"))
+	assert_eq(_marcas_coloridas(p), ["A4"])
+	await wait_seconds(AudioManager.NOTE_DURATION_SEC + 0.3)
+	assert_eq(_marcas_coloridas(p), [], "a nota acabou")
+	# Outro som corta a nota: a marca apaga junto.
+	p.acender("A4", AudioManager.play_note("A4"))
+	AudioManager.play_note("C4")
+	assert_eq(_marcas_coloridas(p), [], "outra nota tomou o lugar")
+
+func test_with_sound_only_cues_no_mark_takes_a_colour():
+	var p = _sem_adesivos()
+	CueSettings.set_level(3)
+	p._move_finger_to(p._y_for_frequency(440.0))
+	assert_eq(_marcas_coloridas(p), [])
+	assert_eq(p._tapes().size(), 12, "as marcas neutras ficam")
+
+func test_with_the_cues_switched_off_the_neck_stays_smooth_even_without_stickers():
+	ColorSchemeSettings.set_control_cues(false)
+	var p = _sem_adesivos()
+	p._move_finger_to(p._y_for_frequency(440.0))
+	assert_eq(p._tapes().size(), 0)
+
 func test_the_cue_level_does_not_touch_the_tapes():
 	# A mesma consequência deliberada do piano e do joystick: no nível "só som",
 	# com o interruptor ligado, as fitas CONTINUAM lá. O desafio é reconhecer a

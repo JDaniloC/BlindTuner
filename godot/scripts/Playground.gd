@@ -342,6 +342,7 @@ func _perguntar_o_controle(lvl_data) -> void:
 			InputModeSettings.recusados.append(sugerido)
 		_comecar_cena(lvl_data)
 	)
+	_aviso_de_controle.voltar.connect(_voltar_a_origem)
 	$UI.add_child(_aviso_de_controle)
 
 ## A Pausa saiu de cima da pergunta: a cena ainda não começou, não há contagem. Se por ela se
@@ -769,7 +770,7 @@ func _on_note_triggered(note_key: String) -> void:
 			# Modo livre: anda de verdade (Character.handle_note trata
 			# nota de movimento, double-tap e colisão de parede) + toca a nota.
 			_pitch_scroll_input.sound_octave = 4
-			AudioManager.play_note(note_key)
+			_pitch_scroll_input.acender(note_key, AudioManager.play_note(note_key))
 			_note_panel.display_note(note_key)
 			_character.handle_note(note_key)
 			if _character != null:
@@ -777,7 +778,9 @@ func _on_note_triggered(note_key: String) -> void:
 		_conductor.Phase.CALL:
 			# A resposta soa na oitava do que foi pedido.
 			var octave := _octave_at(_conductor._index)
-			AudioManager.play_note(note_key, AudioManager.NOTE_DURATION_SEC, octave)
+			# No braço sem cor, a marca da nota tocada se pinta enquanto ela soa.
+			_pitch_scroll_input.acender(note_key,
+					AudioManager.play_note(note_key, AudioManager.NOTE_DURATION_SEC, octave))
 			_note_panel.display_note(note_key, octave)
 			if _character != null:
 				trigger_synesthesia_acoustic_wave(_character.position, note_key)
@@ -916,11 +919,15 @@ func _card_on_screen() -> bool:
 		and not (_pause_modal != null and is_instance_valid(_pause_modal))
 
 ## Voltar: do bilhete, para a tela de onde a cena foi aberta; nas falas e na partida, pausa.
+## A pergunta sobre o controle trata o seu próprio Voltar, do mesmo jeito que o bilhete.
 func handle_go_back() -> void:
 	if _card_on_screen():
-		SceneManager.change_scene(SceneManager.level_origin)
+		_voltar_a_origem()
 	else:
 		_on_pause_requested()
+
+func _voltar_a_origem() -> void:
+	SceneManager.change_scene(SceneManager.level_origin)
 
 ## O jogo saiu da tela (ligação, notificação, troca de app). Só pausa o que está
 ## andando, e voltar ao app não retoma sozinho.

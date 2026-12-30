@@ -89,7 +89,12 @@ func test_act_three_controls_have_neither_color_nor_name():
 		assert_eq(_control_names(p), [], id)
 		# Papel noturno, como o resto do HUD: nenhuma cor de nota.
 		assert_eq(p._joystick._slice_polygons[0].color, HudPalette.NIGHT, id)
-		assert_eq(p._pitch_scroll_input._tapes(), [], id)
+		# No braço ficam só as marcas de posição, sem cor (como o desenho do teclado).
+		var marcas: Array = p._pitch_scroll_input._tapes()
+		assert_eq(marcas.size(), 12, id)
+		for marca in marcas:
+			for camada in marca["layers"]:
+				assert_lt(camada["color"].s, 0.15, id)
 
 func test_names_come_back_in_act_one_the_notebooks_and_free_play():
 	var p = _playground()
