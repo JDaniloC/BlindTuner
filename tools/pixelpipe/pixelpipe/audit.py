@@ -27,9 +27,10 @@ HALO_MIN_LSTAR = 70.0  # pixel de borda (fora o contorno) claro assim ...
 HALO_MIN_GAP = 15.0  # ... e mais claro que a mediana da figura em ao menos isto é halo
 # o veio de madeira do piso e o brilho do olho de um retrato são pixels isolados por natureza; o limite vale para os demais
 ORPHAN_EXEMPT_KINDS = ("tile", "bust")
+SCENE_MAX_COLORS = 64  # a ilustração da cena também tem paleta própria, e é opaca de borda a borda
 BUST_MAX_COLORS = 64  # o retrato tem paleta própria, da pessoa: só a quantidade de cores é conferida
-KINDS = ("static", "strip", "tile", "character", "bust")
-KIND_OF_RECIPE = {"bust": "bust", "character_sheet": "character", "floor_atlas": "tile", "portrait": "static", "prop": "static"}
+KINDS = ("static", "strip", "tile", "character", "bust", "scene")
+KIND_OF_RECIPE = {"bust": "bust", "character_sheet": "character", "floor_atlas": "tile", "portrait": "static", "prop": "static", "scene": "scene"}
 LEGIBILITY_PATH = Path(__file__).with_name("legibility.json")
 _NAME_SIZE = re.compile(r"(\d+)x(\d+)", re.IGNORECASE)
 
@@ -122,6 +123,13 @@ def _check_alpha_halo_palette(rgba, palette, add, kind="static") -> None:
         add("SEM_CONTORNO", "warn", "imagem sem pixels visíveis")
         return
     rgb = rgba[..., :3]
+    if kind == "scene":
+        if not solid.all():
+            add("CENA_COM_FURO", "error", f"{int((~solid).sum())} pixel(s) transparente(s); a cena cobre a tela inteira")
+        count = len(np.unique(rgb[solid], axis=0))
+        if count > SCENE_MAX_COLORS:
+            add("PALETA_ABERTA", "error", f"{count} cores; a cena usa no máximo {SCENE_MAX_COLORS}")
+        return
     edge = _edge(solid)
     halo_pool = edge & ~(rgb == OUTLINE_RGB).all(axis=-1)
     if halo_pool.any():
@@ -185,7 +193,7 @@ def _check_name_size(path, rgba, kind, entry, add) -> None:
         add("NOME_TAMANHO", "info", "nome sem LxA; nada a conferir")
         return
     nw, nh = named
-    if kind in ("static", "character", "bust"):
+    if kind in ("static", "character", "bust", "scene"):
         if (nw, nh) != (width, height):
             add("NOME_TAMANHO", "error", f"nome diz {nw}x{nh}; o arquivo tem {width}x{height}")
     if kind == "character" and {"frame_w", "frame_h"} <= out.keys():

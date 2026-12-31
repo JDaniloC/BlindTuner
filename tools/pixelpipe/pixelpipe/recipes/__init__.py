@@ -2,12 +2,13 @@
 
 from typing import Callable
 
-from pixelpipe.recipes import breath_from_idle, bust, character_sheet, floor_atlas, portrait, prop, walk_from_idle
+from pixelpipe.recipes import breath_from_idle, bust, cena, character_sheet, floor_atlas, portrait, prop, walk_from_idle
 from pixelpipe.recipes.common import RecipeResult, RunContext
 
 RECIPES: dict[str, Callable[[dict, RunContext], RecipeResult]] = {
     "breath_from_idle": breath_from_idle.run,
     "bust": bust.run,
+    "cena": cena.run,
     "character_sheet": character_sheet.run,
     "floor_atlas": floor_atlas.run,
     "portrait": portrait.run,

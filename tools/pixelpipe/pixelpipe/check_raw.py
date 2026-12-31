@@ -35,8 +35,9 @@ from pixelpipe.grid import (
 from pixelpipe.io_utils import load_rgb
 from pixelpipe.segment import MIN_AREA_PX, significant_components
 
-KINDS = ("character", "floor", "prop", "bust")
+KINDS = ("character", "floor", "prop", "bust", "scene")
 BUST_CANVAS = (160, 200)  # blocos: o quadro da receita `bust`
+SCENE_CANVAS = (180, 320)  # blocos: a ilustração cheia da receita `cena`
 DEFAULT_VIEWS = 4  # vistas de uma folha de personagem
 MIN_SUBJECT_FRACTION = 0.02  # caixa do sujeito abaixo de 2% da imagem: pequeno demais para medir a grade
 MIN_LONG_SIDE = 2000  # "2K": lado maior >= 2000 px (os geradores entregam 2048 ou 2752)
@@ -140,10 +141,32 @@ def has_mixed_scales(rgb: np.ndarray, box: tuple[int, int, int, int], grid: Grid
     return False
 
 
+_SCENE_OPAQUE = "Gere de novo a cena cheia, opaca, cobrindo o quadro inteiro, sem fundo magenta"
+
+
+def _check_scene(rgb: np.ndarray, name: str) -> CheckResult:
+    """A cena cheia não tem fundo magenta: confere-se a grade, que tem de dar `SCENE_CANVAS` blocos."""
+    red, green, blue = (rgb[..., i].astype(int) for i in range(3))
+    if ((red > 200) & (blue > 200) & (green < 60)).mean() > 0.01:
+        return _regen("a cena tem fundo magenta", _SCENE_OPAQUE)
+    box = (0, 0, rgb.shape[1], rgb.shape[0])
+    ask = "Gere em 9:16 e 2K, anexando um retrato aprovado, que fixa o tamanho do bloco, com blocos quadrados e uniformes"
+    try:
+        grid = detect_grid(rgb, classes=[], region=box, source=name)
+    except (GradeNaoDetectada, ResolucaoInsuficiente):
+        return _regen("não consegui medir a grade de blocos de pixel da cena", ask)
+    if (grid.n_cols, grid.n_rows) != SCENE_CANVAS:
+        return _regen(f"a cena tem {grid.n_cols}x{grid.n_rows} blocos e o quadro é {SCENE_CANVAS[0]}x{SCENE_CANVAS[1]}", ask)
+    if has_mixed_scales(rgb, box, grid):
+        return _regen("partes da cena têm blocos de tamanho diferente (escalas de pixel misturadas)", ask)
+    return _OK
+
+
 def check_raw(path: Path, kind: str = "character", views: int = DEFAULT_VIEWS) -> CheckResult:
     """Valida uma imagem bruta; `FileNotFoundError` se o arquivo não existe (não é caso de regerar).
 
     `bust` é o retrato das falas: uma figura, cortada pela base, que cabe em `BUST_CANVAS` blocos.
+    `scene` é a ilustração cheia de uma cena animada: opaca, sem magenta, com `SCENE_CANVAS` blocos.
 
     `kind`: `character` (folha com `views` figuras), `floor` (cenário: sem checagem de componentes) ou
     `prop` (uma figura; única que aceita grade fora das classes do projeto).
@@ -158,6 +181,8 @@ def check_raw(path: Path, kind: str = "character", views: int = DEFAULT_VIEWS) -
     try:
         rgb = load_rgb(path)
     except ValueError:
+        if kind == "scene":
+            return _regen("a cena tem transparência (canal alfa)", _SCENE_OPAQUE)
         return _regen(
             "a imagem tem transparência (canal alfa)",
             "Gere de novo com fundo magenta #FF00FF chapado e opaco, sem canal alfa nem fundo transparente",
@@ -175,6 +200,9 @@ def check_raw(path: Path, kind: str = "character", views: int = DEFAULT_VIEWS) -
             "Precisa regenerar em 2K: escreva '2K' (K maiúsculo) no pedido da imagem, mantenha a proporção pedida e use PNG se o gerador oferecer; "
             "em 1K o bloco de pixel fica pequeno demais para medir a grade",
         )
+
+    if kind == "scene":
+        return _check_scene(rgb, path.name)
 
     try:
         bg = estimate_bg(rgb)
