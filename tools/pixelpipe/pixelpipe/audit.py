@@ -25,9 +25,11 @@ OUTLINE_MIN_FRACTION = 0.90  # fração mínima dos pixels de borda que são `#1
 ORPHANS_MAX_PER_100PX = 3.0  # órfãos (opaco sem vizinho-8 da mesma cor) por 100 pixels opacos
 HALO_MIN_LSTAR = 70.0  # pixel de borda (fora o contorno) claro assim ...
 HALO_MIN_GAP = 15.0  # ... e mais claro que a mediana da figura em ao menos isto é halo
-ORPHAN_EXEMPT_KINDS = ("tile",)  # veio de madeira do piso gera pixels isolados por natureza; o limite vale para personagens e adereços
-KINDS = ("static", "strip", "tile", "character")
-KIND_OF_RECIPE = {"character_sheet": "character", "floor_atlas": "tile", "portrait": "static", "prop": "static"}
+# o veio de madeira do piso e o brilho do olho de um retrato são pixels isolados por natureza; o limite vale para os demais
+ORPHAN_EXEMPT_KINDS = ("tile", "bust")
+BUST_MAX_COLORS = 64  # o retrato tem paleta própria, da pessoa: só a quantidade de cores é conferida
+KINDS = ("static", "strip", "tile", "character", "bust")
+KIND_OF_RECIPE = {"bust": "bust", "character_sheet": "character", "floor_atlas": "tile", "portrait": "static", "prop": "static"}
 LEGIBILITY_PATH = Path(__file__).with_name("legibility.json")
 _NAME_SIZE = re.compile(r"(\d+)x(\d+)", re.IGNORECASE)
 
@@ -127,7 +129,13 @@ def _check_alpha_halo_palette(rgba, palette, add, kind="static") -> None:
         l_edge = lightness(rgb[halo_pool])
         halo = int(((l_edge >= HALO_MIN_LSTAR) & (l_edge - median_l >= HALO_MIN_GAP)).sum())
         if halo:
-            add("HALO", "error", f"{halo} pixel(s) claro(s) na borda da figura (halo de recorte)")
+            # no retrato grande, cabelo e bigode brancos chegam à borda: avisa, não reprova
+            add("HALO", "warn" if kind == "bust" else "error", f"{halo} pixel(s) claro(s) na borda da figura (halo de recorte)")
+    if kind == "bust":
+        count = len(np.unique(rgb[solid], axis=0))
+        if count > BUST_MAX_COLORS:
+            add("PALETA_ABERTA", "error", f"{count} cores; o retrato usa no máximo {BUST_MAX_COLORS}")
+        return
     if palette is not None:
         packed = _pack(rgb)
         outside = solid & ~np.isin(packed, _pack(palette.rgb()))
@@ -177,7 +185,7 @@ def _check_name_size(path, rgba, kind, entry, add) -> None:
         add("NOME_TAMANHO", "info", "nome sem LxA; nada a conferir")
         return
     nw, nh = named
-    if kind in ("static", "character"):
+    if kind in ("static", "character", "bust"):
         if (nw, nh) != (width, height):
             add("NOME_TAMANHO", "error", f"nome diz {nw}x{nh}; o arquivo tem {width}x{height}")
     if kind == "character" and {"frame_w", "frame_h"} <= out.keys():

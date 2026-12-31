@@ -10,7 +10,9 @@ e inteiro, grade medível, uma única escala de pixel.
 
 O tipo da imagem (`kind`) decide o rigor: `character` (folha de vistas, padrão) e `floor` (cenário) só
 passam se a grade bate com as classes do projeto (240 ou 480 colunas), porque as receitas
-`character_sheet` e `floor_atlas` não têm busca livre; só `prop` (adereço) aceita a grade livre.
+`character_sheet` e `floor_atlas` não têm busca livre; `prop` (adereço) e `bust` (retrato das falas)
+aceitam a grade livre. O `bust` é cortado pela base de propósito: topo e laterais não podem ser tocados
+(lado a lado na conversa, um ombro cortado vira um risco reto), e a figura precisa caber no quadro da receita.
 """
 
 from dataclasses import dataclass
@@ -33,7 +35,8 @@ from pixelpipe.grid import (
 from pixelpipe.io_utils import load_rgb
 from pixelpipe.segment import MIN_AREA_PX, significant_components
 
-KINDS = ("character", "floor", "prop")
+KINDS = ("character", "floor", "prop", "bust")
+BUST_CANVAS = (160, 200)  # blocos: o quadro da receita `bust`
 DEFAULT_VIEWS = 4  # vistas de uma folha de personagem
 MIN_SUBJECT_FRACTION = 0.02  # caixa do sujeito abaixo de 2% da imagem: pequeno demais para medir a grade
 MIN_LONG_SIDE = 2000  # "2K": lado maior >= 2000 px (os geradores entregam 2048 ou 2752)
@@ -140,6 +143,8 @@ def has_mixed_scales(rgb: np.ndarray, box: tuple[int, int, int, int], grid: Grid
 def check_raw(path: Path, kind: str = "character", views: int = DEFAULT_VIEWS) -> CheckResult:
     """Valida uma imagem bruta; `FileNotFoundError` se o arquivo não existe (não é caso de regerar).
 
+    `bust` é o retrato das falas: uma figura, cortada pela base, que cabe em `BUST_CANVAS` blocos.
+
     `kind`: `character` (folha com `views` figuras), `floor` (cenário: sem checagem de componentes) ou
     `prop` (uma figura; única que aceita grade fora das classes do projeto).
     """
@@ -215,7 +220,18 @@ def check_raw(path: Path, kind: str = "character", views: int = DEFAULT_VIEWS) -
         touches = _border_hit(labels, figures)
     else:
         touches = _touches_edge(alpha)
-    if touches:
+    if kind == "bust":
+        if np.isin(labels[:EDGE_PX], figures).any():
+            return _regen(
+                "a cabeça toca o topo da imagem (cortada)",
+                "Gere de novo com margem livre acima da cabeça; só o peito pode sair pela base",
+            )
+        if np.isin(np.concatenate([labels[:, :EDGE_PX].ravel(), labels[:, -EDGE_PX:].ravel()]), figures).any():
+            return _regen(
+                "os ombros encostam nas laterais da imagem (cortados)",
+                "Gere de novo com os dois ombros inteiros e uma faixa de magenta à esquerda e à direita; só o peito sai pela base",
+            )
+    elif touches:
         return _regen(
             "o sujeito toca a borda da imagem (pode estar cortado)",
             "Gere de novo com o sujeito inteiro, único e centrado, com margem de pelo menos 15% em todos os lados",
@@ -226,7 +242,7 @@ def check_raw(path: Path, kind: str = "character", views: int = DEFAULT_VIEWS) -
             grid = detect_grid(rgb, source=path.name)
         except GradeNaoDetectada:
             free = detect_grid(rgb, classes=[], region=box, source=path.name)
-            if kind != "prop":
+            if kind not in ("prop", "bust"):
                 return _regen(
                     "grade fora das classes conhecidas (240 ou 480 colunas) — só serve para adereços (--kind prop)",
                     "Regenerar com blocos de pixel uniformes e quadrados, em 2K, na grade do projeto",
@@ -244,6 +260,14 @@ def check_raw(path: Path, kind: str = "character", views: int = DEFAULT_VIEWS) -
             "Gere de novo com blocos de pixel quadrados de tamanho uniforme, sem antialiasing, suavização nem gradiente, "
             "em 2K, com o sujeito grande e nítido",
         )
+
+    if kind == "bust":
+        cols, rows = round((box[2] - box[0]) / grid.bx), round((box[3] - box[1]) / grid.by)
+        if cols > BUST_CANVAS[0] or rows > BUST_CANVAS[1]:
+            return _regen(
+                f"o busto tem {cols}x{rows} blocos e o quadro é {BUST_CANVAS[0]}x{BUST_CANVAS[1]}",
+                "Gere de novo com pixels maiores, anexando um retrato aprovado como referência de estilo e tamanho do pixel",
+            )
 
     if has_mixed_scales(rgb, box, grid):
         return _regen(

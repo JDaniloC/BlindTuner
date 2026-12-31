@@ -9,6 +9,9 @@ const PIPELINE_DIR := "res://assets/sprites/pipeline"
 const MANIFEST_PATH := PIPELINE_DIR + "/manifest.json"
 const OUTLINE_RGB := 0x1A120C
 const OUTLINE_MIN_FRACTION := 0.90  # mesmo limiar do auditor (OUTLINE_MIN_FRACTION)
+## Retrato grande das falas ("bust"): paleta própria, da pessoa, só com limite de cores, e sem
+## exigir o contorno comum.
+const BUST_MAX_COLORS := 64
 const NAME_PATTERN := "^[a-z][a-z0-9]*(_[a-z0-9]+)*_\\d+x\\d+\\.png$"
 
 var _manifest: Dictionary = {}
@@ -158,17 +161,23 @@ func test_all_opaque_colors_in_manifest_palette() -> void:
 		if image == null:
 			continue
 		var data := image.get_data()
+		var proprias: bool = _assets()[id].get("kind", "") == "bust"
 		var outside := {}
 		for i in range(0, data.size(), 4):
-			if data[i + 3] != 0 and not palette.has(_rgb_key(data, i)):
+			if data[i + 3] != 0 and (proprias or not palette.has(_rgb_key(data, i))):
 				outside["#%06X" % _rgb_key(data, i)] = true
-		assert_eq(outside.size(), 0, "%s: cores opacas fora da paleta: %s" % [id, str(outside.keys().slice(0, 5))])
+		if proprias:
+			assert_lte(outside.size(), BUST_MAX_COLORS, "%s: cores do retrato grande" % id)
+		else:
+			assert_eq(outside.size(), 0, "%s: cores opacas fora da paleta: %s" % [id, str(outside.keys().slice(0, 5))])
 
 
 func test_outline_color_present() -> void:
 	if not _has_assets():
 		return
 	for id in _assets():
+		if _assets()[id].get("kind", "") == "bust":
+			continue
 		var image := _image_or_fail(id, _assets()[id])
 		if image == null:
 			continue

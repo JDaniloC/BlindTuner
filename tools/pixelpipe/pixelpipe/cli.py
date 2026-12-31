@@ -400,7 +400,7 @@ def _parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("check-raw", help="valida uma imagem recém-gerada: responde OK ou REGENERAR: <motivo e instrução>")
     p.add_argument("image", metavar="imagem")
-    p.add_argument("--kind", choices=KINDS, default="character", help="tipo da imagem: character (folha de vistas, padrão), floor (cenário) ou prop (adereço; único que aceita grade fora das classes)")
+    p.add_argument("--kind", choices=KINDS, default="character", help="tipo da imagem: character (folha de vistas, padrão), floor (cenário), prop (adereço) ou bust (retrato das falas); só prop e bust aceitam grade fora das classes")
     p.add_argument("--views", type=_positive_int, default=DEFAULT_VIEWS, help="com --kind character: figuras esperadas na folha (padrão 4)")
     p.set_defaults(func=cmd_check_raw)
 

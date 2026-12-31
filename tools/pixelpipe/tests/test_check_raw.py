@@ -9,6 +9,7 @@ from PIL import Image
 from pixelpipe.background import estimate_bg, keyout
 from pixelpipe.check_raw import EDGE_MIN_PIXELS, EDGE_PX, CheckResult, check_raw
 from tests.support import COARSE, FINE, corpus_file, legacy_sprite, make_ai_render, no_grid_render
+from tests.test_bust import LEFT, MAGENTA, PERIOD, SIZE, TOP, make_bust
 from tests.test_character_sheet import _sheet_image
 
 SPRITE = legacy_sprite("reading_desk_56x48")
@@ -192,6 +193,38 @@ class CheckRawTests(unittest.TestCase):
     def test_check_raw_missing_file_is_not_a_regenerar(self):
         with self.assertRaises(FileNotFoundError):
             check_raw(self.tmp / "nao_existe.png")
+
+
+class BustCheckTests(unittest.TestCase):
+    """`--kind bust`: o retrato encosta na base de propósito; a cabeça não pode encostar no topo."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def save(self, sprite, *, period=PERIOD, origin=(LEFT, TOP)) -> Path:
+        path = self.tmp / "busto.png"
+        make_ai_render(sprite, period=(period, period), size=SIZE, bg=MAGENTA, origin=origin, jpeg_quality=None, noise_sigma=0).save(path, compress_level=1)
+        return path
+
+    def test_a_bust_cut_by_the_bottom_edge_is_ok(self):
+        self.assertEqual(check_raw(self.save(make_bust(speck=False)), kind="bust"), CheckResult(True, "OK"))
+
+    def test_a_head_cut_by_the_top_edge_asks_again(self):
+        result = check_raw(self.save(make_bust(height=200, speck=False), origin=(LEFT, 0)), kind="bust")
+        self.assertFalse(result.ok)
+        self.assertIn("topo", result.message)
+
+    def test_shoulders_cut_by_the_sides_ask_again(self):
+        # lado a lado na conversa, um ombro cortado aparece como um risco reto no meio da tela
+        result = check_raw(self.save(make_bust(width=160, speck=False), origin=(2, TOP)), kind="bust")
+        self.assertFalse(result.ok)
+        self.assertIn("laterais", result.message)
+
+    def test_pixels_too_small_for_the_canvas_ask_again(self):
+        result = check_raw(self.save(make_bust(width=180, height=230, speck=False), period=9.085, origin=(10, 20)), kind="bust")
+        self.assertFalse(result.ok)
+        self.assertIn("160x200", result.message)
 
 
 if __name__ == "__main__":
