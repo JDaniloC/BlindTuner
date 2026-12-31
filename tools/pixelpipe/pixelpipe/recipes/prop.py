@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 
 from pixelpipe.background import drop_edge_frame, keyout
+from pixelpipe.cane import TRAPPED_BG_TOL
 from pixelpipe.check_raw import EDGE_PX
 from pixelpipe.color import hex_to_rgb
 from pixelpipe.errors import ComponentesInesperados, Warn
@@ -19,6 +20,7 @@ from pixelpipe.recipes.common import (
     RecipeResult,
     RunContext,
     auto_scale,
+    clean_magenta,
     grid_record,
     ingest_image,
     load_or_new_manifest,
@@ -152,6 +154,9 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     if pivot_anchor not in PIVOT_ANCHORS:
         raise ValueError(f"pivot deve ser um de {PIVOT_ANCHORS}; recebido {pivot_anchor!r}")
     footprint = _parse_footprint(item.get("footprint"))
+    clear_trapped = item.get("clear_trapped_bg", False)
+    if not isinstance(clear_trapped, bool):
+        raise ValueError(f"clear_trapped_bg {clear_trapped!r} inválido; use true ou false")
     manifest = load_or_new_manifest(ctx)
     if "output" in item:
         safe_output_path(ctx.out_dir, item["output"], manifest, asset_id=item["id"])  # caminho inseguro falha antes de ler qualquer imagem
@@ -188,6 +193,11 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     outline_hex = pal.system["outline_espresso"]
     outline_i = pal.colors.index(outline_hex)
     rgb, alpha = ing.rgb[r0:r1, c0:c1], subject[r0:r1, c0:c1]
+    if clear_trapped:
+        # vãos fechados (a grade de uma gaiola) que o recorte, que entra pela borda, não alcança
+        bg = np.asarray(ing.bg.color, dtype=np.int16)
+        alpha = alpha & (np.abs(rgb.astype(np.int16) - bg).max(axis=-1) > TRAPPED_BG_TOL)
+        rgb = clean_magenta(rgb, alpha)
     rgb = defringe(rgb, alpha, hex_to_rgb(outline_hex))
     idx = quantize_rgb(normalize_outline(rgb), pal)
     idx, alpha = block_mode_resample(idx, alpha, scale, outline_idx=outline_i)
@@ -220,6 +230,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
         "scale": float(round(scale, 6)),
         "subject_blocks": subject_blocks,
         "grid_fallback": item.get("grid_fallback", "none"),
+        **({"clear_trapped_bg": True} if clear_trapped else {}),  # só quando ligada: os manifests antigos não mudam
     }
     if footprint is not None:
         params["footprint"] = footprint

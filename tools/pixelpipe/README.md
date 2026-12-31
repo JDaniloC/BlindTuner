@@ -71,6 +71,8 @@ O Arthur do lote já vem de uma folha de **5 vistas** (`arthur_sheet5.jpg`: s, s
 
 Para as folhas de pose (`data/batch_lote03.json`) há mais duas opções: `clear_trapped_bg` (`true` apaga o magenta um pouco fora da tolerância que o recorte deixou dentro da figura, por exemplo entre as pernas) e `nudge` (`{vista: [dx, dy]}`, em px inteiros do quadro). O pivô sai dos sapatos: numa pose de pés escalonados isso joga o corpo para o lado em relação ao idle, e o `nudge` devolve o registro (cabeça, chão e ponta da bengala, onde o pulso sonoro nasce). Não muda nenhum pixel da pose, só o lugar dela no quadro.
 
+Na receita `prop`, `clear_trapped_bg: true` faz o mesmo nos vãos fechados do objeto (a grade de uma gaiola).
+
 `data/props_lote01.json` guarda a altura final de cada adereço (`height_px`), proporcional ao Arthur (61 px; na cena `01_01_a` ele mede 66 px nativos, fator 0,924). Os valores atuais são iniciais: conferir na maquete isométrica 7x7 da contact sheet e ajustar.
 
 ### Animações do Arthur (`data/batch_walk.json`)

@@ -199,6 +199,34 @@ class RoundTripTests(PropBase):
         self.assertEqual(entry["source"]["grid"]["mode"], "free")
 
 
+class TrappedBackgroundTests(PropBase):
+    """`clear_trapped_bg`: o vão fechado (a grade de uma gaiola) com o fundo um pouco fora da
+    tolerância do recorte fica vazado, em vez de virar uma cor da paleta."""
+
+    def _vao(self, **opcoes) -> np.ndarray:
+        sprite = SPRITE.copy()
+        y, x = ROWS[0] + SUBJECT_H // 2, (COLS[0] + COLS[-1]) // 2
+        sprite[y - 3 : y + 4, x - 3 : x + 4] = (244, 6, 244, 255)  # quase o fundo: o recorte deixa
+        src = self.save(make_ai_render(sprite, period=(COARSE, COARSE), size=(2752, 1536), bg=(255, 0, 255)))
+        result = run(self.item(src, **opcoes), self.ctx)
+        alpha = self.sprite_of(result)[..., 3]
+        cy, cx = y - ROWS[0] + 1, x - COLS[0] + 1
+        self.params = result.entries["reading_desk"]["params"]
+        return alpha[cy - 1 : cy + 2, cx - 1 : cx + 2]
+
+    def test_without_the_option_the_gap_stays_filled(self):
+        self.assertTrue((self._vao() == 255).all())
+        self.assertNotIn("clear_trapped_bg", self.params)
+
+    def test_with_the_option_the_gap_is_see_through_and_recorded(self):
+        self.assertTrue((self._vao(clear_trapped_bg=True) == 0).all())
+        self.assertIs(self.params["clear_trapped_bg"], True)
+
+    def test_a_non_boolean_option_is_refused(self):
+        with self.assertRaises(ValueError):
+            self._vao(clear_trapped_bg="sim")
+
+
 class OutputTests(PropBase):
     def setUp(self):
         super().setUp()
