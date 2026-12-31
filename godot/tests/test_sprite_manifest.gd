@@ -161,13 +161,13 @@ func test_all_opaque_colors_in_manifest_palette() -> void:
 		if image == null:
 			continue
 		var data := image.get_data()
-		var proprias: bool = _assets()[id].get("kind", "") == "bust"
+		var proprias: bool = _assets()[id].get("kind", "") in ["bust", "scene"]
 		var outside := {}
 		for i in range(0, data.size(), 4):
 			if data[i + 3] != 0 and (proprias or not palette.has(_rgb_key(data, i))):
 				outside["#%06X" % _rgb_key(data, i)] = true
 		if proprias:
-			assert_lte(outside.size(), BUST_MAX_COLORS, "%s: cores do retrato grande" % id)
+			assert_lte(outside.size(), BUST_MAX_COLORS, "%s: cores de quem tem paleta própria" % id)
 		else:
 			assert_eq(outside.size(), 0, "%s: cores opacas fora da paleta: %s" % [id, str(outside.keys().slice(0, 5))])
 
@@ -176,7 +176,7 @@ func test_outline_color_present() -> void:
 	if not _has_assets():
 		return
 	for id in _assets():
-		if _assets()[id].get("kind", "") == "bust":
+		if _assets()[id].get("kind", "") in ["bust", "scene"]:
 			continue
 		var image := _image_or_fail(id, _assets()[id])
 		if image == null:

@@ -3,6 +3,7 @@ extends Node2D
 
 const PAUSE_MODAL_SCENE := preload("res://scenes/PauseModal.tscn")
 const VICTORY_MODAL_SCENE := preload("res://scenes/VictoryModal.tscn")
+const CenaScript := preload("res://scripts/Cena.gd")
 const STORY_INTRO_MODAL_SCENE := preload("res://scenes/StoryIntroModal.tscn")
 const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
 const DIALOGUE_MODAL_SCENE := preload("res://scenes/DialogueModal.tscn")
@@ -72,6 +73,7 @@ const ALFA_SOBRE_ARTHUR := 0.35
 const CORPO_DE_ARTHUR := Rect2(-12, -52, 24, 52)
 
 var _pause_modal: Control = null
+var _cutscene: CenaScript = null  ## a cena animada depois de vencer
 var _victory_modal: Control = null
 var _story_intro_modal: Control = null
 var _dialogue_modal: Control = null  # falas "depois"; as de antes ficam no bilhete
@@ -432,6 +434,7 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 		_time_up_restart.kill()  # começar de novo cancela um recomeço pendente
 		_time_up_restart = null
 	_close_dialogue_after()
+	_close_cutscene()
 	CueSettings.set_level(cue_level)
 	InputModeSettings.set_mode(input_mode)
 	_apply_input_mode()
@@ -899,10 +902,31 @@ func _on_sequence_complete(stats: Dictionary) -> void:
 	var summary = LevelManager.complete_level(stats)
 	var show_result := func():
 		_show_victory_modal(current_lvl, summary)
-	if current_lvl.dialogue_after.is_empty():
-		show_result.call()
+	var after_the_cutscene := func():
+		if current_lvl.dialogue_after.is_empty():
+			show_result.call()
+		else:
+			_show_dialogue_after(current_lvl.dialogue_after, show_result)
+	if CenaScript.existe(current_lvl.cutscene):
+		_show_cutscene(current_lvl.cutscene, after_the_cutscene)
 	else:
-		_show_dialogue_after(current_lvl.dialogue_after, show_result)
+		after_the_cutscene.call()
+
+## A cena animada da fase vencida; as falas de depois e a vitória vêm quando ela acaba.
+func _show_cutscene(id: String, on_finished: Callable) -> void:
+	_close_cutscene()
+	_cutscene = CenaScript.new()
+	_cutscene.setup(id)
+	_cutscene.finished.connect(func():
+		_cutscene = null
+		on_finished.call()
+	)
+	$UI.add_child(_cutscene)
+
+func _close_cutscene() -> void:
+	if _cutscene != null and is_instance_valid(_cutscene):
+		_cutscene.queue_free()
+	_cutscene = null
 
 func _show_victory_modal(lvl_data, summary: Dictionary) -> void:
 	if _victory_modal != null and is_instance_valid(_victory_modal):
@@ -960,6 +984,8 @@ func _notification(what: int) -> void:
 			_on_pause_requested(true)
 
 func _is_something_running() -> bool:
+	if _cutscene != null:
+		return true
 	if _conductor == null:
 		return false
 	var phases := [_conductor.Phase.PREVIEW, _conductor.Phase.CALL, _conductor.Phase.REPLAY]
@@ -983,7 +1009,7 @@ func _pause_subtitle() -> String:
 func _is_outside_the_scene() -> bool:
 	var before_the_scene := _aviso_de_controle != null \
 			or (_story_intro_modal != null and is_instance_valid(_story_intro_modal))
-	return before_the_scene or _dialogue_modal != null
+	return before_the_scene or _dialogue_modal != null or _cutscene != null
 
 ## Os segundos do mostrador que a pausa parou; 0 sem relógio, fora da cena, na prática livre e
 ## depois de o trem partir.
@@ -1013,8 +1039,10 @@ func _on_pause_requested(automatica := false) -> void:
 	var dialogue := _current_dialogue()
 	if dialogue != null:
 		dialogue.paused = true
+	if _cutscene != null:
+		_cutscene.paused = true
 	_pause_modal = PAUSE_MODAL_SCENE.instantiate()
-	_pause_modal.progress_saved = _dialogue_modal != null
+	_pause_modal.progress_saved = _dialogue_modal != null or _cutscene != null
 	_pause_modal.subtitulo = _pause_subtitle()
 	_pause_modal.relogio = _stopped_clock()
 	_pause_modal.automatica = automatica
@@ -1037,8 +1065,8 @@ func _on_resume_from_pause() -> void:
 		_pause_modal = null
 	_apoio.pausar(false)
 	_set_card_paused(false)
-	# Nas falas de depois a cena acabou e o farol já se calou.
-	if _goal_beacon != null and is_instance_valid(_goal_beacon) and _dialogue_modal == null:
+	# Nas falas de depois e na cena animada a fase acabou e o farol já se calou.
+	if _goal_beacon != null and is_instance_valid(_goal_beacon) and _dialogue_modal == null and _cutscene == null:
 		_goal_beacon.start()
 	if _time_up_restart != null:
 		_time_up_restart.play()
@@ -1049,6 +1077,12 @@ func _on_resume_from_pause() -> void:
 			_conductor._timer.paused = false
 		dialogue.paused = false
 		dialogue.repeat()
+		return
+	if _cutscene != null:
+		# Nada a contar: a melodia da fase já acabou, a cena só continua de onde parou.
+		if _conductor != null and _conductor._timer != null:
+			_conductor._timer.paused = false
+		_cutscene.paused = false
 		return
 	if _aviso_de_controle != null:
 		_retomar_o_aviso()

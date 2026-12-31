@@ -6228,6 +6228,114 @@
       },
       "waiver": null
     },
+    "luz_desce": {
+      "id": "luz_desce",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/luz_desce_180x320.png",
+        "sha256": "7cdb59bc826dd2d394859a66487d320f6b7cde5b9f0e33af311fbd2c64d483f7",
+        "w": 180
+      },
+      "palette": {
+        "name": "scene_luz_desce",
+        "sha256": "ba0e2cb657fdfccb98b443791a480e18d07a449e41f46c30a39b527862c485e6",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          180,
+          320
+        ],
+        "colors": 64
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote20/raw/luz_desce_seria.jpg",
+            "sha256": "6c0a41cef63ce13051dfb5776fc265735e0a11e8be422403e18a96d7aa1beb83"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 56.1,
+          "z_y": 69.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "luz_desce_falando": {
+      "id": "luz_desce_falando",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/luz_desce_falando_180x320.png",
+        "sha256": "fd9b50436a3dd5b24c513a4e8ca3cab356e7023669458e6f693e4c710a7005c6",
+        "w": 180
+      },
+      "palette": {
+        "name": "scene_luz_desce_falando",
+        "sha256": "1dad1f971508517530280af9d01956d239ed02e182a8f740566e5b0a9836efd7",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          180,
+          320
+        ],
+        "colors": 64,
+        "region": [
+          70,
+          130,
+          30,
+          26
+        ]
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote20/raw/luz_desce_falando.jpg",
+            "sha256": "cd7e03b2fac493c7969078c86471bf40516ae9468c4d88c97a500845f78a70da"
+          },
+          {
+            "path": "art_in/lote20/raw/luz_desce_seria.jpg",
+            "sha256": "6c0a41cef63ce13051dfb5776fc265735e0a11e8be422403e18a96d7aa1beb83"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 56.1,
+          "z_y": 69.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "mala_viagem": {
       "footprint": [
         1,

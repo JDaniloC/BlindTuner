@@ -122,6 +122,7 @@ const CENAS: Array = [
 		"fase": "T01-020",
 		"tipo": "checkpoint",
 		"titulo": "O exame",
+		"cena": "luz_desce",
 		"cenario": "CEN-consultorio",
 		"tema": "banheiro",
 		"bpm": 60,

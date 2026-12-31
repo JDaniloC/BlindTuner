@@ -3,6 +3,8 @@
   "palette": "blindtuner_v1",
   "items": [
     {"id": "portrait_medica_calmo", "recipe": "portrait", "src": "art_in/lote20/raw/retrato_medica_calmo.jpg", "output": "character/portrait_medica_calmo_98x98.png", "scale": 0.8, "peel_halo": true, "grid_fallback": "none"},
-    {"id": "portrait_medica_triste", "recipe": "portrait", "src": "art_in/lote20/raw/retrato_medica_triste.jpg", "output": "character/portrait_medica_triste_98x98.png", "scale": 0.8, "peel_halo": true, "grid_fallback": "none"}
+    {"id": "portrait_medica_triste", "recipe": "portrait", "src": "art_in/lote20/raw/retrato_medica_triste.jpg", "output": "character/portrait_medica_triste_98x98.png", "scale": 0.8, "peel_halo": true, "grid_fallback": "none"},
+    {"id": "luz_desce", "recipe": "cena", "src": "art_in/lote20/raw/luz_desce_seria.jpg"},
+    {"id": "luz_desce_falando", "recipe": "cena", "src": "art_in/lote20/raw/luz_desce_falando.jpg", "base": "art_in/lote20/raw/luz_desce_seria.jpg", "region": [70, 130, 30, 26]}
   ]
 }

@@ -355,6 +355,43 @@ func _generate_jump_beat_stream(kind: StringName) -> AudioStreamWAV:
         return null
     return _create_pcm16_wav(samples)
 
+## O laudo dobrado em quatro, na cena do exame: som que se ouve sem ver.
+func play_paper_fold_sfx() -> AudioStreamPlayer:
+    if _paper_fold_stream == null:
+        _paper_fold_stream = _generate_paper_fold_stream()
+    var player := AudioStreamPlayer.new()
+    player.stream = _paper_fold_stream
+    add_child(player)
+    player.finished.connect(func():
+        if is_instance_valid(player):
+            player.queue_free()
+    )
+    player.play()
+    return player
+
+var _paper_fold_stream: AudioStreamWAV = null
+
+## Duas dobras: um chiado agudo que sobe e desce, com estalos, separadas por um silêncio.
+func _generate_paper_fold_stream() -> AudioStreamWAV:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 7  # sempre o mesmo papel
+    var samples := PackedFloat32Array()
+    samples.resize(int(MIX_RATE * 1.2))
+    for dobra: Array in [[0.05, 0.35], [0.70, 0.40]]:  # começo e duração, em segundos
+        var inicio := int(MIX_RATE * dobra[0])
+        var total := int(MIX_RATE * dobra[1])
+        var anterior := 0.0
+        var estalo := 0.0
+        for i in range(total):
+            var ruido := rng.randf_range(-1.0, 1.0)
+            var agudo := ruido - anterior  # passa-alta de um polo
+            anterior = ruido
+            if rng.randf() < 0.004:
+                estalo = 1.0
+            estalo *= 0.97
+            samples[inicio + i] = agudo * sin(PI * float(i) / float(total)) * (0.12 + 0.3 * estalo)
+    return _create_pcm16_wav(samples)
+
 func _generate_cane_tap_stream() -> AudioStreamWAV:
     var duration := 0.2
     var total_samples := int(MIX_RATE * duration)

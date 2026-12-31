@@ -18,6 +18,7 @@ class_name LevelData
 ## Falas antes e depois da cena: [{ "quem": String, "texto": String }]. Ver Roteiro.gd.
 @export var dialogue_before: Array = []
 @export var dialogue_after: Array = []
+@export var cutscene: String = ""  # cena animada depois de vencer (ver Cena.CENAS)
 @export var beacon_sound_id: String = "" # "radio" | "music_box" | "drip" | "clock"
 @export var beacon_hint: String = ""     # Ex: "Siga o som do rádio sobre a cômoda."
 @export var song_title: String = ""      # Peça em domínio público (ex: "Ode à Alegria")
