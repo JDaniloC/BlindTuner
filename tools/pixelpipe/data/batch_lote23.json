@@ -1,0 +1,9 @@
+{
+  "batch": "lote23",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "teclas_helena", "recipe": "cena", "src": "art_in/lote23/raw/teclas_helena.jpg"},
+    {"id": "teclas_arthur", "recipe": "cena", "src": "art_in/lote23/raw/teclas_arthur.jpg"},
+    {"id": "helena_murcha", "recipe": "cena", "src": "art_in/lote23/raw/helena_murcha.jpg"}
+  ]
+}

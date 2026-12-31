@@ -5647,6 +5647,55 @@
       },
       "waiver": null
     },
+    "helena_murcha": {
+      "id": "helena_murcha",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/helena_murcha_180x320.png",
+        "sha256": "c0cf7a8f03379d505a8bd44bf6de77b083dc8e8268f8a87189cef7e798e978da",
+        "w": 180
+      },
+      "palette": {
+        "name": "scene_helena_murcha",
+        "sha256": "e96d7e07bdc940b5808a160319be7b84a0f474c06fc725e9d03673893fad2389",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          180,
+          320
+        ],
+        "colors": 64
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote23/raw/helena_murcha.jpg",
+            "sha256": "a51e6ff3c63608c711726a0b8728fabb251d46a40fe161858df6d6772a40d24d"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 53.3,
+          "z_y": 75.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "helena_preocupado": {
       "id": "helena_preocupado",
       "kind": "bust",
@@ -10442,6 +10491,104 @@
           "mode": "prior",
           "z_x": 48.3,
           "z_y": 25.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "teclas_arthur": {
+      "id": "teclas_arthur",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/teclas_arthur_180x320.png",
+        "sha256": "d307e5f57f1848b03763637c17b3550e8476c61f23de1c86aa0ee4a6e2ddba75",
+        "w": 180
+      },
+      "palette": {
+        "name": "scene_teclas_arthur",
+        "sha256": "dcec0b9b9217e1fe7b07f9d7e7a14480c20e2a411cafd61ebd06848e721abb42",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          180,
+          320
+        ],
+        "colors": 64
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote23/raw/teclas_arthur.jpg",
+            "sha256": "52fd0f5930c2fe198632a3d8fd3f87bb4ce17875b0c26c7b12b00f3baab07302"
+          }
+        ],
+        "grid": {
+          "bx": 8.4992,
+          "by": 8.4994,
+          "cls": null,
+          "mode": "free",
+          "z_x": 36.6,
+          "z_y": 24.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "teclas_helena": {
+      "id": "teclas_helena",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/teclas_helena_180x320.png",
+        "sha256": "930fbafd2e9d53952e5edbb8abfc198e7514bdbe82b4e38c54c4e1b811c5e5f5",
+        "w": 180
+      },
+      "palette": {
+        "name": "scene_teclas_helena",
+        "sha256": "c79868f1626f305c8e28e560b375e212d245f37f259bde78cefe87349d8a2ed3",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          180,
+          320
+        ],
+        "colors": 64
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote23/raw/teclas_helena.jpg",
+            "sha256": "ce8e75b6673a9f6c44f1fb83c3a2c84d769d97e7be1438a9496a59523ae98bbd"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.4999,
+          "cls": null,
+          "mode": "free",
+          "z_x": 39.4,
+          "z_y": 24.4
         }
       },
       "status": "candidate",

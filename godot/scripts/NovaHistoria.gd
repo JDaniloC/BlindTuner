@@ -58,6 +58,7 @@ const CENAS: Array = [
 		"abertura": "Helena cola adesivos coloridos nas teclas, um em cada uma, e até um na testa do pai. A aula começa bonita. No fim, Arthur arranca os adesivos, um por um.",
 		"fechamento": "Ela erra o susto e acerta o Dó. Ele não elogia.",
 		"cores": true,
+		"cena": "adesivos",
 		"antes": [
 			{"quem": "Helena (7)", "texto": "Coloquei uma cor em cada uma, pai!", "expressao": "feliz"},
 			{"quem": "Arthur", "texto": "A cor não toca nada. Um, dois, três. Ouça!", "expressao": "bravo"},

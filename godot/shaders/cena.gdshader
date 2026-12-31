@@ -1,4 +1,5 @@
-// A ilustração de uma cena animada: zoom que mantém a boca parada e a luz que fecha em volta dela.
+// A ilustração de uma cena animada: zoom que mantém o foco parado e a luz que fecha em volta dele. Fora da arte
+// (quando ela cabe inteira numa tela de outra proporção) fica escuro.
 // A arte tem 180 x 320 px e é desenhada a qualquer escala; a amostragem "sharp bilinear" mantém os blocos
 // nítidos sem tremer enquanto o zoom anda. A luz cai em cinco degraus pontilhados (Bayer 4 x 4), num
 // quadriculado do tamanho do px de arte, como o resto do desenho.
@@ -9,7 +10,7 @@ uniform sampler2D arte : filter_linear;
 uniform vec2 quadro = vec2(720.0, 1280.0);        // tamanho do Control
 uniform vec2 arte_origem = vec2(0.0);             // canto da arte no quadro (a arte cobre a tela)
 uniform vec2 arte_tamanho = vec2(720.0, 1280.0);  // tamanho da arte no quadro, sem zoom
-uniform vec2 foco = vec2(0.5);                    // a boca, em fração da arte
+uniform vec2 foco = vec2(0.5);                    // o que fica parado no zoom, em fração da arte
 uniform float zoom = 1.0;
 uniform float dentro = 1.2;
 uniform float fora = 1.6;
@@ -37,6 +38,9 @@ void fragment() {
 	vec2 emenda = floor(pixel + 0.5);
 	pixel = emenda + clamp((pixel - emenda) / max(fwidth(pixel), vec2(0.0001)), -0.5, 0.5);
 	vec3 cor = textureLod(arte, pixel / texels, 0.0).rgb;
+	if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
+		cor = escuro;
+	}
 
 	float bloco = arte_tamanho.x / texels.x;
 	vec2 celula = floor(tela / bloco);

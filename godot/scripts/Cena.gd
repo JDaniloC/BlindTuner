@@ -1,6 +1,6 @@
 extends Control
-## Cena animada entre fases: uma ilustração, a luz que fecha e a melodia, quadro a quadro. O plano de cada uma está em
-## docs/campanha/backlog-assets.md; aqui ela é dado, em CENAS.
+## Cena animada entre fases: ilustrações, a luz que fecha, adesivos soltos e a melodia, quadro a quadro. O plano de cada
+## uma está em docs/campanha/backlog-assets.md; aqui ela é dado, em CENAS.
 ##
 ## Cada quadro toca a sua melodia e espera: um toque na tela, "Continuar" ou Enter passa para o próximo, e no último
 ## encerra. "Pular" sai da cena inteira. Com os efeitos visuais desligados (Ajustes) não há zoom nem transição: a luz
@@ -23,10 +23,19 @@ const FALA_SEG := 1.1
 const AVISO_SEG := 1.6  ## o tempo a mais do aviso, antes da primeira legenda
 const AVISO := "Toque na tela para continuar."
 const AVISO_NO_ESCURO_SEG := 1.2  ## no quadro sem legenda, o aviso vem depois do papel
+const SEG_POR_LETRA := 0.07  ## a fala comprida leva mais que FALA_SEG
+const ACESA := {"dentro": 1.2, "fora": 1.6, "forca": 0.0, "altura": 1.0}  ## o quadro que não escurece
+const ADESIVO_PX := 13  ## lado do adesivo, em px de arte
+const DESCOLA_SEG := 0.25  ## o adesivo subindo e sumindo
+const SOBE_PX := 10.0  ## quanto ele sobe enquanto sai, em px de arte
 
 ## Cada quadro: em quanto tempo a câmera chega ("dura"), a legenda, a luz e o zoom em que termina e as notas
-## [nota, oitava, começo, duração]. Na luz, "dentro" e "fora" são raios em volta da boca em fração da largura da tela
+## [nota, oitava, começo, duração]. Na luz, "dentro" e "fora" são raios em volta do foco em fração da largura da tela
 ## (até "dentro" fica aceso, de "fora" em diante é o máximo), "altura" achata a elipse e "forca" é o quanto escurece.
+##
+## "imagem", "falando" e "foco" valem para a cena toda; o quadro pode ter os seus. "narracao" só é falada, para quem não
+## vê a ilustração. "inteira" mostra a arte sem cortar (com faixas escuras). Cada item de "adesivos" é desenhado por
+## cima, na cor da nota no esquema do jogador, com o centro "em" (fração da arte); "sai" é quando ele é arrancado.
 const CENAS := {
 	"luz_desce": {
 		"imagem": "res://assets/sprites/pipeline/scene/luz_desce_180x320.png",
@@ -55,6 +64,42 @@ const CENAS := {
 			},
 		],
 	},
+	"adesivos": {
+		"quadros": [
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/teclas_helena_180x320.png",
+				"foco": Vector2(0.5, 0.66), "inteira": true, "dura": 2.2, "zoom": 1.05,
+				"legenda": "Coloquei uma cor em cada uma, pai!",
+				"narracao": "Nas teclas do piano, um adesivo de cada cor.",
+				"notas": [["C4", 4, 0.0, 0.3], ["D4", 4, 0.3, 0.3], ["E4", 4, 0.6, 0.3], ["F4", 4, 0.9, 0.3], ["G4", 4, 1.2, 0.8]],
+				"adesivos": [
+					{"nota": "C4", "em": Vector2(0.072, 0.665)}, {"nota": "D4", "em": Vector2(0.205, 0.665)},
+					{"nota": "E4", "em": Vector2(0.36, 0.665)}, {"nota": "F4", "em": Vector2(0.515, 0.665)},
+					{"nota": "G4", "em": Vector2(0.62, 0.655)},
+				],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/teclas_arthur_180x320.png",
+				"foco": Vector2(0.5, 0.66), "inteira": true, "dura": 2.8, "zoom": 1.05,
+				"legenda": "A cor não toca nada.",
+				"narracao": "A mão de Arthur arranca os adesivos, um por um.",
+				"notas": [],
+				"adesivos": [
+					{"nota": "C4", "em": Vector2(0.072, 0.665), "sai": 0.9}, {"nota": "D4", "em": Vector2(0.205, 0.665), "sai": 0.4},
+					{"nota": "E4", "em": Vector2(0.36, 0.665), "sai": 1.4}, {"nota": "F4", "em": Vector2(0.515, 0.665), "sai": 1.9},
+					{"nota": "G4", "em": Vector2(0.62, 0.655), "sai": 2.4},
+				],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/helena_murcha_180x320.png",
+				"foco": Vector2(0.42, 0.45), "dura": 3.0, "zoom": 1.15,
+				"legenda": "",
+				"narracao": "Helena murcha, com um adesivo grudado no nariz.",
+				"notas": [["E4", 4, 0.0, 0.6], ["D4", 4, 0.6, 0.6], ["C4", 4, 1.2, 1.4]],
+				"adesivos": [{"nota": "E4", "em": Vector2(0.412, 0.518), "tam": 9}],
+			},
+		],
+	},
 }
 
 ## Com o menu de pausa por cima, o tempo da cena não anda. Na volta, a legenda se repete.
@@ -64,10 +109,14 @@ var paused := false:
 		paused = valor
 		if is_instance_valid(_papel):
 			_papel.stream_paused = valor
-		if voltando and not _fechando and _legenda != null and _legenda.text != "":
-			AccessibleAnnouncer.speak(_legenda.text)
+		var q: Dictionary = _dados["quadros"][_quadro] if voltando else {}
+		var falado: String = q.get("falado", "")
+		if falado != "" and not _fechando:
+			AccessibleAnnouncer.speak(falado)
 			if AccessibleAnnouncer.is_tts_enabled():
-				_espera = FALA_SEG  # as notas não tocam por cima da fala repetida
+				# As notas não tocam por cima da fala repetida; o que já ia ser esperado conta junto.
+				var falta := maxf(0.0, float(q.get("fim_da_fala", 0.0)) - _t)
+				_espera = maxf(0.0, _tempo_da_fala(falado) - falta)
 
 var _dados: Dictionary = {}
 var _eventos: Array = []  ## um Array por quadro, com o tempo contado do começo dele
@@ -80,12 +129,16 @@ var _fechando := false
 var _apertou := false
 
 var _arte: ColorRect
+var _camada: Control  ## onde os adesivos são desenhados
+var _artes: Array = []  ## [fechada, aberta] de cada quadro
 var _fechada: Texture2D
 var _aberta: Texture2D
 var _legenda: Label
 var _continuar_btn: Button
 var _pular_btn: Button
 var _papel: AudioStreamPlayer
+var _plec: AudioStreamPlayer
+var _figuras: Dictionary = {}  ## a textura do adesivo, por cor e tamanho
 
 static func existe(id: String) -> bool:
 	return CENAS.has(id)
@@ -98,10 +151,11 @@ func setup(id: String) -> void:
 	for q: Dictionary in _dados["quadros"]:
 		var eventos: Array = []
 		var espera := 0.0
-		if q["legenda"] != "":
-			var fala: String = q["legenda"]
+		var fala := " ".join([q.get("narracao", ""), q["legenda"]].filter(func(s: String): return s != ""))
+		q["falado"] = fala
+		if fala != "":
 			if com_voz:
-				espera = FALA_SEG
+				espera = _tempo_da_fala(fala)
 				if _eventos.is_empty():
 					fala = "%s %s" % [AVISO, fala]
 					espera += AVISO_SEG
@@ -112,20 +166,39 @@ func setup(id: String) -> void:
 		if q.get("som", "") == "papel":
 			eventos.append({"t": 0.0, "tipo": "papel"})
 		q["dura"] += espera
+		q["fim_da_fala"] = espera
+		for a: Dictionary in q.get("adesivos", []):
+			if a.has("sai"):
+				a["sai"] += espera
+				eventos.append({"t": a["sai"], "tipo": "plec"})
 		for n: Array in q["notas"]:
 			n[2] += espera
 			eventos.append({"t": n[2], "tipo": "nota", "nota": n[0], "oitava": n[1], "dura": n[3]})
 		_eventos.append(eventos)
-	_de = _dados["quadros"][0]["luz"].duplicate()
-	_de["zoom"] = 1.0
+	_de = _comeco_do_quadro(0)
+
+func _tempo_da_fala(fala: String) -> float:
+	return maxf(FALA_SEG, fala.length() * SEG_POR_LETRA)
+
+## A luz já no lugar e sem zoom: é como começa um quadro de ilustração nova.
+func _comeco_do_quadro(i: int) -> Dictionary:
+	var de: Dictionary = _dados["quadros"][i].get("luz", ACESA).duplicate()
+	de["zoom"] = 1.0
+	return de
+
+## O campo do quadro ou, na falta dele, o da cena.
+func _do_quadro(i: int, chave: String, padrao = null):
+	return _dados["quadros"][i].get(chave, _dados.get(chave, padrao))
 
 func _ready() -> void:
 	theme = UI_THEME
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)  # já na árvore: só as âncoras deixariam tamanho zero
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
-	_fechada = load(_dados["imagem"]) as Texture2D
-	_aberta = load(_dados["falando"]) as Texture2D
+	for i in _eventos.size():
+		var imagem: String = _do_quadro(i, "imagem")
+		_artes.append([load(imagem) as Texture2D, load(_do_quadro(i, "falando", imagem)) as Texture2D])
+	_trocar_arte()
 
 	_arte = ColorRect.new()
 	_arte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -134,6 +207,13 @@ func _ready() -> void:
 	material_da_arte.shader = SHADER
 	_arte.material = material_da_arte
 	add_child(_arte)
+
+	_camada = Control.new()
+	_camada.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_camada.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_camada.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_camada.draw.connect(_desenhar_adesivos)
+	add_child(_camada)
 
 	var recuos := FolhaInferior.recuos(get_viewport_rect().size)  # a câmera e a barra do celular
 
@@ -224,8 +304,9 @@ func estado() -> Dictionary:
 		if _t >= n[2] and _t < n[2] + n[3] * BOCA_ABERTA:
 			aberta = true
 	var saida := {"zoom": zoom, "legenda": q["legenda"], "boca_aberta": aberta}
+	var luz: Dictionary = q.get("luz", ACESA)
 	for chave in ["dentro", "fora", "forca", "altura"]:
-		saida[chave] = lerpf(_de[chave], q["luz"][chave], quanto)
+		saida[chave] = lerpf(_de[chave], luz[chave], quanto)
 	return saida
 
 ## Anda o tempo dentro do quadro. No fim dele, para e espera o toque.
@@ -246,8 +327,11 @@ func continuar() -> void:
 	if _quadro == _eventos.size() - 1:
 		_fechar()
 		return
-	_de = estado()  # a luz segue de onde está, mesmo com o toque no meio da transição
+	# Na mesma ilustração, a luz segue de onde está, mesmo com o toque no meio da transição.
+	var mesma: bool = _artes[_quadro][0] == _artes[_quadro + 1][0]
+	_de = estado() if mesma else _comeco_do_quadro(_quadro + 1)
 	_quadro += 1
+	_trocar_arte()
 	_t = 0.0
 	_ultimo = -1.0
 	_espera = 0.0
@@ -265,27 +349,95 @@ func _soltar(evento: Dictionary) -> void:
 			AudioManager.play_note(evento.nota, evento.dura, evento.oitava)
 		"papel":
 			_papel = AudioManager.play_paper_fold_sfx()
+		"plec":
+			_plec = AudioManager.play_peel_sfx()
 		"legenda":
 			AccessibleAnnouncer.speak(evento.texto)
 
-## A arte cobre a tela inteira e a boca fica no mesmo ponto relativo, em qualquer proporção de tela.
+func _trocar_arte() -> void:
+	_fechada = _artes[_quadro][0]
+	_aberta = _artes[_quadro][1]
+
+## Onde a arte fica na tela, sem o zoom. Ela cobre a tela (ou cabe inteira nela) e o foco fica no mesmo ponto relativo,
+## em qualquer proporção.
+func _lugar_da_arte() -> Rect2:
+	var arte_px := _fechada.get_size()
+	var razao := size / arte_px
+	var tamanho := arte_px * (minf(razao.x, razao.y) if _do_quadro(_quadro, "inteira", false) else maxf(razao.x, razao.y))
+	var foco: Vector2 = _do_quadro(_quadro, "foco")
+	return Rect2(foco * (size - tamanho), tamanho)
+
 func _aplicar() -> void:
 	if _arte == null or size.x <= 0.0 or size.y <= 0.0:
 		return
 	var agora := estado()
-	var textura := _aberta if agora.boca_aberta else _fechada
-	var arte_px := textura.get_size()
-	var tamanho := arte_px * maxf(size.x / arte_px.x, size.y / arte_px.y)
-	var foco: Vector2 = _dados["foco"]
+	var lugar := _lugar_da_arte()
 	var m := _arte.material as ShaderMaterial
-	m.set_shader_parameter("arte", textura)
+	m.set_shader_parameter("arte", _aberta if agora.boca_aberta else _fechada)
 	m.set_shader_parameter("quadro", size)
-	m.set_shader_parameter("arte_origem", foco * (size - tamanho))
-	m.set_shader_parameter("arte_tamanho", tamanho)
-	m.set_shader_parameter("foco", foco)
+	m.set_shader_parameter("arte_origem", lugar.position)
+	m.set_shader_parameter("arte_tamanho", lugar.size)
+	m.set_shader_parameter("foco", _do_quadro(_quadro, "foco"))
 	for chave in ["zoom", "dentro", "fora", "forca", "altura"]:
 		m.set_shader_parameter(chave, agora[chave])
 	_legenda.text = agora.legenda
+	_camada.queue_redraw()
+
+## Os adesivos ainda na tela: nota, cor, centro e lado em px de tela, e o quanto aparecem.
+func adesivos() -> Array:
+	var saida: Array = []
+	if _fechada == null:
+		return saida
+	var efeitos := CueSettings.vision_effects_enabled
+	var zoom: float = estado().zoom
+	var lugar := _lugar_da_arte()
+	var foco: Vector2 = lugar.position + _do_quadro(_quadro, "foco") * lugar.size
+	var bloco := lugar.size.x / _fechada.get_width() * zoom  # um px de arte na tela
+	var q: Dictionary = _dados["quadros"][_quadro]
+	for a: Dictionary in q.get("adesivos", []):
+		var saindo := 0.0
+		if a.has("sai") and _t >= a["sai"]:
+			saindo = (_t - a["sai"]) / DESCOLA_SEG
+			if saindo >= 1.0 or not efeitos:
+				continue
+		var px: int = a.get("tam", ADESIVO_PX)
+		var lado := px * bloco
+		if efeitos:
+			for n: Array in q["notas"]:  # o adesivo salta quando a nota dele soa
+				if n[0] == a["nota"] and _t >= n[2] and _t < n[2] + n[3]:
+					lado *= 1.25
+		var em: Vector2 = foco + (lugar.position + a["em"] * lugar.size - foco) * zoom
+		em.y -= saindo * SOBE_PX * bloco
+		saida.append({"nota": a["nota"], "cor": NoteMapping.color_for(a["nota"]), "em": em, "lado": lado, "px": px,
+			"alfa": 1.0 - saindo})
+	return saida
+
+func _desenhar_adesivos() -> void:
+	for a: Dictionary in adesivos():
+		var canto: Vector2 = a.em - Vector2.ONE * a.lado / 2.0
+		_camada.draw_texture_rect(_figura(a.cor, a.px), Rect2(canto, Vector2.ONE * a.lado), false, Color(1, 1, 1, a.alfa))
+
+## Um adesivo redondo em pixel art: contorno escuro, brilho no alto e sombra embaixo.
+func _figura(cor: Color, px: int) -> ImageTexture:
+	var chave := "%s %d" % [cor.to_html(), px]
+	if not _figuras.has(chave):
+		var imagem := Image.create_empty(px, px, false, Image.FORMAT_RGBA8)
+		var raio := px / 2.0
+		for y in px:
+			for x in px:
+				var p := Vector2(x + 0.5 - raio, y + 0.5 - raio)
+				if p.length() > raio:
+					continue
+				var tinta := cor
+				if p.length() > raio - 1.1:
+					tinta = Color8(24, 16, 20)
+				elif p.distance_to(Vector2(-raio, -raio) * 0.3) < raio * 0.26:
+					tinta = cor.lightened(0.5)
+				elif p.x + p.y > raio * 0.55:
+					tinta = cor.darkened(0.22)
+				imagem.set_pixel(x, y, tinta)
+		_figuras[chave] = ImageTexture.create_from_image(imagem)
+	return _figuras[chave]
 
 func _fechar() -> void:
 	_fechando = true

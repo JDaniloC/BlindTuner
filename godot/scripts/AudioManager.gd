@@ -359,8 +359,21 @@ func _generate_jump_beat_stream(kind: StringName) -> AudioStreamWAV:
 func play_paper_fold_sfx() -> AudioStreamPlayer:
     if _paper_fold_stream == null:
         _paper_fold_stream = _generate_paper_fold_stream()
+    return _tocar_uma_vez(_paper_fold_stream)
+
+var _paper_fold_stream: AudioStreamWAV = null
+var _peel_stream: AudioStreamWAV = null
+
+## O adesivo saindo da tecla, na cena dos adesivos: um estalo curto, "plec".
+func play_peel_sfx() -> AudioStreamPlayer:
+    if _peel_stream == null:
+        _peel_stream = _generate_peel_stream()
+    return _tocar_uma_vez(_peel_stream)
+
+## Um tocador só para este som, que não corta a melodia e se apaga no fim.
+func _tocar_uma_vez(stream: AudioStreamWAV) -> AudioStreamPlayer:
     var player := AudioStreamPlayer.new()
-    player.stream = _paper_fold_stream
+    player.stream = stream
     add_child(player)
     player.finished.connect(func():
         if is_instance_valid(player):
@@ -369,7 +382,18 @@ func play_paper_fold_sfx() -> AudioStreamPlayer:
     player.play()
     return player
 
-var _paper_fold_stream: AudioStreamWAV = null
+## Um tom que cai depressa, com um grão de ruído no ataque.
+func _generate_peel_stream() -> AudioStreamWAV:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 11  # sempre o mesmo estalo
+    var samples := PackedFloat32Array()
+    samples.resize(int(MIX_RATE * 0.09))
+    for i in range(samples.size()):
+        var t := float(i) / float(MIX_RATE)
+        var tom := sin(TAU * (900.0 - 4000.0 * t) * t)
+        var grao := rng.randf_range(-1.0, 1.0) * exp(-t * 220.0)
+        samples[i] = (tom * 0.45 + grao * 0.35) * exp(-t * 55.0)
+    return _create_pcm16_wav(samples)
 
 ## Duas dobras: um chiado agudo que sobe e desce, com estalos, separadas por um silêncio.
 func _generate_paper_fold_stream() -> AudioStreamWAV:
