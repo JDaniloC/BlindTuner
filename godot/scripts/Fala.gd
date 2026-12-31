@@ -18,7 +18,7 @@ const ARTHUR_DO_HUD := {
 }
 
 ## Expressão sem desenho próprio usa a mais próxima que a pessoa tem.
-const PARECIDA := { "helena": { "neutro": "calmo", "feliz": "rindo" } }
+const PARECIDA := { "helena": { "neutro": "calmo", "feliz": "rindo" }, "medica": { "neutro": "calmo" } }
 
 static func expressao(fala: Dictionary) -> String:
 	return str(fala.get("expressao", EXPRESSAO_PADRAO))

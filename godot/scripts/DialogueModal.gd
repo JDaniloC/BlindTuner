@@ -1,6 +1,7 @@
 extends Control
-## Falas de uma cena, uma por tela: quem fala e o quê. Toca-se em qualquer lugar (ou em
-## "Continuar") para avançar; "Pular falas" dispensa todas. O texto mora em Roteiro.gd.
+## Falas de uma cena, uma por tela: os dois que conversam lado a lado, com quem fala em
+## evidência, e o que diz. Toca-se em qualquer lugar (ou em "Continuar") para avançar;
+## "Pular falas" dispensa todas. O texto mora em Roteiro.gd.
 
 signal finished        ## a última fala foi dispensada, ou o jogador pulou
 signal pause_requested ## a HUD fica coberta: a pausa vem daqui
@@ -12,6 +13,7 @@ const FADE_SEC := 0.22
 const LETRAS_POR_SEGUNDO := 35.0
 const Fala := preload("res://scripts/Fala.gd")
 const Rosto := preload("res://scripts/Rosto.gd")
+const Palco := preload("res://scripts/Palco.gd")
 
 ## Com o menu de pausa por cima, as falas não andam, nem o texto, nem a voz.
 var paused: bool = false:
@@ -25,7 +27,8 @@ var _index: int = 0
 var _shown_at_ms: int = 0
 var _closing: bool = false
 var _letras := 0.0
-var _rosto: Rosto
+var _palco: Palco
+var _rosto: Rosto  ## o busto de quem diz a fala em cena
 var _voz: AudioStreamPlayer
 var _panel: PanelContainer
 var _speaker_lbl: Label
@@ -55,19 +58,22 @@ func _ready() -> void:
 	var screen := MarginContainer.new()
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for s in ["margin_left", "margin_right"]:
-		screen.add_theme_constant_override(s, 32)
-	for s in ["margin_top", "margin_bottom"]:
-		screen.add_theme_constant_override(s, 48)
+	screen.add_theme_constant_override("margin_top", 48)
 	add_child(screen)
 
 	# Colado embaixo: os botões ficam no mesmo lugar, seja a fala curta ou longa.
 	var anchor := VBoxContainer.new()
 	anchor.alignment = BoxContainer.ALIGNMENT_END
 	anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	anchor.add_theme_constant_override("separation", 0)
 	screen.add_child(anchor)
 
+	_palco = Palco.new()
+	anchor.add_child(_palco)
+
+	# Folha de borda a borda, até o pé da tela: é ela que esconde onde os retratos acabam.
 	_panel = PanelContainer.new()
+	_panel.theme_type_variation = &"Folha"
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	anchor.add_child(_panel)
 
@@ -82,19 +88,9 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 16)
 	margin.add_child(col)
 
-	var quem := HBoxContainer.new()
-	quem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	quem.add_theme_constant_override("separation", 20)
-	col.add_child(quem)
-
-	_rosto = Rosto.new()
-	quem.add_child(_rosto)
-
 	_speaker_lbl = _make_label(&"Apoio")
-	_speaker_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_speaker_lbl.size_flags_vertical = Control.SIZE_SHRINK_END
 	_speaker_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quem.add_child(_speaker_lbl)
+	col.add_child(_speaker_lbl)
 
 	_voz = AudioStreamPlayer.new()
 	add_child(_voz)
@@ -159,7 +155,8 @@ func _show_line(index: int) -> void:
 	_speaker_lbl.text = str(line.get("quem", ""))
 	_text_lbl.text = str(line.get("texto", ""))
 	_count_lbl.text = "%d de %d" % [index + 1, _lines.size()] if _lines.size() > 1 else ""
-	_rosto.mostrar(_speaker_lbl.text, Fala.expressao(line))
+	_rosto = _palco.encenar(_lines, index)
+	_speaker_lbl.horizontal_alignment = _palco.alinhamento()
 	_letras = 0.0
 	_text_lbl.visible_characters = 0
 	if not CueSettings.vision_effects_enabled:
