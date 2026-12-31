@@ -87,6 +87,13 @@ func _action(name: String) -> InputEventAction:
 	event.pressed = true
 	return event
 
+## Uma tecla apertada e solta, como o teclado e o controle a mandam.
+func _key(name: String) -> void:
+	for pressed in [true, false]:
+		var event := _action(name)
+		event.pressed = pressed
+		_screen.push_input(event)
+
 ## Como se a fala já estivesse na tela há tempo bastante para aceitar um toque.
 func _settle(dialogue) -> void:
 	dialogue.completar()
@@ -168,6 +175,21 @@ func test_a_double_tap_on_the_last_line_before_the_scene_does_not_reach_the_cont
 	await wait_seconds(0.4)
 	_tap(up_arrow)
 	assert_signal_emitted(p._joystick, "note_triggered", "passado o toque duplo, a roda responde")
+
+## O botão em foco age ao soltar; a fala não pode andar também no aperto.
+func test_holding_enter_passes_one_line_only():
+	var p = _campaign(HOUSE, LINES)
+	_close_card(p)
+	var d = p._story_intro_modal.dialogue
+	await wait_frames(2)
+	_settle(d)
+	_screen.push_input(_action("ui_accept"))  # aperta e segura
+	_settle(d)  # o tempo passa com a tecla presa
+	var solta := _action("ui_accept")
+	solta.pressed = false
+	_screen.push_input(solta)
+	assert_eq(d._index, 1, "uma tecla, uma fala")
+	assert_false(d._closing)
 
 func test_tapping_outside_the_panel_also_advances():
 	var p = _campaign(HOUSE, LINES)
@@ -285,6 +307,7 @@ func test_pause_during_the_lines_freezes_them_and_resume_repeats_the_line():
 	if p._pause_modal == null:
 		return
 	_settle(d)
+	_key("ui_accept")
 	d._unhandled_input(_action("ui_accept"))
 	assert_eq(d._index, 1, "pausado, nada anda")
 	assert_not_null(p._story_intro_modal)
@@ -295,7 +318,7 @@ func test_pause_during_the_lines_freezes_them_and_resume_repeats_the_line():
 	assert_eq(p._conductor.phase, p._conductor.Phase.IDLE)
 	assert_false(p._conductor._timer.paused)
 	_settle(d)
-	d._unhandled_input(_action("ui_accept"))
+	_key("ui_accept")
 	assert_eq(p._conductor.phase, p._conductor.Phase.PREVIEW)
 
 func test_the_second_tap_of_a_double_tap_on_resume_does_not_eat_a_line():
@@ -308,7 +331,7 @@ func test_the_second_tap_of_a_double_tap_on_resume_does_not_eat_a_line():
 		return
 	_settle(d)  # a fala já estava na tela havia tempo quando o jogador pausou
 	p._pause_modal.resume_requested.emit()
-	d._unhandled_input(_action("ui_accept"))
+	_key("ui_accept")
 	assert_eq(d._index, 0, "voltar da pausa rearma a guarda de toque duplo")
 
 func test_the_pause_button_of_the_lines_and_restart_go_back_to_the_first_line():

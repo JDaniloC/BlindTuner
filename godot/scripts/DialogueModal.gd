@@ -240,7 +240,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Esc e P não são consumidos: sobem até o Playground, que abre a pausa.
 	if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_select"):
 		get_viewport().set_input_as_handled()
-		_try(advance)
+		# O botão em foco age sozinho, ao soltar. Agir também aqui, no aperto, faria a tecla segurada valer duas vezes.
+		if not get_viewport().gui_get_focus_owner() in [_next_btn, _skip_btn, _pause_btn]:
+			_try(advance)
 
 ## Vale ao levantar o dedo: o toque que o sistema cancela (gesto de voltar) não leva a fala.
 func _gui_input(event: InputEvent) -> void:
