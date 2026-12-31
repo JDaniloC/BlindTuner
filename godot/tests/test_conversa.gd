@@ -73,28 +73,36 @@ func test_every_line_shows_the_face_of_who_speaks():
 	assert_eq(d._rosto.expressao, "neutro")
 	assert_null(d._rosto.textura, "sem arte ainda: rosto provisório com a inicial")
 
-const RETRATO_DO_ARTHUR := "res://assets/sprites/pipeline/character/portrait_%s_98x98.png"
-## Os retratos de conversa que já chegaram (lote10) e o rosto do HUD que cobre o que falta.
-const DESENHADOS := ["bravo", "serio", "teimoso", "triste", "vendado"]
-const AINDA_DO_HUD := { "neutro": "idle", "feliz": "happy", "assustado": "confused",
-	"disfarcando": "idle", "orgulhoso": "idle" }
+const RETRATO_GRANDE := "res://assets/sprites/pipeline/character/bust_%s_160x200.png"
+## O nome do desenho quando a expressão da fala não tem um só seu.
+const MESMO_DESENHO := { "arthur_neutro": "arthur_calmo", "helena_neutro": "helena_calmo",
+	"helena_feliz": "helena_rindo" }
 
-func test_arthur_wears_the_drawn_face_and_the_hud_one_covers_what_is_missing():
-	for qual: String in DESENHADOS:
-		assert_eq(Fala.retrato("Arthur", qual).resource_path, RETRATO_DO_ARTHUR % qual, qual)
-	for qual: String in AINDA_DO_HUD:
-		assert_eq(Fala.retrato("Arthur", qual).resource_path, RETRATO_DO_ARTHUR % AINDA_DO_HUD[qual], qual)
+## O retrato grande que uma fala do Arthur ou da Helena tem de mostrar.
+func _grande_de(quem: String, qual: String) -> String:
+	var nome := "%s_%s" % [quem.to_lower(), qual]
+	return RETRATO_GRANDE % MESMO_DESENHO.get(nome, nome)
+
+## Os dois têm o conjunto inteiro: numa conversa deles não se misturam o retrato novo e o antigo.
+func test_every_line_of_arthur_and_helena_shows_its_own_large_portrait():
+	var sem := {}
+	for fala: Dictionary in Fala.todas():
+		if fala.quem in ["Arthur", "Helena"]:
+			var tex := Fala.retrato(fala.quem, fala.expressao)
+			if tex == null or tex.resource_path != _grande_de(fala.quem, fala.expressao):
+				sem["%s %s" % [fala.quem, fala.expressao]] = true
+	assert_eq(sem.keys(), [], "falas sem o retrato grande próprio")
+
+func test_the_angry_line_shows_the_angry_face():
 	var d = _open()
-	assert_eq(d._rosto.textura.resource_path, RETRATO_DO_ARTHUR % "bravo", "a fala brava mostra o rosto bravo")
+	assert_eq(d._rosto.textura.resource_path, _grande_de("Arthur", "bravo"))
 
 const RETRATO_DO_PIPELINE := "res://assets/sprites/pipeline/character/portrait_%s_98x98.png"
 ## Quem, além do Arthur, já tem rostos desenhados: nenhuma fala deles cai no provisório.
 const COM_ROSTO := ["Helena", "Helena (7)", "Médica"]
 
 func test_anyone_with_a_drawn_face_in_the_pipeline_wears_it():
-	for caso in [["Helena", "rindo", "helena_rindo"], ["Helena (7)", "cansado", "helena_7_cansado"],
-			["Médica", "triste", "medica_triste"], ["Helena", "neutro", "helena_calmo"],
-			["Helena", "feliz", "helena_rindo"]]:
+	for caso in [["Helena (7)", "cansado", "helena_7_cansado"], ["Médica", "triste", "medica_triste"]]:
 		var tex := Fala.retrato(caso[0], caso[1])
 		assert_not_null(tex, "%s %s" % [caso[0], caso[1]])
 		if tex != null:
@@ -108,13 +116,16 @@ func test_no_line_of_someone_with_faces_falls_back_to_the_placeholder():
 	assert_eq(sem.keys(), [], "falas sem rosto")
 
 ## Retrato que nenhuma fala pede não foi ligado a nada.
-func test_every_drawn_face_is_asked_for_by_some_line_of_the_game():
-	var pedidas := {}
+func test_every_large_portrait_is_asked_for_by_some_line_of_the_game():
+	var pedidos := {}
 	for fala: Dictionary in Fala.todas():
-		if fala.quem == "Arthur":
-			pedidas[fala.expressao] = true
-	for qual: String in DESENHADOS:
-		assert_true(pedidas.has(qual), "alguma fala do Arthur pede o rosto %s" % qual)
+		if fala.quem in ["Arthur", "Helena"]:
+			pedidos[_grande_de(fala.quem, fala.expressao).get_file()] = true
+	var orfaos: Array = []
+	for arquivo in DirAccess.get_files_at(RETRATO_GRANDE.get_base_dir()):
+		if arquivo.begins_with("bust_") and arquivo.ends_with(".png") and not pedidos.has(arquivo):
+			orfaos.append(arquivo)
+	assert_eq(orfaos, [], "retratos que ninguém pede")
 
 func test_a_voice_file_is_named_after_who_speaks_and_what_is_said():
 	var path := Fala.caminho_da_voz({ "quem": "Seu Alberto", "texto": "Pão quentinho!" })

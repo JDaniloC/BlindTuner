@@ -1,0 +1,29 @@
+{
+  "batch": "lote22",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "arthur_calmo", "recipe": "bust", "src": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_bravo", "recipe": "bust", "src": "art_in/lote22/raw/arthur_bravo.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_serio", "recipe": "bust", "src": "art_in/lote22/raw/arthur_serio.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_teimoso", "recipe": "bust", "src": "art_in/lote22/raw/arthur_teimoso.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_assustado", "recipe": "bust", "src": "art_in/lote22/raw/arthur_assustado.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_surpreso", "recipe": "bust", "src": "art_in/lote22/raw/arthur_surpreso.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_feliz", "recipe": "bust", "src": "art_in/lote22/raw/arthur_feliz.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_orgulhoso", "recipe": "bust", "src": "art_in/lote22/raw/arthur_orgulhoso.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_disfarcando", "recipe": "bust", "src": "art_in/lote22/raw/arthur_disfarcando.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_careta", "recipe": "bust", "src": "art_in/lote22/raw/arthur_careta.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_triste", "recipe": "bust", "src": "art_in/lote22/raw/arthur_triste.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_emocionado", "recipe": "bust", "src": "art_in/lote22/raw/arthur_emocionado.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_chorando", "recipe": "bust", "src": "art_in/lote22/raw/arthur_chorando.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_vendado", "recipe": "bust", "src": "art_in/lote22/raw/arthur_vendado.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "helena_calmo", "recipe": "bust", "src": "art_in/lote22/raw/helena_calmo.jpg"},
+    {"id": "helena_preocupado", "recipe": "bust", "src": "art_in/lote22/raw/helena_preocupado.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"},
+    {"id": "helena_rindo", "recipe": "bust", "src": "art_in/lote22/raw/helena_rindo.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"},
+    {"id": "helena_magoado", "recipe": "bust", "src": "art_in/lote22/raw/helena_magoado.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"},
+    {"id": "helena_surpreso", "recipe": "bust", "src": "art_in/lote22/raw/helena_surpreso.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"},
+    {"id": "helena_desconfiado", "recipe": "bust", "src": "art_in/lote22/raw/helena_desconfiado.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"},
+    {"id": "helena_travesso", "recipe": "bust", "src": "art_in/lote22/raw/helena_travesso.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"},
+    {"id": "helena_emocionado", "recipe": "bust", "src": "art_in/lote22/raw/helena_emocionado.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"},
+    {"id": "helena_chorando", "recipe": "bust", "src": "art_in/lote22/raw/helena_chorando.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"}
+  ]
+}

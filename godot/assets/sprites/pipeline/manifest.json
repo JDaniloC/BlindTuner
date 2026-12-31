@@ -304,6 +304,60 @@
       },
       "waiver": null
     },
+    "arthur_assustado": {
+      "id": "arthur_assustado",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_assustado_160x200.png",
+        "sha256": "ffebbb3ac6fd3cdf32d4be24ed58af34cec020fe4346f518d3aec255858d2135",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_assustado",
+        "sha256": "d809e791705bab8b01609612d0e3ddbf7117c299b19533bdef4806362076055f",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_assustado.jpg",
+            "sha256": "e915c104d2619096f3290775111de0c2de6a800bb33304c3369a55e89ab04de7"
+          },
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "arthur_bengala_poses_diag": {
       "flip_for": {
         "nw": "ne",
@@ -643,6 +697,60 @@
       },
       "waiver": null
     },
+    "arthur_bravo": {
+      "id": "arthur_bravo",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_bravo_160x200.png",
+        "sha256": "592c7e749ccaf4fe72a413db2f9cf0041e626d010c27e7edd6831eef4771ac2c",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_bravo",
+        "sha256": "a7cc30d3a2ac0eed5cb0f097b3ef745d2d8bd35bc819daf149a3bae61e46d864",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_bravo.jpg",
+            "sha256": "a5022bd066b324af1f14c8039d84a01bcabc650136dcf36d758c6d0554a09e7a"
+          },
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "arthur_breath": {
       "flip_for": {
         "nw": "ne",
@@ -721,6 +829,326 @@
             "sha256": "e953ed93c7f3118927a193a89e021339c334178f0a8185037ae869405d08e0ce"
           }
         ]
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_calmo": {
+      "id": "arthur_calmo",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_calmo_160x200.png",
+        "sha256": "724ce54a5773bc12f66470f838e15b5f5ca23e40291f7a8331fad87d8ab2b46d",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_calmo",
+        "sha256": "b807c0982c349c58ecc954a4c5bc0ecb27ce5a8d3f272f4ee578c03141ff73b2",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_careta": {
+      "id": "arthur_careta",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_careta_160x200.png",
+        "sha256": "e0f84eafb3293d78f26e19e5f0869eb2514bfd53b03987abf12c028920145c1d",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_careta",
+        "sha256": "23d32eba59bd4e536b17863c15df8dd351cb97e3f989b78442accc5c38723889",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_careta.jpg",
+            "sha256": "90ec9bc7d7a426db7a6bb2903f2b3eaae904f457d0151cb98e6e300304a219cf"
+          },
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_chorando": {
+      "id": "arthur_chorando",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_chorando_160x200.png",
+        "sha256": "000e0abc61295eb807922e12b5261189042b31077499ff947d2326c381bbe61e",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_chorando",
+        "sha256": "8492635aade72f0c5c50dd953fdc450e4e00116b902716cd539c62ab7bae379f",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_chorando.jpg",
+            "sha256": "af4139ea849089e691f6d81819bea5473d02b257f82cce18ab6e6dc1bcc00bbd"
+          },
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_disfarcando": {
+      "id": "arthur_disfarcando",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_disfarcando_160x200.png",
+        "sha256": "3c7625268ba939b7a73ac2960b2db5800ef13b21becfdf4e67ac6267c77663d2",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_disfarcando",
+        "sha256": "e6a424b0ac3bbef1608660314bef7fb88d7ccd705222507eb713f436547a0ab7",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_disfarcando.jpg",
+            "sha256": "a57e2b7d3942839e1be3f098c4e09ac3d725c16ee9d4c9c00b71604d3e371c0a"
+          },
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_emocionado": {
+      "id": "arthur_emocionado",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_emocionado_160x200.png",
+        "sha256": "6802b0d2ccb47ddbae711a8f9f0e674dd223c631ca837f74d6a0904a13d87512",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_emocionado",
+        "sha256": "3ff7e7ffc9673689e8100c7974eb9d44ad7f281419442a39553dea9be3b671a9",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_emocionado.jpg",
+            "sha256": "20ae0676991fb716c3c9784bf907f1252363c52fd93035de81ef53f08095c813"
+          },
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_feliz": {
+      "id": "arthur_feliz",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_feliz_160x200.png",
+        "sha256": "a369f8b8e0ac1605a30140463d8230b8184e6d939bde63251c81df86c8a6209f",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_feliz",
+        "sha256": "e48affcd60c43faff40a0902225cc744f824ccf6fc06abe26df99c7023d54a5c",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_feliz.jpg",
+            "sha256": "8f99f5a9b778c02aef869f7bb50a6c8c0c6d784c0292bced87e4958be111a8b9"
+          },
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
+        }
       },
       "status": "candidate",
       "tools": {
@@ -853,6 +1281,60 @@
           "mode": "prior",
           "z_x": 34.8,
           "z_y": 33.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_orgulhoso": {
+      "id": "arthur_orgulhoso",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_orgulhoso_160x200.png",
+        "sha256": "8dc17a5ca106587e4073c7276ed5ed83a78b1c346b50308f934b6aa11f55f723",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_orgulhoso",
+        "sha256": "1b0b3621aca9a13cf82af3d0a79f2af8747db0a0f9a5caba4f7c2dd01e136de6",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_orgulhoso.jpg",
+            "sha256": "286a0680846963283ec9471358c965f8bf8e018a18a587413ebecaa41fb028cd"
+          },
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
         }
       },
       "status": "candidate",
@@ -1318,6 +1800,222 @@
       },
       "waiver": null
     },
+    "arthur_serio": {
+      "id": "arthur_serio",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_serio_160x200.png",
+        "sha256": "203fb497d56e4ede16d78920ed462353e0c983235ead3a41715365b8dd7a827e",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_serio",
+        "sha256": "53b71d3d71768d8317765a18665e3a96230ca9b83a28ff81ae6bd88804ede73f",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_serio.jpg",
+            "sha256": "d14b058c77e5ff0035a27310a6b0e9d08a40b9a4dcaae9e573463119a4b754da"
+          },
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_surpreso": {
+      "id": "arthur_surpreso",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_surpreso_160x200.png",
+        "sha256": "83620c8eb5df770d37d80d810a50c8575bb4b8a71e655d220173bdf698a1602d",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_surpreso",
+        "sha256": "d0f00704db766dfc3bc026e2aaa8d5475016a6ba55362659af55ada976cac20b",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_surpreso.jpg",
+            "sha256": "3ddf5c7ef96b5edb009082d81620cf84a98cab077d6108e07cb90e1cea885615"
+          },
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_teimoso": {
+      "id": "arthur_teimoso",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_teimoso_160x200.png",
+        "sha256": "8f6d3cd762ff0ae334a479dab892be38bea65ac17b56d1d53781062327ee8d9d",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_teimoso",
+        "sha256": "20ba87ead45a5ace9c69ce58e9fb570e877f7317d66176acbaf15ad7e50d71f9",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_teimoso.jpg",
+            "sha256": "74f2e6aaec6dc2fea91cf2fe5357bd4e5f6022e67c4d23cf1a1bf255906f2c09"
+          },
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_triste": {
+      "id": "arthur_triste",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_triste_160x200.png",
+        "sha256": "8523f453403ba9c607e7bc4fbe089208c51a3319ae206997afb2fe68fcc0d979",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_triste",
+        "sha256": "b5f19579f388e300ed0e8193058b6f8710208db38fd4b6ab897d8e44434a3fd4",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_triste.jpg",
+            "sha256": "a21abc9b9797e8b5b0c85b580eb6a01c77b3c5c5c5a9884419468cb28830391d"
+          },
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "arthur_tropeco_poses_diag": {
       "flip_for": {
         "nw": "ne",
@@ -1562,6 +2260,60 @@
           "mode": "prior",
           "z_x": 32.8,
           "z_y": 33.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "arthur_vendado": {
+      "id": "arthur_vendado",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_arthur_vendado_160x200.png",
+        "sha256": "f74815e430e0d8e264dc6ff9afcadaa99179f855ac0557226a1b3f8aa5bf0bce",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_arthur_vendado",
+        "sha256": "579567aaa81c7adcc71bdfaa480da87177fd99c0595039c27f1072196ea53a90",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/arthur_vendado.jpg",
+            "sha256": "da3c53575529c0e0bbe168778e1546b326b132105a9ce708b363854cf95eef76"
+          },
+          {
+            "path": "art_in/lote22/raw/arthur_calmo.jpg",
+            "sha256": "fbc4f786c00c2344d0ee477dc7645ad87366e5dac292b60944a85e00a0f3291f"
+          }
+        ],
+        "grid": {
+          "bx": 11.3563,
+          "by": 11.36,
+          "cls": null,
+          "mode": "free",
+          "z_x": 63.5,
+          "z_y": 58.1
         }
       },
       "status": "candidate",
@@ -4513,6 +5265,488 @@
           "mode": "prior",
           "z_x": 48.2,
           "z_y": 14.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena_calmo": {
+      "id": "helena_calmo",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_helena_calmo_160x200.png",
+        "sha256": "74017afb4130c09e2e8104a72b069a071a9d86368d0f8f00555bb9ef0756326e",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_helena_calmo",
+        "sha256": "a620b9a8c133759ea43f9923c45dc7f433d7c8bbd1c066adf8368a8dff6a835c",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/helena_calmo.jpg",
+            "sha256": "14c9c1e6ee050462d269ed97da09b74c739d25e677d92f984fcc022add8a089e"
+          }
+        ],
+        "grid": {
+          "bx": 11.3564,
+          "by": 11.3608,
+          "cls": null,
+          "mode": "free",
+          "z_x": 55.3,
+          "z_y": 50.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena_chorando": {
+      "id": "helena_chorando",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_helena_chorando_160x200.png",
+        "sha256": "b0d484f98fef664ee2d8d2cb7db3c849a0f30217be359246a34a42f57994125b",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_helena_chorando",
+        "sha256": "447ab75dd855c7bc3e820ad94fa7935cfd7ab585a02dffba808fc0fdf493797d",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/helena_chorando.jpg",
+            "sha256": "c1a81c66b645c8bd60541ee3818900a61a4eb4a63c19f20e334f72cecfb8b531"
+          },
+          {
+            "path": "art_in/lote22/raw/helena_calmo.jpg",
+            "sha256": "14c9c1e6ee050462d269ed97da09b74c739d25e677d92f984fcc022add8a089e"
+          }
+        ],
+        "grid": {
+          "bx": 11.3564,
+          "by": 11.3608,
+          "cls": null,
+          "mode": "free",
+          "z_x": 55.3,
+          "z_y": 50.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena_desconfiado": {
+      "id": "helena_desconfiado",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_helena_desconfiado_160x200.png",
+        "sha256": "ed82b501eab08d6af6f9935a4d6ee092146bbbf20c3a8c406673b622d5191f3e",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_helena_desconfiado",
+        "sha256": "1fd55953a8ceadae73c8028b467cddeb753c224379597a238bfccb0db44dd28c",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/helena_desconfiado.jpg",
+            "sha256": "2b3b9dcfc727e5e9a9d5d217cb21a70f785c8d6238d6ada0b65056d30d173acc"
+          },
+          {
+            "path": "art_in/lote22/raw/helena_calmo.jpg",
+            "sha256": "14c9c1e6ee050462d269ed97da09b74c739d25e677d92f984fcc022add8a089e"
+          }
+        ],
+        "grid": {
+          "bx": 11.3564,
+          "by": 11.3608,
+          "cls": null,
+          "mode": "free",
+          "z_x": 55.3,
+          "z_y": 50.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena_emocionado": {
+      "id": "helena_emocionado",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_helena_emocionado_160x200.png",
+        "sha256": "24cd6818745b1680c455f62c148db3319784a684893383cfd92aa170563d234c",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_helena_emocionado",
+        "sha256": "98aa72665227e6e65397c444429a9865a9a0497b9563e429ff4f57192757d904",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/helena_emocionado.jpg",
+            "sha256": "45f87d4dd773998e6c8fa3dcc2cc6139f9b23bc6cec8cbf33ce32aaaf7aed30c"
+          },
+          {
+            "path": "art_in/lote22/raw/helena_calmo.jpg",
+            "sha256": "14c9c1e6ee050462d269ed97da09b74c739d25e677d92f984fcc022add8a089e"
+          }
+        ],
+        "grid": {
+          "bx": 11.3564,
+          "by": 11.3608,
+          "cls": null,
+          "mode": "free",
+          "z_x": 55.3,
+          "z_y": 50.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena_magoado": {
+      "id": "helena_magoado",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_helena_magoado_160x200.png",
+        "sha256": "c6492cf6e4ccf26641bf155d04f40d9afac971bb62453e6266eb0e9fb5aca82b",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_helena_magoado",
+        "sha256": "11e06a804b61ca709e2b5648987a4be15bf64fa15e8f44e23666a07d71822b96",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/helena_magoado.jpg",
+            "sha256": "61457f742271c3cd9b72ba71038fa249672d9fa98f47aff78d8efaf64aba82f5"
+          },
+          {
+            "path": "art_in/lote22/raw/helena_calmo.jpg",
+            "sha256": "14c9c1e6ee050462d269ed97da09b74c739d25e677d92f984fcc022add8a089e"
+          }
+        ],
+        "grid": {
+          "bx": 11.3564,
+          "by": 11.3608,
+          "cls": null,
+          "mode": "free",
+          "z_x": 55.3,
+          "z_y": 50.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena_preocupado": {
+      "id": "helena_preocupado",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_helena_preocupado_160x200.png",
+        "sha256": "8f55965114d70fa97774ba80e3f744daec1e40ab8f32ed6a8a3911a4087493cf",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_helena_preocupado",
+        "sha256": "ae4060e0a1aba0638181a7281c02020429adfb1f5a005384c4e9b88681229801",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/helena_preocupado.jpg",
+            "sha256": "9bb501ddf84d5fa023030592d7a0e125389e93dc064cb954c0ea4fccec816ff5"
+          },
+          {
+            "path": "art_in/lote22/raw/helena_calmo.jpg",
+            "sha256": "14c9c1e6ee050462d269ed97da09b74c739d25e677d92f984fcc022add8a089e"
+          }
+        ],
+        "grid": {
+          "bx": 11.3564,
+          "by": 11.3608,
+          "cls": null,
+          "mode": "free",
+          "z_x": 55.3,
+          "z_y": 50.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena_rindo": {
+      "id": "helena_rindo",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_helena_rindo_160x200.png",
+        "sha256": "c1e6b65b04ec03453100a5c6efeb5d4c8ee0a1d00ccd07a04812d4a1ef8e4fe4",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_helena_rindo",
+        "sha256": "fd90881ae9a0c0f78edaff86a9d4405d93ea3d2eddffb7604191fc8830c76a52",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/helena_rindo.jpg",
+            "sha256": "82425d37bb488a1061ea3f38d12a7b1123479b356fa46b33ff01c53e01f7273c"
+          },
+          {
+            "path": "art_in/lote22/raw/helena_calmo.jpg",
+            "sha256": "14c9c1e6ee050462d269ed97da09b74c739d25e677d92f984fcc022add8a089e"
+          }
+        ],
+        "grid": {
+          "bx": 11.3564,
+          "by": 11.3608,
+          "cls": null,
+          "mode": "free",
+          "z_x": 55.3,
+          "z_y": 50.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena_surpreso": {
+      "id": "helena_surpreso",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_helena_surpreso_160x200.png",
+        "sha256": "47ba964967c37bf57940410cf8dcb2a88998f13fe3a5ab303329098ac7d89fea",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_helena_surpreso",
+        "sha256": "605d9e5271f4435053ce2aa34edca5a09af8ad2f9fc49c5999c09ce46101324e",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/helena_surpreso.jpg",
+            "sha256": "a3c5d0ed0142d8a3477d233b8c7cee2901890b6d9ec21fe63f754e096e6ea4e4"
+          },
+          {
+            "path": "art_in/lote22/raw/helena_calmo.jpg",
+            "sha256": "14c9c1e6ee050462d269ed97da09b74c739d25e677d92f984fcc022add8a089e"
+          }
+        ],
+        "grid": {
+          "bx": 11.3564,
+          "by": 11.3608,
+          "cls": null,
+          "mode": "free",
+          "z_x": 55.3,
+          "z_y": 50.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena_travesso": {
+      "id": "helena_travesso",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_helena_travesso_160x200.png",
+        "sha256": "9da4d7bb56dcb4214ec2dc0d8b54b96946a920244cb61ace614a5d289a773569",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_helena_travesso",
+        "sha256": "9a39a5a30b11484d1d2d14b0af6aac81de634c3ed5243b784262892ba53eaa72",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/helena_travesso.jpg",
+            "sha256": "cbcfe74b14066d022f8b71a702e187e92e95664ed23fed5d83094e6e34488ab8"
+          },
+          {
+            "path": "art_in/lote22/raw/helena_calmo.jpg",
+            "sha256": "14c9c1e6ee050462d269ed97da09b74c739d25e677d92f984fcc022add8a089e"
+          }
+        ],
+        "grid": {
+          "bx": 11.3564,
+          "by": 11.3608,
+          "cls": null,
+          "mode": "free",
+          "z_x": 55.3,
+          "z_y": 50.5
         }
       },
       "status": "candidate",
