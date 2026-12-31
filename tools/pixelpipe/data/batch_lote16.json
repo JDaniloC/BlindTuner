@@ -1,0 +1,9 @@
+{
+  "batch": "lote16",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "recepcao", "recipe": "prop", "src": "art_in/lote16/raw/recepcao.jpg", "height_px": 48, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "bilheteria", "recipe": "prop", "src": "art_in/lote16/raw/bilheteria.jpg", "height_px": 78, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "medica", "recipe": "character_sheet", "src": "art_in/lote16/raw/medica_folha.jpg", "views": ["s", "se", "e", "ne", "n"], "rows": ["s", "se", "e", "ne", "n"], "fill_missing": {}, "flip_views": ["se"], "symmetric": ["s", "n"], "frame": [64, 64], "cane": "none", "scale": 0.63, "grid_fallback": "none"}
+  ]
+}

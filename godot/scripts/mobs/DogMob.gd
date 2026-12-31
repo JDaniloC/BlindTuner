@@ -3,19 +3,18 @@ class_name DogMob
 ## Thor o Cão Guardião — Cão leal do portão/vizinhança.
 ## Arfa quando Arthur chega perto e late quando ele tateia de propósito.
 
-const DOG_TEXTURE_PATH := "res://assets/sprites/mobs/dog_thor_32x32.png"
+const DOG_TEXTURE_PATH := "res://assets/sprites/pipeline/character/thor_idle_64x320.png"
 
 func _ready() -> void:
 	mob_name = "Thor"
 	idle_sound_id = "dog_pant"
 	alert_sound_id = "dog_bark"
 	is_passable = true
-	base_scale = Vector2(1.8, 1.8)
 	super._ready()
 	if _sprite != null:
-		set_texture(load_texture_safe(DOG_TEXTURE_PATH), 4)
+		set_sheet(DOG_TEXTURE_PATH)
 		_sprite.scale = base_scale
-		_sprite.offset = Vector2(0, -10)
+		set_shadow_size(13.0, 6.0)
 		_start_breathing_animation(0.9, 0.05)
 
 func _on_cane_heard(dist: float, is_rhythmic: bool, _note_key: String) -> void:
@@ -27,11 +26,7 @@ func _animate_tail_wag() -> void:
 	if _sprite == null:
 		return
 	var tw := create_tween()
-	tw.tween_callback(func(): if _sprite.hframes > 1: _sprite.frame = 1)
 	tw.tween_property(_sprite, "rotation", 0.08, 0.07).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func(): if _sprite.hframes > 1: _sprite.frame = 3)
 	tw.tween_property(_sprite, "rotation", -0.08, 0.07).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func(): if _sprite.hframes > 1: _sprite.frame = 1)
 	tw.tween_property(_sprite, "rotation", 0.06, 0.07).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func(): if _sprite.hframes > 1: _sprite.frame = 0)
 	tw.tween_property(_sprite, "rotation", 0.0, 0.07).set_trans(Tween.TRANS_SINE)

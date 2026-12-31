@@ -3,29 +3,24 @@ class_name PigeonMob
 ## Pombos da Praça — Aves urbanas ao redor do chafariz.
 ## Arrulham quando Arthur chega perto; se a bengala bate junto, saltam; ao tatear, voam.
 
-const PIGEON_TEXTURE_PATH := "res://assets/sprites/mobs/pigeon_24x24.png"
-
 func _ready() -> void:
 	mob_name = "Pombo da Praça"
 	idle_sound_id = "pigeon_coo"
 	alert_sound_id = "pigeon_flutter"
 	is_passable = true
-	base_scale = Vector2(1.5, 1.5)
 	super._ready()
 	if _sprite != null:
-		set_texture(load_texture_safe(PIGEON_TEXTURE_PATH), 4)
+		set_prop("pombo" if (grid_position.x + grid_position.y) % 2 == 1 else "pombo_bicando")
 		_sprite.scale = base_scale
-		_sprite.offset = Vector2(0, -6)
+		set_shadow_size(7.0, 3.5)
 		_start_breathing_animation(1.5, 0.03)
 
 func _animate_alert() -> void:
 	if _sprite == null:
 		return
 	var tw := create_tween()
-	tw.tween_callback(func(): if _sprite.hframes > 1: _sprite.frame = 3)
 	tw.tween_property(_sprite, "position:y", -14.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(_sprite, "scale", Vector2(1.2, 0.8) * base_scale, 0.15)
-	tw.tween_callback(func(): if _sprite.hframes > 1: _sprite.frame = 0)
 	tw.tween_property(_sprite, "position:y", 0.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(_sprite, "scale", base_scale, 0.2)
 
@@ -40,7 +35,5 @@ func _animate_head_bob() -> void:
 	if _sprite == null:
 		return
 	var tw := create_tween()
-	tw.tween_callback(func(): if _sprite.hframes > 1: _sprite.frame = 1)
 	tw.tween_property(_sprite, "position:x", 3.0, 0.08).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func(): if _sprite.hframes > 1: _sprite.frame = 0)
 	tw.tween_property(_sprite, "position:x", 0.0, 0.08).set_trans(Tween.TRANS_SINE)

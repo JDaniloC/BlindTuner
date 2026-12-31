@@ -1,0 +1,11 @@
+{
+  "batch": "lote18",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "sapo_pelucia", "recipe": "prop", "src": "art_in/lote18/raw/sapo_pelucia.jpg", "height_px": 18, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "relogio_parede", "recipe": "prop", "src": "art_in/lote18/raw/relogio_parede.jpg", "height_px": 26, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "bolo_milho", "recipe": "prop", "src": "art_in/lote18/raw/bolo_milho.jpg", "height_px": 20, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "porta_quarto", "recipe": "prop", "src": "art_in/lote18/raw/porta_quarto.jpg", "height_px": 84, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "potes_sal_acucar", "recipe": "prop", "src": "art_in/lote18/raw/potes_sal_acucar.jpg", "height_px": 26, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"}
+  ]
+}

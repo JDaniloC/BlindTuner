@@ -6,7 +6,7 @@ class_name PostmanMob
 ## Ao ouvir a bengala longa, reduz a velocidade e, se necessário, encosta a bicicleta
 ## na margem da calçada liberando a passagem.
 
-const POSTMAN_TEXTURE_PATH := "res://assets/sprites/mobs/postman_bike_48x40.png"
+const POSTMAN_TEXTURE_PATH := "res://assets/sprites/pipeline/character/tiago_idle_64x320.png"
 
 var _is_stepping_aside: bool = false
 var _original_position: Vector2 = Vector2.ZERO
@@ -16,23 +16,12 @@ func _ready() -> void:
 	idle_sound_id = "postman_bell"
 	alert_sound_id = "postman_bell"
 	is_passable = true
-	base_scale = Vector2(2.0, 2.0)
 	super._ready()
 	_original_position = position
 	if _sprite != null:
-		set_texture(load_texture_safe(POSTMAN_TEXTURE_PATH), 4)
+		set_sheet(POSTMAN_TEXTURE_PATH)
 		_sprite.scale = base_scale
-		_sprite.offset = Vector2(0, -18)
 		_start_breathing_animation(2.0, 0.02)
-	
-	# Ajusta a sombra para acomodar a bicicleta mais longa
-	if _shadow != null:
-		var pts: Array[Vector2] = []
-		for i in range(20):
-			var a := TAU * float(i) / 20.0
-			pts.append(Vector2(cos(a) * 32.0, sin(a) * 14.0))
-		_shadow.polygon = PackedVector2Array(pts)
-		_shadow.position = Vector2(0.0, 4.0)
 
 func is_stepping_aside() -> bool:
 	return _is_stepping_aside

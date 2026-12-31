@@ -5,7 +5,7 @@ class_name BakerMob
 ## Saúda o idoso com voz acolhedora quando ele chega perto e, ao ouvir a bengala,
 ## recua um passo cortês para não obstruir o balcão nem a porta da padaria.
 
-const BAKER_TEXTURE_PATH := "res://assets/sprites/mobs/baker_alberto_32x32.png"
+const BAKER_TEXTURE_PATH := "res://assets/sprites/pipeline/character/seu_alberto_idle_64x320.png"
 
 var _is_stepping_aside: bool = false
 var _original_position: Vector2 = Vector2.ZERO
@@ -15,13 +15,11 @@ func _ready() -> void:
 	idle_sound_id = ""
 	alert_sound_id = "baker_greeting"
 	is_passable = true
-	base_scale = Vector2(2.0, 2.0)
 	super._ready()
 	_original_position = position
 	if _sprite != null:
-		set_texture(load_texture_safe(BAKER_TEXTURE_PATH), 4)
+		set_sheet(BAKER_TEXTURE_PATH)
 		_sprite.scale = base_scale
-		_sprite.offset = Vector2(0, -16)
 		_start_breathing_animation(1.7, 0.03)
 
 func is_stepping_aside() -> bool:

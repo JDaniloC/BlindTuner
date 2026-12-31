@@ -5,7 +5,7 @@ class_name PedestrianMob
 ## Saúda o idoso quando ele chega perto. Ao ouvir a bengala, vira-se cordialmente
 ## e, se estiver no caminho direto, dá um passo cortês para o lado.
 
-const PEDESTRIAN_TEXTURE_PATH := "res://assets/sprites/mobs/pedestrian_rosa_32x32.png"
+const PEDESTRIAN_TEXTURE_PATH := "res://assets/sprites/pipeline/character/dona_rosa_idle_64x320.png"
 
 var _is_stepping_aside: bool = false
 var _original_position: Vector2 = Vector2.ZERO
@@ -15,13 +15,11 @@ func _ready() -> void:
 	idle_sound_id = ""
 	alert_sound_id = "pedestrian_greeting"
 	is_passable = true
-	base_scale = Vector2(2.0, 2.0)
 	super._ready()
 	_original_position = position
 	if _sprite != null:
-		set_texture(load_texture_safe(PEDESTRIAN_TEXTURE_PATH), 4)
+		set_sheet(PEDESTRIAN_TEXTURE_PATH)
 		_sprite.scale = base_scale
-		_sprite.offset = Vector2(0, -16)
 		_start_breathing_animation(1.8, 0.02)
 
 func is_stepping_aside() -> bool:

@@ -11,13 +11,13 @@ const MapaLivre := preload("res://scripts/MapaLivre.gd")
 const ASSINATURA := {
 	"quarto": ["bed_single", "wardrobe", "dresser"],
 	"sala": ["piano_fechado", "estante_partituras", "armchair"],
-	"cozinha": ["bancada_cozinha", "mesa_jantar"],
-	"banheiro": ["banheira", "pia", "vaso_sanitario"],
-	"consultorio": ["cadeira_exame", "foroptero", "quadro_optometrico", "cadeiras_espera"],
-	"rua": ["semaforo_sonoro", "portao_casa"],
-	"padaria": ["balcao_padaria", "banca_alberto", "caixa_frutas"],
-	"praca": ["chafariz", "banco_praca"],
-	"estacao": ["relogio_estacao", "placa_partidas", "vagao_porta"],
+	"cozinha": ["bancada_cozinha", "mesa_jantar", "fogao", "geladeira", "pia_cozinha"],
+	"banheiro": ["banheira", "pia", "vaso_sanitario", "toalheiro"],
+	"consultorio": ["cadeira_exame", "foroptero", "quadro_optometrico", "cadeiras_espera", "recepcao", "medica"],
+	"rua": ["semaforo_sonoro", "portao_casa", "poste_rua", "caixa_correio", "bicicleta_carteiro"],
+	"padaria": ["balcao_padaria", "banca_alberto", "caixa_frutas", "forno_padaria", "prateleira_paes"],
+	"praca": ["chafariz", "banco_praca", "arvore_praca"],
+	"estacao": ["relogio_estacao", "placa_partidas", "vagao_porta", "bilheteria"],
 }
 ## Ficam no meio do cômodo de propósito; o resto encosta numa beirada.
 const DE_CENTRO := ["mesa_jantar", "obst_cadeira", "chafariz", "cadeira_exame", "foroptero",

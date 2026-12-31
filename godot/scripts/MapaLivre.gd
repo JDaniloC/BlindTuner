@@ -62,8 +62,7 @@ const VAOS := {
 }
 
 ## Móveis. `lado`: casas que ocupa; `em_cima`: objeto pousado nele, a `topo` pixels do chão.
-## Os de ANTIGAS vêm
-## dos sprites antigos; "helena" é a personagem; os demais vêm do pipeline (manifest).
+## "helena" e "medica" são gente parada; os demais vêm do pipeline (manifest).
 const MOVEIS: Array = [
 	# quarto: armário e cabides na parede do fundo, cama encostada à esquerda
 	{ "id": "wardrobe", "casa": Vector2i(1, 1) },
@@ -74,7 +73,7 @@ const MOVEIS: Array = [
 	{ "id": "bau_antigo", "casa": Vector2i(6, 6), "em_cima": "blanket_folded", "topo": 17 },
 	# sala de música
 	{ "id": "telefone_mesa", "casa": Vector2i(8, 1) },
-	{ "id": "piano_fechado", "casa": Vector2i(10, 1) },
+	{ "id": "piano_fechado", "casa": Vector2i(10, 1), "em_cima": "sapo_pelucia", "topo": 34 },
 	{ "id": "helena", "casa": Vector2i(11, 1) },
 	{ "id": "estante_partituras", "casa": Vector2i(12, 1) },
 	{ "id": "violoncelo_apoio", "casa": Vector2i(13, 1) },
@@ -91,6 +90,8 @@ const MOVEIS: Array = [
 	{ "id": "foroptero", "casa": Vector2i(17, 3) },
 	{ "id": "cadeira_exame", "casa": Vector2i(18, 3) },
 	{ "id": "gaveta_laudo", "casa": Vector2i(18, 1) },
+	{ "id": "recepcao", "casa": Vector2i(15, 6) },
+	{ "id": "medica", "casa": Vector2i(17, 1) },
 	# banheiro
 	{ "id": "banheira", "casa": Vector2i(1, 9), "lado": Vector2i(1, 2) },
 	{ "id": "obst_banqueta", "casa": Vector2i(1, 11) },
@@ -98,15 +99,16 @@ const MOVEIS: Array = [
 	{ "id": "mirror", "casa": Vector2i(5, 8) },
 	{ "id": "vaso_sanitario", "casa": Vector2i(6, 8) },
 	{ "id": "obst_vaso", "casa": Vector2i(6, 13) },
+	{ "id": "toalheiro", "casa": Vector2i(1, 8) },
 	# cozinha: bancada na parede, mesa posta no meio
-	{ "id": "relogio_pedestal", "casa": Vector2i(1, 15) },
-	{ "id": "bancada_cozinha", "casa": Vector2i(1, 16) },
-	{ "id": "bancada_cozinha", "casa": Vector2i(1, 17) },
-	{ "id": "bancada_cozinha", "casa": Vector2i(1, 18) },
+	{ "id": "geladeira", "casa": Vector2i(1, 15) },
+	{ "id": "pia_cozinha", "casa": Vector2i(1, 16) },
+	{ "id": "fogao", "casa": Vector2i(1, 17) },
+	{ "id": "bancada_cozinha", "casa": Vector2i(1, 18), "em_cima": "potes_sal_acucar", "topo": 26 },
 	{ "id": "cafeteira_xicara", "casa": Vector2i(1, 19) },
 	{ "id": "obst_sacos", "casa": Vector2i(1, 20) },
 	{ "id": "obst_cadeira", "casa": Vector2i(2, 18) },
-	{ "id": "mesa_jantar", "casa": Vector2i(3, 18) },
+	{ "id": "mesa_jantar", "casa": Vector2i(3, 18), "em_cima": "bolo_milho", "topo": 20 },
 	{ "id": "obst_cadeira", "casa": Vector2i(4, 18) },
 	{ "id": "obst_vaso", "casa": Vector2i(6, 15) },
 	# rua
@@ -116,6 +118,9 @@ const MOVEIS: Array = [
 	{ "id": "semaforo_sonoro", "casa": Vector2i(13, 12) },
 	{ "id": "obst_frade", "casa": Vector2i(8, 13) },
 	{ "id": "obst_frade", "casa": Vector2i(13, 13) },
+	{ "id": "poste_rua", "casa": Vector2i(8, 8) },
+	{ "id": "caixa_correio", "casa": Vector2i(8, 9) },
+	{ "id": "bicicleta_carteiro", "casa": Vector2i(8, 11) },
 	# padaria
 	{ "id": "obst_sacos", "casa": Vector2i(15, 10) },
 	{ "id": "balcao_padaria", "casa": Vector2i(16, 8) },
@@ -124,6 +129,8 @@ const MOVEIS: Array = [
 	{ "id": "caixa_frutas", "casa": Vector2i(20, 10) },
 	{ "id": "obst_barril", "casa": Vector2i(19, 8) },
 	{ "id": "cafeteira_xicara", "casa": Vector2i(20, 12) },
+	{ "id": "forno_padaria", "casa": Vector2i(20, 11) },
+	{ "id": "prateleira_paes", "casa": Vector2i(20, 13) },
 	# praça
 	{ "id": "obst_canteiro", "casa": Vector2i(8, 15) },
 	{ "id": "banco_praca", "casa": Vector2i(10, 15) },
@@ -133,6 +140,7 @@ const MOVEIS: Array = [
 	{ "id": "banco_praca", "casa": Vector2i(13, 18) },
 	{ "id": "obst_canteiro", "casa": Vector2i(8, 20) },
 	{ "id": "obst_canteiro", "casa": Vector2i(13, 20) },
+	{ "id": "arvore_praca", "casa": Vector2i(8, 19) },
 	# estação: bancos virados para o trem
 	{ "id": "banco_estacao", "casa": Vector2i(16, 15) },
 	{ "id": "banco_estacao", "casa": Vector2i(17, 15) },
@@ -142,16 +150,8 @@ const MOVEIS: Array = [
 	{ "id": "carrinho_bagagem", "casa": Vector2i(18, 18) },
 	{ "id": "mala_viagem", "casa": Vector2i(19, 18) },
 	{ "id": "vagao_porta", "casa": Vector2i(16, 20), "lado": Vector2i(3, 1) },
+	{ "id": "bilheteria", "casa": Vector2i(15, 17) },
 ]
-
-## Arte de fora do pipeline: [caminho, pivô no centro da pegada].
-const ANTIGAS := {
-	"banheira": ["res://assets/sprites/furniture/bathtub_retro_80x64.png", Vector2(40, 46)],
-	"pia": ["res://assets/sprites/furniture/sink_bathroom_48x48.png", Vector2(24, 36)],
-	"vaso_sanitario": ["res://assets/sprites/furniture/toilet_retro_32x48.png", Vector2(16, 38)],
-	"balcao_padaria": ["res://assets/sprites/props/bakery_counter_64x48.png", Vector2(31, 28)],
-	"chafariz": ["res://assets/sprites/props/fountain_stone_64x64.png", Vector2(32, 46)],
-}
 
 ## Tapetes: só desenho, não bloqueiam. [casas, cor, cor da borda].
 const TAPETES: Array = [
@@ -166,18 +166,17 @@ const ENFEITES: Array = [
 	["res://assets/sprites/obstacles/bath_mat_48x32.png", Vector2i(2, 10), 1.0],
 ]
 
-## Moradores, no formato de `mobs_data` das fases. `escala`: os bichos das fases são
-## desenhados grandes; num cômodo mobiliado eles precisam do tamanho dos móveis.
+## Moradores, no formato de `mobs_data` das fases.
 const MORADORES: Array = [
-	{ "type": "cat", "grid": Vector2i(12, 4), "name": "Mimi", "escala": 0.625 },
-	{ "type": "canary", "grid": Vector2i(2, 15), "name": "Piu", "escala": 0.72 },
-	{ "type": "dog", "grid": Vector2i(9, 12), "name": "Thor", "escala": 0.67 },
-	{ "type": "postman", "grid": Vector2i(10, 11), "name": "Tiago", "escala": 0.75 },
+	{ "type": "cat", "grid": Vector2i(12, 4), "name": "Mimi" },
+	{ "type": "canary", "grid": Vector2i(2, 15), "name": "Piu" },
+	{ "type": "dog", "grid": Vector2i(9, 12), "name": "Thor" },
+	{ "type": "postman", "grid": Vector2i(9, 11), "name": "Tiago" },
 	{ "type": "baker", "grid": Vector2i(15, 8), "name": "Seu Alberto" },
 	{ "type": "pedestrian", "grid": Vector2i(18, 11), "name": "Dona Rosa" },
-	{ "type": "pigeon", "grid": Vector2i(10, 17), "name": "Pombo", "escala": 0.67 },
-	{ "type": "pigeon", "grid": Vector2i(12, 19), "name": "Pombo", "escala": 0.67 },
-	{ "type": "pigeon", "grid": Vector2i(9, 19), "name": "Pombo", "escala": 0.67 },
+	{ "type": "pigeon", "grid": Vector2i(10, 17), "name": "Pombo" },
+	{ "type": "pigeon", "grid": Vector2i(12, 19), "name": "Pombo" },
+	{ "type": "pigeon", "grid": Vector2i(9, 19), "name": "Pombo" },
 ]
 
 static func e_livre(map_id: String) -> bool:

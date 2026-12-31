@@ -1,0 +1,14 @@
+{
+  "batch": "lote13",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "seu_alberto", "recipe": "character_sheet", "src": "art_in/lote13/raw/seu_alberto_folha.jpg", "views": ["s", "se", "e", "ne", "n"], "rows": ["s", "se", "e", "ne", "n"], "fill_missing": {}, "flip_views": ["se"], "symmetric": ["s", "n"], "frame": [64, 64], "cane": "none", "scale": 0.63, "grid_fallback": "none"},
+    {"id": "dona_rosa", "recipe": "character_sheet", "src": "art_in/lote13/raw/dona_rosa_folha.jpg", "views": ["s", "se", "e", "ne", "n"], "rows": ["s", "se", "e", "ne", "n"], "fill_missing": {}, "flip_views": ["se"], "symmetric": ["s", "n"], "frame": [64, 64], "cane": "none", "scale": 0.6, "grid_fallback": "none"},
+    {"id": "tiago", "recipe": "character_sheet", "src": "art_in/lote13/raw/tiago_folha.jpg", "views": ["s", "se", "e", "ne", "n"], "rows": ["s", "se", "e", "ne", "n"], "fill_missing": {}, "flip_views": ["se"], "symmetric": ["s", "n"], "frame": [64, 64], "cane": "none", "scale": 0.63, "grid_fallback": "none"},
+    {"id": "thor", "recipe": "character_sheet", "src": "art_in/lote13/raw/thor_folha.jpg", "views": ["s", "se", "e", "ne", "n"], "rows": ["s", "se", "e", "ne", "n"], "fill_missing": {}, "flip_views": ["se"], "symmetric": ["s", "n"], "frame": [64, 64], "cane": "none", "clear_trapped_bg": true, "scale": 0.4, "grid_fallback": "none"},
+    {"id": "mimi", "recipe": "character_sheet", "src": "art_in/lote13/raw/mimi_folha.jpg", "views": ["s", "se", "e", "ne", "n"], "rows": ["s", "se", "e", "ne", "n"], "fill_missing": {}, "flip_views": ["se"], "symmetric": ["s", "n"], "frame": [64, 64], "cane": "none", "scale": 0.39, "grid_fallback": "none"},
+    {"id": "gaiola_canario", "recipe": "prop", "src": "art_in/lote13/raw/gaiola_canario.jpg", "clear_trapped_bg": true, "height_px": 44, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "pombo", "recipe": "prop", "src": "art_in/lote13/raw/pombo.jpg", "height_px": 18, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "pombo_bicando", "recipe": "prop", "src": "art_in/lote13/raw/pombo_bicando.jpg", "height_px": 16, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"}
+  ]
+}

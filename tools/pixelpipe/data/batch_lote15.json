@@ -1,0 +1,14 @@
+{
+  "batch": "lote15",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "balcao_padaria", "recipe": "prop", "src": "art_in/lote15/raw/balcao_padaria.jpg", "height_px": 48, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "forno_padaria", "recipe": "prop", "src": "art_in/lote15/raw/forno_padaria.jpg", "height_px": 60, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "prateleira_paes", "recipe": "prop", "src": "art_in/lote15/raw/prateleira_paes.jpg", "clear_trapped_bg": true, "height_px": 66, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "chafariz", "recipe": "prop", "src": "art_in/lote15/raw/chafariz.jpg", "height_px": 56, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "arvore_praca", "recipe": "prop", "src": "art_in/lote15/raw/arvore_praca.jpg", "clear_trapped_bg": true, "height_px": 100, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "poste_rua", "recipe": "prop", "src": "art_in/lote15/raw/poste_rua.jpg", "height_px": 92, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "caixa_correio", "recipe": "prop", "src": "art_in/lote15/raw/caixa_correio.jpg", "height_px": 44, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "bicicleta_carteiro", "recipe": "prop", "src": "art_in/lote15/raw/bicicleta_carteiro.jpg", "height_px": 40, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none", "clear_trapped_bg": true}
+  ]
+}

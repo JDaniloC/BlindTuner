@@ -11,6 +11,9 @@ signal cane_heard(distance: float, is_rhythmic: bool, note_key: String)
 const TILE_WIDTH := 64
 const TILE_HEIGHT := 32
 const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
+const SHEET_FRAME := Vector2(64, 64)
+const SHEET_PIVOT := Vector2(32, 60)  # os pés, na folha de personagem do pipeline
+static var _manifesto := {}
 
 @export var grid_position: Vector2i = Vector2i.ZERO
 @export var mob_name: String = "Mob"
@@ -19,7 +22,7 @@ const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
 @export var is_passable: bool = true
 @export var is_interactable: bool = false
 @export var can_radiate_waves: bool = false
-@export var base_scale: Vector2 = Vector2(2.0, 2.0)
+@export var base_scale: Vector2 = Vector2.ONE
 @export var max_audio_distance: float = 600.0
 @export var audio_attenuation: float = 1.5
 
@@ -89,6 +92,31 @@ func set_texture(tex: Texture2D, frame_count: int = 4) -> void:
 	else:
 		_sprite.hframes = 1
 	_sprite.frame = 0
+
+## Morador parado, de uma folha 64x320 do pipeline: a primeira linha é a vista de frente.
+func set_sheet(path: String) -> void:
+	set_texture(load_texture_safe(path), 1)
+	_sprite.region_enabled = true
+	_sprite.region_rect = Rect2(Vector2.ZERO, SHEET_FRAME)
+	_sprite.centered = false
+	_sprite.offset = -SHEET_PIVOT
+
+## Objeto do pipeline no lugar do morador (a gaiola, os pombos), com o pivô do manifest.
+func set_prop(prop_id: String) -> void:
+	if _manifesto.is_empty():
+		_manifesto = PipelineAssets.load_manifest()
+	var info := PipelineAssets.prop_info(prop_id, _manifesto)
+	set_texture(load_texture_safe(info.path), 1)
+	_sprite.centered = false
+	_sprite.offset = -info.pivot
+
+## A sombra acompanha o tamanho de quem a faz.
+func set_shadow_size(rx: float, ry: float) -> void:
+	var pts := PackedVector2Array()
+	for i in range(20):
+		var a := TAU * float(i) / 20.0
+		pts.append(Vector2(cos(a) * rx, sin(a) * ry))
+	_shadow.polygon = pts
 
 func _process(delta: float) -> void:
 	if _is_animating_movement and _sprite != null and _sprite.hframes > 1:

@@ -4,19 +4,18 @@ class_name CatMob
 ## Ronrona quando Arthur chega perto, servindo de âncora acústica no ambiente.
 ## Quando o jogador tateia de propósito por perto, solta um miado manhoso.
 
-const CAT_TEXTURE_PATH := "res://assets/sprites/mobs/cat_mimi_32x32.png"
+const CAT_TEXTURE_PATH := "res://assets/sprites/pipeline/character/mimi_idle_64x320.png"
 
 func _ready() -> void:
 	mob_name = "Mimi"
 	idle_sound_id = "cat_purr"
 	alert_sound_id = "cat_meow"
 	is_passable = true
-	base_scale = Vector2(1.6, 1.6)
 	super._ready()
 	if _sprite != null:
-		set_texture(load_texture_safe(CAT_TEXTURE_PATH), 4)
+		set_sheet(CAT_TEXTURE_PATH)
 		_sprite.scale = base_scale
-		_sprite.offset = Vector2(0, -8)
+		set_shadow_size(10.0, 5.0)
 		_start_breathing_animation(1.2, 0.05)
 
 func _on_cane_heard(dist: float, is_rhythmic: bool, _note_key: String) -> void:
@@ -28,9 +27,6 @@ func _animate_tail_swish() -> void:
 	if _sprite == null:
 		return
 	var tw := create_tween()
-	tw.tween_callback(func(): if _sprite.hframes > 1: _sprite.frame = 2)
 	tw.tween_property(_sprite, "scale:x", base_scale.x * 1.15, 0.14).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func(): if _sprite.hframes > 1: _sprite.frame = 1)
 	tw.tween_property(_sprite, "scale:x", base_scale.x * 0.95, 0.14).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func(): if _sprite.hframes > 1: _sprite.frame = 0)
 	tw.tween_property(_sprite, "scale:x", base_scale.x, 0.12).set_trans(Tween.TRANS_SINE)

@@ -1,0 +1,13 @@
+{
+  "batch": "lote14",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "fogao", "recipe": "prop", "src": "art_in/lote14/raw/fogao.jpg", "height_px": 52, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "geladeira", "recipe": "prop", "src": "art_in/lote14/raw/geladeira.jpg", "height_px": 66, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "pia_cozinha", "recipe": "prop", "src": "art_in/lote14/raw/pia_cozinha.jpg", "height_px": 56, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "banheira", "recipe": "prop", "src": "art_in/lote14/raw/banheira.jpg", "height_px": 48, "footprint": [1, 2], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "pia", "recipe": "prop", "src": "art_in/lote14/raw/pia.jpg", "height_px": 44, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "vaso_sanitario", "recipe": "prop", "src": "art_in/lote14/raw/vaso_sanitario.jpg", "height_px": 40, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none"},
+    {"id": "toalheiro", "recipe": "prop", "src": "art_in/lote14/raw/toalheiro.jpg", "height_px": 50, "footprint": [1, 1], "pivot": "footprint_center", "grid_fallback": "none", "clear_trapped_bg": true}
+  ]
+}

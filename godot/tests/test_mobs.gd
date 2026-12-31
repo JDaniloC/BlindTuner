@@ -43,6 +43,7 @@ func test_pigeon_mob_properties():
 
 ## No pacote exportado só o recurso importado existe: bicho lido do .png cru fica invisível.
 func test_mob_art_comes_from_the_imported_resource():
+	assert_string_starts_with(CatMobScript.CAT_TEXTURE_PATH, "res://assets/sprites/pipeline/")
 	var cat = CatMobScript.new()
 	add_child_autofree(cat)
 	assert_eq(cat._sprite.texture.resource_path, CatMobScript.CAT_TEXTURE_PATH)

@@ -1934,6 +1934,129 @@
       },
       "waiver": null
     },
+    "arvore_praca": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "arvore_praca",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 102,
+        "path": "furniture/arvore_praca_103x102.png",
+        "sha256": "ac5471223f78698823e9c8f6911c67f28eafb7cd2aa8306c2c6f6b8913603c59",
+        "w": 103
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "clear_trapped_bg": true,
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 100,
+        "scale": 0.775194,
+        "subject_blocks": 129
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 52,
+        "y": 95
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote15/raw/arvore_praca.jpg",
+            "sha256": "bbf04fddc271f30971faa767f7bb1bb7561cba5871ea2f1d749a43c7393fa8f6"
+          }
+        ],
+        "grid": {
+          "bx": 11.467,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 32.6,
+          "z_y": 23.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "balcao_padaria": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "balcao_padaria",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 50,
+        "path": "furniture/balcao_padaria_46x50.png",
+        "sha256": "534de7b33da32c184124be103cf72feba73cd48713e3af5a8c5b20572057789f",
+        "w": 46
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 48,
+        "scale": 0.384,
+        "subject_blocks": 125
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 23,
+        "y": 38
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote15/raw/balcao_padaria.jpg",
+            "sha256": "4c81ca22f4024858e9cb38e1a0d2fbce4417fee4b88c76c9295079b27a75fd66"
+          }
+        ],
+        "grid": {
+          "bx": 11.4658,
+          "by": 11.4651,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 45.7,
+          "z_y": 130.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "banca_alberto": {
       "footprint": [
         1,
@@ -2178,6 +2301,67 @@
       },
       "waiver": null
     },
+    "banheira": {
+      "footprint": [
+        1,
+        2
+      ],
+      "id": "banheira",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 50,
+        "path": "furniture/banheira_61x50.png",
+        "sha256": "b76c50af2243732f452dba5f1ff4f46bcf6ace6bebbdd83a61ec17bbbc31d028",
+        "w": 61
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          2
+        ],
+        "grid_fallback": "none",
+        "height_px": 48,
+        "scale": 0.380952,
+        "subject_blocks": 126
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 30,
+        "y": 38
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote14/raw/banheira.jpg",
+            "sha256": "4875fb93294199b69232441bb75beb153f0cca665d8153c149b024ed6093250e"
+          }
+        ],
+        "grid": {
+          "bx": 11.4658,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 35.6,
+          "z_y": 39.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "batuta": {
       "footprint": [
         1,
@@ -2361,6 +2545,129 @@
       },
       "waiver": null
     },
+    "bicicleta_carteiro": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "bicicleta_carteiro",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 42,
+        "path": "furniture/bicicleta_carteiro_47x42.png",
+        "sha256": "76a2952cc0f30fb052775896c72dee7cd3c060c1a7c3a5361b0cbd5662f15dc0",
+        "w": 47
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "clear_trapped_bg": true,
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 40,
+        "scale": 0.357143,
+        "subject_blocks": 112
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 22,
+        "y": 33
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote15/raw/bicicleta_carteiro.jpg",
+            "sha256": "17ab2a7d508a351a2d5e55e9e4eed547697e93eae6e50d8649e5d0871b7f226d"
+          }
+        ],
+        "grid": {
+          "bx": 11.464,
+          "by": 11.4646,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 36.1,
+          "z_y": 63.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "bilheteria": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "bilheteria",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 80,
+        "path": "furniture/bilheteria_66x80.png",
+        "sha256": "799c0bbb63b1354122891cc95a248af993698b2ed385bf4cc604308a56c5814d",
+        "w": 66
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 78,
+        "scale": 0.6,
+        "subject_blocks": 130
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 33,
+        "y": 64
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote16/raw/bilheteria.jpg",
+            "sha256": "3523c769fc20570d4fc4487df47963f0af33366e6b1dd24964fddb12f72042dc"
+          }
+        ],
+        "grid": {
+          "bx": 11.4649,
+          "by": 11.4646,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 19.0,
+          "z_y": 64.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "blanket_folded": {
       "footprint": [
         1,
@@ -2410,6 +2717,67 @@
           "mode": "prior",
           "z_x": 46.8,
           "z_y": 73.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "bolo_milho": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "bolo_milho",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 22,
+        "path": "furniture/bolo_milho_31x22.png",
+        "sha256": "553cfb836cc8a5bf946057e6f5823b143d25c6a1a45a3c68a75211d83a6b80a5",
+        "w": 31
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 20,
+        "scale": 0.2,
+        "subject_blocks": 100
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 15,
+        "y": 18
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote18/raw/bolo_milho.jpg",
+            "sha256": "d1846315ad321f871610371a91df5aa1369768609b3b5668821c60861f83da3b"
+          }
+        ],
+        "grid": {
+          "bx": 11.4667,
+          "by": 11.4613,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 19.5,
+          "z_y": 31.1
         }
       },
       "status": "candidate",
@@ -2605,6 +2973,67 @@
       },
       "waiver": null
     },
+    "caixa_correio": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "caixa_correio",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 46,
+        "path": "furniture/caixa_correio_30x46.png",
+        "sha256": "6ad5097f13836e5594eb9b2833e0c4d98d3229545259c29ada0b066eaaa6fff3",
+        "w": 30
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 44,
+        "scale": 0.354839,
+        "subject_blocks": 124
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 14,
+        "y": 40
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote15/raw/caixa_correio.jpg",
+            "sha256": "9ba48e834816e104f4ae73afb9d9c170e520542aec105211e3ba76fc211692b1"
+          }
+        ],
+        "grid": {
+          "bx": 11.4619,
+          "by": 11.4597,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 9.7,
+          "z_y": 37.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "caixa_frutas": {
       "footprint": [
         1,
@@ -2788,6 +3217,67 @@
       },
       "waiver": null
     },
+    "chafariz": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "chafariz",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 58,
+        "path": "furniture/chafariz_79x58.png",
+        "sha256": "f860dfbd15748e3c40b4ec9616f5bd2b8d752593a421c17e53b882fdd345cf8f",
+        "w": 79
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 56,
+        "scale": 0.448,
+        "subject_blocks": 125
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 39,
+        "y": 53
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote15/raw/chafariz.jpg",
+            "sha256": "28860b8da21f41f53da00ef3fe0a030f97bb9ecd7dba048ca04b6eba05743369"
+          }
+        ],
+        "grid": {
+          "bx": 11.4646,
+          "by": 11.4635,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 31.7,
+          "z_y": 41.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "coat_rack": {
       "footprint": [
         1,
@@ -2837,6 +3327,118 @@
           "mode": "free",
           "z_x": 5.9,
           "z_y": 16.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "dona_rosa": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "dona_rosa",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 320,
+        "path": "character/dona_rosa_idle_64x320.png",
+        "rows": 5,
+        "sha256": "2961690ed96f66145f8cf9a246fb6c282d1ae495ec2040f1a8282b12979804b8",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "none",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.6,
+        "symmetric": [
+          "s",
+          "n"
+        ],
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 61,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 59,
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 58,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 59,
+          "dir": "n",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote13/raw/dona_rosa_folha.jpg",
+            "sha256": "4e74f2298ee3a572bcb39006e81d7d7da211be69139e0ee1a94cfeaa13336eca"
+          }
+        ],
+        "grid": {
+          "bx": 11.4661,
+          "by": 11.4613,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 34.4,
+          "z_y": 38.2
         }
       },
       "status": "candidate",
@@ -3332,6 +3934,128 @@
       },
       "waiver": null
     },
+    "fogao": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "fogao",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 54,
+        "path": "furniture/fogao_56x54.png",
+        "sha256": "6f5e9b35209128ed1e22ea4a62d8ddc63a9513ff18f466c1ce15cbd5342ad66a",
+        "w": 56
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 52,
+        "scale": 0.40625,
+        "subject_blocks": 128
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 28,
+        "y": 40
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote14/raw/fogao.jpg",
+            "sha256": "cff8576e9f66284c0f3ca60ef162e5ed3d780761fc66005d5d48f3c2a1b3b6f9"
+          }
+        ],
+        "grid": {
+          "bx": 11.4661,
+          "by": 11.4635,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 24.2,
+          "z_y": 75.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "forno_padaria": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "forno_padaria",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 62,
+        "path": "furniture/forno_padaria_63x62.png",
+        "sha256": "beb8a1ecf7f376c887bb76a33637dd62f444e7406f1dd7be09bb518f02f6d863",
+        "w": 63
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 60,
+        "scale": 0.483871,
+        "subject_blocks": 124
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 31,
+        "y": 52
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote15/raw/forno_padaria.jpg",
+            "sha256": "f8b58bd4c8f7545f173ff177055c394cf5e6252b0111e8fc364ae18ec33f3b5c"
+          }
+        ],
+        "grid": {
+          "bx": 11.4649,
+          "by": 11.4646,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 43.6,
+          "z_y": 55.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "foroptero": {
       "footprint": [
         1,
@@ -3381,6 +4105,68 @@
           "mode": "prior",
           "z_x": 32.4,
           "z_y": 41.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "gaiola_canario": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "gaiola_canario",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 46,
+        "path": "furniture/gaiola_canario_23x46.png",
+        "sha256": "89c9b841c4db6d9a5e08b8fa25950b94b9c3f2b44928de9fac23ae5ebb550856",
+        "w": 23
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "clear_trapped_bg": true,
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 44,
+        "scale": 0.431373,
+        "subject_blocks": 102
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 11,
+        "y": 41
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote13/raw/gaiola_canario.jpg",
+            "sha256": "70bcc27f6d354909090004f972b01e61fd891eaf2b1723c1b9b667221ba68a1e"
+          }
+        ],
+        "grid": {
+          "bx": 11.4726,
+          "by": 11.4635,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 38.9,
+          "z_y": 28.0
         }
       },
       "status": "candidate",
@@ -3445,6 +4231,67 @@
         }
       },
       "status": "approved",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "geladeira": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "geladeira",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 68,
+        "path": "furniture/geladeira_40x68.png",
+        "sha256": "cc524a15378c6b6d69a85233e49864e1e7000ff7ea1c6493a057cdb13062400c",
+        "w": 40
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 66,
+        "scale": 0.511628,
+        "subject_blocks": 129
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 20,
+        "y": 60
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote14/raw/geladeira.jpg",
+            "sha256": "de0d4d8f7f8989395581f62ce705e2b56c9a8c1775a206a910a5379de7465e14"
+          }
+        ],
+        "grid": {
+          "bx": 11.4625,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 9.2,
+          "z_y": 42.7
+        }
+      },
+      "status": "candidate",
       "tools": {
         "numpy": "2.4.2",
         "pillow": "12.2.0",
@@ -4104,6 +4951,118 @@
       },
       "waiver": null
     },
+    "medica": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "medica",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 320,
+        "path": "character/medica_idle_64x320.png",
+        "rows": 5,
+        "sha256": "9e5e89ff9ef6e7668aa6dfbf7e5e47ca528afa7ccfd3e92354833a257ef99137",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "none",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 60,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 61,
+          "dir": "n",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote16/raw/medica_folha.jpg",
+            "sha256": "bf41ba68af83d4e71a926fb5cb14141d9e5cf278e40dc2c05ce5a1289ecd2cbe"
+          }
+        ],
+        "grid": {
+          "bx": 11.4661,
+          "by": 11.4656,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 39.9,
+          "z_y": 26.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "mesa_jantar": {
       "footprint": [
         1,
@@ -4214,6 +5173,118 @@
           "mode": "prior",
           "z_x": 23.2,
           "z_y": 46.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "mimi": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "mimi",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 320,
+        "path": "character/mimi_idle_64x320.png",
+        "rows": 5,
+        "sha256": "77d822e0bf8a5af3e6316ceba711191cfcf33db3aba40561244a34238e7c1fef",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "none",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.39,
+        "symmetric": [
+          "s",
+          "n"
+        ],
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 30,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 30,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 31,
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 31,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 30,
+          "dir": "n",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote13/raw/mimi_folha.jpg",
+            "sha256": "95ae799304b3ce3d0dc3f7c11a6b9a7db6abcde4d037176867672295192afe8d"
+          }
+        ],
+        "grid": {
+          "bx": 11.467,
+          "by": 11.4619,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 36.1,
+          "z_y": 47.7
         }
       },
       "status": "candidate",
@@ -5080,6 +6151,128 @@
       },
       "waiver": null
     },
+    "pia": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "pia",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 46,
+        "path": "furniture/pia_35x46.png",
+        "sha256": "4efef25f47009ce98519610ffb5541aabb591d97633d6e3910028c611d3f165d",
+        "w": 35
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 44,
+        "scale": 0.357724,
+        "subject_blocks": 123
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 17,
+        "y": 41
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote14/raw/pia.jpg",
+            "sha256": "35ecd2dbb4bc79c3dfa6025f644f7e3f985b446968cdd1888732c65db41ecd1a"
+          }
+        ],
+        "grid": {
+          "bx": 11.4673,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 21.9,
+          "z_y": 43.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "pia_cozinha": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "pia_cozinha",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 58,
+        "path": "furniture/pia_cozinha_61x58.png",
+        "sha256": "9e3084d6a4a33f9f103cf4c23f9d7ee9401ffc16bac15eea06f0cbb978f39c5e",
+        "w": 61
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 56,
+        "scale": 0.4375,
+        "subject_blocks": 128
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 30,
+        "y": 43
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote14/raw/pia_cozinha.jpg",
+            "sha256": "d39a6b1c8438eef3e1c444b06b815cce835c3333211b910339b5759bf489b01e"
+          }
+        ],
+        "grid": {
+          "bx": 11.4655,
+          "by": 11.4619,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 36.7,
+          "z_y": 99.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "piano_adesivos": {
       "footprint": [
         1,
@@ -5251,6 +6444,189 @@
           "mode": "prior",
           "z_x": 19.9,
           "z_y": 125.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "pombo": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "pombo",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 20,
+        "path": "furniture/pombo_20x20.png",
+        "sha256": "a1501a852be0ffd88321482789af43bd8b43927de30228c73708cb66586e0fac",
+        "w": 20
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 18,
+        "scale": 0.18,
+        "subject_blocks": 100
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 10,
+        "y": 16
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote13/raw/pombo.jpg",
+            "sha256": "a38d3acb100efa7d89b3fb95fc58b2347b60f3554db829501f09ef935f638630"
+          }
+        ],
+        "grid": {
+          "bx": 11.4711,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 7.3,
+          "z_y": 7.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "pombo_bicando": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "pombo_bicando",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 18,
+        "path": "furniture/pombo_bicando_21x18.png",
+        "sha256": "753ef57914bb6c72922f61d4cc7ad88bb3c26438dfcd033ee148c2f931ee95ec",
+        "w": 21
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 16,
+        "scale": 0.16,
+        "subject_blocks": 100
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 10,
+        "y": 13
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote13/raw/pombo_bicando.jpg",
+            "sha256": "392918c1ef4b118be82c80d128b4167905cb72bc07babdd44a20b5bad838362a"
+          }
+        ],
+        "grid": {
+          "bx": 11.4667,
+          "by": 11.4635,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 7.8,
+          "z_y": 7.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "porta_quarto": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "porta_quarto",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 85,
+        "path": "furniture/porta_quarto_37x85.png",
+        "sha256": "a97723e511860bb25bb5108b7c124a6d55bb82cab7c40e5cc458d0165f4db382",
+        "w": 37
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 84,
+        "scale": 0.641221,
+        "subject_blocks": 131
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 18,
+        "y": 76
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote18/raw/porta_quarto.jpg",
+            "sha256": "56f1f0807866aea32781e88f937ca25b2fe4039c6bc45816bf3ab9f5129049f7"
+          }
+        ],
+        "grid": {
+          "bx": 11.4676,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 9.0,
+          "z_y": 43.0
         }
       },
       "status": "candidate",
@@ -6634,6 +8010,190 @@
       },
       "waiver": null
     },
+    "poste_rua": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "poste_rua",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 94,
+        "path": "furniture/poste_rua_27x94.png",
+        "sha256": "d19dd178555fcf9be55c6d6567a9205235679f3d866f40eddcebd1f9dd8d4488",
+        "w": 27
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 92,
+        "scale": 0.773109,
+        "subject_blocks": 119
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 13,
+        "y": 87
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote15/raw/poste_rua.jpg",
+            "sha256": "6d6ccb6e09ef62a7b6a0f6c575108ad2667937d4d2a4cc390f09ecf193898b69"
+          }
+        ],
+        "grid": {
+          "bx": 11.4822,
+          "by": 11.4662,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 33.1,
+          "z_y": 31.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "potes_sal_acucar": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "potes_sal_acucar",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 28,
+        "path": "furniture/potes_sal_acucar_34x28.png",
+        "sha256": "9b85984aee7e580d24a66f128bfa4b072c49b8bd9c819c70eea4100166c84a5f",
+        "w": 34
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 26,
+        "scale": 0.232143,
+        "subject_blocks": 112
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 16,
+        "y": 18
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote18/raw/potes_sal_acucar.jpg",
+            "sha256": "c966e5a8c44bdd029ddb7a17fbf936e14065da33981c433e1179496b5bb2338f"
+          }
+        ],
+        "grid": {
+          "bx": 11.4676,
+          "by": 11.4651,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 14.7,
+          "z_y": 63.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "prateleira_paes": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "prateleira_paes",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 68,
+        "path": "furniture/prateleira_paes_52x68.png",
+        "sha256": "720e521de67d1a52d927cc8478275c3dc5e7cd4f1671083a8ccf25a219bf7dd3",
+        "w": 52
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "clear_trapped_bg": true,
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 66,
+        "scale": 0.515625,
+        "subject_blocks": 128
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 25,
+        "y": 56
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote15/raw/prateleira_paes.jpg",
+            "sha256": "53a05de8ecb549e54214865fb40ef823d07d8abb4cf746fd1a4509778ea24288"
+          }
+        ],
+        "grid": {
+          "bx": 11.4625,
+          "by": 11.463,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 23.2,
+          "z_y": 79.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "quadro_optometrico": {
       "footprint": [
         1,
@@ -6756,6 +8316,67 @@
       },
       "waiver": null
     },
+    "recepcao": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "recepcao",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 50,
+        "path": "furniture/recepcao_60x50.png",
+        "sha256": "60e6086c6efb454bd9f1da3c4f06751162ba46105d29d87eedfcb8a6633c7111",
+        "w": 60
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 48,
+        "scale": 0.380952,
+        "subject_blocks": 126
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 30,
+        "y": 36
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote16/raw/recepcao.jpg",
+            "sha256": "feaba1449647618871b64100f4fe2539b50eecbc3bdd17e600721820a6499bb6"
+          }
+        ],
+        "grid": {
+          "bx": 11.4652,
+          "by": 11.4635,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 24.0,
+          "z_y": 87.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "relogio_estacao": {
       "footprint": [
         1,
@@ -6805,6 +8426,67 @@
           "mode": "prior",
           "z_x": 14.2,
           "z_y": 25.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "relogio_parede": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "relogio_parede",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 28,
+        "path": "furniture/relogio_parede_24x28.png",
+        "sha256": "97e66d1d9e77dff205fb717fd3b5356bdd7555801c6182b1c2657b7fdc48f400",
+        "w": 24
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 26,
+        "scale": 0.232143,
+        "subject_blocks": 112
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 12,
+        "y": 24
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote18/raw/relogio_parede.jpg",
+            "sha256": "9d726c3380e4c17a654bef24b718d2c7f6560396650492c93875663829c237c5"
+          }
+        ],
+        "grid": {
+          "bx": 11.4697,
+          "by": 11.4651,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 8.4,
+          "z_y": 9.1
         }
       },
       "status": "candidate",
@@ -6878,6 +8560,67 @@
       },
       "waiver": null
     },
+    "sapo_pelucia": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "sapo_pelucia",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 20,
+        "path": "furniture/sapo_pelucia_18x20.png",
+        "sha256": "3c3c16606af07821787ca6f4a15a019ab4ee1808324f34df99ae82a9089d7c24",
+        "w": 18
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 18,
+        "scale": 0.162162,
+        "subject_blocks": 111
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 8,
+        "y": 16
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote18/raw/sapo_pelucia.jpg",
+            "sha256": "0a40c84c022081a855f0b19df4013e5f33486a44bae0b05829ba36da7ce54344"
+          }
+        ],
+        "grid": {
+          "bx": 11.4709,
+          "by": 11.4651,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 30.8,
+          "z_y": 43.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "semaforo_sonoro": {
       "footprint": [
         1,
@@ -6939,6 +8682,118 @@
       },
       "waiver": null
     },
+    "seu_alberto": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "seu_alberto",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 320,
+        "path": "character/seu_alberto_idle_64x320.png",
+        "rows": 5,
+        "sha256": "c1a2ce1337c3f44a63d59df9a48b8064aa7e8ff87de7ef80e0e055339d6cd6f6",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "none",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 58,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "n",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote13/raw/seu_alberto_folha.jpg",
+            "sha256": "4e4f372d06d18e40e8da2a17b83f673900c7c7fc8e8169e4d1e81bed64fa229d"
+          }
+        ],
+        "grid": {
+          "bx": 11.4661,
+          "by": 11.4613,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 48.3,
+          "z_y": 25.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "telefone_mesa": {
       "footprint": [
         1,
@@ -6988,6 +8843,293 @@
           "mode": "prior",
           "z_x": 36.6,
           "z_y": 30.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "thor": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "thor",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 320,
+        "path": "character/thor_idle_64x320.png",
+        "rows": 5,
+        "sha256": "64abb2e7dd9ac065963a1c308971c93be72b66aa142305ed817797f050931829",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "none",
+        "clear_trapped_bg": true,
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.4,
+        "symmetric": [
+          "s",
+          "n"
+        ],
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 33,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 34,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 33,
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 34,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 34,
+          "dir": "n",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote13/raw/thor_folha.jpg",
+            "sha256": "ffd5147b26ed3d69594a700ff07234a53e9f80265fe35c236c7712f160117fc8"
+          }
+        ],
+        "grid": {
+          "bx": 11.4655,
+          "by": 11.4613,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 25.9,
+          "z_y": 35.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "tiago": {
+      "flip_for": {
+        "nw": "ne",
+        "sw": "se",
+        "w": "e"
+      },
+      "id": "tiago",
+      "kind": "character_sheet",
+      "known_issues": [],
+      "output": {
+        "frame_h": 64,
+        "frame_w": 64,
+        "frames": 1,
+        "h": 320,
+        "path": "character/tiago_idle_64x320.png",
+        "rows": 5,
+        "sha256": "d56b1e078a3d076cf5445b1680c369b7866a35cac3554bd9312e498844b52f20",
+        "w": 64
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "cane": "none",
+        "fill_missing": {},
+        "flip_views": [
+          "se"
+        ],
+        "grid_fallback": "none",
+        "scale": 0.63,
+        "symmetric": [
+          "s",
+          "n"
+        ],
+        "views": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
+      },
+      "recipe": "character_sheet",
+      "rows": [
+        {
+          "body_height_px": 58,
+          "dir": "s",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 58,
+          "dir": "se",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "e",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "ne",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        },
+        {
+          "body_height_px": 60,
+          "dir": "n",
+          "known_issues": [],
+          "status": "candidate",
+          "waiver": null
+        }
+      ],
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote13/raw/tiago_folha.jpg",
+            "sha256": "27ff3b466e5faa7be7d1c4d45dba753ff35391af6f5a047649ff610bcde7ac28"
+          }
+        ],
+        "grid": {
+          "bx": 11.4664,
+          "by": 11.4624,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 45.0,
+          "z_y": 35.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "toalheiro": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "toalheiro",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 52,
+        "path": "furniture/toalheiro_47x52.png",
+        "sha256": "d4ba11087f1c375f0756a6191f8cfd89b0c79f5a9c7c0ee3fb0c3264d500eb5e",
+        "w": 47
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "clear_trapped_bg": true,
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 50,
+        "scale": 0.384615,
+        "subject_blocks": 130
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 24,
+        "y": 40
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote14/raw/toalheiro.jpg",
+            "sha256": "48062fa4d1e9f04d3ccd6113d0a8c8b8d34325dbca2a96e95f380c123f137650"
+          }
+        ],
+        "grid": {
+          "bx": 11.4658,
+          "by": 11.4619,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 13.7,
+          "z_y": 34.1
         }
       },
       "status": "candidate",
@@ -7110,6 +9252,67 @@
           "mode": "prior",
           "z_x": 26.0,
           "z_y": 51.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "vaso_sanitario": {
+      "footprint": [
+        1,
+        1
+      ],
+      "id": "vaso_sanitario",
+      "kind": "prop",
+      "known_issues": [],
+      "output": {
+        "h": 42,
+        "path": "furniture/vaso_sanitario_32x42.png",
+        "sha256": "874eb5982cb795b141d10c30761c5b5f4dfd7a13e5d8b562844d1725669e4a2f",
+        "w": 32
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "footprint": [
+          1,
+          1
+        ],
+        "grid_fallback": "none",
+        "height_px": 40,
+        "scale": 0.3125,
+        "subject_blocks": 128
+      },
+      "pivot": {
+        "anchor": "footprint_center",
+        "x": 18,
+        "y": 35
+      },
+      "recipe": "prop",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote14/raw/vaso_sanitario.jpg",
+            "sha256": "ff92fae045927e9cea84b603a5709f45fc85adcc3a5383dbcdcba72e132f1811"
+          }
+        ],
+        "grid": {
+          "bx": 11.4631,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 19.4,
+          "z_y": 48.7
         }
       },
       "status": "candidate",

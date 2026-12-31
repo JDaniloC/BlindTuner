@@ -6,7 +6,11 @@ const Mapa := preload("res://scripts/MapaLivre.gd")
 const PipelineAssets := preload("res://scripts/PipelineAssets.gd")
 const BackWall := preload("res://scripts/BackWall.gd")
 
-const HELENA := "res://assets/sprites/pipeline/character/helena_idle_64x320.png"
+## Gente parada no mapa como móvel: a primeira vista da folha.
+const GENTE := {
+	"helena": "res://assets/sprites/pipeline/character/helena_idle_64x320.png",
+	"medica": "res://assets/sprites/pipeline/character/medica_idle_64x320.png",
+}
 const MADEIRA := "res://assets/sprites/pipeline/tilemap/floor_wood_atlas_64x32.png"
 
 const PISO_Z := -100
@@ -284,14 +288,11 @@ static func _movel(chao: Node2D, cena: Node2D, movel: Dictionary, g2w: Callable,
 	var id: String = movel.id
 	var sprite: Sprite2D
 	var pivo: Vector2
-	if id == "helena":
+	if GENTE.has(id):
 		pivo = Vector2(32, 60)
-		sprite = PipelineAssets.make_prop_sprite(load(HELENA), pivo, Vector2.ZERO, 0)
+		sprite = PipelineAssets.make_prop_sprite(load(GENTE[id]), pivo, Vector2.ZERO, 0)
 		sprite.region_enabled = true
 		sprite.region_rect = Rect2(0, 0, 64, 64)
-	elif Mapa.ANTIGAS.has(id):
-		pivo = Mapa.ANTIGAS[id][1]
-		sprite = PipelineAssets.make_prop_sprite(load(Mapa.ANTIGAS[id][0]), pivo, Vector2.ZERO, 0)
 	else:
 		var info := PipelineAssets.prop_info(id, manifesto)
 		pivo = info.pivot
@@ -308,7 +309,7 @@ static func _movel(chao: Node2D, cena: Node2D, movel: Dictionary, g2w: Callable,
 	node.set_meta("casas", casas)
 	node.set_meta("altura", altura)
 	cena.add_child(node)
-	var raio := minf(sprite.texture.get_width() * 0.42, 24.0) if id != "helena" else 14.0
+	var raio := 14.0 if GENTE.has(id) else minf(sprite.texture.get_width() * 0.42, 24.0)
 	raio *= float(casas.size()) * 0.5 + 0.5
 	chao.add_child(PipelineAssets.make_contact_shadow(node.position + Vector2(0, 1), raio, raio * 0.5, SOMBRA_Z))
 

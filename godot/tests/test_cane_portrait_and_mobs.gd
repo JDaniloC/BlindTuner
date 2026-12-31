@@ -187,43 +187,40 @@ func test_level_catalog_neighborhood_mobs_registered():
 	assert_gte(carteiro.mobs_data.size(), 2)
 	assert_eq(carteiro.mobs_data[0].get("type"), "postman")
 
-func test_mob_scaling_proportional_to_character():
+func test_mob_art_is_drawn_at_the_same_size_as_arthur():
+	# A arte do pipeline já vem na medida do jogo: nada de ampliar, como o Arthur.
+	for script in [PedestrianMobScript, PostmanMobScript, BakerMobScript, DogMobScript,
+			CatMobScript, PigeonMobScript, CanaryMobScript]:
+		var mob = script.new()
+		add_child_autofree(mob)
+		assert_eq(mob.base_scale, Vector2.ONE, mob.mob_name)
+		assert_eq(mob._sprite.scale, Vector2.ONE, mob.mob_name)
+
+func test_people_and_pets_show_one_view_of_their_sheet_standing_on_the_tile():
+	for script in [PedestrianMobScript, PostmanMobScript, BakerMobScript, DogMobScript, CatMobScript]:
+		var mob = script.new()
+		add_child_autofree(mob)
+		assert_eq(mob._sprite.region_rect, Rect2(0, 0, 64, 64), mob.mob_name)
+		assert_eq(mob._sprite.offset, Vector2(-32, -60), mob.mob_name + ": os pés no chão da casa")
+
+func test_stepping_aside_keeps_the_standing_frame():
 	var rosa = PedestrianMobScript.new()
 	add_child_autofree(rosa)
-	assert_eq(rosa.base_scale, Vector2(2.0, 2.0), "Dona Rosa deve ter escala 2x proporcional ao protagonista idoso")
-	assert_eq(rosa._sprite.scale, Vector2(2.0, 2.0))
-
-	var postman = PostmanMobScript.new()
-	add_child_autofree(postman)
-	assert_eq(postman.base_scale, Vector2(2.0, 2.0), "Tiago o Carteiro deve ter escala 2x proporcional ao protagonista")
-
-	var baker = BakerMobScript.new()
-	add_child_autofree(baker)
-	assert_eq(baker.base_scale, Vector2(2.0, 2.0), "Seu Alberto o Padeiro deve ter escala 2x")
-
-	var dog = DogMobScript.new()
-	add_child_autofree(dog)
-	assert_eq(dog.base_scale, Vector2(1.8, 1.8), "Thor deve ter escala 1.8x proporcional")
-
-	var cat = CatMobScript.new()
-	add_child_autofree(cat)
-	assert_eq(cat.base_scale, Vector2(1.6, 1.6), "Mimi deve ter escala 1.6x proporcional")
-
-func test_mob_movement_animation():
-	var rosa = PedestrianMobScript.new()
-	add_child_autofree(rosa)
-	assert_eq(rosa._sprite.hframes, 4, "Sprite sheet de Dona Rosa deve ter 4 quadros para animação de caminhar")
-	
-	assert_false(rosa._is_animating_movement)
 	rosa.start_movement_animation(8.0)
 	assert_true(rosa._is_animating_movement, "Ao caminhar/desviar, animação de movimento deve estar ativa")
-	
 	rosa._process(0.2)
-	assert_gte(rosa._sprite.frame, 0)
-	
+	assert_eq(rosa._sprite.frame, 0, "a folha não tem quadros de caminhada: fica a pose parada")
 	rosa.stop_movement_animation()
 	assert_false(rosa._is_animating_movement)
-	assert_eq(rosa._sprite.frame, 0, "Ao parar, deve retornar ao quadro idle (0)")
+
+func test_pigeons_do_not_all_strike_the_same_pose():
+	var poses := {}
+	for casa in [Vector2i(10, 17), Vector2i(12, 19), Vector2i(9, 19)]:
+		var pombo = PigeonMobScript.new()
+		pombo.setup(casa, "Pombo")
+		add_child_autofree(pombo)
+		poses[pombo._sprite.texture.resource_path] = true
+	assert_eq(poses.size(), 2)
 
 func test_mobs_do_not_radiate_misleading_rings_by_default():
 	var cat = CatMobScript.new()
