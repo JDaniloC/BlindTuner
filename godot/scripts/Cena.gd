@@ -28,14 +28,20 @@ const ACESA := {"dentro": 1.2, "fora": 1.6, "forca": 0.0, "altura": 1.0}  ## o q
 const ADESIVO_PX := 13  ## lado do adesivo, em px de arte
 const DESCOLA_SEG := 0.25  ## o adesivo subindo e sumindo
 const SOBE_PX := 10.0  ## quanto ele sobe enquanto sai, em px de arte
+const TREMOR_SEG := 0.35  ## a tela balançando na batida
+const TREMOR_PX := 18.0  ## o balanço no começo, em px de tela
+const BEIRADA := 0.12  ## fração da arte que se desfaz embaixo, quando ela sobe
 
 ## Cada quadro: em quanto tempo a câmera chega ("dura"), a legenda, a luz e o zoom em que termina e as notas
 ## [nota, oitava, começo, duração]. Na luz, "dentro" e "fora" são raios em volta do foco em fração da largura da tela
 ## (até "dentro" fica aceso, de "fora" em diante é o máximo), "altura" achata a elipse e "forca" é o quanto escurece.
 ##
 ## "imagem", "falando" e "foco" valem para a cena toda; o quadro pode ter os seus. "narracao" só é falada, para quem não
-## vê a ilustração. "inteira" mostra a arte sem cortar (com faixas escuras). Cada item de "adesivos" é desenhado por
+## vê a ilustração. "inteira" mostra a arte sem cortar (com faixas escuras); "sobe" a desloca para cima, em fração da
+## altura da tela, quando o que importa está embaixo, onde ficam a legenda e o botão; numa tela mais larga que o desenho,
+## ele então vale pela altura, com faixas escuras dos lados. Cada item de "adesivos" é desenhado por
 ## cima, na cor da nota no esquema do jogador, com o centro "em" (fração da arte); "sai" é quando ele é arrancado.
+## "batida" é o momento de um baque: ouve-se e a ilustração balança.
 const CENAS := {
 	"luz_desce": {
 		"imagem": "res://assets/sprites/pipeline/scene/luz_desce_180x320.png",
@@ -100,6 +106,30 @@ const CENAS := {
 			},
 		],
 	},
+	"amarra_venda": {
+		"foco": Vector2(0.5, 0.4), "sobe": 0.15,  # o que sobra em cima é teto
+		"quadros": [
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/quarto_pano_180x320.png",
+				"dura": 2.5, "zoom": 1.08, "legenda": "Primeira noite.",
+				"narracao": "No quarto, Arthur olha para a porta, depois para o pano de prato.",
+				"notas": [["C4", 3, 0.0, 1.6]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/quarto_no_180x320.png",
+				"dura": 2.0, "zoom": 1.12, "legenda": "",
+				"narracao": "Ele amarra o pano nos olhos, com um nó enorme.",
+				"notas": [["C4", 4, 0.2, 0.3], ["C4", 4, 0.6, 0.9]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/quarto_passo_180x320.png",
+				"foco": Vector2(0.82, 0.4),  # tela comprida corta os lados: as mãos esticadas ficam
+				"dura": 2.6, "zoom": 1.06, "legenda": "Um, dois, três.",
+				"narracao": "De braços abertos, ele dá o primeiro passo e bate o joelho.",
+				"notas": [["C4", 4, 0.0, 0.4], ["C4", 4, 0.5, 0.4], ["C4", 4, 1.0, 0.5]], "batida": 1.6,
+			},
+		],
+	},
 }
 
 ## Com o menu de pausa por cima, o tempo da cena não anda. Na volta, a legenda se repete.
@@ -138,6 +168,7 @@ var _continuar_btn: Button
 var _pular_btn: Button
 var _papel: AudioStreamPlayer
 var _plec: AudioStreamPlayer
+var _baque: AudioStreamPlayer
 var _figuras: Dictionary = {}  ## a textura do adesivo, por cor e tamanho
 
 static func existe(id: String) -> bool:
@@ -167,6 +198,9 @@ func setup(id: String) -> void:
 			eventos.append({"t": 0.0, "tipo": "papel"})
 		q["dura"] += espera
 		q["fim_da_fala"] = espera
+		if q.has("batida"):
+			q["batida"] += espera
+			eventos.append({"t": q["batida"], "tipo": "batida"})
 		for a: Dictionary in q.get("adesivos", []):
 			if a.has("sai"):
 				a["sai"] += espera
@@ -351,6 +385,8 @@ func _soltar(evento: Dictionary) -> void:
 			_papel = AudioManager.play_paper_fold_sfx()
 		"plec":
 			_plec = AudioManager.play_peel_sfx()
+		"batida":
+			_baque = AudioManager.play_collision_sfx()
 		"legenda":
 			AccessibleAnnouncer.speak(evento.texto)
 
@@ -363,25 +399,53 @@ func _trocar_arte() -> void:
 func _lugar_da_arte() -> Rect2:
 	var arte_px := _fechada.get_size()
 	var razao := size / arte_px
-	var tamanho := arte_px * (minf(razao.x, razao.y) if _do_quadro(_quadro, "inteira", false) else maxf(razao.x, razao.y))
+	var sobe := float(_do_quadro(_quadro, "sobe", 0.0))
+	var escala := maxf(razao.x, razao.y)
+	if _do_quadro(_quadro, "inteira", false):
+		escala = minf(razao.x, razao.y)
+	elif sobe > 0.0:
+		escala = razao.y  # cortar em cima ou embaixo, num tablet, esconderia o que a cena mostra
+	var tamanho := arte_px * escala
 	var foco: Vector2 = _do_quadro(_quadro, "foco")
-	return Rect2(foco * (size - tamanho), tamanho)
+	var origem := foco * (size - tamanho)
+	if tamanho.x < size.x:
+		origem.x = (size.x - tamanho.x) / 2.0  # com faixas dos lados, o desenho fica no meio em todo quadro
+	origem.y -= sobe * size.y
+	return Rect2(origem, tamanho)
+
+## Onde um ponto da arte (em fração dela) aparece na tela agora, com o zoom.
+func ponto_na_tela(em: Vector2) -> Vector2:
+	var lugar := _lugar_da_arte()
+	var foco: Vector2 = lugar.position + _do_quadro(_quadro, "foco") * lugar.size
+	return foco + (lugar.position + em * lugar.size - foco) * float(estado().zoom)
 
 func _aplicar() -> void:
 	if _arte == null or size.x <= 0.0 or size.y <= 0.0:
 		return
 	var agora := estado()
 	var lugar := _lugar_da_arte()
+	lugar.position += tremor()
 	var m := _arte.material as ShaderMaterial
 	m.set_shader_parameter("arte", _aberta if agora.boca_aberta else _fechada)
 	m.set_shader_parameter("quadro", size)
 	m.set_shader_parameter("arte_origem", lugar.position)
 	m.set_shader_parameter("arte_tamanho", lugar.size)
 	m.set_shader_parameter("foco", _do_quadro(_quadro, "foco"))
+	m.set_shader_parameter("beirada", BEIRADA if float(_do_quadro(_quadro, "sobe", 0.0)) > 0.0 else 0.0)
 	for chave in ["zoom", "dentro", "fora", "forca", "altura"]:
 		m.set_shader_parameter(chave, agora[chave])
 	_legenda.text = agora.legenda
 	_camada.queue_redraw()
+
+## O quanto a ilustração está fora do lugar, na batida. Sem efeitos visuais, ela não balança.
+func tremor() -> Vector2:
+	var q: Dictionary = _dados["quadros"][_quadro]
+	if not q.has("batida") or not CueSettings.vision_effects_enabled:
+		return Vector2.ZERO
+	var desde: float = _t - q["batida"]
+	if desde < 0.0 or desde >= TREMOR_SEG:
+		return Vector2.ZERO
+	return Vector2(cos(desde * 70.0), sin(desde * 53.0)) * TREMOR_PX * (1.0 - desde / TREMOR_SEG)
 
 ## Os adesivos ainda na tela: nota, cor, centro e lado em px de tela, e o quanto aparecem.
 func adesivos() -> Array:
@@ -390,9 +454,7 @@ func adesivos() -> Array:
 		return saida
 	var efeitos := CueSettings.vision_effects_enabled
 	var zoom: float = estado().zoom
-	var lugar := _lugar_da_arte()
-	var foco: Vector2 = lugar.position + _do_quadro(_quadro, "foco") * lugar.size
-	var bloco := lugar.size.x / _fechada.get_width() * zoom  # um px de arte na tela
+	var bloco := _lugar_da_arte().size.x / _fechada.get_width() * zoom  # um px de arte na tela
 	var q: Dictionary = _dados["quadros"][_quadro]
 	for a: Dictionary in q.get("adesivos", []):
 		var saindo := 0.0
@@ -406,7 +468,7 @@ func adesivos() -> Array:
 			for n: Array in q["notas"]:  # o adesivo salta quando a nota dele soa
 				if n[0] == a["nota"] and _t >= n[2] and _t < n[2] + n[3]:
 					lado *= 1.25
-		var em: Vector2 = foco + (lugar.position + a["em"] * lugar.size - foco) * zoom
+		var em := ponto_na_tela(a["em"])
 		em.y -= saindo * SOBE_PX * bloco
 		saida.append({"nota": a["nota"], "cor": NoteMapping.color_for(a["nota"]), "em": em, "lado": lado, "px": px,
 			"alfa": 1.0 - saindo})

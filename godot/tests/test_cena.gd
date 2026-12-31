@@ -8,6 +8,7 @@ const PlaygroundScene := preload("res://scenes/Playground.tscn")
 const TEST_SAVE_PATH := "user://test_cena_save.json"
 const EXAME := "hist_o_exame"
 const AULA := "hist_primeira_aula"
+const VENDA := "hist_de_venda"  # a cena vem antes da música
 const CASA := "ch1_tempo_partitura"  # fase sem cena
 
 var _level_before = null
@@ -27,7 +28,7 @@ func before_each():
 	if FileAccess.file_exists(TEST_SAVE_PATH):
 		DirAccess.remove_absolute(TEST_SAVE_PATH)
 	SaveManager.load_data()
-	for id in [EXAME, AULA, CASA]:
+	for id in [EXAME, AULA, VENDA, CASA]:
 		var lvl = LevelCatalog.by_id(id)
 		_falas_originais[id] = [lvl.dialogue_before, lvl.dialogue_after]
 	_screen = SubViewport.new()
@@ -112,8 +113,9 @@ func test_the_exam_asks_for_its_scene_and_every_scene_asked_for_exists():
 	assert_eq(LevelCatalog.by_id(EXAME).cutscene, "luz_desce")
 	assert_eq(LevelCatalog.by_id(CASA).cutscene, "")
 	for lvl in LevelCatalog.ALL:
-		if lvl.cutscene != "":
-			assert_true(Cena.existe(lvl.cutscene), "%s pede a cena %s" % [lvl.id, lvl.cutscene])
+		for pedida: String in [lvl.cutscene, lvl.cutscene_before]:
+			if pedida != "":
+				assert_true(Cena.existe(pedida), "%s pede a cena %s" % [lvl.id, pedida])
 	for id in Cena.CENAS:
 		var cena: Dictionary = Cena.CENAS[id]
 		for q: Dictionary in cena["quadros"]:
@@ -701,3 +703,172 @@ func test_winning_the_first_lesson_shows_the_stickers_before_victory():
 		_proximo(p._cutscene)
 	assert_null(p._cutscene)
 	assert_not_null(p._victory_modal)
+
+# --------------------------------------------------------------------------
+# "A venda": a cena de abertura, entre o bilhete e a música
+# --------------------------------------------------------------------------
+
+## Fecha o bilhete, como o jogador, sem esperar a música.
+func _abrir(id: String) -> Node:
+	var p = _partida(id)
+	p._story_intro_modal._on_start_pressed()
+	if p._aviso_de_controle != null:
+		p._aviso_de_controle.responder(false)
+	return p
+
+func _assistir(p) -> void:
+	for i in 3:
+		_proximo(p._cutscene)
+
+func test_the_blindfold_level_asks_for_its_scene_before_the_song():
+	assert_eq(LevelCatalog.by_id(VENDA).cutscene_before, "amarra_venda")
+	assert_eq(LevelCatalog.by_id(VENDA).cutscene, "")
+	assert_eq(LevelCatalog.by_id(EXAME).cutscene_before, "")
+
+func test_the_opening_scene_comes_before_the_song():
+	var p = _abrir(VENDA)
+	assert_not_null(p._cutscene)
+	assert_eq(p._conductor.phase, p._conductor.Phase.IDLE, "a música espera a cena")
+	if p._cutscene == null:
+		return
+	_assistir(p)
+	assert_null(p._cutscene)
+	assert_eq(p._conductor.phase, p._conductor.Phase.PREVIEW)
+
+func test_skipping_the_opening_scene_starts_the_song():
+	var p = _abrir(VENDA)
+	if p._cutscene == null:
+		fail_test("sem cena")
+		return
+	p._cutscene.avancar(0.7)
+	p._cutscene.pular()
+	assert_null(p._cutscene)
+	assert_eq(p._conductor.phase, p._conductor.Phase.PREVIEW)
+
+func test_a_level_without_an_opening_scene_goes_straight_to_the_song():
+	var p = _abrir(EXAME)
+	assert_null(p._cutscene)
+	assert_eq(p._conductor.phase, p._conductor.Phase.PREVIEW)
+
+func test_keys_do_not_walk_behind_the_opening_scene():
+	var p = _abrir(VENDA)
+	var onde: Vector2i = p._character.grid_position
+	for nota: String in ["C4", "Cs4", "D4", "Ds4", "E4", "F4", "Fs4", "G4"]:
+		p._on_note_triggered(nota)
+	assert_eq(p._character.grid_position, onde)
+
+func test_pausing_the_opening_scene_holds_it_and_saves_nothing():
+	var p = _abrir(VENDA)
+	if p._cutscene == null:
+		fail_test("sem cena")
+		return
+	p._on_pause_requested()
+	assert_true(p._cutscene.paused)
+	assert_false(p._pause_modal.progress_saved, "a fase nem começou")
+	p._on_resume_from_pause()
+	assert_false(p._cutscene.paused)
+	assert_null(p._resume_countdown)
+	assert_eq(p._conductor.phase, p._conductor.Phase.IDLE)
+
+func test_restarting_during_the_opening_scene_goes_back_to_its_first_picture():
+	var p = _abrir(VENDA)
+	if p._cutscene == null:
+		fail_test("sem cena")
+		return
+	_proximo(p._cutscene)
+	p._on_pause_requested()
+	p._on_restart_from_pause()
+	assert_not_null(p._cutscene)
+	if p._cutscene == null:
+		return
+	assert_eq(p._cutscene.quadro(), 0)
+	assert_false(p._cutscene.paused)
+	assert_eq(p._conductor.phase, p._conductor.Phase.IDLE)
+	_assistir(p)
+	assert_eq(p._conductor.phase, p._conductor.Phase.PREVIEW, "e a música vem uma vez só")
+
+func test_restarting_in_the_middle_of_the_level_does_not_replay_the_scene():
+	var p = _abrir(VENDA)
+	if p._cutscene == null:
+		fail_test("sem cena")
+		return
+	_assistir(p)
+	p._on_pause_requested()
+	p._on_restart_from_pause()
+	assert_null(p._cutscene)
+	assert_eq(p._conductor.phase, p._conductor.Phase.PREVIEW)
+
+func test_the_knee_bumps_with_a_thud_and_a_shake():
+	var cena := _no_quadro(2, "amarra_venda")
+	var quando: float = _tempos(cena, 2, "batida")[0]
+	assert_eq(cena.tremor(), Vector2.ZERO)
+	cena.avancar(quando + 0.05)
+	assert_ne(cena.tremor(), Vector2.ZERO)
+	assert_not_null(cena._baque, "o baque se ouve")
+	cena.avancar(0.5)
+	assert_eq(cena.tremor(), Vector2.ZERO, "e para")
+
+## O joelho e o banco estão embaixo no desenho: a ilustração sobe para a legenda e o botão não os cobrirem.
+func test_the_knee_stays_above_the_words():
+	var cena := _no_quadro(2, "amarra_venda")
+	await wait_frames(2)
+	cena.avancar(20.0)
+	var joelho: Vector2 = cena.ponto_na_tela(Vector2(0.59, 0.835))
+	assert_lt(joelho.y, cena._legenda.get_global_rect().position.y)
+
+func test_on_a_tall_phone_the_outstretched_hands_stay_in_sight():
+	_screen.size = Vector2i(720, 1600)
+	var cena := _no_quadro(2, "amarra_venda")
+	await wait_frames(2)
+	cena.avancar(20.0)
+	var maos: Vector2 = cena.ponto_na_tela(Vector2(0.95, 0.47))
+	assert_lt(maos.x, 720.0)
+
+## A ilustração que subiu deixa um vão embaixo: a borda dela se desfaz no escuro, sem linha reta cortando o botão.
+func test_the_lifted_picture_fades_out_at_the_bottom():
+	var cena := _no_quadro(0, "amarra_venda")
+	await wait_frames(2)
+	assert_gt(float((cena._arte.material as ShaderMaterial).get_shader_parameter("beirada")), 0.0)
+	var parada := _no_quadro(0, "luz_desce")
+	await wait_frames(2)
+	assert_eq(float((parada._arte.material as ShaderMaterial).get_shader_parameter("beirada")), 0.0)
+
+## Numa tela mais larga que o desenho (tablet), cobrir pela largura empurrava o banco para trás do botão.
+func test_on_a_tablet_the_knee_and_the_head_both_stay_in_sight():
+	for tela: Vector2i in [Vector2i(960, 1280), Vector2i(800, 1280)]:
+		_screen.size = tela
+		var cena := _no_quadro(2, "amarra_venda")
+		await wait_frames(2)
+		cena.avancar(20.0)
+		var joelho: Vector2 = cena.ponto_na_tela(Vector2(0.59, 0.835))
+		assert_lt(joelho.y, cena._legenda.get_global_rect().position.y, "o joelho, em %s" % tela)
+		var cabeca: Vector2 = cena.ponto_na_tela(Vector2(0.36, 0.21))
+		assert_gt(cabeca.y, 0.0, "a cabeça, em %s" % tela)
+		var meio: Vector2 = cena.ponto_na_tela(Vector2(0.82, 0.4))
+		assert_almost_eq(meio.x, tela.x / 2.0 + (0.82 - 0.5) * 720.0, 1.0, "o desenho no meio, em %s" % tela)
+		cena.free()
+
+## O balanço tem de chegar ao desenho, não só à conta.
+func test_the_thud_moves_the_picture_itself():
+	var cena := _no_quadro(2, "amarra_venda")
+	await wait_frames(2)
+	var m := cena._arte.material as ShaderMaterial
+	cena.avancar(1.4)
+	var antes: Vector2 = m.get_shader_parameter("arte_origem")
+	cena.avancar(0.25)
+	assert_ne(m.get_shader_parameter("arte_origem") - antes, Vector2.ZERO)
+
+## Com o narrador, o baque espera a fala, como as notas.
+func test_with_the_narrator_the_thud_waits_for_the_line():
+	AccessibleAnnouncer.tts_enabled = true
+	var cena := _no_quadro(2, "amarra_venda")
+	await wait_frames(2)
+	cena.avancar(1.7)
+	assert_eq(cena.tremor(), Vector2.ZERO, "a fala ainda está no ar")
+
+func test_without_visual_effects_the_picture_does_not_shake():
+	CueSettings.vision_effects_enabled = false
+	var cena := _no_quadro(2, "amarra_venda")
+	cena.avancar(_tempos(cena, 2, "batida")[0] + 0.05)
+	assert_eq(cena.tremor(), Vector2.ZERO)
+	assert_not_null(cena._baque)

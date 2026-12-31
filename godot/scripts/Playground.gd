@@ -73,7 +73,8 @@ const ALFA_SOBRE_ARTHUR := 0.35
 const CORPO_DE_ARTHUR := Rect2(-12, -52, 24, 52)
 
 var _pause_modal: Control = null
-var _cutscene: CenaScript = null  ## a cena animada depois de vencer
+var _cutscene: CenaScript = null  ## a cena animada, antes da música ou depois de vencer
+var _abertura: Resource = null  ## a fase cuja cena de abertura está na tela
 var _victory_modal: Control = null
 var _story_intro_modal: Control = null
 var _dialogue_modal: Control = null  # falas "depois"; as de antes ficam no bilhete
@@ -317,8 +318,27 @@ func _show_story_intro_modal(lvl_data) -> void:
 	if _goal_beacon != null and is_instance_valid(_goal_beacon):
 		_goal_beacon.set_ducking(true)
 
-## A cena começa: o título entra na pílula. Só a campanha numera as memórias.
+## A fase começa: se ela tem uma cena de abertura, a música espera por ela.
 func _comecar_cena(lvl_data) -> void:
+	if CenaScript.existe(lvl_data.cutscene_before):
+		_mostrar_abertura(lvl_data)
+	else:
+		_comecar_musica(lvl_data)
+
+## A cena animada entre o bilhete e a música. O farol se cala até ela acabar.
+func _mostrar_abertura(lvl_data) -> void:
+	if _goal_beacon != null and is_instance_valid(_goal_beacon):
+		_goal_beacon.stop()
+	_show_cutscene(lvl_data.cutscene_before, func():
+		_abertura = null
+		if _goal_beacon != null and is_instance_valid(_goal_beacon):
+			_goal_beacon.start()
+		_comecar_musica(lvl_data)
+	)
+	_abertura = lvl_data
+
+## O título entra na pílula e a música começa. Só a campanha numera as memórias.
+func _comecar_musica(lvl_data) -> void:
 	var memory := "Memória %d.%d" % [lvl_data.chapter, lvl_data.level_number] \
 			if lvl_data.chapter <= 4 else ""
 	_note_panel.show_title(memory, lvl_data.title)
@@ -403,6 +423,10 @@ func _on_input_mode_changed(_mode: int) -> void:
 	_apply_input_mode()
 
 func _on_restart_requested() -> void:
+	# Na cena de abertura a fase nem começou: ela volta ao primeiro quadro.
+	if _cutscene != null and _abertura != null:
+		_mostrar_abertura(_abertura)
+		return
 	# Com o bilhete ou as falas de antes na tela a cena nem começou: o bilhete fica, as
 	# falas voltam à primeira e a melodia não toca por trás.
 	if _story_intro_modal != null and is_instance_valid(_story_intro_modal):
@@ -777,6 +801,8 @@ func trigger_synesthesia_acoustic_wave(center_world: Vector2, note_key: String) 
 				sub.trigger_harmonic_glow(col)
 
 func _on_note_triggered(note_key: String) -> void:
+	if _cutscene != null:
+		return  # por trás da cena, a tecla não toca nem anda
 	if _character != null and _character.is_tripping():
 		AudioManager.play_trip_blocked_sfx()
 		if OS.has_feature("mobile"):
@@ -927,6 +953,7 @@ func _close_cutscene() -> void:
 	if _cutscene != null and is_instance_valid(_cutscene):
 		_cutscene.queue_free()
 	_cutscene = null
+	_abertura = null
 
 func _show_victory_modal(lvl_data, summary: Dictionary) -> void:
 	if _victory_modal != null and is_instance_valid(_victory_modal):
@@ -1042,7 +1069,7 @@ func _on_pause_requested(automatica := false) -> void:
 	if _cutscene != null:
 		_cutscene.paused = true
 	_pause_modal = PAUSE_MODAL_SCENE.instantiate()
-	_pause_modal.progress_saved = _dialogue_modal != null or _cutscene != null
+	_pause_modal.progress_saved = _dialogue_modal != null or (_cutscene != null and _abertura == null)
 	_pause_modal.subtitulo = _pause_subtitle()
 	_pause_modal.relogio = _stopped_clock()
 	_pause_modal.automatica = automatica

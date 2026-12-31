@@ -15,7 +15,7 @@
     {"id": "arthur_triste", "recipe": "bust", "src": "art_in/lote22/raw/arthur_triste.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
     {"id": "arthur_emocionado", "recipe": "bust", "src": "art_in/lote22/raw/arthur_emocionado.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
     {"id": "arthur_chorando", "recipe": "bust", "src": "art_in/lote22/raw/arthur_chorando.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
-    {"id": "arthur_vendado", "recipe": "bust", "src": "art_in/lote22/raw/arthur_vendado.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
+    {"id": "arthur_vendado", "recipe": "bust", "src": "art_in/lote24/raw/arthur_vendado.jpg", "base": "art_in/lote22/raw/arthur_calmo.jpg"},
     {"id": "helena_calmo", "recipe": "bust", "src": "art_in/lote22/raw/helena_calmo.jpg"},
     {"id": "helena_preocupado", "recipe": "bust", "src": "art_in/lote22/raw/helena_preocupado.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"},
     {"id": "helena_rindo", "recipe": "bust", "src": "art_in/lote22/raw/helena_rindo.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"},

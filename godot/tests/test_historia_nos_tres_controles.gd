@@ -73,7 +73,7 @@ func _no_braco(p: Node, nota: String) -> void:
 
 # --- A cena inteira ------------------------------------------------------------------------------
 
-## A cena aberta como no jogo: bilhete, falas e, se houver, a pergunta sobre o controle.
+## A cena aberta como no jogo: bilhete, falas e, se houver, a pergunta sobre o controle e a cena animada.
 func _abrir(lvl) -> Node:
 	LevelManager.is_sandbox = false
 	LevelManager.select_level(lvl.id)
@@ -84,6 +84,10 @@ func _abrir(lvl) -> Node:
 		p._story_intro_modal.dialogue.skip()
 	if p._aviso_de_controle != null:
 		p._aviso_de_controle.manter_btn.pressed.emit()
+	assert_eq(p._cutscene != null, lvl.cutscene_before != "", "%s: a cena animada antes da música" % lvl.id)
+	if p._cutscene != null:
+		p._cutscene.avancar(1.0)  # passa da guarda contra o toque repetido
+		p._cutscene.pular()
 	return p
 
 ## Do começo da melodia ao objetivo, com o controle que estiver na tela.

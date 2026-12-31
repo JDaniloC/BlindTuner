@@ -1,5 +1,5 @@
 // A ilustração de uma cena animada: zoom que mantém o foco parado e a luz que fecha em volta dele. Fora da arte
-// (quando ela cabe inteira numa tela de outra proporção) fica escuro.
+// (quando ela cabe inteira numa tela de outra proporção) fica escuro; a arte que sobe desfaz a borda de baixo.
 // A arte tem 180 x 320 px e é desenhada a qualquer escala; a amostragem "sharp bilinear" mantém os blocos
 // nítidos sem tremer enquanto o zoom anda. A luz cai em cinco degraus pontilhados (Bayer 4 x 4), num
 // quadriculado do tamanho do px de arte, como o resto do desenho.
@@ -16,6 +16,7 @@ uniform float dentro = 1.2;
 uniform float fora = 1.6;
 uniform float altura = 1.0;
 uniform float forca = 0.0;
+uniform float beirada = 0.0;                      // fração da arte que se desfaz embaixo
 uniform vec3 escuro : source_color = vec3(0.031, 0.024, 0.039);
 
 float bayer(vec2 celula) {
@@ -48,6 +49,10 @@ void fragment() {
 	float d = length((centro - foco_na_tela) / vec2(quadro.x, quadro.x * altura));
 	float a = clamp((d - dentro) / max(fora - dentro, 0.0001), 0.0, 1.0);
 	a = clamp(floor(a * 5.0 + bayer(celula)) / 5.0, 0.0, 1.0) * forca;
+	if (beirada > 0.0) {
+		float b = clamp((uv.y - 1.0 + beirada) / beirada, 0.0, 1.0);
+		a = max(a, clamp(floor(b * 5.0 + bayer(celula)) / 5.0, 0.0, 1.0));
+	}
 
 	COLOR.rgb = mix(cor, escuro, a);  // o alfa que chega fica: é por ele que a cena some no fim
 }

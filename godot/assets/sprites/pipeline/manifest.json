@@ -2279,7 +2279,7 @@
       "output": {
         "h": 200,
         "path": "character/bust_arthur_vendado_160x200.png",
-        "sha256": "f74815e430e0d8e264dc6ff9afcadaa99179f855ac0557226a1b3f8aa5bf0bce",
+        "sha256": "d3a48621ce8c47955f53599762fb6093539bcb6b95bee694e68428bae6533620",
         "w": 160
       },
       "palette": {
@@ -2299,8 +2299,8 @@
       "source": {
         "files": [
           {
-            "path": "art_in/lote22/raw/arthur_vendado.jpg",
-            "sha256": "da3c53575529c0e0bbe168778e1546b326b132105a9ce708b363854cf95eef76"
+            "path": "art_in/lote24/raw/arthur_vendado.jpg",
+            "sha256": "f417310e2fb7b3f741834a78b5651d58e01c52a145eb088fe130a22bdc09a31c"
           },
           {
             "path": "art_in/lote22/raw/arthur_calmo.jpg",
@@ -9952,6 +9952,153 @@
           "mode": "prior",
           "z_x": 12.0,
           "z_y": 40.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "quarto_no": {
+      "id": "quarto_no",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/quarto_no_180x320.png",
+        "sha256": "44187b47a585a844686bb775cbf6d541b62862b5826dfe6d9e63a86f88b2ec61",
+        "w": 180
+      },
+      "palette": {
+        "name": "scene_quarto_no",
+        "sha256": "319dd8488ef7b3ca02219e8a394f69725216a8776b635e10065dc6cdd5d7e163",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          180,
+          320
+        ],
+        "colors": 64
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote24/raw/quarto_no.jpg",
+            "sha256": "335a94b77a5b5f235bb4508f9f546c197e51fced5df0d2fe696aae2349b39e6b"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 26.3,
+          "z_y": 68.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "quarto_pano": {
+      "id": "quarto_pano",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/quarto_pano_180x320.png",
+        "sha256": "457e440045c79c933ff6a045b9471df9186d38152f1bef6bff03d860cac28c8b",
+        "w": 180
+      },
+      "palette": {
+        "name": "scene_quarto_pano",
+        "sha256": "43de3b6006cd483981d482ef49ebb9be444a803a14b81f11181d70b69b6290b2",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          180,
+          320
+        ],
+        "colors": 64
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote24/raw/quarto_pano.jpg",
+            "sha256": "3b39f18df5556252c0976ce7f33710a9a3a3be94ab117790f9366221d89bff92"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 28.8,
+          "z_y": 96.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "quarto_passo": {
+      "id": "quarto_passo",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/quarto_passo_180x320.png",
+        "sha256": "7a0f026e577328423b6e1c52617413b5fe4d15562104acb77bf0d0488fd5e6b6",
+        "w": 180
+      },
+      "palette": {
+        "name": "scene_quarto_passo",
+        "sha256": "980c7ee3905377c158975f7d165bf80940ea700e5a436b03cd04f2ec84c47342",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          180,
+          320
+        ],
+        "colors": 64
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote24/raw/quarto_passo.jpg",
+            "sha256": "f0f47553b8ad59e243ea779700406737b96c2bb13244e1df7b4e568eeb265da1"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 34.1,
+          "z_y": 82.8
         }
       },
       "status": "candidate",

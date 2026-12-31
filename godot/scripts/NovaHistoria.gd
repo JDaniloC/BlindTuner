@@ -166,6 +166,7 @@ const CENAS: Array = [
 		"notas": "C4:1 C4:1 C4:1 C4:3 C4:1 C4:1 C4:1 C4:3",
 		"abertura": "Primeira noite. Ele amarra um pano de prato nos olhos e atravessa o quarto contando, como mandava Helena fazer. Bate o joelho e reclama com a estante.",
 		"fechamento": "A mão encontra a estante.",
+		"cena_antes": "amarra_venda",
 		"antes": [
 			{"quem": "Arthur", "texto": "Era assim que eu ensinava. Um, dois, três.", "expressao": "vendado"},
 		],

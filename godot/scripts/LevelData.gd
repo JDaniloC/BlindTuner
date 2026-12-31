@@ -19,6 +19,7 @@ class_name LevelData
 @export var dialogue_before: Array = []
 @export var dialogue_after: Array = []
 @export var cutscene: String = ""  # cena animada depois de vencer (ver Cena.CENAS)
+@export var cutscene_before: String = ""  # cena animada entre o bilhete e a música
 @export var beacon_sound_id: String = "" # "radio" | "music_box" | "drip" | "clock"
 @export var beacon_hint: String = ""     # Ex: "Siga o som do rádio sobre a cômoda."
 @export var song_title: String = ""      # Peça em domínio público (ex: "Ode à Alegria")

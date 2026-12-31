@@ -1,0 +1,9 @@
+{
+  "batch": "lote24",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "quarto_pano", "recipe": "cena", "src": "art_in/lote24/raw/quarto_pano.jpg"},
+    {"id": "quarto_no", "recipe": "cena", "src": "art_in/lote24/raw/quarto_no.jpg"},
+    {"id": "quarto_passo", "recipe": "cena", "src": "art_in/lote24/raw/quarto_passo.jpg"}
+  ]
+}
