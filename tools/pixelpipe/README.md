@@ -122,10 +122,10 @@ Godot (4.6.2, `godot` no PATH), da raiz do repositório. Importe antes de qualqu
 
 ```bash
 godot --headless --path godot --import
-timeout 120 godot --headless --path godot -s "res://addons/gut/gut_cmdln.gd" -gdir="res://tests" -gtest=res://tests/test_sprite_manifest.gd -gexit
+timeout 120 godot --headless --path godot -s "res://addons/gut/gut_cmdln.gd" -gtest=res://tests/test_sprite_manifest.gd -gexit
 ```
 
-Para a suíte completa, omita `-gtest=...` e aumente o `timeout` (cerca de 40 s depois do import).
+Para a suíte completa, troque `-gtest=...` por `-gdir="res://tests"` e aumente o `timeout`: ela leva mais de 6 minutos (o `test_afinacao_das_cordas.gd` é um dos demorados). Não junte as duas opções: com `-gdir`, o GUT roda a pasta inteira mesmo com `-gtest`.
 
 ## Auditoria: baseline legado e gate de release
 
