@@ -87,6 +87,26 @@ func test_arthur_wears_the_drawn_face_and_the_hud_one_covers_what_is_missing():
 	var d = _open()
 	assert_eq(d._rosto.textura.resource_path, RETRATO_DO_ARTHUR % "bravo", "a fala brava mostra o rosto bravo")
 
+const RETRATO_DO_PIPELINE := "res://assets/sprites/pipeline/character/portrait_%s_98x98.png"
+## Quem, além do Arthur, já tem rostos desenhados: nenhuma fala deles cai no provisório.
+const COM_ROSTO := ["Helena", "Helena (7)", "Médica"]
+
+func test_anyone_with_a_drawn_face_in_the_pipeline_wears_it():
+	for caso in [["Helena", "rindo", "helena_rindo"], ["Helena (7)", "cansado", "helena_7_cansado"],
+			["Médica", "triste", "medica_triste"], ["Helena", "neutro", "helena_calmo"],
+			["Helena", "feliz", "helena_rindo"]]:
+		var tex := Fala.retrato(caso[0], caso[1])
+		assert_not_null(tex, "%s %s" % [caso[0], caso[1]])
+		if tex != null:
+			assert_eq(tex.resource_path, RETRATO_DO_PIPELINE % caso[2], "%s %s" % [caso[0], caso[1]])
+
+func test_no_line_of_someone_with_faces_falls_back_to_the_placeholder():
+	var sem := {}
+	for fala: Dictionary in Fala.todas():
+		if fala.quem in COM_ROSTO and Fala.retrato(fala.quem, fala.expressao) == null:
+			sem["%s %s" % [fala.quem, fala.expressao]] = true
+	assert_eq(sem.keys(), [], "falas sem rosto")
+
 ## Retrato que nenhuma fala pede não foi ligado a nada.
 func test_every_drawn_face_is_asked_for_by_some_line_of_the_game():
 	var pedidas := {}

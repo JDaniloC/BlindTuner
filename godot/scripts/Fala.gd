@@ -8,13 +8,17 @@ extends RefCounted
 const NovaHistoria := preload("res://scripts/NovaHistoria.gd")
 
 const EXPRESSAO_PADRAO := "neutro"
-## Os rostos do Arthur feitos pelo pipeline, um por expressão (os de conversa e os do HUD).
-const RETRATO_DO_ARTHUR := "res://assets/sprites/pipeline/character/portrait_%s_98x98.png"
+## Os rostos feitos pelo pipeline, um por expressão. Os do Arthur (os de conversa e os do HUD) não
+## levam o nome; os dos outros são <quem>_<expressao>.
+const RETRATO_DO_PIPELINE := "res://assets/sprites/pipeline/character/portrait_%s_98x98.png"
 ## Retratos do HUD que servem ao Arthur nas expressões cujo retrato de conversa ainda não chegou.
 const ARTHUR_DO_HUD := {
 	"neutro": "idle", "feliz": "happy", "serio": "listening",
 	"bravo": "bump", "teimoso": "bump", "triste": "confused", "assustado": "confused",
 }
+
+## Expressão sem desenho próprio usa a mais próxima que a pessoa tem.
+const PARECIDA := { "helena": { "neutro": "calmo", "feliz": "rindo" } }
 
 static func expressao(fala: Dictionary) -> String:
 	return str(fala.get("expressao", EXPRESSAO_PADRAO))
@@ -30,19 +34,24 @@ static func caminho_da_voz(fala: Dictionary) -> String:
 	return "res://assets/voz/%s/%s.mp3" % [
 		pasta_de(str(fala.get("quem", ""))), str(fala.get("texto", "")).md5_text().left(10)]
 
-## O retrato de conversa (res://assets/retratos/<quem>_<expressao>.png); para o Arthur, o do
-## pipeline com o nome da expressão ou o do HUD mais próximo; ou null: a tela desenha então um
-## rosto provisório.
+## O retrato de conversa (res://assets/retratos/<quem>_<expressao>.png) ou o do pipeline; para o
+## Arthur, o do HUD mais próximo cobre o que falta; ou null: a tela desenha então um rosto
+## provisório.
 static func retrato(quem: String, qual: String) -> Texture2D:
-	var path := "res://assets/retratos/%s_%s.png" % [pasta_de(quem), qual]
+	var pasta := pasta_de(quem)
+	var path := "res://assets/retratos/%s_%s.png" % [pasta, qual]
 	if ResourceLoader.exists(path):
 		return load(path)
-	if quem != "Arthur":
-		return null
-	var desenhado := RETRATO_DO_ARTHUR % qual
-	if ResourceLoader.exists(desenhado):
-		return load(desenhado)
-	return load(RETRATO_DO_ARTHUR % ARTHUR_DO_HUD.get(qual, "idle"))
+	if quem == "Arthur":
+		var desenhado := RETRATO_DO_PIPELINE % qual
+		if ResourceLoader.exists(desenhado):
+			return load(desenhado)
+		return load(RETRATO_DO_PIPELINE % ARTHUR_DO_HUD.get(qual, "idle"))
+	for nome: String in [qual, PARECIDA.get(pasta, {}).get(qual, qual)]:
+		var rosto := RETRATO_DO_PIPELINE % ("%s_%s" % [pasta, nome])
+		if ResourceLoader.exists(rosto):
+			return load(rosto)
+	return null
 
 ## Todas as falas do jogo, para gravar: [{ arquivo, quem, expressao, texto }], sem repetição.
 static func todas() -> Array:

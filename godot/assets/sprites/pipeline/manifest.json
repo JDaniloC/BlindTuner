@@ -7733,6 +7733,116 @@
       },
       "waiver": null
     },
+    "portrait_medica_calmo": {
+      "id": "portrait_medica_calmo",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_medica_calmo_98x98.png",
+        "sha256": "1c7e58c95f43803b4e8c4e6f79c124a745dd62f647dfb641cbb5e0c38b7a0936",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 80,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 73,
+        "head_fraction": 0.5448,
+        "head_top_row": 12,
+        "peel_halo": true,
+        "px_per_block": 1,
+        "scale": 0.8,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote20/raw/retrato_medica_calmo.jpg",
+            "sha256": "a759a5e876e0575a650fdf39757b45eefc352600fefada06d57be1b38da88d33"
+          }
+        ],
+        "grid": {
+          "bx": 11.4682,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 36.3,
+          "z_y": 20.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "portrait_medica_triste": {
+      "id": "portrait_medica_triste",
+      "kind": "portrait",
+      "known_issues": [],
+      "output": {
+        "h": 98,
+        "path": "character/portrait_medica_triste_98x98.png",
+        "sha256": "3d2908dad36c478b6c9db7d2539b61c3339ed07138d35d24d93e49901be1015e",
+        "w": 98
+      },
+      "palette": {
+        "name": "blindtuner_v1",
+        "sha256": "c01b721cf14a5ecb74c6654429eca50cc0c25a43bab01b9179f978e6d61fef77",
+        "version": 1
+      },
+      "params": {
+        "chin_row_native": 80,
+        "frame_blocks": 98,
+        "grid_fallback": "none",
+        "head_blocks": 64,
+        "head_blocks_native": 73,
+        "head_fraction": 0.5448,
+        "head_top_row": 12,
+        "peel_halo": true,
+        "px_per_block": 1,
+        "scale": 0.8,
+        "scale_fixed": true
+      },
+      "recipe": "portrait",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote20/raw/retrato_medica_triste.jpg",
+            "sha256": "fcf2d5abf2b6f9a3920325e0ebb88c1f055384316e1c18fc77fde2a5900c519d"
+          }
+        ],
+        "grid": {
+          "bx": 11.4685,
+          "by": 11.464,
+          "cls": "grossa",
+          "mode": "prior",
+          "z_x": 39.2,
+          "z_y": 21.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "portrait_serio": {
       "id": "portrait_serio",
       "kind": "portrait",
