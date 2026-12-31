@@ -5277,6 +5277,110 @@
       },
       "waiver": null
     },
+    "helena_7_cansado": {
+      "id": "helena_7_cansado",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_helena_7_cansado_160x200.png",
+        "sha256": "50d132211d215a405e344e6104bfda531b1eccd7ddf419b2c044475f1aeb1171",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_helena_7_cansado",
+        "sha256": "58f4d54400436fa5092e467beab33864f910f57457f5508104fcf4517eb1414c",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/helena_7_cansado.jpg",
+            "sha256": "96b10fa0226dc8612c0f6e86214a6cca0449d1479c695d05b49c13c645dc88ee"
+          },
+          {
+            "path": "art_in/lote22/raw/helena_7_feliz.jpg",
+            "sha256": "a576fc7da454c8bfeaaa256f905992f97b8616f3adaf43332f2b2819d89b4a79"
+          }
+        ],
+        "grid": {
+          "bx": 11.3561,
+          "by": 11.3607,
+          "cls": null,
+          "mode": "free",
+          "z_x": 56.6,
+          "z_y": 43.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "helena_7_feliz": {
+      "id": "helena_7_feliz",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_helena_7_feliz_160x200.png",
+        "sha256": "e576de2a3264291f32321930a72b36e89c5d67f261eba74e7f0a8ef4e09f8e1d",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_helena_7_feliz",
+        "sha256": "08c73e1b0f850490c95d708b4ecc57b771e545d32a60305f1fba2220fc522f50",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/helena_7_feliz.jpg",
+            "sha256": "a576fc7da454c8bfeaaa256f905992f97b8616f3adaf43332f2b2819d89b4a79"
+          }
+        ],
+        "grid": {
+          "bx": 11.3561,
+          "by": 11.3607,
+          "cls": null,
+          "mode": "free",
+          "z_x": 56.6,
+          "z_y": 43.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "helena_calmo": {
       "id": "helena_calmo",
       "kind": "bust",
@@ -6285,6 +6389,110 @@
           "mode": "prior",
           "z_x": 39.9,
           "z_y": 26.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "medica_calmo": {
+      "id": "medica_calmo",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_medica_calmo_160x200.png",
+        "sha256": "f9e6030cba1acb67cbac27bb20a5f505fad264ee0ef0d4e20471d040ad5d87f1",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_medica_calmo",
+        "sha256": "0b4498a6641882d7d959ea6ebb2fcb3423c59769be6a3efbd78eff748271dda3",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/medica_calmo.jpg",
+            "sha256": "dffdee5916f9dc516e5e23bb97be950f5c20e0c8df76239192c673da2b07d456"
+          }
+        ],
+        "grid": {
+          "bx": 11.3559,
+          "by": 11.3601,
+          "cls": null,
+          "mode": "free",
+          "z_x": 49.9,
+          "z_y": 63.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "medica_triste": {
+      "id": "medica_triste",
+      "kind": "bust",
+      "known_issues": [],
+      "output": {
+        "h": 200,
+        "path": "character/bust_medica_triste_160x200.png",
+        "sha256": "f949462a6f998a8d2b63a9c35e2e93b3cece203e689a4c9db65fcad2abf2cfd5",
+        "w": 160
+      },
+      "palette": {
+        "name": "bust_medica_triste",
+        "sha256": "2cd5d548231866687abeeb4cb608ea26e2fddbce7ffcb7fd98bf75a80cba2377",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          160,
+          200
+        ],
+        "colors": 48,
+        "grid_fallback": "none"
+      },
+      "recipe": "bust",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote22/raw/medica_triste.jpg",
+            "sha256": "83083777b9de964347c7c48778cfb4b1a229d8729d235f872aa6f47f70fc2b5b"
+          },
+          {
+            "path": "art_in/lote22/raw/medica_calmo.jpg",
+            "sha256": "dffdee5916f9dc516e5e23bb97be950f5c20e0c8df76239192c673da2b07d456"
+          }
+        ],
+        "grid": {
+          "bx": 11.3559,
+          "by": 11.3601,
+          "cls": null,
+          "mode": "free",
+          "z_x": 49.9,
+          "z_y": 63.8
         }
       },
       "status": "candidate",

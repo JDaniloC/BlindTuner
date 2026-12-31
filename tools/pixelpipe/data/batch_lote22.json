@@ -24,6 +24,10 @@
     {"id": "helena_desconfiado", "recipe": "bust", "src": "art_in/lote22/raw/helena_desconfiado.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"},
     {"id": "helena_travesso", "recipe": "bust", "src": "art_in/lote22/raw/helena_travesso.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"},
     {"id": "helena_emocionado", "recipe": "bust", "src": "art_in/lote22/raw/helena_emocionado.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"},
-    {"id": "helena_chorando", "recipe": "bust", "src": "art_in/lote22/raw/helena_chorando.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"}
+    {"id": "helena_chorando", "recipe": "bust", "src": "art_in/lote22/raw/helena_chorando.jpg", "base": "art_in/lote22/raw/helena_calmo.jpg"},
+    {"id": "helena_7_feliz", "recipe": "bust", "src": "art_in/lote22/raw/helena_7_feliz.jpg"},
+    {"id": "helena_7_cansado", "recipe": "bust", "src": "art_in/lote22/raw/helena_7_cansado.jpg", "base": "art_in/lote22/raw/helena_7_feliz.jpg"},
+    {"id": "medica_calmo", "recipe": "bust", "src": "art_in/lote22/raw/medica_calmo.jpg"},
+    {"id": "medica_triste", "recipe": "bust", "src": "art_in/lote22/raw/medica_triste.jpg", "base": "art_in/lote22/raw/medica_calmo.jpg"}
   ]
 }
