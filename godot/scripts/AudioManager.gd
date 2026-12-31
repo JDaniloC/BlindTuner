@@ -63,6 +63,12 @@ const HARMONIC_GAIN_TOTAL := 2.1
 # amostras (ver _fill_pitch_buffer/_vibrato_sample_counter).
 const VIBRATO_CONTROL_RATE_SAMPLES := 32
 
+## As gravações são igualadas em -17 dBFS e o celular ficava baixo: o bus Master ganha estes dB, e o
+## limitador segura os picos (violão e piano chegam a 0) abaixo de TETO_DB. Acima de +10 o ganho
+## quase não aumenta o volume, só achata o ataque das notas.
+const REFORCO_DB := 9.0
+const TETO_DB := -1.0
+
 const STRINGS_BUS_NAME := "Strings"
 const STRINGS_EQ_BOOST_DB := 2.5
 const STRINGS_EQ_BOOST_TARGETS_HZ := [300.0, 700.0, 2500.0]
@@ -100,6 +106,7 @@ var _note_stream_cache: Dictionary = {}
 var _ataques: Dictionary = {}
 
 func _ready() -> void:
+    _ensure_master_limiter()
     _ensure_strings_bus()
     _ensure_beacon_bus()
     set_master_volume(SaveManager._number(SaveManager.get_preference("master_volume"), 1.0))
@@ -107,6 +114,17 @@ func _ready() -> void:
 ## Volume geral, de 0 a 1, no bus Master.
 func set_master_volume(linear: float) -> void:
     AudioServer.set_bus_volume_db(0, linear_to_db(clampf(linear, 0.0001, 1.0)))
+
+## Põe (se ainda não houver) o reforço com limitador no Master, por onde todo som do jogo passa. O
+## volume geral do jogador é do bus e age depois dele.
+func _ensure_master_limiter() -> void:
+    for i in AudioServer.get_bus_effect_count(0):
+        if AudioServer.get_bus_effect(0, i) is AudioEffectHardLimiter:
+            return
+    var limitador := AudioEffectHardLimiter.new()
+    limitador.pre_gain_db = REFORCO_DB
+    limitador.ceiling_db = TETO_DB
+    AudioServer.add_bus_effect(0, limitador)
 
 ## Cria (se ainda não existir) o bus "Strings" com EQ + chorus, só pro tom
 ## contínuo do Scroll de Afinação -- fica separado do bus Master, onde tocam

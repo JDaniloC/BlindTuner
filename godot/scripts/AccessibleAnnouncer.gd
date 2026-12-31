@@ -80,7 +80,7 @@ func speak(text: String, interrupt: bool = true) -> void:
 		return
 	if interrupt:
 		DisplayServer.tts_stop()
-	DisplayServer.tts_speak(text, _voice, 85, 1.0, 1.0, 0, interrupt)
+	DisplayServer.tts_speak(text, _voice, 100, 1.0, 1.0, 0, interrupt)
 
 func stop_speech() -> void:
 	if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):

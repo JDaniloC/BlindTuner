@@ -159,6 +159,41 @@ func test_ensure_strings_bus_is_idempotent():
     AudioManager._ensure_strings_bus()
     assert_eq(AudioServer.bus_count, count_before, "chamar de novo não deveria duplicar o bus")
 
+func _limitadores_do_master() -> int:
+    var total := 0
+    for i in AudioServer.get_bus_effect_count(0):
+        if AudioServer.get_bus_effect(0, i) is AudioEffectHardLimiter:
+            total += 1
+    return total
+
+func test_o_master_tem_um_limitador_so():
+    assert_eq(_limitadores_do_master(), 1, "criado no _ready() do AudioManager")
+    AudioManager._ensure_master_limiter()
+    assert_eq(_limitadores_do_master(), 1, "chamar de novo não deveria empilhar outro")
+
+## As gravações são igualadas em -17 dBFS: sem reforço, o celular toca baixo.
+func test_uma_nota_sai_alta_e_sem_passar_do_teto():
+    var captura := AudioEffectCapture.new()
+    captura.buffer_length = 2.0
+    AudioServer.add_bus_effect(0, captura)
+    var no_fim := AudioServer.get_bus_effect_count(0) - 1
+    AudioManager.set_instrument("piano")
+    AudioManager.play_note("C4")
+    await wait_seconds(0.5)
+    var quadros := captura.get_buffer(captura.get_frames_available())
+    AudioServer.remove_bus_effect(0, no_fim)
+    var pico := 0.0
+    var soma := 0.0
+    var soando := 0
+    for q in quadros:
+        pico = maxf(pico, absf(q.x))
+        if absf(q.x) > 0.001:
+            soma += q.x * q.x
+            soando += 1
+    assert_gt(soando, 1000, "a nota precisa ter soado")
+    assert_gt(linear_to_db(sqrt(soma / maxf(soando, 1.0))), -13.0, "volume médio (dBFS)")
+    assert_lt(linear_to_db(maxf(pico, 1e-6)), -0.9, "pico abaixo do teto do limitador (dBFS)")
+
 func test_eq10_band_index_for_maps_to_nearest_band():
     assert_eq(AudioManager._eq10_band_index_for(300.0), 3)   # banda de 250Hz
     assert_eq(AudioManager._eq10_band_index_for(700.0), 4)   # banda de 500Hz
