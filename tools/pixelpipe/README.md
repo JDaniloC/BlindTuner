@@ -125,7 +125,7 @@ godot --headless --path godot --import
 timeout 120 godot --headless --path godot -s "res://addons/gut/gut_cmdln.gd" -gtest=res://tests/test_sprite_manifest.gd -gexit
 ```
 
-Para a suíte completa, troque `-gtest=...` por `-gdir="res://tests"` e aumente o `timeout`: ela leva mais de 6 minutos (o `test_afinacao_das_cordas.gd` é um dos demorados). Não junte as duas opções: com `-gdir`, o GUT roda a pasta inteira mesmo com `-gtest`.
+Para a suíte completa, troque `-gtest=...` por `-gdir="res://tests"` e aumente o `timeout`: ela leva uns 10 minutos (o `test_afinacao_das_cordas.gd` é um dos demorados). Não junte as duas opções: com `-gdir`, o GUT roda a pasta inteira mesmo com `-gtest`.
 
 ## Auditoria: baseline legado e gate de release
 
