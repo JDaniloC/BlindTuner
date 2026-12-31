@@ -1,36 +1,38 @@
 extends Control
-## Cena animada entre fases: uma ilustração, a luz que fecha e a melodia, passo a passo. O plano de cada uma está em
+## Cena animada entre fases: uma ilustração, a luz que fecha e a melodia, quadro a quadro. O plano de cada uma está em
 ## docs/campanha/backlog-assets.md; aqui ela é dado, em CENAS.
 ##
-## Toca-se em qualquer lugar (ou em "Pular") para pular. Com os efeitos visuais desligados (Ajustes) não há zoom nem
-## transição: a luz muda de uma vez a cada passo. Esc e voltar sobem até o Playground, que pausa.
+## Cada quadro toca a sua melodia e espera: um toque na tela, "Continuar" ou Enter passa para o próximo, e no último
+## encerra. "Pular" sai da cena inteira. Com os efeitos visuais desligados (Ajustes) não há zoom nem transição: a luz
+## muda de uma vez a cada quadro. Esc e voltar sobem até o Playground, que pausa.
 
-signal finished  ## o tempo acabou, ou o jogador pulou
+signal finished  ## o último quadro foi dispensado, ou o jogador pulou
 
 const UI_THEME := preload("res://assets/ui/blindtuner_theme.tres")
 const SHADER := preload("res://shaders/cena.gdshader")
 const TouchButtonScript := preload("res://scripts/TouchButton.gd")
 const FolhaInferior := preload("res://scripts/FolhaInferior.gd")
 
-## Em tempo de cena: o toque da última nota da fase não pode levar a cena.
+## Do começo do quadro: o toque da última nota da fase não leva a cena, e o toque repetido não pula um quadro.
 const GUARDA_SEG := 0.6
-const TRANSICAO_SEG := 0.7  ## a luz de um passo para o outro
+const TRANSICAO_SEG := 0.7  ## a luz de um quadro para o outro
 const SOME_SEG := 0.22
 const BOCA_ABERTA := 0.7  ## fração de cada nota em que a boca fica aberta
 ## Com a voz do narrador, as notas esperam a fala: a descida de oitavas é o que diz que a luz desce.
 const FALA_SEG := 1.1
 const AVISO_SEG := 1.6  ## o tempo a mais do aviso, antes da primeira legenda
-const AVISO := "Toque na tela para pular."
+const AVISO := "Toque na tela para continuar."
+const AVISO_NO_ESCURO_SEG := 1.2  ## no quadro sem legenda, o aviso vem depois do papel
 
-## Cada passo: quanto dura, a legenda, a luz e o zoom em que termina e as notas [nota, oitava, começo, duração].
-## Na luz, "dentro" e "fora" são raios em volta da boca em fração da largura da tela (até "dentro" fica aceso,
-## de "fora" em diante é o máximo), "altura" achata a elipse e "forca" é o quanto escurece.
+## Cada quadro: em quanto tempo a câmera chega ("dura"), a legenda, a luz e o zoom em que termina e as notas
+## [nota, oitava, começo, duração]. Na luz, "dentro" e "fora" são raios em volta da boca em fração da largura da tela
+## (até "dentro" fica aceso, de "fora" em diante é o máximo), "altura" achata a elipse e "forca" é o quanto escurece.
 const CENAS := {
 	"luz_desce": {
 		"imagem": "res://assets/sprites/pipeline/scene/luz_desce_180x320.png",
 		"falando": "res://assets/sprites/pipeline/scene/luz_desce_falando_180x320.png",
 		"foco": Vector2(0.464, 0.421),  # a boca, em fração da arte
-		"passos": [
+		"quadros": [
 			{
 				"dura": 2.0, "legenda": "Vê a luz?", "zoom": 1.08,
 				"luz": {"dentro": 1.2, "fora": 1.6, "forca": 0.0, "altura": 1.15},
@@ -64,11 +66,16 @@ var paused := false:
 			_papel.stream_paused = valor
 		if voltando and not _fechando and _legenda != null and _legenda.text != "":
 			AccessibleAnnouncer.speak(_legenda.text)
+			if AccessibleAnnouncer.is_tts_enabled():
+				_espera = FALA_SEG  # as notas não tocam por cima da fala repetida
 
 var _dados: Dictionary = {}
-var _eventos: Array = []
-var _t := 0.0
-var _ultimo := -1.0  ## até onde os eventos já saíram
+var _eventos: Array = []  ## um Array por quadro, com o tempo contado do começo dele
+var _quadro := 0
+var _t := 0.0  ## desde o começo do quadro
+var _ultimo := -1.0  ## até onde os eventos do quadro já saíram
+var _de: Dictionary = {}  ## a luz e o zoom com que o quadro começou
+var _espera := 0.0  ## o relógio parado enquanto a legenda repetida é falada
 var _fechando := false
 var _apertou := false
 
@@ -76,6 +83,7 @@ var _arte: ColorRect
 var _fechada: Texture2D
 var _aberta: Texture2D
 var _legenda: Label
+var _continuar_btn: Button
 var _pular_btn: Button
 var _papel: AudioStreamPlayer
 
@@ -87,24 +95,29 @@ func setup(id: String) -> void:
 	_dados = CENAS[id].duplicate(true)  # a espera da fala mexe nos tempos
 	_eventos = []
 	var com_voz := AccessibleAnnouncer.is_tts_enabled()
-	var inicio := 0.0
-	for passo: Dictionary in _dados["passos"]:
-		if passo["legenda"] != "":
-			var fala: String = passo["legenda"]
+	for q: Dictionary in _dados["quadros"]:
+		var eventos: Array = []
+		var espera := 0.0
+		if q["legenda"] != "":
+			var fala: String = q["legenda"]
 			if com_voz:
-				var espera := FALA_SEG
-				if inicio == 0.0:
+				espera = FALA_SEG
+				if _eventos.is_empty():
 					fala = "%s %s" % [AVISO, fala]
 					espera += AVISO_SEG
-				passo["dura"] += espera
-				for n: Array in passo["notas"]:
-					n[2] += espera
-			_eventos.append({"t": inicio, "tipo": "legenda", "texto": fala})
-		if passo.get("som", "") == "papel":
-			_eventos.append({"t": inicio, "tipo": "papel"})
-		for n: Array in passo["notas"]:
-			_eventos.append({"t": inicio + n[2], "tipo": "nota", "nota": n[0], "oitava": n[1], "dura": n[3]})
-		inicio += passo["dura"]
+			eventos.append({"t": 0.0, "tipo": "legenda", "texto": fala})
+		elif com_voz:
+			# Tela escura e sem legenda: só a voz diz que a cena espera.
+			eventos.append({"t": AVISO_NO_ESCURO_SEG, "tipo": "legenda", "texto": AVISO})
+		if q.get("som", "") == "papel":
+			eventos.append({"t": 0.0, "tipo": "papel"})
+		q["dura"] += espera
+		for n: Array in q["notas"]:
+			n[2] += espera
+			eventos.append({"t": n[2], "tipo": "nota", "nota": n[0], "oitava": n[1], "dura": n[3]})
+		_eventos.append(eventos)
+	_de = _dados["quadros"][0]["luz"].duplicate()
+	_de["zoom"] = 1.0
 
 func _ready() -> void:
 	theme = UI_THEME
@@ -122,40 +135,58 @@ func _ready() -> void:
 	_arte.material = material_da_arte
 	add_child(_arte)
 
-	# A legenda é a letra da música, para quem ouve pouco.
+	var recuos := FolhaInferior.recuos(get_viewport_rect().size)  # a câmera e a barra do celular
+
+	# Embaixo, numa coluna só: a legenda (a letra da música, para quem ouve pouco) e o "Continuar".
+	var rodape := MarginContainer.new()
+	rodape.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	rodape.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	rodape.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rodape.add_theme_constant_override("margin_left", 40)
+	rodape.add_theme_constant_override("margin_right", 40)
+	rodape.add_theme_constant_override("margin_bottom", 40 + int(recuos.y))
+	add_child(rodape)
+	var coluna := VBoxContainer.new()
+	coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coluna.add_theme_constant_override("separation", 32)
+	rodape.add_child(coluna)
+
 	_legenda = Label.new()
 	_legenda.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_legenda.anchor_left = 0.0
-	_legenda.anchor_right = 1.0
-	_legenda.anchor_top = 0.82
-	_legenda.anchor_bottom = 0.82
-	_legenda.offset_left = 40.0
-	_legenda.offset_right = -40.0
-	_legenda.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_legenda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_legenda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_legenda.add_theme_font_size_override("font_size", 56)
 	_legenda.add_theme_color_override("font_color", Color8(246, 239, 228))
 	_legenda.add_theme_color_override("font_outline_color", Color8(16, 12, 14))
 	_legenda.add_theme_constant_override("outline_size", 14)
-	add_child(_legenda)
+	coluna.add_child(_legenda)
+
+	_continuar_btn = TouchButtonScript.new()
+	_continuar_btn.text = "Continuar"
+	_continuar_btn.theme_type_variation = &"BotaoPrincipalNoturno"  # o claro: o fundo escurece
+	_continuar_btn.custom_minimum_size = Vector2(0, 112)
+	_continuar_btn.pressed.connect(continuar)
+	coluna.add_child(_continuar_btn)
 
 	var topo := MarginContainer.new()
 	topo.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	topo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var recorte := FolhaInferior.recuos(get_viewport_rect().size).x  # a câmera do celular
-	topo.add_theme_constant_override("margin_top", 48 + int(recorte))
+	topo.add_theme_constant_override("margin_top", 48 + int(recuos.x))
 	topo.add_theme_constant_override("margin_right", 24)
 	add_child(topo)
 	_pular_btn = TouchButtonScript.new()
 	_pular_btn.text = "Pular"
+	_pular_btn.theme_type_variation = &"BotaoNoturno"
 	_pular_btn.custom_minimum_size = Vector2(176, 96)
 	_pular_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_pular_btn.pressed.connect(pular)
 	topo.add_child(_pular_btn)
-	_pular_btn.grab_focus()
-	# Ligado depois do foco inicial, para não falar por cima da primeira legenda.
-	_pular_btn.focus_entered.connect(func(): AccessibleAnnouncer.announce("focus", "Pular. Botão."))
+
+	_continuar_btn.grab_focus()
+	# Ligados depois do foco inicial, para não falar por cima da primeira legenda.
+	for botao: Button in [_continuar_btn, _pular_btn]:
+		var falado: String = botao.text
+		botao.focus_entered.connect(func(): AccessibleAnnouncer.announce("focus", falado + ". Botão."))
 
 	resized.connect(_aplicar)
 	_aplicar()
@@ -166,62 +197,66 @@ func _exit_tree() -> void:
 		_papel.queue_free()
 
 func _process(delta: float) -> void:
-	if not paused and not _fechando:
-		avancar(delta)
+	if paused or _fechando:
+		return
+	if _espera > 0.0:
+		_espera -= delta
+		return
+	avancar(delta)
 
+func quadro() -> int:
+	return _quadro
+
+## O tempo desde o começo do quadro.
 func tempo() -> float:
 	return _t
 
-func duracao() -> float:
-	var total := 0.0
-	for passo: Dictionary in _dados["passos"]:
-		total += passo["dura"]
-	return total
-
-## O que a cena mostra no instante `t`.
-func estado(t: float) -> Dictionary:
-	var passos: Array = _dados["passos"]
-	var i := 0
-	var inicio := 0.0
-	while i < passos.size() - 1 and t >= inicio + passos[i]["dura"]:
-		inicio += passos[i]["dura"]
-		i += 1
-	var passo: Dictionary = passos[i]
-	var local: float = t - inicio
-	var luz: Dictionary = passo["luz"]
-	var antes: Dictionary = passos[maxi(i - 1, 0)]["luz"]
+## O que a cena mostra agora.
+func estado() -> Dictionary:
+	var q: Dictionary = _dados["quadros"][_quadro]
 	var zoom := 1.0
 	var quanto := 1.0
 	if CueSettings.vision_effects_enabled:
-		var zoom_antes: float = passos[i - 1]["zoom"] if i > 0 else 1.0
-		zoom = lerpf(zoom_antes, passo["zoom"], clampf(local / passo["dura"], 0.0, 1.0))
-		quanto = smoothstep(0.0, TRANSICAO_SEG, local)
+		zoom = lerpf(_de["zoom"], q["zoom"], clampf(_t / q["dura"], 0.0, 1.0))
+		quanto = smoothstep(0.0, TRANSICAO_SEG, _t)
 	var aberta := false
-	for n: Array in passo["notas"]:
-		if local >= n[2] and local < n[2] + n[3] * BOCA_ABERTA:
+	for n: Array in q["notas"]:
+		if _t >= n[2] and _t < n[2] + n[3] * BOCA_ABERTA:
 			aberta = true
-	var saida := {"passo": i, "zoom": zoom, "legenda": passo["legenda"], "boca_aberta": aberta}
+	var saida := {"zoom": zoom, "legenda": q["legenda"], "boca_aberta": aberta}
 	for chave in ["dentro", "fora", "forca", "altura"]:
-		saida[chave] = lerpf(antes[chave], luz[chave], quanto)
+		saida[chave] = lerpf(_de[chave], q["luz"][chave], quanto)
 	return saida
 
-## Os sons e as legendas que começam depois de `de` e até `ate`.
-func eventos_entre(de: float, ate: float) -> Array:
-	return _eventos.filter(func(e): return e.t > de and e.t <= ate)
-
+## Anda o tempo dentro do quadro. No fim dele, para e espera o toque.
 func avancar(delta: float) -> void:
 	if _fechando:
 		return
-	_t = minf(_t + delta, duracao())
-	for evento: Dictionary in eventos_entre(_ultimo, _t):
-		_soltar(evento)
+	_t = minf(_t + delta, _dados["quadros"][_quadro]["dura"])
+	for evento: Dictionary in _eventos[_quadro]:
+		if evento.t > _ultimo and evento.t <= _t:
+			_soltar(evento)
 	_ultimo = _t
 	_aplicar()
-	if _t >= duracao():
-		_fechar()
 
+## Passa para o próximo quadro; no último, encerra a cena.
+func continuar() -> void:
+	if _fechando or paused or _t < GUARDA_SEG:
+		return
+	if _quadro == _eventos.size() - 1:
+		_fechar()
+		return
+	_de = estado()  # a luz segue de onde está, mesmo com o toque no meio da transição
+	_quadro += 1
+	_t = 0.0
+	_ultimo = -1.0
+	_espera = 0.0
+	_apertou = false  # um dedo que ficou encostado não vale para o quadro seguinte
+	avancar(0.0)
+
+## Sai da cena inteira.
 func pular() -> void:
-	if not _fechando and not paused and _t >= GUARDA_SEG:
+	if not _fechando and not paused and (_quadro > 0 or _t >= GUARDA_SEG):
 		_fechar()
 
 func _soltar(evento: Dictionary) -> void:
@@ -237,7 +272,7 @@ func _soltar(evento: Dictionary) -> void:
 func _aplicar() -> void:
 	if _arte == null or size.x <= 0.0 or size.y <= 0.0:
 		return
-	var agora := estado(_t)
+	var agora := estado()
 	var textura := _aberta if agora.boca_aberta else _fechada
 	var arte_px := textura.get_size()
 	var tamanho := arte_px * maxf(size.x / arte_px.x, size.y / arte_px.y)
@@ -276,7 +311,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Esc e P não são consumidos: sobem até o Playground, que abre a pausa.
 	if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_select"):
 		get_viewport().set_input_as_handled()
-		pular()
+		# O botão em foco age sozinho, ao soltar. Agir também aqui, no aperto, faria a tecla segurada valer duas vezes.
+		if not get_viewport().gui_get_focus_owner() in [_continuar_btn, _pular_btn]:
+			continuar()
 
 ## Vale ao levantar o dedo, e só o toque que começou depois da guarda.
 func _gui_input(event: InputEvent) -> void:
@@ -286,6 +323,6 @@ func _gui_input(event: InputEvent) -> void:
 			_apertou = _t >= GUARDA_SEG
 		elif _apertou:
 			_apertou = false
-			# O gesto de voltar e a barra de notificações cancelam o toque: aí ninguém quis pular.
+			# O gesto de voltar e a barra de notificações cancelam o toque: aí ninguém quis passar o quadro.
 			if not event.is_canceled():
-				pular()
+				continuar()
