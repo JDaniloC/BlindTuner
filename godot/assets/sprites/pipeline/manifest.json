@@ -10206,6 +10206,60 @@
       },
       "waiver": null
     },
+    "poste_a": {
+      "id": "poste_a",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/poste_a_570x320.png",
+        "sha256": "739faeb73578f09d371f8cd0d6ed264333ecb10d570aa3493a775c52da16a2ba",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_poste_a",
+        "sha256": "0e6265385a314d960f4ee851193b4dc0e3d5913335da0960aee925e7122e0d37",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote33/raw/poste_a.jpg",
+            "sha256": "ce21db37239ead8d7163933036bff3c2759038db4d795e0affb6226ff01f326f"
+          },
+          {
+            "path": "art_in/lote33/raw/poste_a_16x9.jpg",
+            "sha256": "6e1a2f9a77a909ab4248d98c9175c6889415fa65461be70825c0266c1456fe63"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.5,
+          "cls": null,
+          "mode": "free",
+          "z_x": 60.6,
+          "z_y": 157.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "poste_altofalante": {
       "footprint": [
         1,
@@ -10255,6 +10309,114 @@
           "mode": "prior",
           "z_x": 12.0,
           "z_y": 24.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "poste_b": {
+      "id": "poste_b",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/poste_b_570x320.png",
+        "sha256": "98a8a4544a11cd28b9b7b3d749ee4f824aa4654b8318d80d7c41654e50f3b656",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_poste_b",
+        "sha256": "7f9a11f744325ce3bdef5b487962a125c7e24a2f9483e814c156b1819dd0a491",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote33/raw/poste_b.jpg",
+            "sha256": "13be35783a5665b8177fd10efc10f5d58e74a2d8706dd7cb78feaa439c7372e9"
+          },
+          {
+            "path": "art_in/lote33/raw/poste_b_16x9.jpg",
+            "sha256": "60fc5535eafc045c12f1468e7540ed91655a90eae80c6c3e4db049e13953d7eb"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.5,
+          "cls": null,
+          "mode": "free",
+          "z_x": 56.4,
+          "z_y": 156.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "poste_c": {
+      "id": "poste_c",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/poste_c_570x320.png",
+        "sha256": "67b0e2c2fe26d7b631d807407f82e1a760aa6227b8038a880dfec496fb6d8b35",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_poste_c",
+        "sha256": "789812882c20335fbafa32e82a02c95b0cacc7192e5db5bc260866d826424ced",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote33/raw/poste_c.jpg",
+            "sha256": "9e2a95e61d7096b69b40e19b9c8c0d8fbcd57ade67e17365dc9f58b11eaa8bef"
+          },
+          {
+            "path": "art_in/lote33/raw/poste_c_16x9.jpg",
+            "sha256": "97dca439b783b0b5949ec790c72ad48a4aea965fe8025e2c3b445b55cf5b1b45"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.5,
+          "cls": null,
+          "mode": "free",
+          "z_x": 54.2,
+          "z_y": 106.0
         }
       },
       "status": "candidate",

@@ -346,6 +346,33 @@ const CENAS := {
 			},
 		],
 	},
+	# A educação em cima, o susto lá embaixo.
+	"poste": {
+		"quadros": [
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/poste_a_570x320.png", "foco": Vector2(0.4, 0.4), "dura": 3.9, "zoom": 1.06,
+				"legenda": "Arthur:\nDesculpe, senhor!", "narracao": "Na calçada, Arthur tira a boina e pede licença a um poste.",
+				"notas": [["F4", 4, 0.0, 0.55], ["E4", 4, 0.6, 0.55], ["D4", 4, 1.2, 0.55], ["E4", 4, 1.8, 0.55], ["C4", 4, 2.4, 1.15]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/poste_a_570x320.png", "foco": Vector2(0.75, 0.35), "dura": 2.4, "zoom": 1.14,
+				"legenda": "Arthur:\nPasse!", "narracao": "Ele espera o poste sair da frente.",
+				"notas": [["D4", 4, 0.0, 0.55], ["C4", 4, 0.6, 0.55]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/poste_b_570x320.png", "foco": Vector2(0.6, 0.45), "dura": 3.9, "zoom": 1.06,
+				"legenda": "Arthur:\nUé... é um poste.", "narracao": "Ele toca com a bengala: toim.",
+				"notas": [["F4", 3, 0.0, 1.15], ["E4", 4, 1.2, 0.55], ["D4", 4, 1.8, 0.55], ["C4", 4, 2.4, 1.15]],
+				"batida": 0.1,
+				"sons": [["toim", 0.1]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/poste_c_570x320.png", "foco": Vector2(0.6, 0.45), "dura": 2.4, "zoom": 1.0,
+				"legenda": "Arthur:\nTá bom.", "narracao": "Na esquina, um homem de avental, de costas, ri até sacudir os ombros.",
+				"notas": [["D4", 4, 0.0, 0.55], ["C4", 4, 0.6, 0.55]],
+			},
+		],
+	},
 }
 
 ## Com o menu de pausa por cima, o tempo da cena não anda. Na volta, a legenda se repete.

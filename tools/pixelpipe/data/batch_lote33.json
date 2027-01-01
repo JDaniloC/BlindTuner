@@ -1,0 +1,9 @@
+{
+  "batch": "lote33",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "poste_a", "recipe": "cena", "src": "art_in/lote33/raw/poste_a.jpg", "lados": "art_in/lote33/raw/poste_a_16x9.jpg", "cores_dos_lados": 8},
+    {"id": "poste_b", "recipe": "cena", "src": "art_in/lote33/raw/poste_b.jpg", "lados": "art_in/lote33/raw/poste_b_16x9.jpg", "cores_dos_lados": 8},
+    {"id": "poste_c", "recipe": "cena", "src": "art_in/lote33/raw/poste_c.jpg", "lados": "art_in/lote33/raw/poste_c_16x9.jpg", "cores_dos_lados": 8}
+  ]
+}

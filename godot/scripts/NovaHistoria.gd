@@ -593,6 +593,7 @@ const CENAS: Array = [
 		"notas": "F4:1 E4:1 D4:1 E4:1 C4:2 D4:1 C4:1 F3:2 E4:1 D4:1 C4:2 D4:1 C4:1",
 		"abertura": "Arthur pede licença a um poste, discute com ele e, por fim, pede desculpa. Na esquina, um homem de avental chora de rir (Arthur ainda vai descobrir quem é).",
 		"fechamento": "Ele volta para casa antes que alguém veja.",
+		"cena": "poste",
 		"antes": [
 			{"quem": "Arthur", "texto": "O senhor não vai sair da frente?", "expressao": "bravo"},
 			{"quem": "Arthur", "texto": "...Bom poste. Firme.", "expressao": "disfarcando"},
