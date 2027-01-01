@@ -7,8 +7,6 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform sampler2D arte : filter_linear;
-uniform sampler2D arte_antes : filter_linear;     // a ilustração de onde se vem, na fusão
-uniform float mistura = 1.0;                      // 0 é a anterior, 1 é a nova
 uniform float cor_dentro = 1.0;                   // quanto de cor sobra em volta do foco (0 é sépia)
 uniform float cor_fora = 1.0;                     // idem, fora dos raios da luz
 uniform vec2 quadro = vec2(720.0, 1280.0);        // tamanho do Control
@@ -45,9 +43,6 @@ void fragment() {
 	vec2 emenda = floor(pixel + 0.5);
 	pixel = emenda + clamp((pixel - emenda) / max(fwidth(pixel), vec2(0.0001)), -0.5, 0.5);
 	vec3 cor = textureLod(arte, pixel / texels, 0.0).rgb;
-	if (mistura < 1.0) {
-		cor = mix(textureLod(arte_antes, pixel / texels, 0.0).rgb, cor, mistura);
-	}
 	if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
 		cor = escuro;
 	}

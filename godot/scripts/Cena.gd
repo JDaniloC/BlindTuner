@@ -233,7 +233,7 @@ const CENAS := {
 				
 				"notas": [["C4", 4, 0.0, 0.25], ["C4", 4, 0.3, 0.25], ["E4", 4, 0.6, 0.25], ["E4", 4, 0.9, 0.25], ["F4", 4, 1.2, 0.25], ["F4", 4, 1.5, 0.25], ["G4", 4, 1.8, 0.55]],
 				"figuras": [{"textura": "res://assets/sprites/pipeline/furniture/portao_casa_52x58.png", "em": Vector2(0.22, 0.56), "t": 0.0, "cor": "C4", "escala": 1.0}, {"textura": "res://assets/sprites/pipeline/furniture/poste_rua_27x94.png", "em": Vector2(0.5, 0.37), "t": 0.6, "cor": "E4", "escala": 1.0}, {"textura": "res://assets/sprites/pipeline/furniture/poste_altofalante_55x86.png", "em": Vector2(0.8, 0.5), "t": 1.2, "cor": "F4", "escala": 0.8}],
-				"aneis": [{"em": Vector2(0.22, 0.56), "t": 0.0, "cor": "C4", "raio": 36}, {"em": Vector2(0.5, 0.37), "t": 0.6, "cor": "E4", "raio": 52}, {"em": Vector2(0.8, 0.5), "t": 1.2, "cor": "F4", "raio": 40}, {"em": Vector2(0.8, 0.5), "t": 1.8, "cor": "G4", "raio": 56, "some": 2.6}],
+				"aneis": [{"em": Vector2(0.22, 0.56), "t": 0.0, "cor": "C4", "raio": 36}, {"em": Vector2(0.5, 0.37), "t": 0.6, "cor": "E4", "raio": 52}, {"em": Vector2(0.8, 0.5), "t": 1.2, "cor": "F4", "raio": 40}, {"em": Vector2(0.8, 0.5), "t": 1.8, "cor": "G4", "raio": 56, "some": 2.2}],
 			},
 			{
 				"dura": 2.8, "zoom": 1.0, "legenda": "Arthur:\nSem ver nada,\neu vou já!", "narracao": "Os anéis viram um caminho até um trem pequenino.",
@@ -294,8 +294,9 @@ var _plec: AudioStreamPlayer
 var _baque: AudioStreamPlayer
 var _rodas: AudioStreamPlayer
 var _soltos: Array = []  ## os tocadores dos "sons" do quadro
-var _anterior: Texture2D  ## a ilustração do quadro de antes, para a fusão
+var _arte_antes: ColorRect  ## o quadro anterior como ele ficou, por baixo do novo na fusão
 var _relogio := 0.0  ## não para no fim do quadro: a chuva continua
+var _relogio_do_quadro := 0.0  ## quanto o relógio marcava quando o quadro começou
 var _figuras: Dictionary = {}  ## a textura do adesivo, por cor e tamanho, e as silhuetas
 
 static func existe(id: String) -> bool:
@@ -378,6 +379,12 @@ func _ready() -> void:
 		var imagem: String = _do_quadro(i, "imagem")
 		_artes.append([_textura(imagem), _textura(_do_quadro(i, "falando", imagem))])
 	_trocar_arte()
+
+	_arte_antes = ColorRect.new()
+	_arte_antes.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_arte_antes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arte_antes.visible = false
+	add_child(_arte_antes)
 
 	_arte = ColorRect.new()
 	_arte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -525,9 +532,19 @@ func continuar() -> void:
 		_fechar()
 		return
 	# Na mesma ilustração, a luz segue de onde está, mesmo com o toque no meio da transição.
-	var mesma: bool = _artes[_quadro][0] == _artes[_quadro + 1][0]
-	_de = estado() if mesma else _comeco_do_quadro(_quadro + 1)
-	_anterior = _fechada
+	var proximo: Dictionary = _dados["quadros"][_quadro + 1]
+	if _do_quadro(_quadro, "imagem") == _do_quadro(_quadro + 1, "imagem"):
+		_de = estado()
+		_de.merge(proximo.get("de", {}), true)
+	else:
+		_de = _comeco_do_quadro(_quadro + 1)
+	if _arte != null and proximo.has("funde") and CueSettings.vision_effects_enabled:
+		_arte_antes.material = _arte.material.duplicate()  # congelado: o enquadramento e a luz são os dele
+		_arte_antes.visible = true
+	else:
+		if _arte_antes != null:
+			_arte_antes.visible = false
+	_relogio_do_quadro = _relogio
 	_quadro += 1
 	_trocar_arte()
 	_t = 0.0
@@ -597,9 +614,13 @@ func _aplicar() -> void:
 	lugar.position += tremor()
 	var m := _arte.material as ShaderMaterial
 	m.set_shader_parameter("arte", _aberta if agora.boca_aberta else _fechada)
-	m.set_shader_parameter("arte_antes", _anterior if _anterior != null else _fechada)
-	for chave in ["mistura", "cor_dentro", "cor_fora"]:
+	for chave in ["cor_dentro", "cor_fora"]:
 		m.set_shader_parameter(chave, agora[chave])
+	_arte.self_modulate.a = agora.mistura
+	# A anterior foi congelada para o tamanho de antes: se a janela mudou no meio da fusão, ela sai.
+	if _arte_antes.visible and (agora.mistura >= 1.0
+			or (_arte_antes.material as ShaderMaterial).get_shader_parameter("quadro") != size):
+		_arte_antes.visible = false
 	m.set_shader_parameter("quadro", size)
 	m.set_shader_parameter("arte_origem", lugar.position)
 	m.set_shader_parameter("arte_tamanho", lugar.size)
@@ -736,7 +757,7 @@ func notas_no_ar() -> Array:
 		return saida
 	for i in q["notas"].size():
 		var n: Array = q["notas"][i]
-		var desde: float = _t - n[2]
+		var desde: float = _relogio - _relogio_do_quadro - n[2]  # segue subindo com o quadro já no fim
 		if desde < 0.0 or desde >= NOTA_NO_AR_SEG:
 			continue
 		var parte := desde / NOTA_NO_AR_SEG
