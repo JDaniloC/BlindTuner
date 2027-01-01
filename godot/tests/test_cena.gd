@@ -10,6 +10,7 @@ const EXAME := "hist_o_exame"
 const AULA := "hist_primeira_aula"
 const VENDA := "hist_de_venda"  # a cena vem antes da música
 const CASA := "ch1_tempo_partitura"  # fase sem cena
+const BATUTA := "hist_a_batuta"
 
 var _level_before = null
 var _falas_originais := {}
@@ -28,7 +29,7 @@ func before_each():
 	if FileAccess.file_exists(TEST_SAVE_PATH):
 		DirAccess.remove_absolute(TEST_SAVE_PATH)
 	SaveManager.load_data()
-	for id in [EXAME, AULA, VENDA, CASA]:
+	for id in [EXAME, AULA, VENDA, CASA, BATUTA]:
 		var lvl = LevelCatalog.by_id(id)
 		_falas_originais[id] = [lvl.dialogue_before, lvl.dialogue_after]
 	_screen = SubViewport.new()
@@ -143,16 +144,17 @@ func test_the_two_drawings_differ_only_around_the_mouth():
 	assert_eq(longe, 0, "o resto da cena não treme")
 
 func test_the_song_of_the_scene_is_the_song_of_the_level():
-	var lvl = LevelCatalog.by_id(EXAME)
-	var da_cena: Array = []
-	for quadro in _cena()._eventos:
-		for evento in quadro:
-			if evento.tipo == "nota":
-				da_cena.append([evento.nota, evento.oitava])
-	var da_fase: Array = []
-	for i in lvl.notes.size():
-		da_fase.append([lvl.notes[i], lvl.note_octaves[i]])
-	assert_eq(da_cena, da_fase)
+	for caso: Array in [[EXAME, "luz_desce"], [BATUTA, "batuta"]]:
+		var lvl = LevelCatalog.by_id(caso[0])
+		var da_cena: Array = []
+		for quadro in _cena(caso[1])._eventos:
+			for evento in quadro:
+				if evento.tipo == "nota":
+					da_cena.append([evento.nota, evento.oitava])
+		var da_fase: Array = []
+		for i in lvl.notes.size():
+			da_fase.append([lvl.notes[i], lvl.note_octaves[i]])
+		assert_eq(da_cena, da_fase, caso[1])
 
 # --------------------------------------------------------------------------
 # Um quadro por toque
@@ -872,6 +874,56 @@ func test_without_visual_effects_the_picture_does_not_shake():
 	cena.avancar(_tempos(cena, 2, "batida")[0] + 0.05)
 	assert_eq(cena.tremor(), Vector2.ZERO)
 	assert_not_null(cena._baque)
+
+# --------------------------------------------------------------------------
+# "A batuta": depois da música, a batuta vai para a gaveta
+# --------------------------------------------------------------------------
+
+func test_the_baton_level_asks_for_its_scene():
+	assert_eq(LevelCatalog.by_id(BATUTA).cutscene, "batuta")
+	assert_true(Cena.existe("batuta"))
+
+func test_each_picture_of_the_baton_has_its_drawing_its_line_and_its_telling():
+	var quadros: Array = Cena.CENAS.get("batuta", {}).get("quadros", [])
+	# A frase nem sempre é de quem está no desenho: a legenda diz quem canta, ele no grave e ela no agudo.
+	assert_eq(quadros.map(func(q): return q.legenda),
+		["Arthur:\nCorre demais!", "Helena:\nVou na turnê!", "Arthur:\nDe novo, vai!", "Helena:\nNão vou voltar!"])
+	var desenhos := {}
+	for q: Dictionary in quadros:
+		desenhos[q.get("imagem", "")] = true
+		assert_ne(q.get("narracao", ""), "", q.legenda)
+		var quem := "Arthur:\n" if q.notas[0][1] == 3 else "Helena:\n"
+		assert_true(q.legenda.begins_with(quem), "%s na oitava %d" % [q.legenda, q.notas[0][1]])
+	assert_eq(desenhos.size(), 4)
+
+func test_the_drawer_closes_with_a_thud_after_the_words():
+	var cena := _no_quadro(2, "batuta")
+	var quando: float = _tempos(cena, 2, "batida")[0]
+	assert_gt(quando, float(_tempos(cena, 2, "nota").max()))
+	cena.avancar(quando + 0.05)
+	assert_ne(cena.tremor(), Vector2.ZERO)
+
+## A mão que rege no vazio é o que o último quadro conta: num celular comprido ela continua à vista.
+func test_on_a_tall_phone_the_empty_hand_stays_in_sight():
+	_screen.size = Vector2i(720, 1600)
+	var cena := _no_quadro(3, "batuta")
+	await wait_frames(2)
+	cena.avancar(20.0)
+	var mao: Vector2 = cena.ponto_na_tela(Vector2(0.27, 0.3))
+	assert_between(mao.x, 0.0, 720.0)
+	assert_lt(mao.y, cena._legenda.get_global_rect().position.y)
+
+func test_winning_the_baton_level_shows_the_scene_before_victory():
+	var p = _partida(BATUTA)
+	_vencer(p)
+	assert_not_null(p._cutscene)
+	assert_null(p._victory_modal, "a vitória espera a cena")
+	if p._cutscene == null:
+		return
+	for i in 4:
+		_proximo(p._cutscene)
+	assert_null(p._cutscene)
+	assert_not_null(p._victory_modal)
 
 # --- tablet e desktop -------------------------------------------------------
 

@@ -3175,6 +3175,218 @@
       },
       "waiver": null
     },
+    "batuta_ar": {
+      "id": "batuta_ar",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/batuta_ar_570x320.png",
+        "sha256": "05a9dfd104812056431a8266cc72a7ad715fa0a5b4b2fa797ca2083998ffabe1",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_batuta_ar",
+        "sha256": "f03e8d4796493f815546365d69104f083452fb798795750188ebb52e93e39d8e",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 64
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote26/raw/batuta_ar.jpg",
+            "sha256": "9495551b4bd02656dd6c92f2315714f48264a54b25ebdfd04fa71eb0b7c4eadb"
+          },
+          {
+            "path": "art_in/lote26/raw/batuta_ar_16x9.jpg",
+            "sha256": "f18d3eb125a0c28d1a7ca36c7f9455d1f3cf7e11b45cf0613e6fb89e8d5f58e8"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 52.2,
+          "z_y": 88.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "batuta_gaveta": {
+      "id": "batuta_gaveta",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/batuta_gaveta_570x320.png",
+        "sha256": "4fae4297699ba4cb9b6540fe1b4b4134168518658dad8eaf26e4dbe510f087e4",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_batuta_gaveta",
+        "sha256": "43f4e02e528fe07fdc12f9e9e044bcd6b9cb6a8695d7e42ed128957814c44451",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 64
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote26/raw/batuta_gaveta.jpg",
+            "sha256": "e832994cdc37cdc7b53cdd80efa8293af9af594c8c29c8228efb18801c7dee72"
+          },
+          {
+            "path": "art_in/lote26/raw/batuta_gaveta_16x9.jpg",
+            "sha256": "f7cc4987c2fc4cdb4f8f0de3896e9bd8a82a1a9843b38dfd1d0eb8935e74bc41"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.5,
+          "cls": null,
+          "mode": "free",
+          "z_x": 51.3,
+          "z_y": 157.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "batuta_mao": {
+      "id": "batuta_mao",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/batuta_mao_570x320.png",
+        "sha256": "2e8c1cf9c6c8da9ecac05ee30790a7dcdea04e8519e179af8eb6b0ac11ae4cdd",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_batuta_mao",
+        "sha256": "f8cfb11c762323c44ee42f81ef874750b2f1c55fd4d60c8e6333e96c150e3c21",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 64
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote26/raw/batuta_mao.jpg",
+            "sha256": "604f28ab43dd25b0581738938fc657ed3b475d6d1fb435701206d0eac53dfe6d"
+          },
+          {
+            "path": "art_in/lote26/raw/batuta_mao_16x9.jpg",
+            "sha256": "383b7090c611ae42dc88a7fec2c384537a9b38086d3acd6684a37c441817993e"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.4999,
+          "cls": null,
+          "mode": "free",
+          "z_x": 56.7,
+          "z_y": 96.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "batuta_vazio": {
+      "id": "batuta_vazio",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/batuta_vazio_570x320.png",
+        "sha256": "0cb10d1fb2d7c17a38ef6db4f91917ac827757e7b9d3aa3c905f73ec2d9d5bce",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_batuta_vazio",
+        "sha256": "207dac4734b85b6255c4c310fae5bc12da958a331802a9b33673f9309f55df53",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 64
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote26/raw/batuta_vazio.jpg",
+            "sha256": "7f246522558cf327fddc1231a1d49972d591fd0029c006ba293390ec1a4de0bb"
+          },
+          {
+            "path": "art_in/lote26/raw/batuta_ar_16x9.jpg",
+            "sha256": "f18d3eb125a0c28d1a7ca36c7f9455d1f3cf7e11b45cf0613e6fb89e8d5f58e8"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 49.7,
+          "z_y": 84.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "bau_antigo": {
       "footprint": [
         1,

@@ -134,6 +134,38 @@ const CENAS := {
 			},
 		],
 	},
+	# A música da fase de novo, uma frase por quadro: ele no grave, ela no agudo. A legenda diz quem canta, porque nos
+	# dois últimos a frase é de quem não está no desenho.
+	"batuta": {
+		"quadros": [
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/batuta_ar_570x320.png",
+				"foco": Vector2(0.5, 0.33), "dura": 2.3, "zoom": 1.08, "legenda": "Arthur:\nCorre demais!",
+				"narracao": "Na sala, Arthur rege de batuta erguida, bravo.",
+				"notas": [["C4", 3, 0.0, 0.45], ["D4", 3, 0.5, 0.45], ["D4", 3, 1.0, 0.45], ["C4", 3, 1.5, 0.6]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/batuta_mao_570x320.png",
+				"foco": Vector2(0.55, 0.28), "dura": 2.3, "zoom": 1.1, "legenda": "Helena:\nVou na turnê!",
+				"narracao": "Sem olhar para ele, Helena tira a batuta da mão dele.",
+				"notas": [["C4", 5, 0.0, 0.45], ["C4", 5, 0.5, 0.45], ["D4", 5, 1.0, 0.45], ["D4", 5, 1.5, 0.6]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/batuta_gaveta_570x320.png",
+				"foco": Vector2(0.55, 0.5), "dura": 2.8, "zoom": 1.1, "legenda": "Arthur:\nDe novo, vai!",
+				"narracao": "Ela deixa a batuta na gaveta e fecha.",
+				"notas": [["D4", 3, 0.0, 0.45], ["D4", 3, 0.5, 0.45], ["C4", 3, 1.0, 0.45], ["C4", 3, 1.5, 0.6]],
+				"batida": 2.2,
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/batuta_vazio_570x320.png",
+				"foco": Vector2(0.45, 0.32), "dura": 3.0, "zoom": 1.18, "legenda": "Helena:\nNão vou voltar!",
+				"narracao": "Arthur continua regendo, com a mão vazia.",
+				"luz": {"dentro": 0.45, "fora": 1.1, "forca": 0.55, "altura": 1.3},
+				"notas": [["D4", 5, 0.0, 0.45], ["C4", 5, 0.5, 0.45], ["D4", 5, 1.0, 0.45], ["D4", 5, 1.5, 0.9]],
+			},
+		],
+	},
 }
 
 ## Com o menu de pausa por cima, o tempo da cena não anda. Na volta, a legenda se repete.

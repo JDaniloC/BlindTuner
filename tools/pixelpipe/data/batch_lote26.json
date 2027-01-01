@@ -1,0 +1,10 @@
+{
+  "batch": "lote26",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "batuta_ar", "recipe": "cena", "src": "art_in/lote26/raw/batuta_ar.jpg", "lados": "art_in/lote26/raw/batuta_ar_16x9.jpg"},
+    {"id": "batuta_mao", "recipe": "cena", "src": "art_in/lote26/raw/batuta_mao.jpg", "lados": "art_in/lote26/raw/batuta_mao_16x9.jpg"},
+    {"id": "batuta_gaveta", "recipe": "cena", "src": "art_in/lote26/raw/batuta_gaveta.jpg", "lados": "art_in/lote26/raw/batuta_gaveta_16x9.jpg"},
+    {"id": "batuta_vazio", "recipe": "cena", "src": "art_in/lote26/raw/batuta_vazio.jpg", "lados": "art_in/lote26/raw/batuta_ar_16x9.jpg"}
+  ]
+}

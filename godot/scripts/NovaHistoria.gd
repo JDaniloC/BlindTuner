@@ -279,6 +279,7 @@ const CENAS: Array = [
 		"fase": "T02-080",
 		"tipo": "checkpoint",
 		"titulo": "A batuta",
+		"cena": "batuta",
 		"cenario": "CEN-sala",
 		"tema": "sala",
 		"bpm": 100,
