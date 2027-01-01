@@ -5653,9 +5653,9 @@
       "known_issues": [],
       "output": {
         "h": 320,
-        "path": "scene/helena_murcha_180x320.png",
-        "sha256": "c0cf7a8f03379d505a8bd44bf6de77b083dc8e8268f8a87189cef7e798e978da",
-        "w": 180
+        "path": "scene/helena_murcha_570x320.png",
+        "sha256": "6a3ef47defa5ac3890b3696af6e698347f9d7687c23213cacc084113ef03620b",
+        "w": 570
       },
       "palette": {
         "name": "scene_helena_murcha",
@@ -5664,7 +5664,7 @@
       },
       "params": {
         "canvas": [
-          180,
+          570,
           320
         ],
         "colors": 64
@@ -5675,6 +5675,10 @@
           {
             "path": "art_in/lote23/raw/helena_murcha.jpg",
             "sha256": "a51e6ff3c63608c711726a0b8728fabb251d46a40fe161858df6d6772a40d24d"
+          },
+          {
+            "path": "art_in/lote25/raw/helena_murcha_16x9.jpg",
+            "sha256": "d8cc00e6b10b53b2c2fa7f8bfbd5f7f46633b62de214ee312ee9d30f499440c8"
           }
         ],
         "grid": {
@@ -6283,9 +6287,9 @@
       "known_issues": [],
       "output": {
         "h": 320,
-        "path": "scene/luz_desce_180x320.png",
-        "sha256": "7cdb59bc826dd2d394859a66487d320f6b7cde5b9f0e33af311fbd2c64d483f7",
-        "w": 180
+        "path": "scene/luz_desce_570x320.png",
+        "sha256": "12650b93be8992e8c4ddcf878e356caf5afbdc9249412f5864aaf91df05d4852",
+        "w": 570
       },
       "palette": {
         "name": "scene_luz_desce",
@@ -6294,7 +6298,7 @@
       },
       "params": {
         "canvas": [
-          180,
+          570,
           320
         ],
         "colors": 64
@@ -6305,6 +6309,10 @@
           {
             "path": "art_in/lote20/raw/luz_desce_seria.jpg",
             "sha256": "6c0a41cef63ce13051dfb5776fc265735e0a11e8be422403e18a96d7aa1beb83"
+          },
+          {
+            "path": "art_in/lote25/raw/luz_desce_16x9.jpg",
+            "sha256": "62d4d61128dd816c7906537cfd0d9760c2b6df9d9e233caf34f137db7bdcba1e"
           }
         ],
         "grid": {
@@ -6332,9 +6340,9 @@
       "known_issues": [],
       "output": {
         "h": 320,
-        "path": "scene/luz_desce_falando_180x320.png",
-        "sha256": "fd9b50436a3dd5b24c513a4e8ca3cab356e7023669458e6f693e4c710a7005c6",
-        "w": 180
+        "path": "scene/luz_desce_falando_570x320.png",
+        "sha256": "165bf24ad6dce5331e5de99ed706920cb8bb159cb5acaeb0f1e6b6ff833981ca",
+        "w": 570
       },
       "palette": {
         "name": "scene_luz_desce_falando",
@@ -6343,7 +6351,7 @@
       },
       "params": {
         "canvas": [
-          180,
+          570,
           320
         ],
         "colors": 64,
@@ -6364,6 +6372,10 @@
           {
             "path": "art_in/lote20/raw/luz_desce_seria.jpg",
             "sha256": "6c0a41cef63ce13051dfb5776fc265735e0a11e8be422403e18a96d7aa1beb83"
+          },
+          {
+            "path": "art_in/lote25/raw/luz_desce_16x9.jpg",
+            "sha256": "62d4d61128dd816c7906537cfd0d9760c2b6df9d9e233caf34f137db7bdcba1e"
           }
         ],
         "grid": {
@@ -9970,9 +9982,9 @@
       "known_issues": [],
       "output": {
         "h": 320,
-        "path": "scene/quarto_no_180x320.png",
-        "sha256": "44187b47a585a844686bb775cbf6d541b62862b5826dfe6d9e63a86f88b2ec61",
-        "w": 180
+        "path": "scene/quarto_no_570x320.png",
+        "sha256": "73dea86db025fea198b0c98d657854cff3dfd5819e99d0a136ff521a9397e67a",
+        "w": 570
       },
       "palette": {
         "name": "scene_quarto_no",
@@ -9981,7 +9993,7 @@
       },
       "params": {
         "canvas": [
-          180,
+          570,
           320
         ],
         "colors": 64
@@ -9992,6 +10004,10 @@
           {
             "path": "art_in/lote24/raw/quarto_no.jpg",
             "sha256": "335a94b77a5b5f235bb4508f9f546c197e51fced5df0d2fe696aae2349b39e6b"
+          },
+          {
+            "path": "art_in/lote25/raw/quarto_no_16x9.jpg",
+            "sha256": "e32ccf7121dd4d03021d353ebaec9aab66e5ed0fdc4fa2ba9e38b26bd9ca1fd0"
           }
         ],
         "grid": {
@@ -10019,9 +10035,9 @@
       "known_issues": [],
       "output": {
         "h": 320,
-        "path": "scene/quarto_pano_180x320.png",
-        "sha256": "457e440045c79c933ff6a045b9471df9186d38152f1bef6bff03d860cac28c8b",
-        "w": 180
+        "path": "scene/quarto_pano_570x320.png",
+        "sha256": "c001814473953542f0066142c9ffc5e0fea36c61fa4363d6244007e0b8f1e060",
+        "w": 570
       },
       "palette": {
         "name": "scene_quarto_pano",
@@ -10030,7 +10046,7 @@
       },
       "params": {
         "canvas": [
-          180,
+          570,
           320
         ],
         "colors": 64
@@ -10041,6 +10057,10 @@
           {
             "path": "art_in/lote24/raw/quarto_pano.jpg",
             "sha256": "3b39f18df5556252c0976ce7f33710a9a3a3be94ab117790f9366221d89bff92"
+          },
+          {
+            "path": "art_in/lote25/raw/quarto_pano_16x9.jpg",
+            "sha256": "ef42151d3fb190f6ef610861c0deb47d293eea08134236c9c9e6203824c302e7"
           }
         ],
         "grid": {
@@ -10068,9 +10088,9 @@
       "known_issues": [],
       "output": {
         "h": 320,
-        "path": "scene/quarto_passo_180x320.png",
-        "sha256": "7a0f026e577328423b6e1c52617413b5fe4d15562104acb77bf0d0488fd5e6b6",
-        "w": 180
+        "path": "scene/quarto_passo_570x320.png",
+        "sha256": "f09cfe7ef9515a44326948dcfe8b69ad5dc5cc548938520178e80e6364cd32c2",
+        "w": 570
       },
       "palette": {
         "name": "scene_quarto_passo",
@@ -10079,7 +10099,7 @@
       },
       "params": {
         "canvas": [
-          180,
+          570,
           320
         ],
         "colors": 64
@@ -10090,6 +10110,10 @@
           {
             "path": "art_in/lote24/raw/quarto_passo.jpg",
             "sha256": "f0f47553b8ad59e243ea779700406737b96c2bb13244e1df7b4e568eeb265da1"
+          },
+          {
+            "path": "art_in/lote25/raw/quarto_passo_16x9.jpg",
+            "sha256": "0ceff2c32bf71f6927efb599ac9d366f1c286506e6d61800e71d9a9d4201c2d8"
           }
         ],
         "grid": {
@@ -10656,9 +10680,9 @@
       "known_issues": [],
       "output": {
         "h": 320,
-        "path": "scene/teclas_arthur_180x320.png",
-        "sha256": "d307e5f57f1848b03763637c17b3550e8476c61f23de1c86aa0ee4a6e2ddba75",
-        "w": 180
+        "path": "scene/teclas_arthur_570x320.png",
+        "sha256": "c0e3ab73197f34431cd3e31f70718794b903bd6d75071968021c1090f569eaf6",
+        "w": 570
       },
       "palette": {
         "name": "scene_teclas_arthur",
@@ -10667,7 +10691,7 @@
       },
       "params": {
         "canvas": [
-          180,
+          570,
           320
         ],
         "colors": 64
@@ -10678,6 +10702,10 @@
           {
             "path": "art_in/lote23/raw/teclas_arthur.jpg",
             "sha256": "52fd0f5930c2fe198632a3d8fd3f87bb4ce17875b0c26c7b12b00f3baab07302"
+          },
+          {
+            "path": "art_in/lote25/raw/teclas_arthur_16x9.jpg",
+            "sha256": "71e72c446feb8fab59a5efb3e8be95ce5c3b60c5b4cc4526032930aea51a9d22"
           }
         ],
         "grid": {
@@ -10705,9 +10733,9 @@
       "known_issues": [],
       "output": {
         "h": 320,
-        "path": "scene/teclas_helena_180x320.png",
-        "sha256": "930fbafd2e9d53952e5edbb8abfc198e7514bdbe82b4e38c54c4e1b811c5e5f5",
-        "w": 180
+        "path": "scene/teclas_helena_570x320.png",
+        "sha256": "8f0f1f8de5a4502fa0e6c3c560693b2504bec68cca98df8e6e6674350e8fe39c",
+        "w": 570
       },
       "palette": {
         "name": "scene_teclas_helena",
@@ -10716,7 +10744,7 @@
       },
       "params": {
         "canvas": [
-          180,
+          570,
           320
         ],
         "colors": 64
@@ -10727,6 +10755,10 @@
           {
             "path": "art_in/lote23/raw/teclas_helena.jpg",
             "sha256": "ce8e75b6673a9f6c44f1fb83c3a2c84d769d97e7be1438a9496a59523ae98bbd"
+          },
+          {
+            "path": "art_in/lote25/raw/teclas_helena_16x9.jpg",
+            "sha256": "986fcf21a8016075192dcfde75ab8182621743e35b7565bdb0f875303ee8b574"
           }
         ],
         "grid": {

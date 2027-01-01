@@ -124,17 +124,17 @@ func test_the_exam_asks_for_its_scene_and_every_scene_asked_for_exists():
 				var arte := load(caminho) as Texture2D
 				assert_not_null(arte, "%s: %s" % [id, caminho])
 				if arte != null:
-					assert_eq(arte.get_size(), Vector2(180, 320), "%s: %s" % [id, caminho])
+					assert_eq(arte.get_size(), Vector2(570, 320), "%s: %s" % [id, caminho])
 
 func test_the_two_drawings_differ_only_around_the_mouth():
 	var fechada := (load(Cena.CENAS["luz_desce"]["imagem"]) as Texture2D).get_image()
 	var aberta := (load(Cena.CENAS["luz_desce"]["falando"]) as Texture2D).get_image()
 	var foco: Vector2 = Cena.CENAS["luz_desce"]["foco"]
-	var boca := Vector2(foco.x * 180.0, foco.y * 320.0)
+	var boca := Vector2(195.0 + foco.x * 180.0, foco.y * 320.0)  # o miolo de 180 começa no px 195
 	var mudou := 0
 	var longe := 0
 	for y in 320:
-		for x in 180:
+		for x in 570:
 			if fechada.get_pixel(x, y) != aberta.get_pixel(x, y):
 				mudou += 1
 				if Vector2(x + 0.5, y + 0.5).distance_to(boca) > 28.0:
@@ -872,3 +872,100 @@ func test_without_visual_effects_the_picture_does_not_shake():
 	cena.avancar(_tempos(cena, 2, "batida")[0] + 0.05)
 	assert_eq(cena.tremor(), Vector2.ZERO)
 	assert_not_null(cena._baque)
+
+# --- tablet e desktop -------------------------------------------------------
+
+const TABLET := Vector2i(960, 1280)
+const DESKTOP := Vector2i(2276, 1280)
+
+## Cada quadro de cada cena, já no fim do tempo dele.
+func _em_cada_quadro(tela: Vector2i, conferir: Callable) -> void:
+	_screen.size = tela
+	for id: String in Cena.CENAS:
+		for i in Cena.CENAS[id]["quadros"].size():
+			var cena := _no_quadro(i, id)
+			await wait_frames(2)
+			cena.avancar(20.0)
+			conferir.call(cena, "%s, quadro %d, em %s" % [id, i + 1, tela])
+			cena.free()
+
+func test_on_wide_screens_the_picture_reaches_both_edges():
+	for tela: Vector2i in [TABLET, DESKTOP]:
+		await _em_cada_quadro(tela, func(cena: Cena, onde: String):
+			var arte: Rect2 = cena.arte_na_tela()
+			assert_lte(arte.position.x, 0.0, onde)
+			assert_gte(arte.end.x, float(tela.x), onde))
+
+## O que o celular mostra fica com o mesmo tamanho e no meio; nada é cortado em cima nem embaixo.
+func test_on_wide_screens_the_phone_frame_keeps_its_height_and_stays_centered():
+	await _em_cada_quadro(DESKTOP, func(cena: Cena, onde: String):
+		var miolo: Rect2 = cena.miolo_na_tela()
+		assert_almost_eq(miolo.size, Vector2(720, 1280), Vector2.ONE, onde)
+		assert_almost_eq(miolo.get_center().x, 1138.0, 1.0, onde))
+
+func test_on_phones_the_frame_sits_where_it_always_did():
+	_screen.size = Vector2i(720, 1280)
+	var cena := _no_quadro(0)
+	await wait_frames(2)
+	assert_eq(cena.miolo_na_tela(), Rect2(0, 0, 720, 1280))
+	_screen.size = Vector2i(720, 1600)
+	await wait_frames(2)
+	var foco: Vector2 = Cena.CENAS["luz_desce"]["foco"]
+	assert_almost_eq(cena.miolo_na_tela().position.x, foco.x * (720.0 - 900.0), 0.5)
+	assert_almost_eq(cena.miolo_na_tela().size, Vector2(900, 1600), Vector2.ONE)
+
+## Os raios são fração do desenho do celular: numa tela larga, a luz fecha do mesmo jeito.
+func test_the_light_is_measured_by_the_phone_frame_not_the_screen():
+	for tela: Vector2i in [Vector2i(720, 1280), Vector2i(720, 1600), DESKTOP]:
+		_screen.size = tela
+		var cena := _no_quadro(1)
+		await wait_frames(2)
+		var m := cena._arte.material as ShaderMaterial
+		assert_almost_eq(float(m.get_shader_parameter("base_da_luz")), 720.0, 0.5, str(tela))
+		cena.free()
+
+## Janela mais larga que a arte (21:9): as bordas se desfazem no escuro, sem linha reta.
+func test_only_a_screen_wider_than_the_art_fades_its_sides():
+	for caso: Array in [[DESKTOP, false], [Vector2i(2987, 1280), true]]:
+		_screen.size = caso[0]
+		var cena := _no_quadro(0)
+		await wait_frames(2)
+		var m := cena._arte.material as ShaderMaterial
+		assert_eq(float(m.get_shader_parameter("beirada_lados")) > 0.0, caso[1], str(caso[0]))
+		cena.free()
+
+func test_the_words_stay_in_a_column_as_wide_as_a_phone():
+	for tela: Vector2i in [Vector2i(720, 1280), DESKTOP]:
+		_screen.size = tela
+		var cena := _cena()
+		await wait_frames(3)
+		var botao := cena._continuar_btn.get_global_rect()
+		assert_almost_eq(botao.size.x, 640.0, 1.0, str(tela))
+		assert_almost_eq(botao.get_center().x, tela.x / 2.0, 1.0, str(tela))
+		cena.free()
+
+## O zoom e a luz param na boca: o shader conta na arte inteira, e o foco é dado em fração do miolo.
+func test_the_shader_zooms_on_the_same_point_of_the_phone_frame():
+	var foco: Vector2 = Cena.CENAS["luz_desce"]["foco"]
+	for caso: Array in [[Vector2i(720, 1280), Vector2.ZERO], [DESKTOP, Vector2(778, 0)]]:
+		_screen.size = caso[0]
+		var cena := _no_quadro(1)
+		await wait_frames(2)
+		cena.avancar(20.0)
+		var m := cena._arte.material as ShaderMaterial
+		var origem: Vector2 = m.get_shader_parameter("arte_origem")
+		var tamanho: Vector2 = m.get_shader_parameter("arte_tamanho")
+		var no_shader: Vector2 = m.get_shader_parameter("foco")
+		assert_almost_eq(tamanho, Vector2(2280, 1280), Vector2.ONE, str(caso[0]))
+		assert_almost_eq(origem + no_shader * tamanho, caso[1] + foco * Vector2(720, 1280), Vector2.ONE, str(caso[0]))
+		cena.free()
+
+func test_the_words_follow_a_window_that_changes_size_in_the_middle_of_the_scene():
+	var cena := _cena()
+	await wait_frames(3)
+	for tela: Vector2i in [DESKTOP, Vector2i(720, 1280)]:
+		_screen.size = tela
+		await wait_frames(3)
+		var botao := cena._continuar_btn.get_global_rect()
+		assert_almost_eq(botao.size.x, 640.0, 1.0, str(tela))
+		assert_almost_eq(botao.get_center().x, tela.x / 2.0, 1.0, str(tela))

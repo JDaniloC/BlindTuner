@@ -31,22 +31,26 @@ const SOBE_PX := 10.0  ## quanto ele sobe enquanto sai, em px de arte
 const TREMOR_SEG := 0.35  ## a tela balançando na batida
 const TREMOR_PX := 18.0  ## o balanço no começo, em px de tela
 const BEIRADA := 0.12  ## fração da arte que se desfaz embaixo, quando ela sobe
+## O desenho de cada quadro é 570 x 320: no meio, o que um celular mostra; os lados aparecem em tablet e desktop.
+const MIOLO := Vector2(180, 320)
+const BEIRADA_LADOS := 0.08  ## numa tela mais larga que a arte, a fração de cada lado que se desfaz
+const COLUNA := 720  ## a legenda e o "Continuar" não ficam mais largos que num celular
 
 ## Cada quadro: em quanto tempo a câmera chega ("dura"), a legenda, a luz e o zoom em que termina e as notas
-## [nota, oitava, começo, duração]. Na luz, "dentro" e "fora" são raios em volta do foco em fração da largura da tela
+## [nota, oitava, começo, duração]. Na luz, "dentro" e "fora" são raios em volta do foco em fração da largura do desenho no celular
 ## (até "dentro" fica aceso, de "fora" em diante é o máximo), "altura" achata a elipse e "forca" é o quanto escurece.
 ##
 ## "imagem", "falando" e "foco" valem para a cena toda; o quadro pode ter os seus. "narracao" só é falada, para quem não
-## vê a ilustração. "inteira" mostra a arte sem cortar (com faixas escuras); "sobe" a desloca para cima, em fração da
-## altura da tela, quando o que importa está embaixo, onde ficam a legenda e o botão; numa tela mais larga que o desenho,
-## ele então vale pela altura, com faixas escuras dos lados. Cada item de "adesivos" é desenhado por
-## cima, na cor da nota no esquema do jogador, com o centro "em" (fração da arte); "sai" é quando ele é arrancado.
+## vê a ilustração. "foco" e o "em" dos adesivos são frações do miolo. A arte ocupa a altura da tela; "inteira" não deixa
+## o miolo passar da largura; "sobe" a desloca para cima, em fração da altura, quando o que importa está embaixo, onde
+## ficam a legenda e o botão. Cada item de "adesivos" é desenhado por
+## cima, na cor da nota no esquema do jogador, com o centro "em" (fração do miolo); "sai" é quando ele é arrancado.
 ## "batida" é o momento de um baque: ouve-se e a ilustração balança.
 const CENAS := {
 	"luz_desce": {
-		"imagem": "res://assets/sprites/pipeline/scene/luz_desce_180x320.png",
-		"falando": "res://assets/sprites/pipeline/scene/luz_desce_falando_180x320.png",
-		"foco": Vector2(0.464, 0.421),  # a boca, em fração da arte
+		"imagem": "res://assets/sprites/pipeline/scene/luz_desce_570x320.png",
+		"falando": "res://assets/sprites/pipeline/scene/luz_desce_falando_570x320.png",
+		"foco": Vector2(0.464, 0.421),  # a boca, em fração do miolo
 		"quadros": [
 			{
 				"dura": 2.0, "legenda": "Vê a luz?", "zoom": 1.08,
@@ -73,7 +77,7 @@ const CENAS := {
 	"adesivos": {
 		"quadros": [
 			{
-				"imagem": "res://assets/sprites/pipeline/scene/teclas_helena_180x320.png",
+				"imagem": "res://assets/sprites/pipeline/scene/teclas_helena_570x320.png",
 				"foco": Vector2(0.5, 0.66), "inteira": true, "dura": 2.2, "zoom": 1.05,
 				"legenda": "Coloquei uma cor em cada uma, pai!",
 				"narracao": "Nas teclas do piano, um adesivo de cada cor.",
@@ -85,7 +89,7 @@ const CENAS := {
 				],
 			},
 			{
-				"imagem": "res://assets/sprites/pipeline/scene/teclas_arthur_180x320.png",
+				"imagem": "res://assets/sprites/pipeline/scene/teclas_arthur_570x320.png",
 				"foco": Vector2(0.5, 0.66), "inteira": true, "dura": 2.8, "zoom": 1.05,
 				"legenda": "A cor não toca nada.",
 				"narracao": "A mão de Arthur arranca os adesivos, um por um.",
@@ -97,7 +101,7 @@ const CENAS := {
 				],
 			},
 			{
-				"imagem": "res://assets/sprites/pipeline/scene/helena_murcha_180x320.png",
+				"imagem": "res://assets/sprites/pipeline/scene/helena_murcha_570x320.png",
 				"foco": Vector2(0.42, 0.45), "dura": 3.0, "zoom": 1.15,
 				"legenda": "",
 				"narracao": "Helena murcha, com um adesivo grudado no nariz.",
@@ -110,19 +114,19 @@ const CENAS := {
 		"foco": Vector2(0.5, 0.4), "sobe": 0.15,  # o que sobra em cima é teto
 		"quadros": [
 			{
-				"imagem": "res://assets/sprites/pipeline/scene/quarto_pano_180x320.png",
+				"imagem": "res://assets/sprites/pipeline/scene/quarto_pano_570x320.png",
 				"dura": 2.5, "zoom": 1.08, "legenda": "Primeira noite.",
 				"narracao": "No quarto, Arthur olha para a porta, depois para o pano de prato.",
 				"notas": [["C4", 3, 0.0, 1.6]],
 			},
 			{
-				"imagem": "res://assets/sprites/pipeline/scene/quarto_no_180x320.png",
+				"imagem": "res://assets/sprites/pipeline/scene/quarto_no_570x320.png",
 				"dura": 2.0, "zoom": 1.12, "legenda": "",
 				"narracao": "Ele amarra o pano nos olhos, com um nó enorme.",
 				"notas": [["C4", 4, 0.2, 0.3], ["C4", 4, 0.6, 0.9]],
 			},
 			{
-				"imagem": "res://assets/sprites/pipeline/scene/quarto_passo_180x320.png",
+				"imagem": "res://assets/sprites/pipeline/scene/quarto_passo_570x320.png",
 				"foco": Vector2(0.82, 0.4),  # tela comprida corta os lados: as mãos esticadas ficam
 				"dura": 2.6, "zoom": 1.06, "legenda": "Um, dois, três.",
 				"narracao": "De braços abertos, ele dá o primeiro passo e bate o joelho.",
@@ -161,6 +165,7 @@ var _apertou := false
 var _arte: ColorRect
 var _camada: Control  ## onde os adesivos são desenhados
 var _artes: Array = []  ## [fechada, aberta] de cada quadro
+var _rodape: MarginContainer
 var _fechada: Texture2D
 var _aberta: Texture2D
 var _legenda: Label
@@ -256,10 +261,11 @@ func _ready() -> void:
 	rodape.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	rodape.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	rodape.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rodape.add_theme_constant_override("margin_left", 40)
-	rodape.add_theme_constant_override("margin_right", 40)
 	rodape.add_theme_constant_override("margin_bottom", 40 + int(recuos.y))
 	add_child(rodape)
+	_rodape = rodape
+	_ajustar_coluna()
+	resized.connect(_ajustar_coluna)
 	var coluna := VBoxContainer.new()
 	coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	coluna.add_theme_constant_override("separation", 32)
@@ -304,6 +310,11 @@ func _ready() -> void:
 
 	resized.connect(_aplicar)
 	_aplicar()
+
+func _ajustar_coluna() -> void:
+	var lado := int(maxf(40.0, (size.x - COLUNA) / 2.0 + 40.0))
+	_rodape.add_theme_constant_override("margin_left", lado)
+	_rodape.add_theme_constant_override("margin_right", lado)
 
 ## Recomeçar pela pausa leva a cena com o papel parado no meio: sem isto o tocador ficaria preso.
 func _exit_tree() -> void:
@@ -394,43 +405,47 @@ func _trocar_arte() -> void:
 	_fechada = _artes[_quadro][0]
 	_aberta = _artes[_quadro][1]
 
-## Onde a arte fica na tela, sem o zoom. Ela cobre a tela (ou cabe inteira nela) e o foco fica no mesmo ponto relativo,
-## em qualquer proporção.
-func _lugar_da_arte() -> Rect2:
-	var arte_px := _fechada.get_size()
-	var razao := size / arte_px
-	var sobe := float(_do_quadro(_quadro, "sobe", 0.0))
-	var escala := maxf(razao.x, razao.y)
-	if _do_quadro(_quadro, "inteira", false):
-		escala = minf(razao.x, razao.y)
-	elif sobe > 0.0:
-		escala = razao.y  # cortar em cima ou embaixo, num tablet, esconderia o que a cena mostra
-	var tamanho := arte_px * escala
+## Onde o miolo (o que o celular mostra) fica na tela, sem o zoom. Ele ocupa a altura e o foco fica no mesmo ponto
+## relativo; numa tela mais larga que ele, fica no meio e a arte continua para os lados.
+func miolo_na_tela() -> Rect2:
+	var razao := size / MIOLO
+	var tamanho := MIOLO * (minf(razao.x, razao.y) if _do_quadro(_quadro, "inteira", false) else razao.y)
 	var foco: Vector2 = _do_quadro(_quadro, "foco")
 	var origem := foco * (size - tamanho)
 	if tamanho.x < size.x:
-		origem.x = (size.x - tamanho.x) / 2.0  # com faixas dos lados, o desenho fica no meio em todo quadro
-	origem.y -= sobe * size.y
+		origem.x = (size.x - tamanho.x) / 2.0  # o desenho no meio em todo quadro
+	origem.y -= float(_do_quadro(_quadro, "sobe", 0.0)) * size.y
 	return Rect2(origem, tamanho)
 
-## Onde um ponto da arte (em fração dela) aparece na tela agora, com o zoom.
+## A arte inteira, com os lados, sem o zoom.
+func arte_na_tela() -> Rect2:
+	var miolo := miolo_na_tela()
+	var tamanho := _fechada.get_size() * (miolo.size.x / MIOLO.x)
+	return Rect2(miolo.position - Vector2((tamanho.x - miolo.size.x) / 2.0, 0.0), tamanho)
+
+## Onde um ponto do miolo (em fração dele) aparece na tela agora, com o zoom.
 func ponto_na_tela(em: Vector2) -> Vector2:
-	var lugar := _lugar_da_arte()
-	var foco: Vector2 = lugar.position + _do_quadro(_quadro, "foco") * lugar.size
-	return foco + (lugar.position + em * lugar.size - foco) * float(estado().zoom)
+	var miolo := miolo_na_tela()
+	var foco: Vector2 = miolo.position + _do_quadro(_quadro, "foco") * miolo.size
+	return foco + (miolo.position + em * miolo.size - foco) * float(estado().zoom)
 
 func _aplicar() -> void:
 	if _arte == null or size.x <= 0.0 or size.y <= 0.0:
 		return
 	var agora := estado()
-	var lugar := _lugar_da_arte()
+	var miolo := miolo_na_tela()
+	var lugar := arte_na_tela()
+	# o foco é uma fração do miolo, e o shader conta na arte inteira
+	var foco: Vector2 = (miolo.position - lugar.position + _do_quadro(_quadro, "foco") * miolo.size) / lugar.size
 	lugar.position += tremor()
 	var m := _arte.material as ShaderMaterial
 	m.set_shader_parameter("arte", _aberta if agora.boca_aberta else _fechada)
 	m.set_shader_parameter("quadro", size)
 	m.set_shader_parameter("arte_origem", lugar.position)
 	m.set_shader_parameter("arte_tamanho", lugar.size)
-	m.set_shader_parameter("foco", _do_quadro(_quadro, "foco"))
+	m.set_shader_parameter("foco", foco)
+	m.set_shader_parameter("base_da_luz", minf(size.x, miolo.size.x))
+	m.set_shader_parameter("beirada_lados", BEIRADA_LADOS if miolo.size.x < size.x and arte_na_tela().position.x > 0.0 else 0.0)
 	m.set_shader_parameter("beirada", BEIRADA if float(_do_quadro(_quadro, "sobe", 0.0)) > 0.0 else 0.0)
 	for chave in ["zoom", "dentro", "fora", "forca", "altura"]:
 		m.set_shader_parameter(chave, agora[chave])
@@ -454,7 +469,7 @@ func adesivos() -> Array:
 		return saida
 	var efeitos := CueSettings.vision_effects_enabled
 	var zoom: float = estado().zoom
-	var bloco := _lugar_da_arte().size.x / _fechada.get_width() * zoom  # um px de arte na tela
+	var bloco := miolo_na_tela().size.x / MIOLO.x * zoom  # um px de arte na tela
 	var q: Dictionary = _dados["quadros"][_quadro]
 	for a: Dictionary in q.get("adesivos", []):
 		var saindo := 0.0

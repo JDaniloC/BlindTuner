@@ -5,6 +5,9 @@ Um bloco do bruto vira um px, sem reamostrar. A paleta é da própria cena (até
 Uma variação (a boca falando) é a edição da imagem base: com `base` e `region` (x, y, largura, altura em px de arte),
 só o retângulo vem da edição, com a grade e a paleta da base. O gerador repinta de leve o resto do quadro, e trocar
 a imagem inteira faria a cena tremer.
+
+Para telas mais largas que um celular, `lados` é o mesmo quadro alargado pelo gerador (16:9): a cena sai com `largura`
+px de arte (570), o miolo de 180 idêntico ao de antes e os lados lidos dessa imagem, nas cores da cena.
 """
 
 import numpy as np
@@ -26,9 +29,11 @@ from pixelpipe.recipes.common import (
     tool_versions,
 )
 from pixelpipe.snap import snap_to_grid
+from pixelpipe.widen import sides
 
 CANVAS_W, CANVAS_H = SCENE_CANVAS  # 9:16; na tela de 720 x 1280 cada px de arte vira 4
 COLORS = 64
+WIDE_W = 570  # 16:9 na altura de 320
 
 
 def _grid(native: np.ndarray, name: str) -> GridResult:
@@ -57,6 +62,13 @@ def _region(item: dict) -> tuple[int, int, int, int]:
     return tuple(region)
 
 
+def _columns(item: dict) -> int:
+    columns = item.get("largura", WIDE_W)
+    if type(columns) is not int or columns <= CANVAS_W or (columns - CANVAS_W) % 2:
+        raise ValueError(f"largura deve ser um inteiro maior que {CANVAS_W} que deixe lados iguais; recebido {columns!r}")
+    return columns
+
+
 def run(item: dict, ctx: RunContext) -> RecipeResult:
     colors = item.get("colors", COLORS)
     if type(colors) is not int or not 2 <= colors <= 64:
@@ -69,6 +81,8 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
     if "region" in item and base_src == src:
         raise ValueError("region só vale com uma base diferente de src")
     region = _region(item) if base_src != src else None
+    wide_src = ctx.root / item["lados"] if item.get("lados") else None
+    columns = _columns(item) if wide_src else CANVAS_W
 
     native = load_rgb(base_src)
     grid = _grid(native, base_src.name)
@@ -87,14 +101,24 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
         picture = picture.copy()
         picture[y : y + h, x : x + w] = _quantized(snap_to_grid(edit, grid), pal)[y : y + h, x : x + w]
 
+    if wide_src is not None:
+        # os lados dependem só da base: a variação (a boca) sai com os mesmos lados
+        wide = _quantized(sides(base_rgb, grid, (native.shape[1], native.shape[0]), load_rgb(wide_src), columns, wide_src.name), pal)
+        margin = (columns - CANVAS_W) // 2
+        wide = wide.copy()
+        wide[:, margin : margin + CANVAS_W] = picture
+        picture = wide
+
     frame = np.dstack([picture, np.full(picture.shape[:2], 255, dtype=np.uint8)]).astype(np.uint8)
-    rel = item.get("output", f"scene/{item['id']}_{CANVAS_W}x{CANVAS_H}.png")
+    rel = item.get("output", f"scene/{item['id']}_{columns}x{CANVAS_H}.png")
     target = safe_output_path(ctx.out_dir, rel, manifest, asset_id=item["id"])  # antes de qualquer escrita
     target.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(frame, "RGBA").save(target, format="PNG")
 
     sources = [src] if base_src == src else [src, base_src]
-    params = {"colors": colors, "canvas": [CANVAS_W, CANVAS_H]}
+    if wide_src is not None:
+        sources.append(wide_src)
+    params = {"colors": colors, "canvas": [columns, CANVAS_H]}
     if region is not None:
         params["region"] = list(region)
     entry = {
@@ -108,7 +132,7 @@ def run(item: dict, ctx: RunContext) -> RecipeResult:
         "recipe": "cena",
         "params": params,
         "palette": palette_record(pal),
-        "output": {"path": rel, "w": CANVAS_W, "h": CANVAS_H, "sha256": sha256_file(target)},
+        "output": {"path": rel, "w": columns, "h": CANVAS_H, "sha256": sha256_file(target)},
         "known_issues": [],
         "waiver": None,
         "tools": tool_versions(),

@@ -22,7 +22,7 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from pixelpipe.background import FRAME_BAND_PX, drop_edge_frame, estimate_bg, keyout
-from pixelpipe.errors import FundoNaoPlano, GradeNaoDetectada, ResolucaoInsuficiente
+from pixelpipe.errors import ComponentesInesperados, FundoNaoPlano, GradeNaoDetectada, ResolucaoInsuficiente
 from pixelpipe.grid import (
     ACTIVE_FRACTION,
     MIN_BLOCK_PX,
@@ -34,10 +34,13 @@ from pixelpipe.grid import (
 )
 from pixelpipe.io_utils import load_rgb
 from pixelpipe.segment import MIN_AREA_PX, significant_components
+from pixelpipe.snap import snap_to_grid
+from pixelpipe.widen import sides
 
 KINDS = ("character", "floor", "prop", "bust", "scene")
 BUST_CANVAS = (160, 200)  # blocos: o quadro da receita `bust`
 SCENE_CANVAS = (180, 320)  # blocos: a ilustração cheia da receita `cena`
+SCENE_WIDE = 570  # blocos de largura da versão alargada, para tablet e desktop
 DEFAULT_VIEWS = 4  # vistas de uma folha de personagem
 MIN_SUBJECT_FRACTION = 0.02  # caixa do sujeito abaixo de 2% da imagem: pequeno demais para medir a grade
 MIN_LONG_SIDE = 2000  # "2K": lado maior >= 2000 px (os geradores entregam 2048 ou 2752)
@@ -162,7 +165,19 @@ def _check_scene(rgb: np.ndarray, name: str) -> CheckResult:
     return _OK
 
 
-def check_raw(path: Path, kind: str = "character", views: int = DEFAULT_VIEWS) -> CheckResult:
+def _check_wide(rgb: np.ndarray, name: str, base: Path) -> CheckResult:
+    """A versão alargada de uma cena (`--base` é o quadro aprovado): o miolo tem de bater e os lados, sem magenta."""
+    native = load_rgb(base)
+    height, width = native.shape[:2]
+    try:
+        grid = detect_grid(native, classes=[], region=(0, 0, width, height), source=base.name)
+        sides(snap_to_grid(native, grid), grid, (width, height), rgb, SCENE_WIDE, name)
+    except (GradeNaoDetectada, ComponentesInesperados) as error:
+        return _regen(str(error).splitlines()[0], "Alargue de novo o quadro aprovado, mudando só os lados")
+    return CheckResult(True, "OK")
+
+
+def check_raw(path: Path, kind: str = "character", views: int = DEFAULT_VIEWS, base: Path | None = None) -> CheckResult:
     """Valida uma imagem bruta; `FileNotFoundError` se o arquivo não existe (não é caso de regerar).
 
     `bust` é o retrato das falas: uma figura, cortada pela base, que cabe em `BUST_CANVAS` blocos.
@@ -202,7 +217,7 @@ def check_raw(path: Path, kind: str = "character", views: int = DEFAULT_VIEWS) -
         )
 
     if kind == "scene":
-        return _check_scene(rgb, path.name)
+        return _check_wide(rgb, path.name, base) if base else _check_scene(rgb, path.name)
 
     try:
         bg = estimate_bg(rgb)

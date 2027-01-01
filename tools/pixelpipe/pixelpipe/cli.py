@@ -138,7 +138,8 @@ def cmd_probe(args) -> int:
 
 
 def cmd_check_raw(args) -> int:
-    result = check_raw(_input_path(args.image), kind=args.kind, views=args.views)
+    base = _input_path(args.base) if args.base else None
+    result = check_raw(_input_path(args.image), kind=args.kind, views=args.views, base=base)
     print(result.message)
     return 0 if result.ok else 1
 
@@ -401,6 +402,7 @@ def _parser() -> argparse.ArgumentParser:
     p = sub.add_parser("check-raw", help="valida uma imagem recém-gerada: responde OK ou REGENERAR: <motivo e instrução>")
     p.add_argument("image", metavar="imagem")
     p.add_argument("--kind", choices=KINDS, default="character", help="tipo da imagem: character (folha de vistas, padrão), floor (cenário), prop (adereço) bust (retrato das falas) ou scene (ilustração cheia de cena animada); só prop, bust e scene aceitam grade fora das classes")
+    p.add_argument("--base", metavar="imagem", help="com --kind scene: o quadro 9:16 aprovado, quando a imagem é a versão alargada dele")
     p.add_argument("--views", type=_positive_int, default=DEFAULT_VIEWS, help="com --kind character: figuras esperadas na folha (padrão 4)")
     p.set_defaults(func=cmd_check_raw)
 
