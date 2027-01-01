@@ -481,6 +481,35 @@ const CENAS := {
 			},
 		],
 	},
+	# O primeiro passo fora, sem babá.
+	"escada": {
+		"quadros": [
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/escada_a_570x320.png", "foco": Vector2(0.5, 0.35), "dura": 2.4, "zoom": 1.04,
+				"legenda": "Arthur:\nUm degrau,", "narracao": "De boina, um chinelo e um sapato, Arthur desce a escada da entrada. Helena segura o braço dele.",
+				"notas": [["C4", 4, 0.0, 0.55], ["D4", 4, 0.6, 0.55], ["E4", 4, 1.2, 0.55]],
+				"sons": [["passo", 0.0]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/escada_a_570x320.png", "foco": Vector2(0.46, 0.98), "dura": 2.4, "zoom": 1.9,
+				"legenda": "Arthur:\nmais um só,", "narracao": "Um chinelo num pé, um sapato no outro.",
+				"notas": [["D4", 4, 0.0, 0.55], ["E4", 4, 0.6, 0.55], ["F4", 4, 1.2, 0.55]],
+				"sons": [["passo", 0.0], ["passo", 0.6], ["passo", 1.2]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/escada_b_570x320.png", "foco": Vector2(0.5, 0.5), "dura": 3.9, "zoom": 1.3,
+				"legenda": "Arthur:\neu desço já.", "narracao": "Na calçada, ele para sozinho.",
+				"notas": [["F4", 4, 0.0, 0.55], ["E4", 4, 0.6, 0.55], ["D4", 4, 1.2, 0.55], ["C4", 4, 1.8, 1.75]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/escada_b_570x320.png", "foco": Vector2(0.5, 0.5), "dura": 3.4, "zoom": 1.0,
+				"legenda": "Arthur:\nQuatro.\nEra para ter acabado.", "narracao": "Os degraus acabaram antes da conta, e ele não sabe para que lado fica nada.",
+				"notas": [],
+				"transicao": 2.0,
+				"luz": {"dentro": 0.4, "fora": 0.95, "forca": 0.6, "altura": 1.4},
+			},
+		],
+	},
 }
 
 ## Com o menu de pausa por cima, o tempo da cena não anda. Na volta, a legenda se repete.

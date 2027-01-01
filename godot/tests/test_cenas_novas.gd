@@ -15,6 +15,7 @@ const DAS_FASES := {
 	"janela": "hist_sol_na_janela",
 	"boa_noite": "hist_boa_noite_casa",
 	"ligacao": "hist_a_ligacao",
+	"escada": "hist_sem_baba",
 }
 
 var _narrador := false

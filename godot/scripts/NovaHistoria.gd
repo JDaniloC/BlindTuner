@@ -561,6 +561,7 @@ const CENAS: Array = [
 		"notas": "C4:1 D4:1 E4:1 D4:1 E4:1 F4:1 F4:1 E4:1 D4:1 C4:3",
 		"abertura": "De boina, um chinelo e um sapato, ele marcha para a rua. Helena segura seu braço na escada; ele puxa. Desce sozinho, para na calçada e percebe que não sabe para que lado fica nada. Não pede ajuda. Ainda.",
 		"fechamento": "O portão range ao vento.",
+		"cena": "escada",
 		"antes": [
 			{"quem": "Arthur", "texto": "Não preciso de babá, Helena. Sei contar os degraus.", "expressao": "bravo"},
 			{"quem": "Helena", "texto": "Então conta. Eu fico aqui.", "expressao": "magoado"},

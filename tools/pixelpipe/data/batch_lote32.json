@@ -1,0 +1,8 @@
+{
+  "batch": "lote32",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "escada_a", "recipe": "cena", "src": "art_in/lote32/raw/escada_a.jpg", "lados": "art_in/lote32/raw/escada_a_16x9.jpg", "cores_dos_lados": 8},
+    {"id": "escada_b", "recipe": "cena", "src": "art_in/lote32/raw/escada_b.jpg", "lados": "art_in/lote32/raw/escada_b_16x9.jpg", "cores_dos_lados": 8}
+  ]
+}

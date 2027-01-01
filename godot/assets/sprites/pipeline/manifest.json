@@ -4530,6 +4530,114 @@
       },
       "waiver": null
     },
+    "escada_a": {
+      "id": "escada_a",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/escada_a_570x320.png",
+        "sha256": "ff0139dc10d026807ba832544c56dcc312c1429d576ee9690564c2c4545ed31e",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_escada_a",
+        "sha256": "b4b9be225477770965a0ecafca95710c96bdb540e930e3be67f327d54f9d0b6e",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote32/raw/escada_a.jpg",
+            "sha256": "0de59486495404f94ae0af17b296368aa7aeb7dc6851c82a1046b715cb0223ac"
+          },
+          {
+            "path": "art_in/lote32/raw/escada_a_16x9.jpg",
+            "sha256": "ded7bf20f94c661d75df2b6dd4c1f6b5d9e77dd7b35a57dd02bd70f479f84d3d"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.5,
+          "cls": null,
+          "mode": "free",
+          "z_x": 69.0,
+          "z_y": 90.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "escada_b": {
+      "id": "escada_b",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/escada_b_570x320.png",
+        "sha256": "f463a3d56940c57cd2a995e9f460351b56728f0776a6974a2e0c58e1bc7e4e03",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_escada_b",
+        "sha256": "008c02523e76fec1e1bc0ce09e86a80ccbfac017659f5621f153cebb3f2ba2e0",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote32/raw/escada_b.jpg",
+            "sha256": "5b41c102bdac5f47c2919460dc04c53adf83474c335c80414e8fc7e81e642bea"
+          },
+          {
+            "path": "art_in/lote32/raw/escada_b_16x9.jpg",
+            "sha256": "34aba3d6f605c175948f1ff57603eade53d0cf18c16a6ea508ca89a8c2b6e71b"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 65.2,
+          "z_y": 89.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "estante_partituras": {
       "footprint": [
         1,
