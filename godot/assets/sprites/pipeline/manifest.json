@@ -11253,12 +11253,12 @@
       "output": {
         "h": 320,
         "path": "scene/sapo_b_570x320.png",
-        "sha256": "c85c0d314c4d00575652cb38d1bc49cf0dd67fc0c762b7fc0a1ebd95d21b974a",
+        "sha256": "245605a961281a63ee93d1063fcc8e932755f1155e5dc728816497fe0aee6e00",
         "w": 570
       },
       "palette": {
         "name": "scene_sapo_b",
-        "sha256": "f69bb500f2e9bde0fe9c006cca69fbfefe274000dcfd19998e3555d355a59c68",
+        "sha256": "efd3c0d6f2fb492bf1c59d5027f40b113a7b3800f2c15c331042b9a13071d3bf",
         "version": 1
       },
       "params": {
@@ -11278,7 +11278,7 @@
           },
           {
             "path": "art_in/lote28/raw/sapo_b_16x9.jpg",
-            "sha256": "bb40038f316e322fc45d0d5484dc343014456c7ed7c398e4f29226a44c5468fa"
+            "sha256": "4076f886a4fc45dd4f23320dea1a37fa97a28f712c67fdafc7d9885fa74fb9da"
           }
         ],
         "grid": {
