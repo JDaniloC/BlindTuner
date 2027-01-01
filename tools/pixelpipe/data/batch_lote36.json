@@ -1,0 +1,9 @@
+{
+  "batch": "lote36",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "ligacao_c", "recipe": "cena", "src": "art_in/lote36/raw/ligacao_c.jpg", "lados": "art_in/lote36/raw/ligacao_c_16x9.jpg", "cores_dos_lados": 8},
+    {"id": "ligacao_a", "recipe": "cena", "src": "art_in/lote36/raw/ligacao_a.jpg", "lados": "art_in/lote36/raw/ligacao_a_16x9.jpg", "cores_dos_lados": 8},
+    {"id": "ligacao_b", "recipe": "cena", "src": "art_in/lote36/raw/ligacao_b.jpg", "lados": "art_in/lote36/raw/ligacao_b_16x9.jpg", "cores_dos_lados": 8}
+  ]
+}

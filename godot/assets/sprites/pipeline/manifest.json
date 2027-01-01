@@ -6709,6 +6709,168 @@
       },
       "waiver": null
     },
+    "ligacao_a": {
+      "id": "ligacao_a",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/ligacao_a_570x320.png",
+        "sha256": "41388bab544311ee9aa798d163f940136ec8384e4e7b0c1597662c38dc712668",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_ligacao_a",
+        "sha256": "ae59e6b8ecd2ca398b526e042bf5374d945af251109936aa3093fbd5f9b47890",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote36/raw/ligacao_a.jpg",
+            "sha256": "01c534c82f2e6235ce1c8cee97322648d15537e669e01a6549c1a6f939366757"
+          },
+          {
+            "path": "art_in/lote36/raw/ligacao_a_16x9.jpg",
+            "sha256": "781347576abb67ab7885da3379a25214cfce2a5b764897d4b721784a77c283be"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.5,
+          "cls": null,
+          "mode": "free",
+          "z_x": 55.6,
+          "z_y": 87.6
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "ligacao_b": {
+      "id": "ligacao_b",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/ligacao_b_570x320.png",
+        "sha256": "1b6547707e9b7ede6e9da736aebac668c7697c8b76785874815a0ab795db3f95",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_ligacao_b",
+        "sha256": "4bf4a7311e138df124563d91e48d34f2ee5d0478ed1a08db54e3b0c947e77363",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote36/raw/ligacao_b.jpg",
+            "sha256": "14a820495246bd8a5fb20c1d600fe0005f314ee54083d8e4e591731cee7d8512"
+          },
+          {
+            "path": "art_in/lote36/raw/ligacao_b_16x9.jpg",
+            "sha256": "c35c3245914ab4b39d0e91cc01cb536926599aae485bc0bae6ba02ad90af75bf"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.5,
+          "cls": null,
+          "mode": "free",
+          "z_x": 64.2,
+          "z_y": 94.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "ligacao_c": {
+      "id": "ligacao_c",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/ligacao_c_570x320.png",
+        "sha256": "daa05f05016d092de97204afef049bea7f6607adb65e5c6fa37ec2f1c7646374",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_ligacao_c",
+        "sha256": "52fa8689bf208faf69434395d2c31f527e5204b2b7e94e7ea1941ca9ae4152fc",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote36/raw/ligacao_c.jpg",
+            "sha256": "a5be838f95eeb423999187cd2b89af5620de03451f3de8f50b7513234ea04433"
+          },
+          {
+            "path": "art_in/lote36/raw/ligacao_c_16x9.jpg",
+            "sha256": "981a60d60b6384e4470bc43e1e2bef0a8d65bfd64554271140469a5fca83ad46"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 52.8,
+          "z_y": 49.4
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "luz_desce": {
       "id": "luz_desce",
       "kind": "scene",

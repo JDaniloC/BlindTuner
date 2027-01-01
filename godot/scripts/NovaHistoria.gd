@@ -981,6 +981,7 @@ const CENAS: Array = [
 		"notas": "C4:1 E4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:0.5 D4:0.5 E4:1 F4:1 G4:1 E4:0.5 F4:0.5 G4:1 E4:1 C5:2",
 		"abertura": "O regente atende: \"Arthur? Ainda reclama do segundo violino?\" Arthur engole o orgulho: pede por ela, sem dar ordem. O regente segura a cadeira até o apito do trem. Rosa e Alberto, fingindo arrumar frutas, choram.",
 		"fechamento": "Terça é depois de amanhã.",
+		"cena": "ligacao",
 		"antes": [
 			{"quem": "Regente", "texto": "Arthur? Você, pedindo?", "expressao": "surpreso"},
 			{"quem": "Arthur", "texto": "Não peço por mim. Peço por ela.", "expressao": "emocionado"},
