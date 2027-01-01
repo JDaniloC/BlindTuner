@@ -11,6 +11,7 @@ const AULA := "hist_primeira_aula"
 const VENDA := "hist_de_venda"  # a cena vem antes da música
 const CASA := "ch1_tempo_partitura"  # fase sem cena
 const BATUTA := "hist_a_batuta"
+const MALA := "hist_o_cancelamento"
 
 var _level_before = null
 var _falas_originais := {}
@@ -29,7 +30,7 @@ func before_each():
 	if FileAccess.file_exists(TEST_SAVE_PATH):
 		DirAccess.remove_absolute(TEST_SAVE_PATH)
 	SaveManager.load_data()
-	for id in [EXAME, AULA, VENDA, CASA, BATUTA]:
+	for id in [EXAME, AULA, VENDA, CASA, BATUTA, MALA]:
 		var lvl = LevelCatalog.by_id(id)
 		_falas_originais[id] = [lvl.dialogue_before, lvl.dialogue_after]
 	_screen = SubViewport.new()
@@ -144,7 +145,7 @@ func test_the_two_drawings_differ_only_around_the_mouth():
 	assert_eq(longe, 0, "o resto da cena não treme")
 
 func test_the_song_of_the_scene_is_the_song_of_the_level():
-	for caso: Array in [[EXAME, "luz_desce"], [BATUTA, "batuta"]]:
+	for caso: Array in [[EXAME, "luz_desce"], [BATUTA, "batuta"], [MALA, "mala"]]:
 		var lvl = LevelCatalog.by_id(caso[0])
 		var da_cena: Array = []
 		for quadro in _cena(caso[1])._eventos:
@@ -921,6 +922,129 @@ func test_winning_the_baton_level_shows_the_scene_before_victory():
 	if p._cutscene == null:
 		return
 	for i in 4:
+		_proximo(p._cutscene)
+	assert_null(p._cutscene)
+	assert_not_null(p._victory_modal)
+
+# --------------------------------------------------------------------------
+# "A mala volta": o cancelamento, e a mala da turnê volta para o quarto
+# --------------------------------------------------------------------------
+
+func test_the_cancelling_level_asks_for_its_scene():
+	assert_eq(LevelCatalog.by_id(MALA).cutscene, "mala")
+	assert_true(Cena.existe("mala"))
+
+func test_each_picture_of_the_suitcase_has_its_line_and_its_telling():
+	var quadros: Array = Cena.CENAS.get("mala", {}).get("quadros", [])
+	assert_eq(quadros.map(func(q): return q.legenda), ["Helena:\nVi o laudo.", "Helena:\nJá cancelei.",
+		"Helena:\nEu não vou.", "Arthur:\nNão pedi!", "Helena:\nNem eu, pai."])
+	var desenhos := {}
+	for q: Dictionary in quadros:
+		desenhos[q.get("imagem", "")] = true
+		assert_ne(q.get("narracao", ""), "", q.legenda)
+		var quem := "Arthur:\n" if q.notas[0][1] == 3 else "Helena:\n"
+		assert_true(q.legenda.begins_with(quem), "%s na oitava %d" % [q.legenda, q.notas[0][1]])
+	assert_eq(desenhos.size(), 4, "a resposta dela vem sobre a mesma porta vazia")
+
+func test_dragging_the_suitcase_sounds_like_its_wheels():
+	var stream: AudioStreamWAV = AudioManager._generate_wheels_stream()
+	var pcm := stream.data
+	var total := pcm.size() / 2
+	var pico := 0
+	for i in total:
+		pico = maxi(pico, absi(pcm.decode_s16(i * 2)))
+	assert_gt(pico, 6000)
+	assert_between(float(total) / stream.mix_rate, 1.2, 2.4)
+	assert_eq(AudioManager._generate_wheels_stream().data, pcm, "sempre o mesmo som")
+
+func test_the_wheels_are_heard_only_while_she_drags_it():
+	var cena := _no_quadro(1, "mala")
+	assert_null(cena._rodas)
+	_proximo(cena)
+	cena.avancar(0.3)
+	assert_not_null(cena._rodas, "as rodas se ouvem")
+	if cena._rodas != null:
+		assert_same(cena._rodas.stream, AudioManager._wheels_stream)
+
+func test_with_the_narrator_the_wheels_wait_for_the_line():
+	AccessibleAnnouncer.tts_enabled = true
+	var cena := _no_quadro(2, "mala")
+	cena.avancar(1.0)
+	assert_null(cena._rodas, "a fala ainda está no ar")
+	cena.avancar(20.0)
+	assert_not_null(cena._rodas)
+
+func test_pausing_holds_the_wheels():
+	var cena := _no_quadro(2, "mala")
+	cena.avancar(0.3)
+	if cena._rodas == null:
+		fail_test("sem som")
+		return
+	cena.paused = true
+	assert_true(cena._rodas.stream_paused)
+	cena.paused = false
+	assert_false(cena._rodas.stream_paused)
+
+## As rodas no piso são o que o quadro conta: a legenda não pode ficar em cima delas.
+func test_the_suitcase_wheels_stay_above_the_words():
+	var cena := _no_quadro(2, "mala")
+	await wait_frames(2)
+	cena.avancar(20.0)
+	var rodas: Vector2 = cena.ponto_na_tela(Vector2(0.83, 0.8))
+	assert_lt(rodas.y, cena._legenda.get_global_rect().position.y)
+
+func test_on_a_tall_phone_the_suitcase_and_the_reaching_hand_stay_in_sight():
+	_screen.size = Vector2i(720, 1600)
+	# quadro, ponto do desenho: a mala na porta, a mala arrastada e a mão de Arthur estendida
+	for caso: Array in [[0, Vector2(0.86, 0.6)], [1, Vector2(0.31, 0.38)], [2, Vector2(0.83, 0.8)],
+			[3, Vector2(0.78, 0.47)], [4, Vector2(0.78, 0.47)]]:
+		var cena := _no_quadro(caso[0], "mala")
+		await wait_frames(2)
+		cena.avancar(20.0)
+		var ponto: Vector2 = cena.ponto_na_tela(caso[1])
+		assert_between(ponto.x, 0.0, 720.0, "quadro %d" % (caso[0] + 1))
+		assert_lt(ponto.y, cena._legenda.get_global_rect().position.y, "quadro %d" % (caso[0] + 1))
+		cena.free()
+
+## A cena vai embora e leva os sons dela: nada de mala arrastando por cima da vitória.
+func test_skipping_cuts_the_wheels():
+	var cena := _no_quadro(2, "mala")
+	cena.avancar(0.7)
+	var rodas: AudioStreamPlayer = cena._rodas
+	assert_not_null(rodas)
+	if rodas == null:
+		return
+	assert_true(rodas.playing, "ainda arrastando")
+	cena.pular()
+	assert_false(rodas.playing)
+
+## Cinco quadros na mesma cozinha, em segundos: o que está em volta não pode trocar de lugar nem sumir.
+func test_the_kitchen_stays_the_same_from_picture_to_picture():
+	var quadros: Array = Cena.CENAS["mala"]["quadros"]
+	var primeiro := (load(quadros[0]["imagem"]) as Texture2D).get_image()
+	for q: Dictionary in quadros.slice(1):
+		var arte := (load(q["imagem"]) as Texture2D).get_image()
+		var mudou := 0
+		var total := 0
+		for y in range(0, 320, 2):
+			for x in range(0, 570, 2):
+				if x >= 190 and x < 380:
+					continue  # no miolo estão as pessoas e a mala
+				total += 1
+				var a := primeiro.get_pixel(x, y)
+				var b := arte.get_pixel(x, y)
+				if (absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)) / 3.0 > 0.12:
+					mudou += 1
+		assert_lt(float(mudou) / total, 0.03, q["imagem"].get_file())
+
+func test_winning_the_cancelling_level_shows_the_scene_before_victory():
+	var p = _partida(MALA)
+	_vencer(p)
+	assert_not_null(p._cutscene)
+	assert_null(p._victory_modal, "a vitória espera a cena")
+	if p._cutscene == null:
+		return
+	for i in 5:
 		_proximo(p._cutscene)
 	assert_null(p._cutscene)
 	assert_not_null(p._victory_modal)

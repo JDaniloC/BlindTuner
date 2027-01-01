@@ -6609,6 +6609,222 @@
       },
       "waiver": null
     },
+    "mala_arrasta": {
+      "id": "mala_arrasta",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/mala_arrasta_570x320.png",
+        "sha256": "07b58200b7f1f4070ffbfaa840a3a1c4c866aa9bed7f0ea9579b1d926335afab",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_mala_arrasta",
+        "sha256": "071974fb06c7668135e7c3e029de2113b4a5e46c3028518f07dc7489a89f6086",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote27/raw/mala_arrasta.jpg",
+            "sha256": "e8c61ba2faef31bf40c68caada0d8ce9a98e00e820e6eed327cc8fcdb68916cd"
+          },
+          {
+            "path": "art_in/lote27/raw/mala_arrasta_16x9.jpg",
+            "sha256": "e95fcb5b14a9ca183b6f0a460f5cc51a43ccc4fb051656ed352d18a9bcaaa9f6"
+          }
+        ],
+        "grid": {
+          "bx": 8.5003,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 35.5,
+          "z_y": 70.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "mala_laudo": {
+      "id": "mala_laudo",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/mala_laudo_570x320.png",
+        "sha256": "cd29d13bc44c60a5de5ee6763e59fba02669a8fd2d5b23650600919bb5ef4c57",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_mala_laudo",
+        "sha256": "3518dfa6586e14055942e0996feef0b89d72786abf1faee60d94eaee7f4dcd62",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote27/raw/mala_laudo.jpg",
+            "sha256": "b36fc74c6608d37346d99ce42a2b3ad759fa8330e89d0df817fe5fa94529ba65"
+          },
+          {
+            "path": "art_in/lote27/raw/mala_laudo_16x9.jpg",
+            "sha256": "6c100c178a31c30a89042c7e81b756eba97fa4568f09aa49e8c5e44a5ee0f6c6"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 40.5,
+          "z_y": 94.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "mala_telefone": {
+      "id": "mala_telefone",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/mala_telefone_570x320.png",
+        "sha256": "bcb636009cd984fcbb88b1aaaad3f59df7062094bf7ca002da16bd51a51bfa55",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_mala_telefone",
+        "sha256": "7daecb6035618a5267ae5777c800bcddd144b716e98a7b1adf2270e05f42a70b",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote27/raw/mala_telefone.jpg",
+            "sha256": "f22c8c3a4c25c9533b58665ef8915414b48a909b001b86a672318d24ac13da66"
+          },
+          {
+            "path": "art_in/lote27/raw/mala_laudo_16x9.jpg",
+            "sha256": "6c100c178a31c30a89042c7e81b756eba97fa4568f09aa49e8c5e44a5ee0f6c6"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 41.1,
+          "z_y": 107.9
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "mala_vazia": {
+      "id": "mala_vazia",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/mala_vazia_570x320.png",
+        "sha256": "7a53d55f341ee65f6c97fb10180ce8839e722639d502335034f9a49f795cc391",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_mala_vazia",
+        "sha256": "063b64b64142de8eeee013defae6bbd9da56bda8b358019c1a3a5a3e01753603",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote27/raw/mala_vazia.jpg",
+            "sha256": "1428bb7677e3d37a214f822056bc30fdb6021e32ac549edba458e317e5178893"
+          },
+          {
+            "path": "art_in/lote27/raw/mala_vazia_16x9.jpg",
+            "sha256": "5e52e6ff0b75406ac39cb96666ce7abe7d1e1d50015660e7276e61ce1f7cdfb2"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.5,
+          "cls": null,
+          "mode": "free",
+          "z_x": 24.9,
+          "z_y": 59.2
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "mala_viagem": {
       "footprint": [
         1,

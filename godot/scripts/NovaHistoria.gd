@@ -453,6 +453,7 @@ const CENAS: Array = [
 		"notas": "C4:1 D4:1 E4:1 C4:1 C4:1 D4:1 E4:1 C4:1 E4:1 D4:1 C4:2 C3:1 D3:1 E3:2 E4:1 C4:1 D4:2",
 		"abertura": "Helena lê. Arthur diz que é a conta de luz. Ela continua lendo, pega o telefone e cancela a passagem na frente dele. A mala, que estava na porta, volta para o quarto, arrastada devagar.",
 		"fechamento": "A mala fecha a porta do Ato I.",
+		"cena": "mala",
 		"antes": [
 			{"quem": "Arthur", "texto": "É a conta de luz.", "expressao": "disfarcando"},
 			{"quem": "Helena", "texto": "Conta de luz não diz \"perda de visão\", pai.", "expressao": "chorando"},

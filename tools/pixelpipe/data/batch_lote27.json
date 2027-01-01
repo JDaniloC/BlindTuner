@@ -1,0 +1,10 @@
+{
+  "batch": "lote27",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "mala_laudo", "recipe": "cena", "src": "art_in/lote27/raw/mala_laudo.jpg", "lados": "art_in/lote27/raw/mala_laudo_16x9.jpg", "cores_dos_lados": 8},
+    {"id": "mala_telefone", "recipe": "cena", "src": "art_in/lote27/raw/mala_telefone.jpg", "lados": "art_in/lote27/raw/mala_laudo_16x9.jpg", "cores_dos_lados": 8},
+    {"id": "mala_arrasta", "recipe": "cena", "src": "art_in/lote27/raw/mala_arrasta.jpg", "lados": "art_in/lote27/raw/mala_arrasta_16x9.jpg", "cores_dos_lados": 8},
+    {"id": "mala_vazia", "recipe": "cena", "src": "art_in/lote27/raw/mala_vazia.jpg", "lados": "art_in/lote27/raw/mala_vazia_16x9.jpg", "cores_dos_lados": 8}
+  ]
+}

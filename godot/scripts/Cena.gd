@@ -45,7 +45,7 @@ const COLUNA := 720  ## a legenda e o "Continuar" não ficam mais largos que num
 ## o miolo passar da largura; "sobe" a desloca para cima, em fração da altura, quando o que importa está embaixo, onde
 ## ficam a legenda e o botão. Cada item de "adesivos" é desenhado por
 ## cima, na cor da nota no esquema do jogador, com o centro "em" (fração do miolo); "sai" é quando ele é arrancado.
-## "batida" é o momento de um baque: ouve-se e a ilustração balança.
+## "batida" é o momento de um baque: ouve-se e a ilustração balança. "rodas" é quando a mala começa a ser arrastada.
 const CENAS := {
 	"luz_desce": {
 		"imagem": "res://assets/sprites/pipeline/scene/luz_desce_570x320.png",
@@ -166,6 +166,43 @@ const CENAS := {
 			},
 		],
 	},
+	# A música do cancelamento, uma frase por quadro. A mala sai da porta e o Ato I fecha no rosto dele.
+	"mala": {
+		"sobe": 0.12,  # o que sobra em cima é teto, e as rodas estão embaixo
+		"quadros": [
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/mala_laudo_570x320.png",
+				"foco": Vector2(0.85, 0.45), "dura": 3.0, "zoom": 1.06, "legenda": "Helena:\nVi o laudo.",
+				"narracao": "Na cozinha, Helena lê o laudo. A mala da turnê está na porta.",
+				"notas": [["C4", 4, 0.0, 0.55], ["D4", 4, 0.6, 0.55], ["E4", 4, 1.2, 0.55], ["C4", 4, 1.8, 0.7]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/mala_telefone_570x320.png",
+				"foco": Vector2(0.85, 0.42), "dura": 3.0, "zoom": 1.1, "legenda": "Helena:\nJá cancelei.",
+				"narracao": "Chorando, ela liga e cancela a passagem.",
+				"notas": [["C4", 4, 0.0, 0.55], ["D4", 4, 0.6, 0.55], ["E4", 4, 1.2, 0.55], ["C4", 4, 1.8, 0.7]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/mala_arrasta_570x320.png",
+				"foco": Vector2(0.65, 0.5), "dura": 3.0, "zoom": 1.05, "legenda": "Helena:\nEu não vou.",
+				"narracao": "Helena arrasta a mala de volta, devagar. As rodas arranham o piso.",
+				"notas": [["E4", 4, 0.0, 0.55], ["D4", 4, 0.6, 0.55], ["C4", 4, 1.2, 1.2]], "rodas": 0.2,
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/mala_vazia_570x320.png",
+				"foco": Vector2(0.55, 0.32), "dura": 2.6, "zoom": 1.06, "legenda": "Arthur:\nNão pedi!",
+				"narracao": "Arthur fica sozinho diante da porta vazia.",
+				"notas": [["C4", 3, 0.0, 0.55], ["D4", 3, 0.6, 0.55], ["E4", 3, 1.2, 1.0]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/mala_vazia_570x320.png",
+				"foco": Vector2(0.55, 0.32), "dura": 3.0, "zoom": 1.12, "legenda": "Helena:\nNem eu, pai.",
+				"narracao": "A mão dele continua no ar.",
+				"luz": {"dentro": 0.4, "fora": 1.0, "forca": 0.7, "altura": 1.3},
+				"notas": [["E4", 4, 0.0, 0.55], ["C4", 4, 0.6, 0.55], ["D4", 4, 1.2, 1.4]],
+			},
+		],
+	},
 }
 
 ## Com o menu de pausa por cima, o tempo da cena não anda. Na volta, a legenda se repete.
@@ -173,8 +210,8 @@ var paused := false:
 	set(valor):
 		var voltando := paused and not valor
 		paused = valor
-		if is_instance_valid(_papel):
-			_papel.stream_paused = valor
+		for som: AudioStreamPlayer in _sons_compridos():
+			som.stream_paused = valor
 		var q: Dictionary = _dados["quadros"][_quadro] if voltando else {}
 		var falado: String = q.get("falado", "")
 		if falado != "" and not _fechando:
@@ -206,6 +243,7 @@ var _pular_btn: Button
 var _papel: AudioStreamPlayer
 var _plec: AudioStreamPlayer
 var _baque: AudioStreamPlayer
+var _rodas: AudioStreamPlayer
 var _figuras: Dictionary = {}  ## a textura do adesivo, por cor e tamanho
 
 static func existe(id: String) -> bool:
@@ -238,6 +276,8 @@ func setup(id: String) -> void:
 		if q.has("batida"):
 			q["batida"] += espera
 			eventos.append({"t": q["batida"], "tipo": "batida"})
+		if q.has("rodas"):
+			eventos.append({"t": q["rodas"] + espera, "tipo": "rodas"})
 		for a: Dictionary in q.get("adesivos", []):
 			if a.has("sai"):
 				a["sai"] += espera
@@ -348,10 +388,15 @@ func _ajustar_coluna() -> void:
 	_rodape.add_theme_constant_override("margin_left", lado)
 	_rodape.add_theme_constant_override("margin_right", lado)
 
-## Recomeçar pela pausa leva a cena com o papel parado no meio: sem isto o tocador ficaria preso.
+## Os sons que duram o bastante para a pausa os alcançar no meio.
+func _sons_compridos() -> Array:
+	return [_papel, _rodas].filter(func(som): return is_instance_valid(som))
+
+## Recomeçar pela pausa leva a cena com o som parado no meio: sem isto o tocador ficaria preso.
 func _exit_tree() -> void:
-	if paused and is_instance_valid(_papel):
-		_papel.queue_free()
+	if paused:
+		for som: AudioStreamPlayer in _sons_compridos():
+			som.queue_free()
 
 func _process(delta: float) -> void:
 	if paused or _fechando:
@@ -430,6 +475,8 @@ func _soltar(evento: Dictionary) -> void:
 			_plec = AudioManager.play_peel_sfx()
 		"batida":
 			_baque = AudioManager.play_collision_sfx()
+		"rodas":
+			_rodas = AudioManager.play_wheels_sfx()
 		"legenda":
 			AccessibleAnnouncer.speak(evento.texto)
 
@@ -551,6 +598,9 @@ func _figura(cor: Color, px: int) -> ImageTexture:
 func _fechar() -> void:
 	_fechando = true
 	AccessibleAnnouncer.stop_speech()
+	for som: AudioStreamPlayer in _sons_compridos():  # "Pular" no meio do som não o deixa tocando na tela seguinte
+		som.stop()
+		som.queue_free()
 	finished.emit()
 	# Quem ouve `finished` abre a próxima tela. Esta fica por cima, sumindo, para o toque repetido não apertar um
 	# botão que o jogador ainda nem viu.

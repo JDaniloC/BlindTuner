@@ -370,6 +370,35 @@ func play_peel_sfx() -> AudioStreamPlayer:
         _peel_stream = _generate_peel_stream()
     return _tocar_uma_vez(_peel_stream)
 
+var _wheels_stream: AudioStreamWAV = null
+
+## A mala arrastada de volta para o quarto, na cena do cancelamento: rodinhas no piso.
+func play_wheels_sfx() -> AudioStreamPlayer:
+    if _wheels_stream == null:
+        _wheels_stream = _generate_wheels_stream()
+    return _tocar_uma_vez(_wheels_stream)
+
+## Um ronco grave que rola, o toque seco das duas rodas a cada rejunte e um rangido no meio do caminho.
+func _generate_wheels_stream() -> AudioStreamWAV:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 13  # sempre a mesma mala
+    var samples := PackedFloat32Array()
+    var total := int(MIX_RATE * 1.8)
+    samples.resize(total)
+    var ronco := 0.0
+    for i in range(total):
+        var t := float(i) / float(MIX_RATE)
+        ronco += (rng.randf_range(-1.0, 1.0) - ronco) * 0.05  # passa-baixa de um polo
+        var forca := minf(1.0, t / 0.15) * minf(1.0, (1.8 - t) / 0.5)
+        var valor := ronco * 0.9
+        for roda: float in [0.0, 0.06]:  # a da frente e a de trás, no mesmo rejunte
+            var desde := fmod(t - roda + 0.31, 0.31)
+            valor += rng.randf_range(-1.0, 1.0) * exp(-desde * 260.0) * 0.35
+        if t > 0.7 and t < 1.05:
+            valor += sin(TAU * 1900.0 * t + 6.0 * sin(TAU * 23.0 * t)) * sin(PI * (t - 0.7) / 0.35) * 0.07
+        samples[i] = valor * forca
+    return _create_pcm16_wav(samples)
+
 ## Um tocador só para este som, que não corta a melodia e se apaga no fim.
 func _tocar_uma_vez(stream: AudioStreamWAV) -> AudioStreamPlayer:
     var player := AudioStreamPlayer.new()

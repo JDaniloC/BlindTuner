@@ -210,6 +210,58 @@ class WideTests(SceneBase):
         self.assertEqual((entry["output"]["w"], entry["output"]["h"]), (570, 320))
         self.assertEqual(len(entry["source"]["files"]), 2, "o manifesto guarda as duas imagens")
 
+    def save_sky_sides(self, center: np.ndarray) -> tuple[str, np.ndarray]:
+        """Uma imagem larga com um azul nos lados que o miolo não tem."""
+        wide = make_wide(center)
+        sky = np.array((90, 140, 220, 255), dtype=np.uint8)
+        for sl in (slice(0, 195), slice(375, 570)):
+            wide[:, sl][wide[:, sl, 0] < 200] = sky
+        return self.save_wide(wide, "ceu"), wide
+
+    def test_the_sides_can_keep_colors_the_center_does_not_have(self):
+        center = make_scene()
+        narrow = self.rgba(run(self.item(self.save(center, "cena"), colors=56), self.ctx))
+        self.ctx = dataclasses.replace(self.ctx, out_dir=self.root / "outro" / "pipeline")
+        lados, wide = self.save_sky_sides(center)
+        src = self.save(center, "cena")
+        presos = self.rgba(run(self.item(src, "presos", lados=lados), self.ctx))
+        result = run(self.item(src, lados=lados, cores_dos_lados=8), self.ctx)
+        rgba = self.rgba(result)
+        self.assert_sides(rgba, wide)
+        sky = (wide[:, :195, 2] == 220)
+        erro = lambda a: np.abs(a[:, :195, :3].astype(int)[sky] - (90, 140, 220)).max(axis=1).mean()  # noqa: E731
+        self.assertGreater(erro(presos), 40, "só com as cores do miolo, o azul vira outra coisa")
+        self.assertLess(erro(rgba), 8)
+        self.assertTrue(np.array_equal(rgba[:, 195:375], narrow), "o miolo não muda")
+        self.assertLessEqual(len(np.unique(rgba.reshape(-1, 4), axis=0)), 64)
+        self.assertEqual(result.entries["luz_desce"]["params"]["cores_dos_lados"], 8)
+
+    def test_a_scene_with_colors_to_spare_still_stops_at_the_limit(self):
+        rows, cols = np.indices((320, 180))
+        center = make_scene()
+        center[..., 0] = (40 + (rows // 8) * 5 + (cols % 3) * 2).astype(np.uint8)  # mais tons do que a paleta leva
+        center[..., 1] = (60 + (cols // 8) * 7).astype(np.uint8)
+        wide = make_wide(center)
+        rows, cols = np.indices((320, 570))
+        lados = np.ones((320, 570), dtype=bool)
+        lados[:, 195:375] = False
+        wide[lados, 2] = (20 + (rows * 3 + cols) % 220)[lados].astype(np.uint8)
+        src = self.save(center, "cena")
+        rgba = self.rgba(run(self.item(src, lados=self.save_wide(wide, "cores"), cores_dos_lados=8), self.ctx))
+        cores = lambda a: len(np.unique(a.reshape(-1, 4), axis=0))  # noqa: E731
+        self.assertEqual(cores(rgba[:, 195:375]), 56)
+        self.assertLessEqual(cores(rgba), 64)
+
+    def test_the_colors_of_center_and_sides_fit_in_the_limit_of_a_scene(self):
+        src = self.save(make_scene(), "cena")
+        lados = self.save_wide(make_wide(make_scene()), "larga")
+        with self.assertRaisesRegex(ValueError, "cores_dos_lados"):
+            run(self.item(src, lados=lados, colors=64, cores_dos_lados=8), self.ctx)  # passa de 64
+        entrada = run(self.item(src, lados=lados, cores_dos_lados=8), self.ctx).entries["luz_desce"]
+        self.assertEqual(entrada["params"]["colors"], 56, "sem pedir, o miolo cede as cores")
+        with self.assertRaisesRegex(ValueError, "cores_dos_lados"):
+            run(self.item(src, colors=56, cores_dos_lados=8), self.ctx)  # sem imagem larga
+
     def test_a_center_slightly_moved_and_resized_is_found(self):
         center = make_scene()
         wide = make_wide(center)
