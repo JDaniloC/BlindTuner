@@ -4598,6 +4598,114 @@
       },
       "waiver": null
     },
+    "fita_a": {
+      "id": "fita_a",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/fita_a_570x320.png",
+        "sha256": "5c0b1d4a8a7dfe51f6abd0ca78080233ce1fc5e7388ba3654837ea21292fe2fa",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_fita_a",
+        "sha256": "8198dcdd72c593104d6e9d35b7445337839d623790f51853ff43af20c57b09ab",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote35/raw/fita_a.jpg",
+            "sha256": "6ddc41ab71f15e8ed7fd1123f91958b7643eca00ed70230ddfe8d962941b2036"
+          },
+          {
+            "path": "art_in/lote35/raw/fita_a_16x9.jpg",
+            "sha256": "22e6204de66b913751cc70cf3c0c79434c74e789e7ed34b296087d3b9eb9131e"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.5,
+          "cls": null,
+          "mode": "free",
+          "z_x": 68.4,
+          "z_y": 114.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "fita_b": {
+      "id": "fita_b",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/fita_b_570x320.png",
+        "sha256": "8e64bb9aeda50877acd140412d09f12df1498385d66d7d126f0980fdfafa1437",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_fita_b",
+        "sha256": "0ba504c214e6a012c9ca46f6c130168ebdd5759db9c46a11669b807a94fdfef8",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote35/raw/fita_b.jpg",
+            "sha256": "e225a27e7eb7d57fec6646ad6edbc27f495fd193b642d01a3bc7a23a9eb6718d"
+          },
+          {
+            "path": "art_in/lote35/raw/fita_b_16x9.jpg",
+            "sha256": "5ece128d5f4ff2c26b93ee7f88f81faa5a9f7851bd17b1b152658dbcbdd62e1d"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.4999,
+          "cls": null,
+          "mode": "free",
+          "z_x": 48.9,
+          "z_y": 87.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "floor_wood": {
       "id": "floor_wood",
       "kind": "floor_atlas",

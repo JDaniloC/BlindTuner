@@ -797,6 +797,7 @@ const CENAS: Array = [
 		"notas": "C4:1 Ds4:1 G4:1 Ds4:1 F4:1 D4:1 C4:2 C4:1 E4:1 G4:1 E4:1 F4:1 D4:1 C4:2",
 		"abertura": "A voz de Helena aos sete anos: \"Pai, tá ouvindo? Essa é sem adesivo!\" Ela toca, erra, ri e continua. Ao fundo, o próprio Arthur fazendo o sapo. Ele ri e chora ao mesmo tempo. Helena, na porta, ouve calada.",
 		"fechamento": "Ele levanta e vai ao piano.",
+		"cena": "fita",
 		"antes": [
 			{"quem": "Helena (7)", "texto": "Pai, tá ouvindo?", "expressao": "feliz"},
 			{"quem": "Arthur", "texto": "Estou, filha. Agora estou.", "expressao": "chorando"},

@@ -311,6 +311,41 @@ const CENAS := {
 			},
 		],
 	},
+	# A fita sem etiqueta: a lembrança volta sem cor e ganha cor.
+	"fita": {
+		"quadros": [
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/fita_a_570x320.png", "foco": Vector2(0.5, 0.45), "dura": 2.8, "zoom": 1.04,
+				"legenda": "Helena:\nPai, tá ouvindo?", "narracao": "No quarto dos fundos, em dia de chuva, Arthur põe para tocar a fita com um sapo desenhado.",
+				"notas": [],
+				"chuva": false,
+				"sons": [["clac", 0.0]],
+				"luz": {"dentro": 0.7, "fora": 1.4, "forca": 0.3, "altura": 1.1},
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/fita_b_570x320.png", "foco": Vector2(0.5, 0.45), "dura": 5.2, "zoom": 1.08,
+				"legenda": "Helena:\nSombra, sombra,\nsem a cor.", "narracao": "A lembrança volta sem cor: Helena, aos sete anos, toca piano com a língua de fora.",
+				"notas": [["C4", 4, 0.0, 0.55], ["Ds4", 4, 0.6, 0.55], ["G4", 4, 1.2, 0.55], ["Ds4", 4, 1.8, 0.55], ["F4", 4, 2.4, 0.55], ["D4", 4, 3.0, 0.55], ["C4", 4, 3.6, 1.15]],
+				"funde": 0.9,
+				"cor": {"dentro": 0.0, "fora": 0.0},
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/sapo_a_570x320.png", "foco": Vector2(0.5, 0.45), "dura": 5.2, "zoom": 1.08,
+				"legenda": "Helena:\nCanta, canta,\nsem temor.", "narracao": "A cor volta. O pai, ainda moço, faz o sapo com as bochechas e ela gargalha.",
+				"notas": [["C4", 4, 0.0, 0.55], ["E4", 4, 0.6, 0.55], ["G4", 4, 1.2, 0.55], ["E4", 4, 1.8, 0.55], ["F4", 4, 2.4, 0.55], ["D4", 4, 3.0, 0.55], ["C4", 4, 3.6, 1.15]],
+				"de": {"cor_dentro": 0.0, "cor_fora": 0.0},
+				"transicao": 3.0,
+				"funde": 0.9,
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/fita_a_570x320.png", "foco": Vector2(0.5, 0.3), "dura": 3.0, "zoom": 1.2,
+				"legenda": "Arthur:\nEstou, filha.\nAgora estou.", "narracao": "Arthur ri e chora ao mesmo tempo.",
+				"notas": [],
+				"funde": 0.9,
+				"luz": {"dentro": 0.45, "fora": 1.1, "forca": 0.5, "altura": 1.1},
+			},
+		],
+	},
 }
 
 ## Com o menu de pausa por cima, o tempo da cena não anda. Na volta, a legenda se repete.

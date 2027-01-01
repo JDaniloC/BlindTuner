@@ -1,0 +1,8 @@
+{
+  "batch": "lote35",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "fita_a", "recipe": "cena", "src": "art_in/lote35/raw/fita_a.jpg", "lados": "art_in/lote35/raw/fita_a_16x9.jpg", "cores_dos_lados": 8},
+    {"id": "fita_b", "recipe": "cena", "src": "art_in/lote35/raw/fita_b.jpg", "lados": "art_in/lote35/raw/fita_b_16x9.jpg", "cores_dos_lados": 8}
+  ]
+}

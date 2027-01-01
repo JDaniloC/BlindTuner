@@ -9,6 +9,7 @@ const DAS_FASES := {
 	"mapa": "hist_rumo_a_estacao",
 	"saguao": "hist_no_saguao",
 	"sapo": "hist_sapo_passarinho",
+	"fita": "hist_a_fita",
 }
 
 var _narrador := false
