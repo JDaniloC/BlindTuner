@@ -4120,6 +4120,60 @@
       },
       "waiver": null
     },
+    "casa_a": {
+      "id": "casa_a",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/casa_a_570x320.png",
+        "sha256": "a800006133a7b82928fa2a2b4996b415b7630460013844bd474bc3e30d202526",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_casa_a",
+        "sha256": "ef0bc03d831b2b0de48aab60ac588dfb9707b195442ec41dba4934576274d178",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote38/raw/casa_a.jpg",
+            "sha256": "ae0d5aa6a407bb7862a004708a3fba556d8d54f978b0cd3f6fe9cd94979382ab"
+          },
+          {
+            "path": "art_in/lote38/raw/casa_a_16x9.jpg",
+            "sha256": "f95aa8afaec6173ce73a08e930a6367e1a47e7ed30613e7ca1c1e7e777093985"
+          }
+        ],
+        "grid": {
+          "bx": 8.5003,
+          "by": 8.5004,
+          "cls": null,
+          "mode": "free",
+          "z_x": 23.0,
+          "z_y": 32.9
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "celular": {
       "footprint": [
         1,

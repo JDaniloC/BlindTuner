@@ -1055,6 +1055,7 @@ const CENAS: Array = [
 		"notas": "E4:2 C4:1 F4:2 D4:1 G4:1 E4:1 C4:1 E4:1 D4:1 E4:1 F4:1 D4:1 E4:1 C4:3",
 		"abertura": "Do quarto ao lado, Helena cantarola baixinho e para no meio. Arthur assovia o resto. Silêncio, depois um \"boa noite, pai\".",
 		"fechamento": "Quando ele acorda, não há mais luz.",
+		"cena": "boa_noite",
 		"antes": [
 			{"quem": "Helena", "texto": "Boa noite, pai.", "expressao": "emocionado"},
 			{"quem": "Arthur", "texto": "Boa noite, minha menina.", "expressao": "emocionado"},

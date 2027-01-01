@@ -13,6 +13,7 @@ const DAS_FASES := {
 	"poste": "hist_perdao_seu_poste",
 	"papel": "hist_papel_no_chao",
 	"janela": "hist_sol_na_janela",
+	"boa_noite": "hist_boa_noite_casa",
 }
 
 var _narrador := false

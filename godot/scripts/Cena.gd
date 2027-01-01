@@ -422,6 +422,39 @@ const CENAS := {
 			},
 		],
 	},
+	# Dois quartos, uma parede no meio, uma canção repartida.
+	"boa_noite": {
+		"imagem": "res://assets/sprites/pipeline/scene/casa_a_570x320.png",
+		"foco": Vector2(0.5, 0.58),
+		"quadros": [
+			{
+				"dura": 5.8, "zoom": 1.05, "legenda": "Helena:\nDorme, Mimi,\ndorme, chão.", "narracao": "Noite. Do quarto ao lado, Helena cantarola baixinho.",
+				
+				"notas": [["E4", 4, 0.0, 1.15], ["C4", 4, 1.2, 0.55], ["F4", 4, 1.8, 1.15], ["D4", 4, 3.0, 0.55], ["G4", 4, 3.6, 0.55], ["E4", 4, 4.2, 0.55], ["C4", 4, 4.8, 0.55]],
+				"sai_de": Vector2(0.74, 0.5),
+			},
+			{
+				"dura": 5.8, "zoom": 1.05, "legenda": "Arthur:\nDorme o\nmeu violoncelo.", "narracao": "Arthur assovia o resto.",
+				
+				"notas": [["E4", 4, 0.0, 0.55], ["D4", 4, 0.6, 0.55], ["E4", 4, 1.2, 0.55], ["F4", 4, 1.8, 0.55], ["D4", 4, 2.4, 0.55], ["E4", 4, 3.0, 0.55], ["C4", 4, 3.6, 1.75]],
+				"sai_de": Vector2(0.26, 0.5),
+			},
+			{
+				"dura": 2.6, "zoom": 1.05, "legenda": "Helena:\nBoa noite, pai.", "narracao": "Silêncio.",
+				
+				"notas": [],
+				"luz": {"dentro": 0.45, "fora": 0.9, "forca": 0.6, "altura": 1.1},
+			},
+			{
+				"dura": 3.6, "zoom": 1.05, "legenda": "Arthur:\nBoa noite,\nminha menina.", "narracao": "As duas luzes apagam.",
+				
+				"notas": [],
+				"transicao": 3.0,
+				"luz": {"dentro": 0.0, "fora": 0.5, "forca": 0.94, "altura": 1.1},
+				"cor": {"dentro": 0.2, "fora": 0.2},
+			},
+		],
+	},
 }
 
 ## Com o menu de pausa por cima, o tempo da cena não anda. Na volta, a legenda se repete.
