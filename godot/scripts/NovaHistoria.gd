@@ -388,6 +388,7 @@ const CENAS: Array = [
 		"notas": "C4:1 D4:1 E4:1 C5:1 D5:1 E5:1 C3:1 D3:1 E3:1 C4:3",
 		"abertura": "Ele sente o calor no rosto, mas quase não vê a luz. Ontem via.",
 		"fechamento": "Piu-Piu canta.",
+		"cena": "janela",
 		"antes": [
 			{"quem": "Arthur", "texto": "Está tão... fraco.", "expressao": "assustado"},
 		],

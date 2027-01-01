@@ -395,6 +395,33 @@ const CENAS := {
 			},
 		],
 	},
+	# A janela clara de sempre, vista pelos olhos dele.
+	"janela": {
+		"imagem": "res://assets/sprites/pipeline/scene/janela_a_570x320.png",
+		"foco": Vector2(0.5, 0.38),
+		"quadros": [
+			{
+				"dura": 3.9, "zoom": 1.03, "legenda": "Arthur:\nVem o sol bem cedo", "narracao": "A janela clara, como na primeira aula.",
+				
+				"notas": [["C4", 4, 0.0, 0.55], ["D4", 4, 0.6, 0.55], ["E4", 4, 1.2, 0.55], ["C4", 5, 1.8, 0.55], ["D4", 5, 2.4, 0.55], ["E4", 5, 3.0, 0.55]],
+			},
+			{
+				"dura": 3.9, "zoom": 1.09, "legenda": "Arthur:\nna janela.", "narracao": "Vista pelos olhos dele, a luz vai fechando como um túnel.",
+				
+				"notas": [["C4", 3, 0.0, 0.55], ["D4", 3, 0.6, 0.55], ["E4", 3, 1.2, 0.55], ["C4", 4, 1.8, 1.75]],
+				"transicao": 2.4,
+				"luz": {"dentro": 0.55, "fora": 1.0, "forca": 0.75, "altura": 1.2},
+			},
+			{
+				"dura": 3.2, "zoom": 1.16, "legenda": "Arthur:\nEstá tão... fraco.", "narracao": "Só um círculo pequeno no meio continua claro.",
+				
+				"notas": [],
+				"transicao": 2.0,
+				"luz": {"dentro": 0.24, "fora": 0.58, "forca": 0.97, "altura": 1.2},
+				"cor": {"dentro": 0.35, "fora": 0.35},
+			},
+		],
+	},
 }
 
 ## Com o menu de pausa por cima, o tempo da cena não anda. Na volta, a legenda se repete.

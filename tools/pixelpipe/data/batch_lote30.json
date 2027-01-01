@@ -1,0 +1,7 @@
+{
+  "batch": "lote30",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "janela_a", "recipe": "cena", "src": "art_in/lote30/raw/janela_a.jpg", "lados": "art_in/lote30/raw/janela_a_16x9.jpg", "cores_dos_lados": 8}
+  ]
+}

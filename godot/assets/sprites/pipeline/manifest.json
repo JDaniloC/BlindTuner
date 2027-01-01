@@ -6540,6 +6540,60 @@
       },
       "waiver": null
     },
+    "janela_a": {
+      "id": "janela_a",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/janela_a_570x320.png",
+        "sha256": "c8962103d9b51a9cb67efffe89d53bc4fc6c2e08fd49d34ebe96e549400b1cab",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_janela_a",
+        "sha256": "50563eef575380001f314b1f32b8254f2aee83eaf99103ca1e1b33f45fee0a84",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote30/raw/janela_a.jpg",
+            "sha256": "fa39a709d6d4fca8b8b82155358282e120ad1426b558c880341f847da7c43747"
+          },
+          {
+            "path": "art_in/lote30/raw/janela_a_16x9.jpg",
+            "sha256": "3247cda4cedb8feeadb525fb8583b0cf38eed8137713bbe5f2cb45b86e1083cd"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.5,
+          "cls": null,
+          "mode": "free",
+          "z_x": 54.2,
+          "z_y": 96.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "laudo_papel": {
       "footprint": [
         1,
