@@ -7,6 +7,10 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform sampler2D arte : filter_linear;
+uniform sampler2D arte_antes : filter_linear;     // a ilustração de onde se vem, na fusão
+uniform float mistura = 1.0;                      // 0 é a anterior, 1 é a nova
+uniform float cor_dentro = 1.0;                   // quanto de cor sobra em volta do foco (0 é sépia)
+uniform float cor_fora = 1.0;                     // idem, fora dos raios da luz
 uniform vec2 quadro = vec2(720.0, 1280.0);        // tamanho do Control
 uniform vec2 arte_origem = vec2(0.0);             // canto da arte no quadro; no celular, os lados ficam fora da tela
 uniform vec2 arte_tamanho = vec2(720.0, 1280.0);  // tamanho da arte no quadro, sem zoom
@@ -41,6 +45,9 @@ void fragment() {
 	vec2 emenda = floor(pixel + 0.5);
 	pixel = emenda + clamp((pixel - emenda) / max(fwidth(pixel), vec2(0.0001)), -0.5, 0.5);
 	vec3 cor = textureLod(arte, pixel / texels, 0.0).rgb;
+	if (mistura < 1.0) {
+		cor = mix(textureLod(arte_antes, pixel / texels, 0.0).rgb, cor, mistura);
+	}
 	if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
 		cor = escuro;
 	}
@@ -50,7 +57,12 @@ void fragment() {
 	vec2 centro = (celula + 0.5) * bloco;
 	float d = length((centro - foco_na_tela) / vec2(base_da_luz, base_da_luz * altura));
 	float a = clamp((d - dentro) / max(fora - dentro, 0.0001), 0.0, 1.0);
-	a = clamp(floor(a * 5.0 + bayer(celula)) / 5.0, 0.0, 1.0) * forca;
+	a = clamp(floor(a * 5.0 + bayer(celula)) / 5.0, 0.0, 1.0);
+	if (cor_dentro < 1.0 || cor_fora < 1.0) {
+		float cinza = dot(cor, vec3(0.299, 0.587, 0.114));
+		cor = mix(min(cinza * vec3(1.10, 0.97, 0.80), vec3(1.0)), cor, mix(cor_dentro, cor_fora, a));
+	}
+	a *= forca;
 	if (beirada > 0.0) {
 		float b = clamp((uv.y - 1.0 + beirada) / beirada, 0.0, 1.0);
 		a = max(a, clamp(floor(b * 5.0 + bayer(celula)) / 5.0, 0.0, 1.0));

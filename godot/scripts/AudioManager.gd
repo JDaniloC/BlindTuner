@@ -399,6 +399,69 @@ func _generate_wheels_stream() -> AudioStreamWAV:
         samples[i] = valor * forca
     return _create_pcm16_wav(samples)
 
+var _meow_stream: AudioStreamWAV = null
+var _whistle_stream: AudioStreamWAV = null
+var _phone_stream: AudioStreamWAV = null
+var _clang_stream: AudioStreamWAV = null
+
+## A Mimi: um "miau" que sobe e cai.
+func play_meow_sfx() -> AudioStreamPlayer:
+    if _meow_stream == null:
+        var samples := PackedFloat32Array()
+        samples.resize(int(MIX_RATE * 0.6))
+        var fase := 0.0
+        for i in range(samples.size()):
+            var t := float(i) / float(MIX_RATE)
+            var hz := 520.0 + 300.0 * sin(PI * minf(t / 0.45, 1.0) * 0.8) - 140.0 * smoothstep(0.3, 0.6, t)
+            fase += hz / MIX_RATE
+            var voz := sin(TAU * fase) * 0.55 + sin(TAU * fase * 2.0) * 0.25 + sin(TAU * fase * 3.0) * 0.14 * (1.0 - t / 0.6)
+            samples[i] = voz * pow(sin(PI * t / 0.6), 0.6) * 0.7
+        _meow_stream = _create_pcm16_wav(samples)
+    return _tocar_uma_vez(_meow_stream)
+
+## O apito do trem: duas notas juntas com sopro.
+func play_whistle_sfx() -> AudioStreamPlayer:
+    if _whistle_stream == null:
+        var rng := RandomNumberGenerator.new()
+        rng.seed = 17
+        var samples := PackedFloat32Array()
+        samples.resize(int(MIX_RATE * 1.6))
+        var sopro := 0.0
+        for i in range(samples.size()):
+            var t := float(i) / float(MIX_RATE)
+            sopro += (rng.randf_range(-1.0, 1.0) - sopro) * 0.2
+            var forca := minf(1.0, t / 0.08) * minf(1.0, (1.6 - t) / 0.35)
+            var tom := sin(TAU * 587.0 * t + sin(TAU * 6.0 * t)) * 0.32 + sin(TAU * 740.0 * t) * 0.26 + sin(TAU * 1174.0 * t) * 0.08
+            samples[i] = (tom + sopro * 0.25) * forca
+        _whistle_stream = _create_pcm16_wav(samples)
+    return _tocar_uma_vez(_whistle_stream)
+
+## O telefone antigo: a campainha toca duas vezes.
+func play_phone_sfx() -> AudioStreamPlayer:
+    if _phone_stream == null:
+        var samples := PackedFloat32Array()
+        samples.resize(int(MIX_RATE * 1.7))
+        for toque: float in [0.0, 1.0]:
+            for i in range(int(MIX_RATE * 0.7)):
+                var t := float(i) / float(MIX_RATE)
+                var martelo := exp(-fmod(t, 0.05) * 60.0)  # vinte pancadas por segundo
+                var sino := sin(TAU * 1400.0 * t) * 0.4 + sin(TAU * 1850.0 * t) * 0.3
+                samples[int(MIX_RATE * toque) + i] = sino * martelo * minf(1.0, (0.7 - t) / 0.1)
+        _phone_stream = _create_pcm16_wav(samples)
+    return _tocar_uma_vez(_phone_stream)
+
+## A bengala no poste de ferro: "toim".
+func play_clang_sfx() -> AudioStreamPlayer:
+    if _clang_stream == null:
+        var samples := PackedFloat32Array()
+        samples.resize(int(MIX_RATE * 0.9))
+        for i in range(samples.size()):
+            var t := float(i) / float(MIX_RATE)
+            samples[i] = sin(TAU * 523.0 * t) * 0.4 * exp(-t * 4.0) + sin(TAU * 1357.0 * t) * 0.28 * exp(-t * 7.0) \
+                    + sin(TAU * 2311.0 * t) * 0.18 * exp(-t * 12.0)
+        _clang_stream = _create_pcm16_wav(samples)
+    return _tocar_uma_vez(_clang_stream)
+
 ## Um tocador só para este som, que não corta a melodia e se apaga no fim.
 func _tocar_uma_vez(stream: AudioStreamWAV) -> AudioStreamPlayer:
     var player := AudioStreamPlayer.new()

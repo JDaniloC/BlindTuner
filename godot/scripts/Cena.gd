@@ -25,6 +25,19 @@ const AVISO := "Toque na tela para continuar."
 const AVISO_NO_ESCURO_SEG := 1.2  ## no quadro sem legenda, o aviso vem depois do papel
 const SEG_POR_LETRA := 0.07  ## a fala comprida leva mais que FALA_SEG
 const ACESA := {"dentro": 1.2, "fora": 1.6, "forca": 0.0, "altura": 1.0}  ## o quadro que não escurece
+const COLORIDA := {"dentro": 1.0, "fora": 1.0}  ## o quadro com todas as cores
+## Os sons que um quadro pede em "sons": [nome, quando].
+const SONS := {"miado": "play_meow_sfx", "apito": "play_whistle_sfx", "telefone": "play_phone_sfx",
+	"toim": "play_clang_sfx", "clac": "play_peel_sfx", "passo": "play_cane_step_sfx", "papel": "play_paper_fold_sfx"}
+const GOTAS := 90  ## numa tela de celular; mais na tela larga
+const QUEDA_PX := 260.0  ## por segundo, em px de arte
+const ANEL_PX := 30.0  ## o raio do anel aberto, em px de arte
+const ANEL_ABRE_SEG := 0.6
+const ANEL_SOME_SEG := 0.6
+const FIGURA_SEG := 0.5  ## a silhueta aparecendo
+const NOTA_NO_AR_SEG := 1.5
+const NOTA_SOBE_PX := 34.0
+const NOTA_NO_AR_PX := 9
 const ADESIVO_PX := 13  ## lado do adesivo, em px de arte
 const DESCOLA_SEG := 0.25  ## o adesivo subindo e sumindo
 const SOBE_PX := 10.0  ## quanto ele sobe enquanto sai, em px de arte
@@ -46,6 +59,12 @@ const COLUNA := 720  ## a legenda e o "Continuar" não ficam mais largos que num
 ## ficam a legenda e o botão. Cada item de "adesivos" é desenhado por
 ## cima, na cor da nota no esquema do jogador, com o centro "em" (fração do miolo); "sai" é quando ele é arrancado.
 ## "batida" é o momento de um baque: ouve-se e a ilustração balança. "rodas" é quando a mala começa a ser arrastada.
+## "sons" são os outros ruídos, [nome de SONS, quando].
+##
+## "cor" é quanto de cor sobra "dentro" e "fora" dos raios da luz (0 é sépia); "de" diz com que luz, cor ou zoom o
+## quadro começa, e "transicao" em quanto tempo chega. "funde" é o tempo da fusão com a ilustração anterior. Por cima
+## vêm "chuva", "aneis" de som ({em, t, cor, some, raio}), "figuras" em silhueta ({textura, em, t, cor, escala}) e, com
+## "sai_de", as notas subindo de onde são cantadas. "imagem": "" é a tela preta.
 const CENAS := {
 	"luz_desce": {
 		"imagem": "res://assets/sprites/pipeline/scene/luz_desce_570x320.png",
@@ -244,14 +263,21 @@ var _papel: AudioStreamPlayer
 var _plec: AudioStreamPlayer
 var _baque: AudioStreamPlayer
 var _rodas: AudioStreamPlayer
-var _figuras: Dictionary = {}  ## a textura do adesivo, por cor e tamanho
+var _soltos: Array = []  ## os tocadores dos "sons" do quadro
+var _anterior: Texture2D  ## a ilustração do quadro de antes, para a fusão
+var _relogio := 0.0  ## não para no fim do quadro: a chuva continua
+var _figuras: Dictionary = {}  ## a textura do adesivo, por cor e tamanho, e as silhuetas
 
 static func existe(id: String) -> bool:
 	return CENAS.has(id)
 
 ## Antes de entrar na árvore.
 func setup(id: String) -> void:
-	_dados = CENAS[id].duplicate(true)  # a espera da fala mexe nos tempos
+	montar(CENAS[id])
+
+## Como setup, com os quadros dados na mão.
+func montar(dados: Dictionary) -> void:
+	_dados = dados.duplicate(true)  # a espera da fala mexe nos tempos
 	_eventos = []
 	var com_voz := AccessibleAnnouncer.is_tts_enabled()
 	for q: Dictionary in _dados["quadros"]:
@@ -278,6 +304,13 @@ func setup(id: String) -> void:
 			eventos.append({"t": q["batida"], "tipo": "batida"})
 		if q.has("rodas"):
 			eventos.append({"t": q["rodas"] + espera, "tipo": "rodas"})
+		for som: Array in q.get("sons", []):
+			eventos.append({"t": som[1] + espera, "tipo": "sfx", "nome": som[0]})
+		for lista in ["aneis", "figuras"]:
+			for item: Dictionary in q.get(lista, []):
+				item["t"] += espera
+				if item.has("some"):
+					item["some"] += espera
 		for a: Dictionary in q.get("adesivos", []):
 			if a.has("sai"):
 				a["sai"] += espera
@@ -291,10 +324,15 @@ func setup(id: String) -> void:
 func _tempo_da_fala(fala: String) -> float:
 	return maxf(FALA_SEG, fala.length() * SEG_POR_LETRA)
 
-## A luz já no lugar e sem zoom: é como começa um quadro de ilustração nova.
+## A luz e a cor já no lugar e sem zoom, salvo o que o "de" do quadro disser: é como começa uma ilustração nova.
 func _comeco_do_quadro(i: int) -> Dictionary:
-	var de: Dictionary = _dados["quadros"][i].get("luz", ACESA).duplicate()
+	var q: Dictionary = _dados["quadros"][i]
+	var de: Dictionary = q.get("luz", ACESA).duplicate()
+	var cor: Dictionary = q.get("cor", COLORIDA)
+	de["cor_dentro"] = cor["dentro"]
+	de["cor_fora"] = cor["fora"]
 	de["zoom"] = 1.0
+	de.merge(q.get("de", {}), true)
 	return de
 
 ## O campo do quadro ou, na falta dele, o da cena.
@@ -308,7 +346,7 @@ func _ready() -> void:
 
 	for i in _eventos.size():
 		var imagem: String = _do_quadro(i, "imagem")
-		_artes.append([load(imagem) as Texture2D, load(_do_quadro(i, "falando", imagem)) as Texture2D])
+		_artes.append([_textura(imagem), _textura(_do_quadro(i, "falando", imagem))])
 	_trocar_arte()
 
 	_arte = ColorRect.new()
@@ -323,7 +361,7 @@ func _ready() -> void:
 	_camada.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_camada.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_camada.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_camada.draw.connect(_desenhar_adesivos)
+	_camada.draw.connect(_desenhar_por_cima)
 	add_child(_camada)
 
 	var recuos := FolhaInferior.recuos(get_viewport_rect().size)  # a câmera e a barra do celular
@@ -390,7 +428,7 @@ func _ajustar_coluna() -> void:
 
 ## Os sons que duram o bastante para a pausa os alcançar no meio.
 func _sons_compridos() -> Array:
-	return [_papel, _rodas].filter(func(som): return is_instance_valid(som))
+	return ([_papel, _rodas] + _soltos).filter(func(som): return is_instance_valid(som))
 
 ## Recomeçar pela pausa leva a cena com o som parado no meio: sem isto o tocador ficaria preso.
 func _exit_tree() -> void:
@@ -420,7 +458,7 @@ func estado() -> Dictionary:
 	var quanto := 1.0
 	if CueSettings.vision_effects_enabled:
 		zoom = lerpf(_de["zoom"], q["zoom"], clampf(_t / q["dura"], 0.0, 1.0))
-		quanto = smoothstep(0.0, TRANSICAO_SEG, _t)
+		quanto = smoothstep(0.0, q.get("transicao", TRANSICAO_SEG), _t)
 	var aberta := false
 	for n: Array in q["notas"]:
 		if _t >= n[2] and _t < n[2] + n[3] * BOCA_ABERTA:
@@ -429,6 +467,12 @@ func estado() -> Dictionary:
 	var luz: Dictionary = q.get("luz", ACESA)
 	for chave in ["dentro", "fora", "forca", "altura"]:
 		saida[chave] = lerpf(_de[chave], luz[chave], quanto)
+	var cor: Dictionary = q.get("cor", COLORIDA)
+	for lado in ["dentro", "fora"]:
+		saida["cor_" + lado] = lerpf(_de["cor_" + lado], cor[lado], quanto)
+	saida["mistura"] = 1.0
+	if CueSettings.vision_effects_enabled and q.has("funde") and _quadro > 0:
+		saida["mistura"] = clampf(_t / q["funde"], 0.0, 1.0)
 	return saida
 
 ## Anda o tempo dentro do quadro. No fim dele, para e espera o toque.
@@ -436,6 +480,7 @@ func avancar(delta: float) -> void:
 	if _fechando:
 		return
 	_t = minf(_t + delta, _dados["quadros"][_quadro]["dura"])
+	_relogio += delta
 	for evento: Dictionary in _eventos[_quadro]:
 		if evento.t > _ultimo and evento.t <= _t:
 			_soltar(evento)
@@ -452,6 +497,7 @@ func continuar() -> void:
 	# Na mesma ilustração, a luz segue de onde está, mesmo com o toque no meio da transição.
 	var mesma: bool = _artes[_quadro][0] == _artes[_quadro + 1][0]
 	_de = estado() if mesma else _comeco_do_quadro(_quadro + 1)
+	_anterior = _fechada
 	_quadro += 1
 	_trocar_arte()
 	_t = 0.0
@@ -477,6 +523,8 @@ func _soltar(evento: Dictionary) -> void:
 			_baque = AudioManager.play_collision_sfx()
 		"rodas":
 			_rodas = AudioManager.play_wheels_sfx()
+		"sfx":
+			_soltos.append(AudioManager.call(SONS[evento.nome]))
 		"legenda":
 			AccessibleAnnouncer.speak(evento.texto)
 
@@ -519,6 +567,9 @@ func _aplicar() -> void:
 	lugar.position += tremor()
 	var m := _arte.material as ShaderMaterial
 	m.set_shader_parameter("arte", _aberta if agora.boca_aberta else _fechada)
+	m.set_shader_parameter("arte_antes", _anterior if _anterior != null else _fechada)
+	for chave in ["mistura", "cor_dentro", "cor_fora"]:
+		m.set_shader_parameter(chave, agora[chave])
 	m.set_shader_parameter("quadro", size)
 	m.set_shader_parameter("arte_origem", lugar.position)
 	m.set_shader_parameter("arte_tamanho", lugar.size)
@@ -568,7 +619,112 @@ func adesivos() -> Array:
 			"alfa": 1.0 - saindo})
 	return saida
 
-func _desenhar_adesivos() -> void:
+func _textura(caminho: String) -> Texture2D:
+	if caminho != "":
+		return load(caminho) as Texture2D
+	var preta := Image.create_empty(570, 320, false, Image.FORMAT_RGB8)
+	preta.fill(Color.BLACK)
+	return ImageTexture.create_from_image(preta)
+
+## Um px de arte na tela, sem o zoom.
+func _bloco() -> float:
+	return miolo_na_tela().size.x / MIOLO.x
+
+## Os riscos da chuva na tela; vazio no quadro seco. Sem efeitos visuais, ela para no ar.
+func gotas() -> Array:
+	var saida: Array = []
+	if not _dados["quadros"][_quadro].get("chuva", false):
+		return saida
+	var bloco := _bloco()
+	var caminho := size.y + 12.0 * bloco
+	var desce := _relogio * QUEDA_PX * bloco if CueSettings.vision_effects_enabled else 0.0
+	for i in int(GOTAS * maxf(1.0, size.x / COLUNA)):
+		var x := fposmod(i * 0.6180339887, 1.0) * size.x
+		var y := fposmod(fposmod(i * 0.7548776662, 1.0) * caminho + desce, caminho) - 8.0 * bloco
+		saida.append(Rect2(floorf(x / bloco) * bloco, floorf(y / bloco) * bloco, bloco, (4 + i % 3) * bloco))
+	return saida
+
+## Os anéis de som abertos agora: centro, raio, cor e o quanto aparecem.
+func aneis() -> Array:
+	var saida: Array = []
+	var efeitos := CueSettings.vision_effects_enabled
+	for a: Dictionary in _dados["quadros"][_quadro].get("aneis", []):
+		if _t < a["t"]:
+			continue
+		var alfa := 1.0
+		if a.has("some") and _t >= a["some"]:
+			alfa = 1.0 - (_t - a["some"]) / ANEL_SOME_SEG if efeitos else 0.0
+		if alfa <= 0.0:
+			continue
+		var aberto := clampf((_t - a["t"]) / ANEL_ABRE_SEG, 0.0, 1.0) if efeitos else 1.0
+		var raio: float = a.get("raio", ANEL_PX) * _bloco() * (0.2 + 0.8 * aberto)
+		saida.append({"em": ponto_na_tela(a["em"]), "raio": raio, "cor": NoteMapping.color_for(a["cor"]), "alfa": alfa})
+	return saida
+
+## As silhuetas que o som já desenhou.
+func figuras() -> Array:
+	var saida: Array = []
+	for f: Dictionary in _dados["quadros"][_quadro].get("figuras", []):
+		if _t < f["t"]:
+			continue
+		var alfa := clampf((_t - f["t"]) / FIGURA_SEG, 0.0, 1.0) if CueSettings.vision_effects_enabled else 1.0
+		saida.append({"textura": _silhueta(f["textura"], NoteMapping.color_for(f["cor"])), "em": ponto_na_tela(f["em"]),
+			"alfa": alfa, "escala": float(f.get("escala", 1.0))})
+	return saida
+
+## O contorno do sprite na cor dada, com o miolo fraco: um desenho feito de som.
+func _silhueta(caminho: String, cor: Color) -> ImageTexture:
+	var chave := "%s %s" % [caminho, cor.to_html()]
+	if not _figuras.has(chave):
+		var origem := (load(caminho) as Texture2D).get_image()
+		if origem.is_compressed():
+			origem.decompress()
+		var largo := origem.get_width()
+		var alto := origem.get_height()
+		var imagem := Image.create_empty(largo, alto, false, Image.FORMAT_RGBA8)
+		for y in alto:
+			for x in largo:
+				if origem.get_pixel(x, y).a < 0.5:
+					continue
+				var borda := false
+				for viz: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var p := Vector2i(x, y) + viz
+					if p.x < 0 or p.y < 0 or p.x >= largo or p.y >= alto or origem.get_pixelv(p).a < 0.5:
+						borda = true
+				imagem.set_pixel(x, y, Color(cor, 1.0 if borda else 0.3))
+		_figuras[chave] = ImageTexture.create_from_image(imagem)
+	return _figuras[chave]
+
+## As notas que sobem de "sai_de" enquanto a música do quadro toca.
+func notas_no_ar() -> Array:
+	var saida: Array = []
+	var q: Dictionary = _dados["quadros"][_quadro]
+	if not q.has("sai_de") or not CueSettings.vision_effects_enabled:
+		return saida
+	for i in q["notas"].size():
+		var n: Array = q["notas"][i]
+		var desde: float = _t - n[2]
+		if desde < 0.0 or desde >= NOTA_NO_AR_SEG:
+			continue
+		var parte := desde / NOTA_NO_AR_SEG
+		var em := ponto_na_tela(q["sai_de"]) + Vector2(sin(parte * PI * 3.0 + i) * 4.0, -NOTA_SOBE_PX * parte) * _bloco()
+		saida.append({"em": em, "cor": NoteMapping.color_for(n[0]), "alfa": 1.0 - parte * parte})
+	return saida
+
+func _desenhar_por_cima() -> void:
+	var bloco := _bloco()
+	for f: Dictionary in figuras():
+		var tamanho: Vector2 = f.textura.get_size() * bloco * f.escala
+		_camada.draw_texture_rect(f.textura, Rect2(f.em - tamanho / 2.0, tamanho), false, Color(1, 1, 1, f.alfa))
+	for a: Dictionary in aneis():
+		_camada.draw_arc(a.em, a.raio, 0.0, TAU, 48, Color(a.cor, a.alfa), bloco * 1.5)
+		_camada.draw_arc(a.em, a.raio * 0.62, 0.0, TAU, 36, Color(a.cor, a.alfa * 0.45), bloco)
+	for gota: Rect2 in gotas():
+		_camada.draw_rect(gota, Color(0.75, 0.82, 0.92, 0.55))
+	for n: Dictionary in notas_no_ar():
+		var lado := NOTA_NO_AR_PX * bloco
+		_camada.draw_texture_rect(_figura(n.cor, NOTA_NO_AR_PX), Rect2(n.em - Vector2.ONE * lado / 2.0, Vector2.ONE * lado), false,
+			Color(1, 1, 1, n.alfa))
 	for a: Dictionary in adesivos():
 		var canto: Vector2 = a.em - Vector2.ONE * a.lado / 2.0
 		_camada.draw_texture_rect(_figura(a.cor, a.px), Rect2(canto, Vector2.ONE * a.lado), false, Color(1, 1, 1, a.alfa))
