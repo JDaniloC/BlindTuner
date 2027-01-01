@@ -437,6 +437,7 @@ const CENAS: Array = [
 		"notas": "E4:1 D4:1 C4:2 C4:1 D4:1 E4:1 E4:1 B3:1 C4:1 D4:2 D4:1 A3:1 C4:2",
 		"abertura": "Tenta recuperar o papel sem ver onde caiu. Mimi senta em cima. Quando sai, é Helena quem pega.",
 		"fechamento": "Ela desdobra o laudo.",
+		"cena": "papel",
 		"antes": [
 			{"quem": "Arthur", "texto": "Sai de cima, Mimi!", "expressao": "assustado"},
 			{"quem": "Helena", "texto": "Que papel é esse?", "expressao": "desconfiado"},

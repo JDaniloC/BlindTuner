@@ -1,0 +1,8 @@
+{
+  "batch": "lote31",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "papel_a", "recipe": "cena", "src": "art_in/lote31/raw/papel_a.jpg", "lados": "art_in/lote31/raw/papel_a_16x9.jpg", "cores_dos_lados": 8},
+    {"id": "papel_b", "recipe": "cena", "src": "art_in/lote31/raw/papel_b.jpg", "lados": "art_in/lote31/raw/papel_b_16x9.jpg", "cores_dos_lados": 8}
+  ]
+}

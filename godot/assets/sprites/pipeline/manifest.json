@@ -8298,6 +8298,114 @@
       },
       "waiver": null
     },
+    "papel_a": {
+      "id": "papel_a",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/papel_a_570x320.png",
+        "sha256": "dd74354c82008208186bfe3ce6f39d914efd8a4d8c6cda483c499e1036df184c",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_papel_a",
+        "sha256": "547e49f3176e2e9f5b12b6407810bdc410e0f65bb44f4e8f4dafa2ac1fe3f541",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote31/raw/papel_a.jpg",
+            "sha256": "f741a7fc3f5f22f2348a4e9cb3c58b4dffcd6402b2d3d28d01adbe8706c13abb"
+          },
+          {
+            "path": "art_in/lote31/raw/papel_a_16x9.jpg",
+            "sha256": "f8809915eea7a40648652ccc0c923abe0f47f24d5b6b6a5ef5c698e86d2d9015"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.4999,
+          "cls": null,
+          "mode": "free",
+          "z_x": 65.9,
+          "z_y": 113.0
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "papel_b": {
+      "id": "papel_b",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/papel_b_570x320.png",
+        "sha256": "48dd2957a72a3ea7e6f51c0b0fc2d2d0da64dd06702829f22371369ffc8a014c",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_papel_b",
+        "sha256": "e2138872dae1d17c3b8c038648cb144bf7bb687d599276d9192bbc2c1d775666",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote31/raw/papel_b.jpg",
+            "sha256": "cd47811ef42b315e0749851488fac5d628b55f9398f908fce97bfce3cc33e63d"
+          },
+          {
+            "path": "art_in/lote31/raw/papel_b_16x9.jpg",
+            "sha256": "dec41b8106a4712fdd12f453e12963a912a9f81cce093198cc82448d1b378bb7"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.5,
+          "cls": null,
+          "mode": "free",
+          "z_x": 68.4,
+          "z_y": 85.3
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "pia": {
       "footprint": [
         1,

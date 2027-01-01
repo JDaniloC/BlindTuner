@@ -373,6 +373,28 @@ const CENAS := {
 			},
 		],
 	},
+	# O laudo no chão, a gata em cima dele e quem o pega.
+	"papel": {
+		"quadros": [
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/papel_a_570x320.png", "foco": Vector2(0.47, 0.6), "dura": 5.2, "zoom": 1.16,
+				"legenda": "Arthur:\nUm papel\nno chão está,", "narracao": "Arthur tateia o chão atrás do laudo. A gata Mimi sentou em cima dele.",
+				"notas": [["E4", 4, 0.0, 0.55], ["D4", 4, 0.6, 0.55], ["C4", 4, 1.2, 1.15], ["C4", 4, 2.4, 0.55], ["D4", 4, 3.0, 0.55], ["E4", 4, 3.6, 0.55], ["E4", 4, 4.2, 0.55]],
+				"sons": [["papel", 0.0]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/papel_b_570x320.png", "foco": Vector2(0.5, 0.55), "dura": 5.2, "zoom": 1.06,
+				"legenda": "Helena:\npulei, vi, peguei lá.", "narracao": "Mimi sai. Quem pega o papel é Helena.",
+				"notas": [["B4", 3, 0.0, 0.55], ["C4", 4, 0.6, 0.55], ["D4", 4, 1.2, 1.15], ["D4", 4, 2.4, 0.55], ["A4", 3, 3.0, 0.55], ["C4", 4, 3.6, 1.15]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/papel_b_570x320.png", "foco": Vector2(0.5, 0.3), "dura": 2.8, "zoom": 1.2,
+				"legenda": "Helena:\nQue papel é esse?", "narracao": "Ela olha o papel dobrado, desconfiada.",
+				"notas": [],
+				"sons": [["papel", 0.2]],
+			},
+		],
+	},
 }
 
 ## Com o menu de pausa por cima, o tempo da cena não anda. Na volta, a legenda se repete.
