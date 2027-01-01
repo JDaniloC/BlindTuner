@@ -1187,6 +1187,7 @@ const CENAS: Array = [
 		"notas": "E3:1 F3:1 G3:1 F3:1 G3:1 E3:1 C3:2",
 		"abertura": "No meio de anúncios e passos, um violoncelo emprestado tocado por ela, baixinho: metade da canção, sem o final. Ele reconhece na primeira nota.",
 		"fechamento": "Falta a plataforma.",
+		"cena": "saguao",
 		"antes": [
 			{"quem": "Alto-falante", "texto": "Última chamada para o expresso internacional.", "expressao": "neutro"},
 			{"quem": "Arthur", "texto": "É ela.", "expressao": "emocionado"},

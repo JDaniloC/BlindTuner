@@ -7,6 +7,7 @@ const Historia := preload("res://scripts/NovaHistoria.gd")
 ## Cena -> fase que ela encerra.
 const DAS_FASES := {
 	"mapa": "hist_rumo_a_estacao",
+	"saguao": "hist_no_saguao",
 }
 
 var _narrador := false
@@ -48,3 +49,25 @@ func test_the_notes_of_a_frame_end_before_it_does():
 		for quadro: Dictionary in Cena.CENAS.get(cena, {}).get("quadros", []):
 			for n: Array in quadro["notas"]:
 				assert_lte(n[2] + n[3], quadro["dura"] + 0.01, "%s: %s" % [cena, quadro["legenda"]])
+
+## Na coluna do celular a legenda quebra sozinha; uma palavra que sobra numa linha só fica feio.
+func test_no_caption_leaves_a_word_alone_on_the_phone():
+	var rotulo: Label = autofree(Label.new())
+	rotulo.theme = Cena.UI_THEME
+	var fonte := rotulo.get_theme_font("font")
+	var cabe := 720.0 - 80.0  # a tela do celular menos as margens do rodapé
+	var linhas := 0
+	for cena: String in Cena.CENAS:
+		for quadro: Dictionary in Cena.CENAS[cena]["quadros"]:
+			for linha: String in quadro["legenda"].split("\n"):
+				var visuais: Array = [""]
+				for palavra: String in linha.split(" ", false):
+					var junta: String = palavra if visuais[-1] == "" else "%s %s" % [visuais[-1], palavra]
+					if visuais[-1] == "" or fonte.get_string_size(junta, HORIZONTAL_ALIGNMENT_LEFT, -1, 56).x <= cabe:
+						visuais[-1] = junta
+					else:
+						visuais.append(palavra)
+				if visuais.size() > 1:
+					assert_gt(visuais[-1].split(" ").size(), 1, "%s: %s" % [cena, visuais])
+				linhas += 1
+	assert_gt(linhas, 0, "há legendas para conferir")

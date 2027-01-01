@@ -1,0 +1,7 @@
+{
+  "batch": "lote39",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "saguao_a", "recipe": "cena", "src": "art_in/lote39/raw/saguao_a.jpg", "lados": "art_in/lote39/raw/saguao_a_16x9.jpg", "cores_dos_lados": 8}
+  ]
+}

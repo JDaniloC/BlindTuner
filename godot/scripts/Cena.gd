@@ -252,6 +252,37 @@ const CENAS := {
 			},
 		],
 	},
+	# No meio do barulho, um violoncelo.
+	"saguao": {
+		"imagem": "res://assets/sprites/pipeline/scene/saguao_a_570x320.png",
+		"foco": Vector2(0.5, 0.45),
+		"quadros": [
+			{
+				"dura": 3.0, "zoom": 1.0, "legenda": "Alto-falante:\nÚltima chamada\npara o expresso\ninternacional.", "narracao": "O saguão da estação é um monte de sons embolados.",
+				
+				"notas": [],
+				"luz": {"dentro": 0.35, "fora": 0.9, "forca": 0.55, "altura": 1.1},
+				"cor": {"dentro": 0.15, "fora": 0.15},
+				"aneis": [{"em": Vector2(0.15, 0.2), "t": 0.0, "cor": "C4", "raio": 30}, {"em": Vector2(0.85, 0.25), "t": 0.15, "cor": "E4", "raio": 36}, {"em": Vector2(0.1, 0.55), "t": 0.3, "cor": "G4", "raio": 26}, {"em": Vector2(0.9, 0.62), "t": 0.45, "cor": "D4", "raio": 32}, {"em": Vector2(0.35, 0.12), "t": 0.6, "cor": "F4", "raio": 24}, {"em": Vector2(0.68, 0.1), "t": 0.75, "cor": "A4", "raio": 28}, {"em": Vector2(0.25, 0.78), "t": 0.9, "cor": "B4", "raio": 34}, {"em": Vector2(0.75, 0.8), "t": 1.05, "cor": "Ds4", "raio": 30}, {"em": Vector2(0.5, 0.45), "t": 1.2, "cor": "E4", "raio": 44}],
+			},
+			{
+				"dura": 5.2, "zoom": 1.08, "legenda": "Helena:\nO papai vai escutar.", "narracao": "Os outros sons somem um a um. Só o violoncelo continua.",
+				
+				"notas": [["E4", 3, 0.0, 0.55], ["F4", 3, 0.6, 0.55], ["G4", 3, 1.2, 0.55], ["F4", 3, 1.8, 0.55], ["G4", 3, 2.4, 0.55], ["E4", 3, 3.0, 0.55], ["C4", 3, 3.6, 1.15]],
+				"luz": {"dentro": 0.35, "fora": 0.9, "forca": 0.55, "altura": 1.1},
+				"cor": {"dentro": 0.5, "fora": 0.15},
+				"aneis": [{"em": Vector2(0.15, 0.2), "t": 0.0, "cor": "C4", "raio": 30, "some": 0.4}, {"em": Vector2(0.85, 0.25), "t": 0.0, "cor": "E4", "raio": 36, "some": 1.0}, {"em": Vector2(0.1, 0.55), "t": 0.0, "cor": "G4", "raio": 26, "some": 1.6}, {"em": Vector2(0.9, 0.62), "t": 0.0, "cor": "D4", "raio": 32, "some": 2.2}, {"em": Vector2(0.35, 0.12), "t": 0.0, "cor": "F4", "raio": 24, "some": 2.6}, {"em": Vector2(0.68, 0.1), "t": 0.0, "cor": "A4", "raio": 28, "some": 3.0}, {"em": Vector2(0.25, 0.78), "t": 0.0, "cor": "B4", "raio": 34, "some": 3.4}, {"em": Vector2(0.75, 0.8), "t": 0.0, "cor": "Ds4", "raio": 30, "some": 3.8}, {"em": Vector2(0.5, 0.45), "t": 0.0, "cor": "D4", "raio": 44}],
+			},
+			{
+				"dura": 3.2, "zoom": 1.14, "legenda": "Arthur:\nÉ ela.", "narracao": "Sobra um anel âmbar. Dentro dele, Helena tocando.",
+				
+				"notas": [],
+				"luz": {"dentro": 0.34, "fora": 0.75, "forca": 0.75, "altura": 1.1},
+				"cor": {"dentro": 1.0, "fora": 0.0},
+				"aneis": [{"em": Vector2(0.5, 0.45), "t": 0.0, "cor": "D4", "raio": 70}],
+			},
+		],
+	},
 }
 
 ## Com o menu de pausa por cima, o tempo da cena não anda. Na volta, a legenda se repete.

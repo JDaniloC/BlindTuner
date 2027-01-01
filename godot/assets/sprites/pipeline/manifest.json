@@ -10868,6 +10868,60 @@
       },
       "waiver": null
     },
+    "saguao_a": {
+      "id": "saguao_a",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/saguao_a_570x320.png",
+        "sha256": "825506ff2afc81c862fa4f1b927fd05b3e1c5926f9f72cafe28b6fa572ccfc4b",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_saguao_a",
+        "sha256": "fdc4bca63213443f4ba8c41fb1ffdb838cf839f0c68357341b9b7e3e84e183a6",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote39/raw/saguao_a.jpg",
+            "sha256": "3eb056fbe3762c8cf6ff3a55e924ce4ac64f34e848c73543e2b41f3db64372f3"
+          },
+          {
+            "path": "art_in/lote39/raw/saguao_a_16x9.jpg",
+            "sha256": "6ad4b65f6e41d836193c372981fa30a36c9c23f7ba03240322fb8088dd67a0d7"
+          }
+        ],
+        "grid": {
+          "bx": 8.5001,
+          "by": 8.4999,
+          "cls": null,
+          "mode": "free",
+          "z_x": 67.0,
+          "z_y": 106.7
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "sapo_pelucia": {
       "footprint": [
         1,
