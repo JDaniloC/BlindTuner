@@ -2931,6 +2931,114 @@
       },
       "waiver": null
     },
+    "banco_a": {
+      "id": "banco_a",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/banco_a_570x320.png",
+        "sha256": "91ad46e82e3ad20e2d61f175d6d0a6c0735539081068a0be849574e2d9dfa2a2",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_banco_a",
+        "sha256": "596611bb51b3e978d4adc8ce33515652e5ec22c848914ed141e3ff531ce64fdc",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote34/raw/banco_a.jpg",
+            "sha256": "9cb85dd1022f8425bb0e620c7da77dcc20a6f2a612faa17f3bd5b45c603edadc"
+          },
+          {
+            "path": "art_in/lote34/raw/banco_a_16x9.jpg",
+            "sha256": "618aae86e087165a6c64195782a22aebc87eef030c9cc3f1dc07cfaba96f554a"
+          }
+        ],
+        "grid": {
+          "bx": 8.5003,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 54.5,
+          "z_y": 60.1
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "banco_b": {
+      "id": "banco_b",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/banco_b_570x320.png",
+        "sha256": "55c451e7c15c92d16baa54b2437bd4d16b961457536d38f81f8ced3ff7e6fc14",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_banco_b",
+        "sha256": "cb8a6a00899c30e92d745342fbb4c95339e2e6599eda4594adcb0bb2b69c778a",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote34/raw/banco_b.jpg",
+            "sha256": "d24708a732600c44777ed72d9bcd31ec64ad739efc273bd965d8582d8e8d9045"
+          },
+          {
+            "path": "art_in/lote34/raw/banco_b_16x9.jpg",
+            "sha256": "4a274442b6ea78435611e9f401997b76749d5e5f3544440f550ea61ae3e4dbe7"
+          }
+        ],
+        "grid": {
+          "bx": 8.5003,
+          "by": 8.5004,
+          "cls": null,
+          "mode": "free",
+          "z_x": 57.4,
+          "z_y": 69.9
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "banco_estacao": {
       "footprint": [
         1,

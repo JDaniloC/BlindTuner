@@ -715,6 +715,7 @@ const CENAS: Array = [
 		"notas": "E4:1 G4:1 E4:1 F4:2 D4:1 E4:1 F4:1 Cs4:1 D4:2 E4:1 C4:3",
 		"abertura": "Helena o seguiu escondida. Ele reconhece o fecho do estojo dela. Não briga: senta no banco e deixa um lugar vago.",
 		"fechamento": "Começa a chover nos dois.",
+		"cena": "banco",
 		"antes": [
 			{"quem": "Arthur", "texto": "Esse fecho eu conheço.", "expressao": "calmo"},
 			{"quem": "Helena", "texto": "Não vai brigar?", "expressao": "surpreso"},

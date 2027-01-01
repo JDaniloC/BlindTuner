@@ -1,0 +1,8 @@
+{
+  "batch": "lote34",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "banco_a", "recipe": "cena", "src": "art_in/lote34/raw/banco_a.jpg", "lados": "art_in/lote34/raw/banco_a_16x9.jpg", "cores_dos_lados": 8},
+    {"id": "banco_b", "recipe": "cena", "src": "art_in/lote34/raw/banco_b.jpg", "lados": "art_in/lote34/raw/banco_b_16x9.jpg", "cores_dos_lados": 8}
+  ]
+}

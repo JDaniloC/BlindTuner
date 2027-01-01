@@ -510,6 +510,36 @@ const CENAS := {
 			},
 		],
 	},
+	# O lugar vago no banco, e a chuva nos dois.
+	"banco": {
+		"quadros": [
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/banco_a_570x320.png", "foco": Vector2(0.5, 0.45), "dura": 3.9, "zoom": 1.08,
+				"legenda": "Arthur:\nEu sei que é você.", "narracao": "Arthur senta num banco da praça e deixa um lugar vago. Atrás da árvore aparece um estojo de violoncelo.",
+				"notas": [["E4", 4, 0.0, 0.55], ["G4", 4, 0.6, 0.55], ["E4", 4, 1.2, 0.55], ["F4", 4, 1.8, 1.15], ["D4", 4, 3.0, 0.55]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/banco_b_570x320.png", "foco": Vector2(0.5, 0.45), "dura": 5.8, "zoom": 1.06,
+				"legenda": "Arthur:\nPode ficar, filha.", "narracao": "Helena sai de trás da árvore e senta ao lado dele.",
+				"notas": [["E4", 4, 0.0, 0.55], ["F4", 4, 0.6, 0.55], ["Cs4", 4, 1.2, 0.55], ["D4", 4, 1.8, 1.15], ["E4", 4, 3.0, 0.55], ["C4", 4, 3.6, 1.75]],
+				"funde": 0.9,
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/banco_b_570x320.png", "foco": Vector2(0.5, 0.45), "dura": 2.6, "zoom": 1.1,
+				"legenda": "Helena:\nNão vai brigar?", "narracao": "Começa a chover.",
+				"notas": [],
+				"chuva": true,
+				"luz": {"dentro": 0.6, "fora": 1.2, "forca": 0.35, "altura": 1.1},
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/banco_b_570x320.png", "foco": Vector2(0.5, 0.4), "dura": 3.2, "zoom": 1.18,
+				"legenda": "Arthur:\nHoje não.", "narracao": "Os dois encolhem os ombros do mesmo jeito, debaixo da chuva.",
+				"notas": [],
+				"chuva": true,
+				"luz": {"dentro": 0.5, "fora": 1.1, "forca": 0.45, "altura": 1.1},
+			},
+		],
+	},
 }
 
 ## Com o menu de pausa por cima, o tempo da cena não anda. Na volta, a legenda se repete.
