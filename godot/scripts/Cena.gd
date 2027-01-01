@@ -35,6 +35,7 @@ const ANEL_PX := 30.0  ## o raio do anel aberto, em px de arte
 const ANEL_ABRE_SEG := 0.6
 const ANEL_SOME_SEG := 0.6
 const FIGURA_SEG := 0.5  ## a silhueta aparecendo
+const LINHA_DA_SILHUETA := 0.14  ## a diferença de luz que vira linha dentro dela
 const NOTA_NO_AR_SEG := 1.5
 const NOTA_SOBE_PX := 34.0
 const NOTA_NO_AR_PX := 9
@@ -219,6 +220,35 @@ const CENAS := {
 				"narracao": "A mão dele continua no ar.",
 				"luz": {"dentro": 0.4, "fora": 1.0, "forca": 0.7, "altura": 1.3},
 				"notas": [["E4", 4, 0.0, 0.55], ["C4", 4, 0.6, 0.55], ["D4", 4, 1.2, 1.4]],
+			},
+		],
+	},
+	# No escuro total, cada som desenha um pedaço do caminho até o trem.
+	"mapa": {
+		"imagem": "",
+		"foco": Vector2(0.5, 0.45),
+		"quadros": [
+			{
+				"dura": 2.8, "zoom": 1.0, "legenda": "Arthur:\nRua, trilho, apito.", "narracao": "Tudo escuro. Cada som desenha um pedaço do caminho: o portão, o poste, o sinal.",
+				
+				"notas": [["C4", 4, 0.0, 0.25], ["C4", 4, 0.3, 0.25], ["E4", 4, 0.6, 0.25], ["E4", 4, 0.9, 0.25], ["F4", 4, 1.2, 0.25], ["F4", 4, 1.5, 0.25], ["G4", 4, 1.8, 0.55]],
+				"figuras": [{"textura": "res://assets/sprites/pipeline/furniture/portao_casa_52x58.png", "em": Vector2(0.22, 0.56), "t": 0.0, "cor": "C4", "escala": 1.0}, {"textura": "res://assets/sprites/pipeline/furniture/poste_rua_27x94.png", "em": Vector2(0.5, 0.37), "t": 0.6, "cor": "E4", "escala": 1.0}, {"textura": "res://assets/sprites/pipeline/furniture/poste_altofalante_55x86.png", "em": Vector2(0.8, 0.5), "t": 1.2, "cor": "F4", "escala": 0.8}],
+				"aneis": [{"em": Vector2(0.22, 0.56), "t": 0.0, "cor": "C4", "raio": 36}, {"em": Vector2(0.5, 0.37), "t": 0.6, "cor": "E4", "raio": 52}, {"em": Vector2(0.8, 0.5), "t": 1.2, "cor": "F4", "raio": 40}, {"em": Vector2(0.8, 0.5), "t": 1.8, "cor": "G4", "raio": 56, "some": 2.6}],
+			},
+			{
+				"dura": 2.8, "zoom": 1.0, "legenda": "Arthur:\nSem ver nada,\neu vou já!", "narracao": "Os anéis viram um caminho até um trem pequenino.",
+				
+				"notas": [["F4", 4, 0.0, 0.25], ["F4", 4, 0.3, 0.25], ["E4", 4, 0.6, 0.25], ["E4", 4, 0.9, 0.25], ["D4", 4, 1.2, 0.25], ["D4", 4, 1.5, 0.25], ["C4", 4, 1.8, 0.55]],
+				"figuras": [{"textura": "res://assets/sprites/pipeline/furniture/portao_casa_52x58.png", "em": Vector2(0.22, 0.56), "t": -99.0, "cor": "C4", "escala": 1.0}, {"textura": "res://assets/sprites/pipeline/furniture/poste_rua_27x94.png", "em": Vector2(0.5, 0.37), "t": -99.0, "cor": "E4", "escala": 1.0}, {"textura": "res://assets/sprites/pipeline/furniture/poste_altofalante_55x86.png", "em": Vector2(0.8, 0.5), "t": -99.0, "cor": "F4", "escala": 0.8}, {"textura": "res://assets/sprites/pipeline/furniture/vagao_porta_111x114.png", "em": Vector2(0.5, 0.16), "t": 1.8, "cor": "C4", "escala": 0.5}],
+				"aneis": [{"em": Vector2(0.3, 0.62), "t": 0.0, "cor": "F4", "raio": 7}, {"em": Vector2(0.42, 0.56), "t": 0.3, "cor": "F4", "raio": 7}, {"em": Vector2(0.52, 0.5), "t": 0.6, "cor": "E4", "raio": 7}, {"em": Vector2(0.6, 0.42), "t": 0.8999999999999999, "cor": "E4", "raio": 7}, {"em": Vector2(0.62, 0.34), "t": 1.2, "cor": "D4", "raio": 7}, {"em": Vector2(0.57, 0.26), "t": 1.5, "cor": "D4", "raio": 7}, {"em": Vector2(0.5, 0.16), "t": 1.8, "cor": "C4", "raio": 40}],
+			},
+			{
+				"dura": 3.0, "zoom": 1.0, "legenda": "Arthur:\nBom dia, poste.", "narracao": "Pelo caminho, ele cumprimenta o poste.",
+				
+				"notas": [],
+				"sons": [["toim", 0.3]],
+				"figuras": [{"textura": "res://assets/sprites/pipeline/furniture/portao_casa_52x58.png", "em": Vector2(0.22, 0.56), "t": -99.0, "cor": "C4", "escala": 1.0}, {"textura": "res://assets/sprites/pipeline/furniture/poste_rua_27x94.png", "em": Vector2(0.5, 0.37), "t": -99.0, "cor": "E4", "escala": 1.0}, {"textura": "res://assets/sprites/pipeline/furniture/poste_altofalante_55x86.png", "em": Vector2(0.8, 0.5), "t": -99.0, "cor": "F4", "escala": 0.8}, {"textura": "res://assets/sprites/pipeline/furniture/vagao_porta_111x114.png", "em": Vector2(0.5, 0.16), "t": -99.0, "cor": "C4", "escala": 0.5}],
+				"aneis": [{"em": Vector2(0.5, 0.37), "t": 0.3, "cor": "E4", "raio": 56}, {"em": Vector2(0.5, 0.37), "t": 0.8, "cor": "C4", "raio": 34}],
 			},
 		],
 	},
@@ -684,13 +714,16 @@ func _silhueta(caminho: String, cor: Color) -> ImageTexture:
 		var imagem := Image.create_empty(largo, alto, false, Image.FORMAT_RGBA8)
 		for y in alto:
 			for x in largo:
-				if origem.get_pixel(x, y).a < 0.5:
+				var aqui := origem.get_pixel(x, y)
+				if aqui.a < 0.5:
 					continue
 				var borda := false
 				for viz: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 					var p := Vector2i(x, y) + viz
 					if p.x < 0 or p.y < 0 or p.x >= largo or p.y >= alto or origem.get_pixelv(p).a < 0.5:
 						borda = true
+					elif aqui.get_luminance() - origem.get_pixelv(p).get_luminance() > LINHA_DA_SILHUETA:
+						borda = true  # as linhas de dentro: janelas, porta, grades
 				imagem.set_pixel(x, y, Color(cor, 1.0 if borda else 0.3))
 		_figuras[chave] = ImageTexture.create_from_image(imagem)
 	return _figuras[chave]

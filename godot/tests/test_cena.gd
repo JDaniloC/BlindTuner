@@ -122,6 +122,9 @@ func test_the_exam_asks_for_its_scene_and_every_scene_asked_for_exists():
 		var cena: Dictionary = Cena.CENAS[id]
 		for q: Dictionary in cena["quadros"]:
 			var imagem: String = q.get("imagem", cena.get("imagem", ""))
+			if imagem == "":
+				assert_true(q.has("imagem") or cena.has("imagem"), "%s: a tela preta tem de estar escrita" % id)
+				continue
 			for caminho: String in [imagem, q.get("falando", cena.get("falando", imagem))]:
 				var arte := load(caminho) as Texture2D
 				assert_not_null(arte, "%s: %s" % [id, caminho])

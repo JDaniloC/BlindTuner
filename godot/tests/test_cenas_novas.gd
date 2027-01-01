@@ -1,0 +1,50 @@
+extends GutTest
+## As cenas ligadas às fases: cada uma segue a música da fase, nota por nota, e nenhuma sobra solta.
+
+const Cena := preload("res://scripts/Cena.gd")
+const Historia := preload("res://scripts/NovaHistoria.gd")
+
+## Cena -> fase que ela encerra.
+const DAS_FASES := {
+	"mapa": "hist_rumo_a_estacao",
+}
+
+var _narrador := false
+
+func before_each():
+	_narrador = AccessibleAnnouncer.tts_enabled
+	AccessibleAnnouncer.tts_enabled = false
+
+func after_each():
+	AccessibleAnnouncer.tts_enabled = _narrador
+
+func test_every_level_that_asks_for_a_scene_finds_it():
+	for fase: Dictionary in Historia.CENAS:
+		for chave in ["cena", "cena_antes"]:
+			if fase.has(chave):
+				assert_true(Cena.existe(fase[chave]), "%s pede %s" % [fase.id, fase[chave]])
+
+func test_each_of_these_levels_asks_for_its_scene():
+	for cena: String in DAS_FASES:
+		assert_eq(LevelCatalog.by_id(DAS_FASES[cena]).cutscene, cena, DAS_FASES[cena])
+
+func test_the_song_of_each_scene_is_the_song_of_its_level():
+	for cena: String in DAS_FASES:
+		assert_true(Cena.existe(cena), cena)
+		if not Cena.existe(cena):
+			continue
+		var da_cena: Array = []
+		for quadro: Dictionary in Cena.CENAS[cena]["quadros"]:
+			for n: Array in quadro["notas"]:
+				da_cena.append([n[0], n[1]])
+		var fase = LevelCatalog.by_id(DAS_FASES[cena])
+		var da_fase: Array = []
+		for i in fase.notes.size():
+			da_fase.append([fase.notes[i], fase.note_octaves[i]])
+		assert_eq(da_cena, da_fase, cena)
+
+func test_the_notes_of_a_frame_end_before_it_does():
+	for cena: String in DAS_FASES:
+		for quadro: Dictionary in Cena.CENAS.get(cena, {}).get("quadros", []):
+			for n: Array in quadro["notas"]:
+				assert_lte(n[2] + n[3], quadro["dura"] + 0.01, "%s: %s" % [cena, quadro["legenda"]])

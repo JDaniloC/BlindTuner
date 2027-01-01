@@ -1085,6 +1085,7 @@ const CENAS: Array = [
 		"notas": "C4:0.5 C4:0.5 E4:0.5 E4:0.5 F4:0.5 F4:0.5 G4:1 F4:0.5 F4:0.5 E4:0.5 E4:0.5 D4:0.5 D4:0.5 C4:1",
 		"abertura": "Estojo nas costas, bengala na mão. Portão, poste (\"com licença, compadre\"), sinal que canta: tudo o que aprendeu vira mapa.",
 		"fechamento": "Um ronco de motor.",
+		"cena": "mapa",
 		"antes": [
 			{"quem": "Arthur", "texto": "Sem olho, sem desculpa. Só o som até ela.", "expressao": "serio"},
 			{"quem": "Arthur", "texto": "Bom dia, poste.", "expressao": "orgulhoso"},
