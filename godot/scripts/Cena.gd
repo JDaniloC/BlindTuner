@@ -283,6 +283,34 @@ const CENAS := {
 			},
 		],
 	},
+	# A brincadeira do sapo e do passarinho, e os anos passando por cima dela.
+	"sapo": {
+		"quadros": [
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/sapo_a_570x320.png", "foco": Vector2(0.3, 0.5), "dura": 2.8, "zoom": 1.12,
+				"legenda": "Arthur:\nSapo ronca.", "narracao": "Anos atrás, na sala, Arthur faz voz de sapo para Helena.",
+				"notas": [["C4", 3, 0.0, 0.55], ["C4", 3, 0.6, 0.55], ["C4", 3, 1.2, 0.55], ["C4", 3, 1.8, 0.55]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/sapo_a_570x320.png", "foco": Vector2(0.7, 0.5), "dura": 2.8, "zoom": 1.12,
+				"legenda": "Helena:\nPassarinho!", "narracao": "Helena, aos sete anos, ri e responde no agudo.",
+				"notas": [["C4", 5, 0.0, 0.55], ["C4", 5, 0.6, 0.55], ["C4", 5, 1.2, 0.55], ["C4", 5, 1.8, 0.55]],
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/sapo_b_570x320.png", "foco": Vector2(0.5, 0.42), "dura": 2.7, "zoom": 1.05,
+				"legenda": "Arthur:\nSapo...", "narracao": "Os anos passam. O sapo de pelúcia fica sozinho no piano, desbotado.",
+				"notas": [["C4", 3, 0.0, 1.15], ["C4", 3, 1.2, 1.15]],
+				"funde": 1.6,
+				"luz": {"dentro": 0.55, "fora": 1.2, "forca": 0.4, "altura": 1.1},
+			},
+			{
+				"imagem": "res://assets/sprites/pipeline/scene/sapo_b_570x320.png", "foco": Vector2(0.5, 0.42), "dura": 2.7, "zoom": 1.2,
+				"legenda": "Helena:\nDe novo!", "narracao": "A tampa do piano está fechada.",
+				"notas": [["C4", 4, 0.0, 0.55], ["C4", 4, 0.6, 0.55], ["C4", 4, 1.2, 1.15]],
+				"luz": {"dentro": 0.3, "fora": 0.9, "forca": 0.75, "altura": 1.1},
+			},
+		],
+	},
 }
 
 ## Com o menu de pausa por cima, o tempo da cena não anda. Na volta, a legenda se repete.

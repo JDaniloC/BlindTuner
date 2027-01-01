@@ -1,0 +1,8 @@
+{
+  "batch": "lote28",
+  "palette": "blindtuner_v1",
+  "items": [
+    {"id": "sapo_a", "recipe": "cena", "src": "art_in/lote28/raw/sapo_a.jpg", "lados": "art_in/lote28/raw/sapo_a_16x9.jpg", "cores_dos_lados": 8},
+    {"id": "sapo_b", "recipe": "cena", "src": "art_in/lote28/raw/sapo_b.jpg", "lados": "art_in/lote28/raw/sapo_b_16x9.jpg", "cores_dos_lados": 8}
+  ]
+}

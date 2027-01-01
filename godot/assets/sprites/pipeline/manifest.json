@@ -10922,6 +10922,114 @@
       },
       "waiver": null
     },
+    "sapo_a": {
+      "id": "sapo_a",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/sapo_a_570x320.png",
+        "sha256": "908ab4ce537e6c9aab745dd7c918f56f4aea74aff796b28a1166cf8d6da14142",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_sapo_a",
+        "sha256": "0287d680a3cd0229bcfdc135b0c6b04a52f501b42a3c417748bc85272b486211",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote28/raw/sapo_a.jpg",
+            "sha256": "50893960d68930b9a4b38cf6165f13e0e912ca98b3fe901f16486709c82e94ac"
+          },
+          {
+            "path": "art_in/lote28/raw/sapo_a_16x9.jpg",
+            "sha256": "6b0f7d3510805ee694b5e54b55e5fb330c54190e41becf422903074da1441ffa"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.5,
+          "cls": null,
+          "mode": "free",
+          "z_x": 51.3,
+          "z_y": 69.5
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
+    "sapo_b": {
+      "id": "sapo_b",
+      "kind": "scene",
+      "known_issues": [],
+      "output": {
+        "h": 320,
+        "path": "scene/sapo_b_570x320.png",
+        "sha256": "c85c0d314c4d00575652cb38d1bc49cf0dd67fc0c762b7fc0a1ebd95d21b974a",
+        "w": 570
+      },
+      "palette": {
+        "name": "scene_sapo_b",
+        "sha256": "f69bb500f2e9bde0fe9c006cca69fbfefe274000dcfd19998e3555d355a59c68",
+        "version": 1
+      },
+      "params": {
+        "canvas": [
+          570,
+          320
+        ],
+        "colors": 56,
+        "cores_dos_lados": 8
+      },
+      "recipe": "cena",
+      "source": {
+        "files": [
+          {
+            "path": "art_in/lote28/raw/sapo_b.jpg",
+            "sha256": "e610f427f6b3063494f00cc813c47d743d76e3d17abcaeda5c8bfd2a0297cb84"
+          },
+          {
+            "path": "art_in/lote28/raw/sapo_b_16x9.jpg",
+            "sha256": "bb40038f316e322fc45d0d5484dc343014456c7ed7c398e4f29226a44c5468fa"
+          }
+        ],
+        "grid": {
+          "bx": 8.4998,
+          "by": 8.5002,
+          "cls": null,
+          "mode": "free",
+          "z_x": 34.2,
+          "z_y": 45.8
+        }
+      },
+      "status": "candidate",
+      "tools": {
+        "numpy": "2.4.2",
+        "pillow": "12.2.0",
+        "pixelpipe": "0.1.0",
+        "python": "3.13.5",
+        "scipy": "1.17.1"
+      },
+      "waiver": null
+    },
     "sapo_pelucia": {
       "footprint": [
         1,

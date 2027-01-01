@@ -96,6 +96,7 @@ const CENAS: Array = [
 		"notas": "C3:1 C3:1 C3:1 C3:1 C5:1 C5:1 C5:1 C5:1 C3:2 C3:2 C4:1 C4:1 C4:2",
 		"abertura": "Para não chorar, Helena diz que o Dó grave é um sapo e o agudo é um passarinho. Arthur finge que não gosta, mas faz a voz do sapo.",
 		"fechamento": "Corte para hoje: o mesmo Arthur, numa sala de espera.",
+		"cena": "sapo",
 		"antes": [
 			{"quem": "Helena (7)", "texto": "Faz o sapo, pai!", "expressao": "feliz"},
 			{"quem": "Arthur", "texto": "Maestro não faz sapo. ...Ronc.", "expressao": "disfarcando"},

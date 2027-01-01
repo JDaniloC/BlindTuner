@@ -8,6 +8,7 @@ const Historia := preload("res://scripts/NovaHistoria.gd")
 const DAS_FASES := {
 	"mapa": "hist_rumo_a_estacao",
 	"saguao": "hist_no_saguao",
+	"sapo": "hist_sapo_passarinho",
 }
 
 var _narrador := false
