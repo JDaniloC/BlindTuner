@@ -562,7 +562,7 @@ func test_restarting_from_the_pause_drops_the_scene():
 	assert_eq(p._conductor.phase, p._conductor.Phase.PREVIEW)
 
 # --------------------------------------------------------------------------
-# "Os adesivos saem" (a primeira aula)
+# "Os adesivos" (no meio da primeira aula)
 # --------------------------------------------------------------------------
 
 func _notas_dos_adesivos(cena: Cena) -> Array:
@@ -573,12 +573,13 @@ func _tempos(cena: Cena, q: int, tipo: String) -> Array:
 	tempos.sort()
 	return tempos
 
-func test_the_first_lesson_asks_for_the_stickers_scene():
-	assert_eq(LevelCatalog.by_id(AULA).cutscene, "adesivos")
+func test_the_first_lesson_shows_the_stickers_in_the_middle_of_it():
+	var passos: Array = LevelCatalog.by_id(AULA).aula
+	assert_true(passos.any(func(p): return p.get("cena") == "adesivos"))
+	assert_eq(LevelCatalog.by_id(AULA).cutscene, "", "depois dela vem a vitória, sem cena")
 
 func test_five_stickers_in_the_colours_of_the_player():
-	var cena := _cena("adesivos")
-	cena.avancar(0.01)
+	var cena := _no_quadro(1, "adesivos")
 	assert_eq(_notas_dos_adesivos(cena), ["C4", "D4", "E4", "F4", "G4"])
 	for a: Dictionary in cena.adesivos():
 		assert_eq(a.cor, NoteMapping.color_for(a.nota), a.nota)
@@ -592,96 +593,91 @@ func test_five_stickers_in_the_colours_of_the_player():
 func test_each_picture_of_the_lesson_has_its_own_drawing():
 	var cena := _cena("adesivos")
 	var artes: Array = []
-	for i in 3:
+	for i in 2:
 		cena.avancar(0.01)
 		artes.append((cena._arte.material as ShaderMaterial).get_shader_parameter("arte"))
-		if i < 2:
+		if i < 1:
 			_proximo(cena)
 	assert_ne(artes[0], artes[1])
-	assert_ne(artes[1], artes[2])
-	assert_ne(artes[0], artes[2])
 
-func test_arthur_peels_them_one_by_one_with_a_plec_each():
-	var cena := _no_quadro(1, "adesivos")
-	var tempos := _tempos(cena, 1, "plec")
+func test_arthur_sticks_them_one_by_one_with_a_plec_each():
+	var cena := _cena("adesivos")
+	cena.avancar(0.01)
+	var tempos := _tempos(cena, 0, "plec")
 	assert_eq(tempos.size(), 5)
-	assert_eq(cena.adesivos().size(), 5, "começa com todos")
+	assert_eq(cena.adesivos().size(), 0, "as teclas ainda sem cor")
 	var sons: Array = []
 	for i in tempos.size():
 		cena.avancar(tempos[i] - cena.tempo() + 0.3)
-		assert_eq(cena.adesivos().size(), 4 - i)
+		assert_eq(cena.adesivos().size(), i + 1)
 		assert_not_null(cena._plec)
 		assert_does_not_have(sons, cena._plec, "cada um se ouve")
 		sons.append(cena._plec)
 	cena.avancar(20.0)
-	assert_eq(cena.adesivos().size(), 0, "e não voltam enquanto o quadro espera")
-
-func test_one_sticker_stays_on_her_nose():
-	var cena := _no_quadro(2, "adesivos")
-	cena.avancar(20.0)
-	assert_eq(_notas_dos_adesivos(cena), ["E4"])
+	assert_eq(cena.adesivos().size(), 5, "e ficam enquanto o quadro espera")
 
 func test_the_stickers_follow_the_zoom_of_the_picture():
-	var cena := _cena("adesivos")
+	var cena := _no_quadro(1, "adesivos")
 	await wait_frames(2)
-	var q: Dictionary = Cena.CENAS["adesivos"]["quadros"][0]
+	var q: Dictionary = Cena.CENAS["adesivos"]["quadros"][1]
 	var tela := Vector2(720, 1280)
 	var em: Vector2 = q["adesivos"][0]["em"]
-	assert_almost_eq(cena.adesivos()[0].em, em * tela, Vector2(0.5, 0.5), "sem zoom, no ponto da arte")
 	cena.avancar(20.0)
 	var foco: Vector2 = q["foco"] * tela
 	assert_gt(float(q["zoom"]), 1.0)
 	assert_almost_eq(cena.adesivos()[0].em, foco + (em * tela - foco) * float(q["zoom"]), Vector2(0.5, 0.5))
 
-## Quem não vê a ilustração ouve o que acontece; a legenda na tela fica só com a fala.
-func test_the_lesson_is_told_to_who_cannot_see_it():
+## Quem não vê a ilustração ouve o que acontece; as falas são da aula, em volta da cena.
+func test_the_stickers_are_told_to_who_cannot_see_them():
 	var cena := _cena("adesivos")
 	cena.avancar(0.01)
-	assert_eq(cena._legenda.text, "Coloquei uma cor em cada uma, pai!")
-	assert_eq(AccessibleAnnouncer._last_announced_text,
-		"Nas teclas do piano, um adesivo de cada cor. Coloquei uma cor em cada uma, pai!")
-	_proximo(cena)
-	assert_string_contains(AccessibleAnnouncer._last_announced_text, "arranca")
-	_proximo(cena)
 	assert_eq(cena._legenda.text, "")
-	assert_string_contains(AccessibleAnnouncer._last_announced_text, "nariz")
+	assert_string_contains(AccessibleAnnouncer._last_announced_text, "cola um adesivo")
+	_proximo(cena)
+	assert_string_contains(AccessibleAnnouncer._last_announced_text, "em cada tecla, uma cor")
 	var dito: String = AccessibleAnnouncer._last_announced_text
 	AccessibleAnnouncer._last_announced_text = ""
 	cena.paused = true
 	cena.paused = false
 	assert_eq(AccessibleAnnouncer._last_announced_text, dito, "a volta da pausa conta de novo")
 
-func test_with_the_narrator_the_peeling_waits_for_the_voice():
+func test_with_the_narrator_the_sticking_waits_for_the_voice():
 	AccessibleAnnouncer.tts_enabled = true
-	var cena := _no_quadro(1, "adesivos")
-	assert_gt(float(_tempos(cena, 1, "plec")[0]), 4.0, "a frase inteira sai antes")
+	var cena := _cena("adesivos")
+	cena.avancar(0.01)
+	assert_gt(float(_tempos(cena, 0, "plec")[0]), 4.0, "a frase inteira sai antes")
 	cena.avancar(1.5)
-	assert_eq(cena.adesivos().size(), 5)
+	assert_eq(cena.adesivos().size(), 0)
 
 ## Na volta da pausa, a fala repetida conta junto com o que faltava esperar: não sobra silêncio depois dela.
 func test_with_the_narrator_resuming_does_not_wait_for_the_line_twice():
 	AccessibleAnnouncer.tts_enabled = true
-	var cena := _no_quadro(1, "adesivos")
-	var primeiro: float = _tempos(cena, 1, "plec")[0]
+	var cena := _cena("adesivos")
+	cena.avancar(0.01)
+	var primeiro: float = _tempos(cena, 0, "plec")[0]
 	cena.avancar(1.0)
 	cena.paused = true
 	cena.paused = false
 	var passado := 0.0
-	while cena.adesivos().size() == 5 and passado < 30.0:
+	while cena.adesivos().size() == 0 and passado < 30.0:
 		cena._process(0.1)
 		passado += 0.1
-	assert_between(passado, primeiro - 0.4, primeiro + 0.8, "como na primeira vez")
+	# É o primeiro quadro: na volta, o "toque para continuar" não se repete.
+	var repetida := primeiro - Cena.AVISO_SEG
+	assert_between(passado, repetida - 0.4, repetida + 0.8, "como na primeira vez")
 
-func test_without_visual_effects_a_sticker_leaves_at_once():
+func test_without_visual_effects_a_sticker_arrives_at_once():
 	CueSettings.vision_effects_enabled = false
-	var cena := _no_quadro(1, "adesivos")
-	cena.avancar(_tempos(cena, 1, "plec")[0] + 0.01)
-	assert_eq(cena.adesivos().size(), 4)
+	var cena := _cena("adesivos")
+	cena.avancar(0.01)
+	cena.avancar(_tempos(cena, 0, "plec")[0] + 0.01 - cena.tempo())
+	assert_eq(cena.adesivos().size(), 1)
+	assert_eq(cena.adesivos()[0].alfa, 1.0)
 
 ## Num celular comprido a arte que cobre a tela perderia as teclas das pontas.
 func test_on_a_tall_phone_the_five_keys_stay_in_sight():
 	_screen.size = Vector2i(720, 1600)
-	var cena := _cena("adesivos")
+	var cena := _no_quadro(1, "adesivos")
 	await wait_frames(2)
 	cena.avancar(20.0)
 	var tela := Rect2(0, 0, 720, 1600)
@@ -699,18 +695,6 @@ func test_peeling_a_sticker_sounds_like_a_short_snap():
 	assert_gt(pico, 6000)
 	assert_between(float(total) / stream.mix_rate, 0.04, 0.2)
 	assert_eq(AudioManager._generate_peel_stream().data, pcm, "sempre o mesmo som")
-
-func test_winning_the_first_lesson_shows_the_stickers_before_victory():
-	var p = _partida(AULA)
-	_vencer(p)
-	assert_not_null(p._cutscene)
-	assert_null(p._victory_modal, "a vitória espera a cena")
-	if p._cutscene == null:
-		return
-	for i in 3:
-		_proximo(p._cutscene)
-	assert_null(p._cutscene)
-	assert_not_null(p._victory_modal)
 
 # --------------------------------------------------------------------------
 # "A venda": a cena de abertura, entre o bilhete e a música

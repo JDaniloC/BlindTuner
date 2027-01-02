@@ -20,6 +20,10 @@ class_name LevelData
 @export var dialogue_after: Array = []
 @export var cutscene: String = ""  # cena animada depois de vencer (ver Cena.CENAS)
 @export var cutscene_before: String = ""  # cena animada entre o bilhete e a música
+## A aula da infância: falas e toques no lugar da música (ver Aula.gd); vazia nas outras fases.
+@export var aula: Array = []
+## O que a aula diz a cada toque: {"erro", "acerto", "melhor"}.
+@export var aula_retorno: Dictionary = {}
 @export var beacon_sound_id: String = "" # "radio" | "music_box" | "drip" | "clock"
 @export var beacon_hint: String = ""     # Ex: "Siga o som do rádio sobre a cômoda."
 @export var song_title: String = ""      # Peça em domínio público (ex: "Ode à Alegria")

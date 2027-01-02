@@ -67,6 +67,7 @@ static func todas() -> Array:
 	for lvl in LevelCatalog.ALL:
 		grupos.append(lvl.dialogue_before)
 		grupos.append(lvl.dialogue_after)
+		grupos.append(lvl.aula.filter(func(p): return p.has("quem") and not p.has("pede")))
 	var vistas := {}
 	for grupo: Array in grupos:
 		for fala: Dictionary in grupo:

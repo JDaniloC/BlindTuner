@@ -28,10 +28,12 @@ func _init() -> void:
 		_lados.append(rosto)
 	resized.connect(_arrumar)
 
-## Põe em cena a fala `indice` e devolve o retrato de quem a diz.
+## Põe em cena a fala `indice` e devolve o retrato de quem a diz. Fala sem "quem" é um som
+## da cena: os dois ficam no escuro, ouvindo, e não há retrato a devolver.
 func encenar(falas: Array, indice: int) -> Rosto:
 	var quem := str(falas[indice].get("quem", ""))
 	var elenco := _elenco(falas, indice)
+	_falando = null
 	for i in _lados.size():
 		var rosto := _lados[i]
 		rosto.visible = i < elenco.size()
@@ -40,7 +42,8 @@ func encenar(falas: Array, indice: int) -> Rosto:
 		rosto.mostrar(elenco[i], _cara(falas, indice, elenco[i]))
 		if elenco[i] == quem:
 			_falando = rosto
-	move_child(_falando, -1)
+	if _falando != null:
+		move_child(_falando, -1)
 	_arrumar()
 	_iluminar()
 	return _falando
@@ -64,13 +67,16 @@ func alinhamento() -> HorizontalAlignment:
 ## O Arthur (ou quem abre uma conversa sem ele) de um lado; do outro, a última pessoa que
 ## falou — e, antes de ela falar, a primeira que vai falar.
 func _elenco(falas: Array, indice: int) -> Array:
-	var nomes := falas.map(func(f): return str(f.get("quem", "")))
+	var nomes := falas.map(func(f): return str(f.get("quem", ""))).filter(func(n): return n != "")
+	if nomes.is_empty():
+		return []
 	var primeiro: String = PROTAGONISTA if PROTAGONISTA in nomes else nomes[0]
 	var outro := func(nome): return nome != primeiro
 	var todos := nomes.filter(outro)
 	if todos.is_empty():
 		return [primeiro]
-	var ja_falaram := nomes.slice(0, indice + 1).filter(outro)
+	var ja_falaram := falas.slice(0, indice + 1).map(func(f): return str(f.get("quem", ""))) \
+			.filter(func(n): return n != "" and n != primeiro)
 	return [primeiro, todos[0] if ja_falaram.is_empty() else ja_falaram.back()]
 
 ## A cara da última fala de cada um: quem ouve não volta à expressão de antes. Quem ainda

@@ -26,6 +26,7 @@ const SceneryLookScript := preload("res://scripts/SceneryLook.gd")
 const BackWallScript := preload("res://scripts/BackWall.gd")
 const Vibracao := preload("res://scripts/Vibracao.gd")
 const ApoioScript := preload("res://scripts/ApoioNaPartida.gd")
+const AulaScript := preload("res://scripts/Aula.gd")
 const Laboratorio := preload("res://scripts/Laboratorio.gd")
 const Instrumentos := preload("res://scripts/Instrumentos.gd")
 const FolhaDeInstrumento := preload("res://scripts/FolhaDeInstrumento.gd")
@@ -101,6 +102,8 @@ var _mobs: Array = []
 @onready var _slice_echo: Control = $UI/SliceEcho
 ## Medidor, ajuda e teste da confiança (ver ApoioNaPartida.gd).
 var _apoio: ApoioScript
+## As aulas da infância, no lugar da música (ver Aula.gd).
+var _aula: AulaScript
 @onready var _goal_node: Node2D = $Goal
 var _current_map_id: String = ""
 ## No mapa grande, o último cômodo pisado: é ele que a câmera enquadra.
@@ -199,6 +202,10 @@ func _ready() -> void:
 	_apoio = ApoioScript.new()
 	add_child(_apoio)
 	_apoio.montar(self)
+	_aula = AulaScript.new()
+	add_child(_aula)
+	_aula.montar(self)
+	_aula.concluida.connect(_on_sequence_complete)
 	_apply_layout()
 	_camera.position = _camera_target()
 	get_viewport().size_changed.connect(_on_screen_resized)
@@ -342,7 +349,9 @@ func _comecar_musica(lvl_data) -> void:
 	var memory := "Memória %d.%d" % [lvl_data.chapter, lvl_data.level_number] \
 			if lvl_data.chapter <= 4 else ""
 	_note_panel.show_title(memory, lvl_data.title)
-	if _conductor != null:
+	if not lvl_data.aula.is_empty():
+		_aula.comecar(lvl_data)
+	elif _conductor != null:
 		# O pause do Timer sobrevive a start(): aqui nada mais o segura.
 		_conductor._timer.paused = false
 		_conductor.start()
@@ -400,6 +409,15 @@ func _show_dialogue_after(lines: Array, on_finished: Callable) -> void:
 	_dialogue_modal.pause_requested.connect(_on_pause_requested)
 	$UI.add_child(_dialogue_modal)
 
+## O som guia do objetivo, ligado ou calado.
+func _farol(ligado: bool) -> void:
+	if _goal_beacon == null or not is_instance_valid(_goal_beacon):
+		return
+	if ligado:
+		_goal_beacon.start()
+	else:
+		_goal_beacon.stop()
+
 func _close_dialogue_after() -> void:
 	if _dialogue_modal != null and is_instance_valid(_dialogue_modal):
 		_dialogue_modal.queue_free()
@@ -421,6 +439,7 @@ func _on_control_chosen(mode: int) -> void:
 func _on_input_mode_changed(_mode: int) -> void:
 	_character.disarm()
 	_apply_input_mode()
+	_aula.ao_mudar_o_controle()
 
 func _on_restart_requested() -> void:
 	# Na cena de abertura a fase nem começou: ela volta ao primeiro quadro.
@@ -466,6 +485,7 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 	if _character_portrait != null:
 		_character_portrait.reset()
 	_note_panel.reset()
+	_aula.preparar()
 	_apoio.preparar(preset, trecho != null)
 	_conductor.load_preset(preset)
 	_apoio.atualizar()
@@ -492,9 +512,13 @@ func _begin_preset(preset_id: String, cue_level: int, input_mode: int = InputMod
 	_character.hazard_tiles = _hazard_tiles
 	_character.position = _character.grid_to_world(map.start_grid)
 	_camera.position = _camera_target()
-	if start_conductor:
-		_conductor.start()
 	_note_panel.set_progress(0, preset.notes.size())
+	if start_conductor:
+		var passos = preset.get("aula")
+		if passos != null and not passos.is_empty():
+			_aula.comecar(preset)
+		else:
+			_conductor.start()
 
 func _apply_level_visual_cues(preset: Resource) -> void:
 	if preset == null:
@@ -509,7 +533,7 @@ func _apply_level_visual_cues(preset: Resource) -> void:
 		_goal_beacon.set_visual_enabled(show_cues)
 
 	var remove_colors: bool = bool(preset.get("remove_control_colors")) if preset.get("remove_control_colors") != null else false
-	_set_control_cues_level_allowed(not remove_colors)
+	_set_control_cues_level_allowed(not remove_colors or _aula.cores_ligadas)
 	var remove_names: bool = bool(preset.get("remove_control_names")) if preset.get("remove_control_names") != null else false
 	_set_control_names_level_allowed(not remove_names)
 	# Cone (Ato II) ou apagão (Ato III): a barra e a faixa da nota escurecem junto.
@@ -812,6 +836,9 @@ func _on_note_triggered(note_key: String) -> void:
 		AudioManager.play_trip_blocked_sfx()
 		return
 	_last_triggered_note = note_key
+	if _aula.ativa:
+		_aula.tocar(note_key)
+		return
 	match _conductor.phase:
 		_conductor.Phase.IDLE:
 			# Modo livre: anda de verdade (Character.handle_note trata
@@ -841,6 +868,9 @@ func _on_slice_hovered(note_key: String) -> void:
 	_slice_echo.show_slice(note_key, _joystick.shows_colors(), _joystick.shows_names())
 
 func _on_replay_cue_requested() -> void:
+	if _aula.ativa:
+		_aula.repetir()
+		return
 	if _conductor != null and _conductor.phase == _conductor.Phase.CALL:
 		_conductor.replay_current_cue()
 
@@ -1062,6 +1092,7 @@ func _on_pause_requested(automatica := false) -> void:
 	if _time_up_restart != null:
 		_time_up_restart.pause()
 	_apoio.pausar(true)
+	_aula.pausar(true)
 	_set_card_paused(true)
 	var dialogue := _current_dialogue()
 	if dialogue != null:
@@ -1069,7 +1100,9 @@ func _on_pause_requested(automatica := false) -> void:
 	if _cutscene != null:
 		_cutscene.paused = true
 	_pause_modal = PAUSE_MODAL_SCENE.instantiate()
-	_pause_modal.progress_saved = _dialogue_modal != null or (_cutscene != null and _abertura == null)
+	# No meio de uma aula, falas e cena ainda não são vitória: nada foi gravado.
+	_pause_modal.progress_saved = not _aula.ativa \
+			and (_dialogue_modal != null or (_cutscene != null and _abertura == null))
 	_pause_modal.subtitulo = _pause_subtitle()
 	_pause_modal.relogio = _stopped_clock()
 	_pause_modal.automatica = automatica
@@ -1091,10 +1124,12 @@ func _on_resume_from_pause() -> void:
 		_pause_modal.queue_free()
 		_pause_modal = null
 	_apoio.pausar(false)
+	_aula.pausar(false)
 	_set_card_paused(false)
-	# Nas falas de depois e na cena animada a fase acabou e o farol já se calou.
-	if _goal_beacon != null and is_instance_valid(_goal_beacon) and _dialogue_modal == null and _cutscene == null:
-		_goal_beacon.start()
+	# Nas falas de depois e na cena animada a fase acabou e o farol já se calou. Nas falas do meio
+	# de uma aula, não: a fase segue.
+	if _cutscene == null and (_dialogue_modal == null or _aula.ativa):
+		_farol(true)
 	if _time_up_restart != null:
 		_time_up_restart.play()
 	var dialogue := _current_dialogue()

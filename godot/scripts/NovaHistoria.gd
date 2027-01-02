@@ -6,6 +6,8 @@ extends RefCounted
 ## "notas": "NOTA+OITAVA:batidas", na ordem. "cores": os adesivos ainda estão nos controles.
 ## "instrumento" (opcional; sem ele, piano): quem soa na cena. Só onde todas as notas estão
 ## gravadas nele. "controle" (opcional): o que combina com a cena e é sugerido ao jogador.
+## "aula" (as três da infância): falas e toques no lugar da música, em passos (ver Aula.gd).
+## "notas" são então as pedidas, na ordem. "retorno": o que a aula diz a cada toque.
 
 const Modos := preload("res://scripts/InputModeSettings.gd")
 
@@ -54,14 +56,25 @@ const CENAS: Array = [
 		"tema": "sala",
 		"bpm": 80,
 		"musica": "Um, dois, três",
-		"notas": "C4:1 C4:1 C4:1 C4:3 C4:1 C4:1 C4:1 C4:3",
-		"abertura": "Helena cola adesivos coloridos nas teclas, um em cada uma, e até um na testa do pai. A aula começa bonita. No fim, Arthur arranca os adesivos, um por um.",
-		"fechamento": "Ela erra o susto e acerta o Dó. Ele não elogia.",
-		"cores": true,
-		"cena": "adesivos",
-		"antes": [
-			{"quem": "Helena (7)", "texto": "Coloquei uma cor em cada uma, pai!", "expressao": "feliz"},
-			{"quem": "Arthur", "texto": "A cor não toca nada. Um, dois, três. Ouça!", "expressao": "bravo"},
+		"notas": "D4:1 E4:1 D4:1 A4:1 D4:1",
+		"abertura": "Arthur senta Helena no banquinho. As teclas são todas iguais, brancas e pretas, sem nome nenhum.",
+		"fechamento": "Agora cada nota tem o seu próprio rosto.",
+		"aula": [
+			{"pede": "D4", "livre": true, "texto": "Toca um Ré."},
+			{"quem": "Helena (7)", "texto": "Pai... elas são todas iguais. Qual é o Ré mesmo?", "expressao": "cansado"},
+			{"quem": "Arthur", "texto": "É verdade. Para quem está começando, parece tudo um mar branco e preto. Espere um pouco.", "expressao": "calmo"},
+			{"cena": "adesivos"},
+			{"cores": true},
+			{"quem": "Arthur", "texto": "Pronto. Agora cada nota tem o seu próprio rosto. O Dó, o Ré, o Mi... cada som mora em uma cor.", "expressao": "calmo"},
+			{"quem": "Helena (7)", "texto": "Parece um arco-íris, papai.", "expressao": "feliz"},
+			{"quem": "Arthur", "texto": "Não é mesmo? Agora, quando você se perder no meio da música, não precisa ter medo. É só procurar a cor certa, elas vão te guiar até o seu ouvido aprender a andar sozinho.", "expressao": "calmo"},
+			{"quem": "Arthur", "texto": "Vamos praticar de novo? Me mostre a nota Ré.", "expressao": "calmo"},
+			{"pede": "D4", "texto": "Mostre o Ré."},
+			{"quem": "Arthur", "texto": "Muito bem. Agora mostre a nota Mi.", "expressao": "calmo"},
+			{"pede": "E4", "texto": "Mostre o Mi."},
+			{"pede": "D4", "texto": "Agora o Ré."},
+			{"pede": "A4", "texto": "Isso. Agora o Lá."},
+			{"pede": "D4", "texto": "Ré de novo."},
 		],
 	},
 	{
@@ -74,13 +87,25 @@ const CENAS: Array = [
 		"tema": "sala",
 		"bpm": 84,
 		"musica": "Daqui e de lá",
-		"notas": "C4:1 C4:1 C4:1 C4:1 C5:1 C5:1 C5:1 C5:1",
-		"abertura": "Arthur toca o Dó grave no violoncelo, Helena responde no agudo do piano. Ela ri do som fininho; ele manda repetir.",
-		"fechamento": "Ela inventa um jogo para aguentar a repetição.",
-		"antes": [
-			{"quem": "Arthur", "texto": "De novo.", "expressao": "serio"},
-			{"quem": "Helena (7)", "texto": "De novo, de novo...", "expressao": "cansado"},
-			{"quem": "Arthur", "texto": "De novo.", "expressao": "serio"},
+		"notas": "D3:1 E3:1 A3:1 D5:1",
+		"abertura": "Arthur pega o violoncelo. Ele toca, Helena espera a nota acabar e responde no piano, na mesma cor.",
+		"fechamento": "De novo, de novo, de novo...",
+		"cores": true,
+		"retorno": {
+			"erro": "Tente de novo, isso não está certo.",
+			"melhor": "Melhor. Mais firme agora. De novo.",
+			"acerto": "Muito bem, você está pegando o jeito.",
+		},
+		"aula": [
+			{"quem": "Arthur", "texto": "Agora você já sabe onde estão as notas. Vamos treinar o ouvido.", "expressao": "serio"},
+			{"quem": "Arthur", "texto": "Eu toco uma nota no violoncelo. Você espera eu terminar para responder com a mesma cor no piano. Entendeu? Vamos lá.", "expressao": "calmo"},
+			{"pede": "D4", "oitava": 3, "ouvir": "cello", "texto": "Que cor é essa?"},
+			{"pede": "E4", "oitava": 3, "ouvir": "cello", "texto": "E essa?"},
+			{"pede": "A4", "oitava": 3, "ouvir": "cello", "texto": "Mais uma."},
+			{"pede": "D4", "oitava": 5, "ouvir": "cello", "texto": "Agora lá em cima."},
+			{"quem": "Helena (7)", "texto": "Papai, estou cansada.", "expressao": "cansado"},
+			{"quem": "Arthur", "texto": "A música é repetição, Helena. Vamos de novo.", "expressao": "serio"},
+			{"quem": "Helena (7)", "texto": "De novo, de novo, de novo...", "expressao": "cansado"},
 		],
 	},
 	{
@@ -93,13 +118,18 @@ const CENAS: Array = [
 		"tema": "sala",
 		"bpm": 84,
 		"musica": "O sapo e o passarinho",
-		"notas": "C3:1 C3:1 C3:1 C3:1 C5:1 C5:1 C5:1 C5:1 C3:2 C3:2 C4:1 C4:1 C4:2",
+		"notas": "C3:1",
 		"abertura": "Para não chorar, Helena diz que o Dó grave é um sapo e o agudo é um passarinho. Arthur finge que não gosta, mas faz a voz do sapo.",
 		"fechamento": "Corte para hoje: o mesmo Arthur, numa sala de espera.",
+		"cores": true,
 		"cena": "sapo",
-		"antes": [
-			{"quem": "Helena (7)", "texto": "Faz o sapo, pai!", "expressao": "feliz"},
-			{"quem": "Arthur", "texto": "Maestro não faz sapo. ...Ronc.", "expressao": "disfarcando"},
+		"aula": [
+			{"quem": "Helena (7)", "texto": "Pai... o seu Dó parece um sapo gordo. E o meu parece um passarinho!", "expressao": "feliz"},
+			{"quem": "Arthur", "texto": "Helena, isso é uma aula de música, não um zoológico. Vamos terminar.", "expressao": "serio"},
+			{"pede": "C4", "oitava": 3, "resposta_oitava": 5, "ouvir": "cello", "texto": "Mais um Dó."},
+			{"quem": "Helena (7)", "texto": "Piu! Viu? Ele respondeu! Agora faz a voz do sapo, pai!", "expressao": "feliz"},
+			{"quem": "Arthur", "texto": "Maestro não faz sapo.", "expressao": "disfarcando"},
+			{"quem": "Arthur", "texto": "...Ronc.", "expressao": "disfarcando"},
 		],
 	},
 	{
@@ -112,10 +142,11 @@ const CENAS: Array = [
 		"bpm": 80,
 		"musica": "Tique-taque na espera",
 		"notas": "C4:1 C3:1 C4:1 C4:1 C4:2 C3:2 C4:1 C3:1 C4:1 C4:1 C5:2 C4:2",
-		"abertura": "Arthur esperou quarenta minutos e reclama do relógio, que, segundo ele, está fora do tempo. A atendente chama \"Seu Artur sem H\".",
+		"abertura": "As horas passam na sala de espera, e Arthur aguarda a médica chamar.",
 		"fechamento": "A porta do consultório abre.",
 		"antes": [
-			{"quem": "Arthur", "texto": "Esse relógio está atrasando o compasso.", "expressao": "bravo"},
+			{"quem": "Arthur", "texto": "Que demora, já se passaram 40 min.", "expressao": "bravo"},
+			{"quem": "", "texto": "Tique... taque... tique... taque...", "som": "relogio"},
 			{"quem": "Médica", "texto": "Senhor Arthur? Pode entrar.", "expressao": "calmo"},
 		],
 	},

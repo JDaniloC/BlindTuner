@@ -48,6 +48,8 @@ func test_the_song_of_each_scene_is_the_song_of_its_level():
 			for n: Array in quadro["notas"]:
 				da_cena.append([n[0], n[1]])
 		var fase = LevelCatalog.by_id(DAS_FASES[cena])
+		if not fase.aula.is_empty():
+			continue  # a aula pede toques soltos; a cena guarda a canção inteira
 		var da_fase: Array = []
 		for i in fase.notes.size():
 			da_fase.append([fase.notes[i], fase.note_octaves[i]])

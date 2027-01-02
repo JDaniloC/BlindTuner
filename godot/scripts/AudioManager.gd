@@ -403,6 +403,7 @@ var _meow_stream: AudioStreamWAV = null
 var _whistle_stream: AudioStreamWAV = null
 var _phone_stream: AudioStreamWAV = null
 var _clang_stream: AudioStreamWAV = null
+var _clock_stream: AudioStreamWAV = null
 
 ## A Mimi: um "miau" que sobe e cai.
 func play_meow_sfx() -> AudioStreamPlayer:
@@ -449,6 +450,20 @@ func play_phone_sfx() -> AudioStreamPlayer:
                 samples[int(MIX_RATE * toque) + i] = sino * martelo * minf(1.0, (0.7 - t) / 0.1)
         _phone_stream = _create_pcm16_wav(samples)
     return _tocar_uma_vez(_phone_stream)
+
+## O relógio da sala de espera: dois tiques e dois taques.
+func play_clock_sfx() -> AudioStreamPlayer:
+    if _clock_stream == null:
+        var samples := PackedFloat32Array()
+        samples.resize(int(MIX_RATE * 2.1))
+        for batida in 4:
+            var freq := 2100.0 if batida % 2 == 0 else 1500.0  # tique, taque
+            var inicio := int(MIX_RATE * 0.5 * batida)
+            for i in range(int(MIX_RATE * 0.06)):
+                var t := float(i) / float(MIX_RATE)
+                samples[inicio + i] = sin(TAU * freq * t) * 0.7 * exp(-t * 90.0)
+        _clock_stream = _create_pcm16_wav(samples)
+    return _tocar_uma_vez(_clock_stream)
 
 ## A bengala no poste de ferro: "toim".
 func play_clang_sfx() -> AudioStreamPlayer:

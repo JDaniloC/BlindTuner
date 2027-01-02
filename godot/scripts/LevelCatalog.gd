@@ -398,6 +398,8 @@ func _nova_historia() -> Array:
 		lvl.dialogue_before = cena.get("antes", []).duplicate(true)
 		lvl.cutscene = cena.get("cena", "")
 		lvl.cutscene_before = cena.get("cena_antes", "")
+		lvl.aula = cena.get("aula", []).duplicate(true)
+		lvl.aula_retorno = cena.get("retorno", {}).duplicate()
 		# O chamado mostra só a cor; nome e Hz não aparecem.
 		lvl.default_cue_level = 2
 		lvl.remove_control_colors = not cena.get("cores", false)

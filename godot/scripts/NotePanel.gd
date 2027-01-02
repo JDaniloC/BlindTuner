@@ -228,16 +228,19 @@ func on_armed_state_changed(running: bool, jumping: bool) -> void:
 	_refresh()
 
 ## Entrada da cena: o título toma a pílula por 2,5 s. `memory` fica vazio nos cadernos.
-func show_title(memory: String, title: String) -> void:
+## `fica`: não some sozinho (o pedido de uma aula).
+func show_title(memory: String, title: String, fica := false) -> void:
 	_title_memory.text = memory
 	_title_name.text = title
 	_fit_title(memory == "")
 	_title_on = true
 	if _title_tween != null:
 		_title_tween.kill()
-	_title_tween = create_tween()
-	_title_tween.tween_interval(TITLE_SEC)
-	_title_tween.tween_callback(_end_title)
+		_title_tween = null
+	if not fica:
+		_title_tween = create_tween()
+		_title_tween.tween_interval(TITLE_SEC)
+		_title_tween.tween_callback(_end_title)
 	_refresh()
 
 ## Cena nova: esquece a nota, os avisos, o título e a contagem.

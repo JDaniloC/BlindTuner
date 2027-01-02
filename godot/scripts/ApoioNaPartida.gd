@@ -69,8 +69,12 @@ func preparar(preset: Resource, treino: bool) -> void:
 	_fechar_o_fim()
 	_tirar_a_dica()
 	treinando = treino
+	var passos = preset.get("aula")
 	_conductor.confianca.regra = Confianca.Regra.ESTUDO if treino \
 			else Confianca.regra_para(preset, LevelManager.is_sandbox)
+	# A aula tem a própria ajuda: nem medidor, nem a fileira do teste.
+	if passos != null and not passos.is_empty():
+		_conductor.confianca.regra = Confianca.Regra.LIVRE
 	_conductor.sem_caminhada = treino
 
 ## Os retângulos do HudLayout.

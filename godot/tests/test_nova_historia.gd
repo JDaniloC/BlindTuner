@@ -51,11 +51,12 @@ func test_the_sixteen_songs_of_the_second_volume_close_the_story_after_the_epilo
 		assert_eq(novas[i]["tipo"], "checkpoint" if esperada[0] == "T12-030" else "ponte", esperada[0])
 	assert_eq(LevelCatalog.get_next_level("hist_epilogo").song_title, "Tem carta!")
 
-## O aluno cola de novo os adesivos: nessa cena a cor volta aos controles.
+## Na infância, depois da primeira aula (que começa sem cor e as ganha no meio), as teclas seguem
+## coloridas; com o aluno que cola os adesivos de novo, a cor volta.
 func test_the_sticker_lesson_of_the_new_student_shows_the_colors_again():
 	var com_cor: Array = NovaHistoria.CENAS.filter(func(c): return c.get("cores", false)) \
 		.map(func(c): return c["fase"])
-	assert_eq(com_cor, ["T00-005", "T00-010", "T11-020"])
+	assert_eq(com_cor, ["T00-005", "T00-020", "T00-030", "T11-020"])
 
 func test_each_level_has_a_duration_and_an_octave_per_note():
 	for lvl in _levels():
@@ -63,7 +64,8 @@ func test_each_level_has_a_duration_and_an_octave_per_note():
 		assert_eq(lvl.note_octaves.size(), lvl.notes.size(), lvl.id)
 		assert_true(lvl.is_valid(), lvl.id)
 
-## Uma novidade por vez: cada fase estreia no máximo uma nota, só em ponte e antes do T07.
+## Uma novidade por vez: cada fase estreia no máximo uma nota, só em ponte e antes do T07. A aula
+## é a exceção: a primeira, da roteirista, apresenta Ré, Mi e Lá de uma vez.
 func test_one_new_note_at_a_time_and_all_twelve_before_the_final_arc():
 	var vistas := {}
 	for cena: Dictionary in NovaHistoria.CENAS:
@@ -71,7 +73,7 @@ func test_one_new_note_at_a_time_and_all_twelve_before_the_final_arc():
 		for n: Dictionary in NovaHistoria.notas(cena):
 			if not vistas.has(n["nota"]):
 				novas[n["nota"]] = true
-		if not novas.is_empty():
+		if not novas.is_empty() and not cena.has("aula"):
 			assert_eq(novas.size(), 1, "%s estreia %s" % [cena.id, novas.keys()])
 			assert_eq(cena.tipo, "ponte" if vistas.size() > 0 else cena.tipo, cena.id)
 			assert_lt(str(cena.fase), "T07", cena.id)
@@ -91,9 +93,11 @@ func test_the_jump_really_jumps_in_this_chapter():
 func test_every_line_says_who_speaks():
 	var lines := 0
 	for cena: Dictionary in NovaHistoria.CENAS:
-		for fala: Dictionary in cena["antes"]:
+		var da_aula: Array = cena.get("aula", []).filter(func(p): return p.has("quem") and not p.has("pede"))
+		for fala: Dictionary in cena.get("antes", []) + da_aula:
 			lines += 1
-			assert_false(str(fala.get("quem", "")).is_empty(), cena.id)
+			# Sem "quem" só o som da cena (o relógio).
+			assert_false(str(fala.get("quem", "")).is_empty() and not fala.has("som"), cena.id)
 			assert_false(str(fala.get("texto", "")).is_empty(), cena.id)
 			assert_false(str(fala.texto).begins_with("("), "%s: rubrica na fala: %s" % [cena.id, fala.texto])
 	assert_gt(lines, 100)

@@ -29,8 +29,11 @@ func _initialize() -> void:
 	root.add_child(titulo)
 
 	for fase: Dictionary in load("res://scripts/NovaHistoria.gd").CENAS:
-		for chave in ["cena_antes", "cena"]:
-			var id: String = fase.get(chave, "")
+		# A cena do meio de uma aula vem depois da de abertura e antes da de vitória.
+		var ids: Array = [fase.get("cena_antes", "")]
+		ids.append_array(fase.get("aula", []).map(func(p): return p.get("cena", "")))
+		ids.append(fase.get("cena", ""))
+		for id: String in ids:
 			if id == "" or (not so.is_empty() and not id in so):
 				continue
 			titulo.text = "%s\n%s" % [fase.titulo, fase.fase]

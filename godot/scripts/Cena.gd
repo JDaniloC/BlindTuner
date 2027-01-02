@@ -40,7 +40,7 @@ const NOTA_NO_AR_SEG := 1.5
 const NOTA_SOBE_PX := 34.0
 const NOTA_NO_AR_PX := 9
 const ADESIVO_PX := 13  ## lado do adesivo, em px de arte
-const DESCOLA_SEG := 0.25  ## o adesivo subindo e sumindo
+const COLA_SEG := 0.25  ## o adesivo descendo e aparecendo
 const SOBE_PX := 10.0  ## quanto ele sobe enquanto sai, em px de arte
 const TREMOR_SEG := 0.35  ## a tela balançando na batida
 const TREMOR_PX := 18.0  ## o balanço no começo, em px de tela
@@ -58,7 +58,7 @@ const COLUNA := 720  ## a legenda e o "Continuar" não ficam mais largos que num
 ## vê a ilustração. "foco" e o "em" dos adesivos são frações do miolo. A arte ocupa a altura da tela; "inteira" não deixa
 ## o miolo passar da largura; "sobe" a desloca para cima, em fração da altura, quando o que importa está embaixo, onde
 ## ficam a legenda e o botão. Cada item de "adesivos" é desenhado por
-## cima, na cor da nota no esquema do jogador, com o centro "em" (fração do miolo); "sai" é quando ele é arrancado.
+## cima, na cor da nota no esquema do jogador, com o centro "em" (fração do miolo); "entra" é quando ele é colado.
 ## "batida" é o momento de um baque: ouve-se e a ilustração balança. "rodas" é quando a mala começa a ser arrastada.
 ## "sons" são os outros ruídos, [nome de SONS, quando].
 ##
@@ -97,36 +97,28 @@ const CENAS := {
 	"adesivos": {
 		"quadros": [
 			{
+				"imagem": "res://assets/sprites/pipeline/scene/teclas_arthur_570x320.png",
+				"foco": Vector2(0.5, 0.66), "inteira": true, "dura": 3.2, "zoom": 1.05,
+				"legenda": "",
+				"narracao": "A mão de Arthur cola um adesivo de cada cor nas teclas.",
+				"notas": [["C4", 4, 0.4, 0.3], ["D4", 4, 0.9, 0.3], ["E4", 4, 1.4, 0.3], ["F4", 4, 1.9, 0.3], ["G4", 4, 2.4, 0.8]],
+				"adesivos": [
+					{"nota": "C4", "em": Vector2(0.072, 0.665), "entra": 0.4}, {"nota": "D4", "em": Vector2(0.205, 0.665), "entra": 0.9},
+					{"nota": "E4", "em": Vector2(0.36, 0.665), "entra": 1.4}, {"nota": "F4", "em": Vector2(0.515, 0.665), "entra": 1.9},
+					{"nota": "G4", "em": Vector2(0.62, 0.655), "entra": 2.4},
+				],
+			},
+			{
 				"imagem": "res://assets/sprites/pipeline/scene/teclas_helena_570x320.png",
-				"foco": Vector2(0.5, 0.66), "inteira": true, "dura": 2.2, "zoom": 1.05,
-				"legenda": "Coloquei uma cor em cada uma, pai!",
-				"narracao": "Nas teclas do piano, um adesivo de cada cor.",
+				"foco": Vector2(0.5, 0.66), "inteira": true, "dura": 2.4, "zoom": 1.05,
+				"legenda": "",
+				"narracao": "Helena toca: em cada tecla, uma cor.",
 				"notas": [["C4", 4, 0.0, 0.3], ["D4", 4, 0.3, 0.3], ["E4", 4, 0.6, 0.3], ["F4", 4, 0.9, 0.3], ["G4", 4, 1.2, 0.8]],
 				"adesivos": [
 					{"nota": "C4", "em": Vector2(0.072, 0.665)}, {"nota": "D4", "em": Vector2(0.205, 0.665)},
 					{"nota": "E4", "em": Vector2(0.36, 0.665)}, {"nota": "F4", "em": Vector2(0.515, 0.665)},
 					{"nota": "G4", "em": Vector2(0.62, 0.655)},
 				],
-			},
-			{
-				"imagem": "res://assets/sprites/pipeline/scene/teclas_arthur_570x320.png",
-				"foco": Vector2(0.5, 0.66), "inteira": true, "dura": 2.8, "zoom": 1.05,
-				"legenda": "A cor não toca nada.",
-				"narracao": "A mão de Arthur arranca os adesivos, um por um.",
-				"notas": [],
-				"adesivos": [
-					{"nota": "C4", "em": Vector2(0.072, 0.665), "sai": 0.9}, {"nota": "D4", "em": Vector2(0.205, 0.665), "sai": 0.4},
-					{"nota": "E4", "em": Vector2(0.36, 0.665), "sai": 1.4}, {"nota": "F4", "em": Vector2(0.515, 0.665), "sai": 1.9},
-					{"nota": "G4", "em": Vector2(0.62, 0.655), "sai": 2.4},
-				],
-			},
-			{
-				"imagem": "res://assets/sprites/pipeline/scene/helena_murcha_570x320.png",
-				"foco": Vector2(0.42, 0.45), "dura": 3.0, "zoom": 1.15,
-				"legenda": "",
-				"narracao": "Helena murcha, com um adesivo grudado no nariz.",
-				"notas": [["E4", 4, 0.0, 0.6], ["D4", 4, 0.6, 0.6], ["C4", 4, 1.2, 1.4]],
-				"adesivos": [{"nota": "E4", "em": Vector2(0.412, 0.518), "tam": 9}],
 			},
 		],
 	},
@@ -631,9 +623,9 @@ func montar(dados: Dictionary) -> void:
 				if item.has("some"):
 					item["some"] += espera
 		for a: Dictionary in q.get("adesivos", []):
-			if a.has("sai"):
-				a["sai"] += espera
-				eventos.append({"t": a["sai"], "tipo": "plec"})
+			if a.has("entra"):
+				a["entra"] += espera
+				eventos.append({"t": a["entra"], "tipo": "plec"})
 		for n: Array in q["notas"]:
 			n[2] += espera
 			eventos.append({"t": n[2], "tipo": "nota", "nota": n[0], "oitava": n[1], "dura": n[3]})
@@ -941,11 +933,12 @@ func adesivos() -> Array:
 	var bloco := miolo_na_tela().size.x / MIOLO.x * zoom  # um px de arte na tela
 	var q: Dictionary = _dados["quadros"][_quadro]
 	for a: Dictionary in q.get("adesivos", []):
-		var saindo := 0.0
-		if a.has("sai") and _t >= a["sai"]:
-			saindo = (_t - a["sai"]) / DESCOLA_SEG
-			if saindo >= 1.0 or not efeitos:
-				continue
+		# Sem efeitos visuais ele aparece de uma vez, na hora dele.
+		if a.has("entra") and _t < a["entra"]:
+			continue
+		var chegou := 1.0
+		if efeitos and a.has("entra"):
+			chegou = minf(1.0, (_t - a["entra"]) / COLA_SEG)
 		var px: int = a.get("tam", ADESIVO_PX)
 		var lado := px * bloco
 		if efeitos:
@@ -953,9 +946,9 @@ func adesivos() -> Array:
 				if n[0] == a["nota"] and _t >= n[2] and _t < n[2] + n[3]:
 					lado *= 1.25
 		var em := ponto_na_tela(a["em"])
-		em.y -= saindo * SOBE_PX * bloco
+		em.y -= (1.0 - chegou) * SOBE_PX * bloco
 		saida.append({"nota": a["nota"], "cor": NoteMapping.color_for(a["nota"]), "em": em, "lado": lado, "px": px,
-			"alfa": 1.0 - saindo})
+			"alfa": chegou})
 	return saida
 
 func _textura(caminho: String) -> Texture2D:

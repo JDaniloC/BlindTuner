@@ -26,8 +26,8 @@ func test_a_scene_without_an_object_of_its_own_shows_no_picture():
 	assert_false(_show("ch1_gaveta_trancada", { "stars": 3 })._object.visible)
 
 func test_each_star_is_one_short_line_and_says_why_only_when_missed():
-	var victory = _show("hist_primeira_aula", { "stars": 2, "first_try_hits": 8, "wall_bumps": 2 })
+	var victory = _show("hist_de_venda", { "stars": 2, "first_try_hits": 8, "wall_bumps": 2 })
 	assert_eq(_lines(victory), ["Memória Resgatada", "Ouvido Fino", "Passo Firme: 2 tropeços"])
-	victory.display_result(LevelCatalog.by_id("hist_primeira_aula"),
+	victory.display_result(LevelCatalog.by_id("hist_de_venda"),
 		{ "stars": 2, "first_try_hits": 7, "pitch_misses": 1, "wall_bumps": 0 })
 	assert_eq(_lines(victory), ["Memória Resgatada", "Ouvido Fino: 1 nota errada", "Passo Firme"])

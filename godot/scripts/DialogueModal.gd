@@ -165,6 +165,8 @@ func _show_line(index: int) -> void:
 	_voz.stream = load(gravacao) if ResourceLoader.exists(gravacao) else null
 	if _voz.stream != null:
 		_voz.play()
+	if line.get("som", "") == "relogio":
+		AudioManager.play_clock_sfx()
 	repeat()
 
 func escrevendo() -> bool:
@@ -186,7 +188,8 @@ func repeat() -> void:
 	# Com a fala gravada, o leitor de tela calaria a dublagem.
 	if _voz.stream != null:
 		return
-	var speech := "%s: %s" % [_speaker_lbl.text, _text_lbl.text]
+	var speech := _text_lbl.text if _speaker_lbl.text == "" \
+			else "%s: %s" % [_speaker_lbl.text, _text_lbl.text]
 	if _index == 0:
 		speech += " Toque na tela para continuar."
 	AccessibleAnnouncer.announce("focus", speech)

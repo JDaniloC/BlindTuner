@@ -79,6 +79,10 @@ func _abrir(lvl) -> Node:
 	LevelManager.select_level(lvl.id)
 	var p = PlaygroundScene.instantiate()
 	add_child(p)
+	# As esperas da aula encurtadas: o que se confere aqui são os controles.
+	p._aula.chamado_seg = 0.05
+	p._aula.elogio_seg = 0.05
+	p._aula.passo_seg = 0.05
 	p._story_intro_modal._on_start_pressed()
 	if p._story_intro_modal != null and p._story_intro_modal.dialogue != null:
 		p._story_intro_modal.dialogue.skip()
@@ -119,6 +123,35 @@ func _joga(p: Node, lvl, modo: int) -> void:
 	assert_eq(c.phase, c.Phase.DONE, onde)
 	assert_eq(p._character.grid_position, MapPresets.by_id(lvl.map_id).goal_grid, "%s: chega" % onde)
 
+## A aula da infância não toca melodia: pede uma nota de cada vez, entre falas e cenas.
+func _joga_a_aula(p: Node, lvl, modo: int) -> void:
+	var onde := "%s no controle %s" % [lvl.id, Modos.NAMES[modo]]
+	assert_eq(InputModeSettings.mode, modo, onde)
+	for i in 60:
+		if not p._aula.ativa:
+			break
+		var pedido: Dictionary = p._aula.pedido()
+		if p._dialogue_modal != null:
+			p._dialogue_modal.skip()
+		elif p._cutscene != null:
+			p._cutscene.avancar(1.0)
+			p._cutscene.pular()
+		elif pedido.is_empty() or p._aula.ouvindo:
+			await wait_seconds(0.08)
+		else:
+			match modo:
+				Modos.Mode.JOYSTICK:
+					_na_roda(p, pedido.pede)
+				Modos.Mode.PIANO:
+					_no_piano(p, pedido.pede)
+				Modos.Mode.PITCH_SCROLL:
+					# O deslizar soa na oitava da resposta.
+					assert_eq(p._pitch_scroll_input.sound_octave,
+							int(pedido.get("resposta_oitava", pedido.get("oitava", 4))), "%s: %s" % [onde, pedido.pede])
+					_no_braco(p, pedido.pede)
+	assert_false(p._aula.ativa, "%s: a aula não acabou" % onde)
+	assert_eq(p._character.grid_position, MapPresets.by_id(lvl.map_id).goal_grid, "%s: chega" % onde)
+
 ## Uma sala por cena, jogada três vezes: troca-se o controle e recomeça-se, como o jogador faria.
 func test_every_scene_of_the_story_ends_with_each_of_the_three_controls():
 	var cenas := _cenas()
@@ -131,5 +164,8 @@ func test_every_scene_of_the_story_ends_with_each_of_the_three_controls():
 			if modo != Modos.Mode.JOYSTICK:
 				InputModeSettings.escolher(modo)
 				p._on_restart_requested()
-			_joga(p, lvl, modo)
+			if lvl.aula.is_empty():
+				_joga(p, lvl, modo)
+			else:
+				await _joga_a_aula(p, lvl, modo)
 		p.free()

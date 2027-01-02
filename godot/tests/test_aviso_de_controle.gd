@@ -98,7 +98,7 @@ func test_the_warning_comes_before_the_melody_and_holds_the_game():
 	var telefone := SubViewport.new()
 	telefone.size = Vector2i(720, 1280)
 	add_child_autofree(telefone)
-	var p = _abrir("T00-010", telefone)
+	var p = _abrir("T00-005", telefone)
 	_ouvir(p)
 	var aviso = p._aviso_de_controle
 	assert_not_null(aviso)
@@ -123,7 +123,7 @@ func _so_o_controle(p: Node, modo: int) -> void:
 	assert_eq(p._pitch_scroll_input.visible, modo == BRACO)
 
 func test_using_the_suggested_control_is_only_for_this_scene():
-	var p = await _no_aviso("T00-010")
+	var p = await _no_aviso("T00-005")
 	p._aviso_de_controle.usar_btn.pressed.emit()
 	assert_null(p._aviso_de_controle)
 	_so_o_controle(p, PIANO)
@@ -140,12 +140,12 @@ func test_the_neck_is_offered_in_the_cello_scenes():
 	_so_o_controle(p, BRACO)
 
 func test_who_refuses_is_not_asked_again_about_the_same_control_in_the_session():
-	var p = await _no_aviso("T00-010")
+	var p = await _no_aviso("T00-005")
 	p._aviso_de_controle.manter_btn.pressed.emit()
 	_so_o_controle(p, RODA)
 	assert_eq(_fase_da_melodia(p), p._conductor.Phase.PREVIEW)
 	p.free()
-	p = _abrir("T00-020")
+	p = _abrir("T05-110")  # T00-020 virou aula, sem melodia para começar
 	_ouvir(p)
 	assert_null(p._aviso_de_controle, "o Piano já foi recusado")
 	assert_eq(_fase_da_melodia(p), p._conductor.Phase.PREVIEW)
@@ -156,20 +156,20 @@ func test_who_refuses_is_not_asked_again_about_the_same_control_in_the_session()
 
 func test_who_already_uses_the_control_is_not_warned():
 	InputModeSettings.escolher(PIANO)
-	var p = _abrir("T00-010")
+	var p = _abrir("T00-005")
 	_ouvir(p)
 	assert_null(p._aviso_de_controle)
 	assert_eq(_fase_da_melodia(p), p._conductor.Phase.PREVIEW)
 
 func test_the_warning_names_the_control_the_player_uses():
 	InputModeSettings.escolher(BRACO)
-	var p = await _no_aviso("T00-010")
+	var p = await _no_aviso("T00-005")
 	assert_eq(p._aviso_de_controle.manter_btn.text, "Continuar com o Braço")
 
 # --- Teclado e Voltar ----------------------------------------------------------------------------
 
 func test_the_keyboard_walks_the_two_answers_and_enter_answers():
-	var p = await _no_aviso("T00-010")
+	var p = await _no_aviso("T00-005")
 	var aviso = p._aviso_de_controle
 	assert_true(aviso.usar_btn.has_focus())
 	_aperta(p, "ui_down")
@@ -198,7 +198,7 @@ func test_the_keyboard_belongs_to_the_warning_while_the_card_is_still_fading():
 
 ## O Enter que começou a cena, repetido sem querer, não responde o aviso.
 func test_a_double_enter_does_not_answer_the_warning():
-	var p = _abrir("T00-010")
+	var p = _abrir("T00-005")
 	_ouvir(p)
 	await wait_frames(3)
 	_aperta(p, "ui_accept")
@@ -230,7 +230,7 @@ func test_going_back_leaves_the_scene_like_on_the_card_and_refuses_nothing():
 	var vezes := 0
 	for gesto in ["voltar", "esc", "b"]:
 		SceneManager.level_origin = SceneManager.MAIN_MENU_SCENE
-		var p = await _no_aviso("T00-010")
+		var p = await _no_aviso("T00-005")
 		_voltar(p, gesto)
 		vezes += 1
 		assert_signal_emit_count(SceneManager, "transition_started", vezes, gesto)
@@ -250,7 +250,7 @@ func test_going_back_leaves_the_scene_like_on_the_card_and_refuses_nothing():
 			get_tree().unload_current_scene()
 		p.free()
 		# Aberta de novo, a cena pergunta outra vez.
-		p = _abrir("T00-010")
+		p = _abrir("T00-005")
 		_ouvir(p)
 		assert_not_null(p._aviso_de_controle, gesto + ": pergunta de novo")
 		p.free()
@@ -307,7 +307,7 @@ func test_in_the_cello_scenes_the_neck_marks_the_positions_and_colours_only_what
 
 ## A contagem do "Retomando" do bilhete não solta a melodia com o aviso aberto.
 func test_the_resume_countdown_cannot_release_the_melody_behind_the_warning():
-	var p = _abrir("T00-010")
+	var p = _abrir("T00-005")
 	p._on_pause_requested()
 	p._on_resume_from_pause()
 	_ouvir(p)
@@ -319,7 +319,7 @@ func test_the_resume_countdown_cannot_release_the_melody_behind_the_warning():
 	assert_false(p._conductor._timer.paused)
 
 func test_the_pause_over_the_warning_comes_back_to_the_warning():
-	var p = await _no_aviso("T00-010")
+	var p = await _no_aviso("T00-005")
 	_aperta(p, "pause")
 	assert_not_null(p._pause_modal)
 	assert_not_null(p._aviso_de_controle)
@@ -333,7 +333,7 @@ func test_the_pause_over_the_warning_comes_back_to_the_warning():
 	assert_false(p._conductor._timer.paused)
 
 func test_restarting_from_the_pause_does_not_start_behind_the_warning():
-	var p = await _no_aviso("T00-010")
+	var p = await _no_aviso("T00-005")
 	p._on_pause_requested()
 	p._on_restart_from_pause()
 	await wait_frames(3)
@@ -342,7 +342,7 @@ func test_restarting_from_the_pause_does_not_start_behind_the_warning():
 
 ## Trocar pela Pausa para um controle que não é o sugerido: a pergunta continua, com o nome novo.
 func test_another_control_chosen_in_the_pause_renames_the_keep_answer():
-	var p = await _no_aviso("T00-010")
+	var p = await _no_aviso("T00-005")
 	p._on_pause_requested()
 	InputModeSettings.escolher(BRACO)
 	p._on_resume_from_pause()
@@ -352,7 +352,7 @@ func test_another_control_chosen_in_the_pause_renames_the_keep_answer():
 
 ## Trocar para o controle sugerido pelos Ajustes da Pausa responde a pergunta: ela sai.
 func test_choosing_the_suggested_control_in_the_pause_answers_the_warning():
-	var p = await _no_aviso("T00-010")
+	var p = await _no_aviso("T00-005")
 	p._on_pause_requested()
 	InputModeSettings.escolher(PIANO)
 	p._on_resume_from_pause()
