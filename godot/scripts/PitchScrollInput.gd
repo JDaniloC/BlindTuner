@@ -11,7 +11,7 @@ extends Control
 ## interruptor, e é essa opcionalidade que reconcilia as duas coisas. A fita é a
 ## manifestação do interruptor neste modo, como a cor da tecla é no piano.
 ##
-## Nas cenas que tiram a cor dos controles (os adesivos arrancados), as fitas ficam, neutras: a
+## Nas cenas sem cor nos controles (sem os adesivos), as fitas ficam, neutras: a
 ## posição continua à vista, como no desenho do teclado. A cor volta só na marca da nota que o
 ## jogador está fazendo soar, e só enquanto soa (ver `acender`).
 
