@@ -110,7 +110,7 @@ func _assert_measured(at_least: int) -> void:
 func test_main_menu() -> void:
 	var menu := await _open("res://scenes/MainMenu.tscn")
 	_measure(menu, "Capa")
-	SaveManager.record_level_completion("ch1_tempo_partitura", 3, 42.0, 0, 5)
+	SaveManager.record_level_completion("hist_plim_plim", 3, 42.0, 0, 5)
 	menu._update_stars_display()
 	await wait_frames(2)
 	_measure(menu, "Capa com estrelas")
@@ -245,7 +245,9 @@ func test_every_spoken_line() -> void:
 		talk._show_line(i)
 		await wait_frames(2)
 		_measure(talk, "Fala %d" % i)
-	_assert_measured(lines.size() * 6)
+	# A fala sem "quem" (o relógio da sala de espera) não tem o nome para medir.
+	var mudas := lines.filter(func(f): return str(f.get("quem", "")) == "").size()
+	_assert_measured(lines.size() * 6 - mudas)
 
 ## A folha da Pausa cabe inteira em 1280, até com o subtítulo comprido e a faixa da pausa
 ## automática.
@@ -273,7 +275,7 @@ func test_pause_and_its_questions() -> void:
 
 func test_victory_of_every_campaign_scene() -> void:
 	var victory := await _open("res://scenes/VictoryModal.tscn")
-	for level in LevelCatalog.ALL.filter(func(l): return l.chapter <= 3):
+	for level in LevelCatalog.ALL.filter(func(l): return l.chapter <= 4):
 		for stars in [1, 3]:
 			victory.display_result(level, {"stars": stars, "first_try_hits": 3, "trips": 4,
 				"wall_bumps": 4, "pitch_misses": 2, "elapsed_sec": 342.0, "has_next_level": true})

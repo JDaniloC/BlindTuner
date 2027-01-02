@@ -19,10 +19,13 @@ const FolhaDeInstrumento := preload("res://scripts/FolhaDeInstrumento.gd")
 const Instrumentos := preload("res://scripts/Instrumentos.gd")
 const FocusRing := preload("res://scripts/FocusRing.gd")
 
+const Laboratorio := preload("res://scripts/Laboratorio.gd")
+
 const TITULO := "Diário de memórias"
-const ABAS: Array = ["Capítulos", "Cadernos", "Em teste"]
+const ABAS: Array = ["História", "Cadernos", "1ª versão"]
 const ABA_DOS_CADERNOS := 1
-const CAPITULOS_DA_ABA: Array = [[1, 2, 3], [101, 102, 103], [4]]
+const ABA_DA_PRIMEIRA_VERSAO := 2
+const CAPITULOS_DA_ABA: Array = [[4], [101, 102, 103], [1, 2, 3]]
 ## As abas ficam a 16 da base do Voltar.
 const ABAS_EM := Rect2(48, MolduraEscura.PRIMEIRO_BLOCO_EM, 624, 96)
 ## Onde o primeiro item da lista começa: 16 abaixo das abas.
@@ -88,16 +91,18 @@ func _ready() -> void:
 	var volta := _caderno_de_volta()
 	var aba := 0
 	if volta != null:
-		aba = 2 if volta.chapter < 100 else 1
-	_mostrar_aba(aba, volta)
+		aba = ABA_DOS_CADERNOS if volta.chapter >= 100 \
+				else (ABA_DA_PRIMEIRA_VERSAO if volta.chapter < 4 else 0)
+	# Na história abre na próxima a afinar; nos cadernos, e testando com tudo aberto, na que se deixou.
+	var alvo := volta if volta != null and (volta.chapter >= 100 or Laboratorio.tudo_aberto()) else null
+	_mostrar_aba(aba, alvo)
 	_apresentar.call_deferred()
 
-## A lembrança dos cadernos de que se acabou de sair, ou null: quem vem da Capa, ou de uma
-## cena da história, cai nos capítulos.
+## A lembrança de que se acabou de sair, ou null (quem vem da Capa): o Diário abre na aba dela.
 func _caderno_de_volta() -> LevelData:
 	var lvl: LevelData = LevelCatalog.by_id(SceneManager.level_left)
 	SceneManager.level_left = ""
-	return lvl if lvl != null and lvl.chapter >= 4 else null
+	return lvl
 
 func _unhandled_input(event: InputEvent) -> void:
 	if FolhaInferior.pede_voltar(event):
@@ -155,9 +160,15 @@ func _mostrar_aba(indice: int, alvo: LevelData = null) -> void:
 	_aberta = "" if foco == null else foco.piece_id
 	for capitulo: int in CAPITULOS_DA_ABA[indice]:
 		var info: Dictionary = LevelCatalog.get_chapter_info(capitulo)
-		_cabecalho(capitulo, info)
 		var fases: Array = LevelCatalog.by_chapter(capitulo)
+		# A história é uma só: quem a divide são os trechos do roteiro.
+		var trecho := ""
+		if fases.is_empty() or fases[0].trecho == "":
+			_cabecalho(capitulo, info)
 		for lvl: LevelData in fases:
+			if lvl.trecho != trecho:
+				trecho = lvl.trecho
+				_cabecalho(capitulo, {"title": trecho})
 			if lvl.parts == 0:
 				_cartao(lvl)
 			elif lvl.part == 1:
@@ -316,16 +327,17 @@ func _cartao(lvl: LevelData) -> Button:
 
 	var estrelas := SaveManager.get_level_stars(lvl.id)
 	var e_proxima := _proximo != null and lvl.id == _proximo.id
-	var cartao := CartaoMemoria.new(numero, lvl.title, lvl.song_title, lvl.total_steps(),
+	# Na história a canção quase sempre tem o nome da cena: o cartão não escreve duas vezes.
+	var cartao := CartaoMemoria.new(numero, lvl.title, "" if lvl.song_title == lvl.title else lvl.song_title, lvl.total_steps(),
 		estrelas, e_proxima)
 	cartao.accessibility_name = "Reviver Memória %s: %s" % [numero, lvl.title]
 	if e_proxima:
 		cartao.set_meta(ListaArrastavel.SOBRA_EM_CIMA, SOBRA_DA_ETIQUETA)
 	var musica := "" if lvl.song_title.is_empty() \
 		else " Música: %s de %s." % [lvl.song_title, lvl.composer]
-	var fala := "Memória %s: %s.%s%s %s. %d notas. Pressione Enter ou A para reviver." % [
+	var fala := "Memória %s: %s.%s%s %s. %s. Pressione Enter ou A para reviver." % [
 		numero, lvl.title, " Próxima lembrança." if e_proxima else "", musica,
-		_stars_taxonomy_text(estrelas), lvl.total_steps()]
+		_stars_taxonomy_text(estrelas), CartaoMemoria.quantas_notas(lvl.total_steps())]
 	cartao.focus_entered.connect(func(): AccessibleAnnouncer.announce("focus", fala))
 	_ligar(cartao, lvl)
 	return cartao
@@ -420,9 +432,9 @@ func _cartao_da_parte(lvl: LevelData) -> Button:
 	cartao.accessibility_name = "Reviver %s de %s, memória %s" % [titulo, lvl.piece_title, numero]
 	if e_proxima:
 		cartao.set_meta(ListaArrastavel.SOBRA_EM_CIMA, SOBRA_DA_ETIQUETA)
-	var fala := "%s de %s, memória %s.%s %s. %d notas. Pressione Enter ou A para reviver." % [
+	var fala := "%s de %s, memória %s.%s %s. %s. Pressione Enter ou A para reviver." % [
 		titulo, lvl.piece_title, numero, " Próxima lembrança." if e_proxima else "",
-		_stars_taxonomy_text(estrelas), lvl.total_steps()]
+		_stars_taxonomy_text(estrelas), CartaoMemoria.quantas_notas(lvl.total_steps())]
 	cartao.focus_entered.connect(func(): AccessibleAnnouncer.announce("focus", fala))
 	_ligar(cartao, lvl)
 	return cartao

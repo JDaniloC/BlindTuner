@@ -1,6 +1,6 @@
 extends GutTest
 
-# "Retomar o Caminho" abre a primeira cena da campanha liberada e ainda não concluída,
+# "Continuar" abre a primeira cena da história liberada e ainda não concluída,
 # pelo que está no save: o app reaberto não lembra em que cena o jogador estava.
 
 const MainMenuScene := preload("res://scenes/MainMenu.tscn")
@@ -16,7 +16,7 @@ func before_each():
 	if FileAccess.file_exists(TEST_SAVE_PATH):
 		DirAccess.remove_absolute(TEST_SAVE_PATH)
 	SaveManager.load_data()
-	_campaign = LevelCatalog.ALL.filter(func(l): return l.chapter <= 3).map(func(l): return l.id)
+	_campaign = LevelCatalog.campanha().map(func(l): return l.id)
 
 func after_each():
 	if FileAccess.file_exists(TEST_SAVE_PATH):
@@ -45,7 +45,7 @@ func _scene_opened_by_the_play_button() -> String:
 	return LevelManager.current_level.id
 
 func test_a_new_player_starts_at_the_first_scene():
-	assert_eq(_scene_opened_by_the_play_button(), SaveManager.FIRST_LEVEL_ID)
+	assert_eq(_scene_opened_by_the_play_button(), _campaign[0])
 
 func test_after_reopening_the_app_it_goes_to_the_first_unfinished_scene():
 	for done in [1, 2, 4, 9]:
@@ -63,10 +63,10 @@ func test_replaying_an_old_scene_does_not_send_the_player_back():
 func test_the_notebooks_do_not_move_the_story():
 	_finish("arcade_suzuki_1_1_1")
 	_reopen()
-	assert_eq(_scene_opened_by_the_play_button(), SaveManager.FIRST_LEVEL_ID)
+	assert_eq(_scene_opened_by_the_play_button(), _campaign[0])
 
-func test_with_the_ten_scenes_done_it_opens_the_diary():
-	assert_eq(_campaign.size(), 10)
+func test_with_every_scene_done_it_opens_the_diary():
+	assert_eq(_campaign.size(), 86)
 	for id in _campaign:
 		_finish(id)
 	_reopen()

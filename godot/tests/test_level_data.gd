@@ -56,7 +56,7 @@ func test_catalog_paths_reach_goal_without_collision():
 func test_catalog_query_helpers():
 	var first = LevelCatalog.get_first_level()
 	assert_not_null(first)
-	assert_eq(first.id, "ch1_tempo_partitura")
+	assert_eq(first.id, "hist_plim_plim")
 
 	var by_id_lvl = LevelCatalog.by_id("ch1_tempo_partitura")
 	assert_not_null(by_id_lvl)

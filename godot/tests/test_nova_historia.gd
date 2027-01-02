@@ -131,19 +131,82 @@ func test_the_chain_of_next_levels_stops_at_the_end_of_the_chapter():
 		assert_eq(LevelCatalog.get_next_level(ids[i]).id, ids[i + 1])
 	assert_null(LevelCatalog.get_next_level(ids[-1]))
 
-func test_leaving_a_trial_scene_returns_to_its_tab():
-	SceneManager.level_left = "hist_de_venda"
+# --- A história é a campanha --------------------------------------------------
+
+## Um save à parte, para abrir as cenas sem tocar no do jogador.
+func _save_zerado() -> void:
+	SaveManager.save_file_path = "user://test_nova_historia_save.json"
+	DirAccess.remove_absolute(SaveManager.save_file_path)
+	SaveManager.load_data()
+
+func _devolver_o_save() -> void:
+	DirAccess.remove_absolute(SaveManager.save_file_path)
+	SaveManager.save_file_path = SaveManager.DEFAULT_SAVE_PATH
+	SaveManager.load_data()
+
+func test_the_story_is_the_main_campaign():
+	var ids := _ids()
+	assert_eq(LevelCatalog.campanha().map(func(l): return l.id), ids)
+	assert_eq(LevelCatalog.get_first_level().id, ids[0])
+	assert_eq(LevelCatalog.by_id(ids[0]).number_label(), "1")
+	assert_eq(LevelCatalog.by_id(ids[-1]).number_label(), str(ids.size()))
+
+func test_each_finished_scene_opens_the_next():
+	_save_zerado()
+	var ids := _ids()
+	assert_true(SaveManager.is_level_unlocked(ids[0]))
+	assert_false(SaveManager.is_level_unlocked(ids[1]))
+	SaveManager.record_level_completion(ids[0], 1, 1.0, 0, 0)
+	assert_true(SaveManager.is_level_unlocked(ids[1]))
+	assert_false(SaveManager.is_level_unlocked(ids[2]))
+	# Quem concluiu uma cena lá na frente, quando estavam todas abertas, não a perde.
+	SaveManager.record_level_completion(ids[40], 2, 1.0, 0, 0)
+	assert_true(SaveManager.is_level_unlocked(ids[40]))
+	assert_true(SaveManager.is_level_unlocked(ids[41]))
+	assert_false(SaveManager.is_level_unlocked(ids[39]))
+	_devolver_o_save()
+
+func test_the_laboratory_opens_every_scene_for_testing():
+	_save_zerado()
+	SaveManager.set_preference("lab_tudo_aberto", true)
+	for id in _ids():
+		assert_true(SaveManager.is_level_unlocked(id), id)
+	SaveManager.set_preference("lab_tudo_aberto", false)
+	assert_false(SaveManager.is_level_unlocked(_ids()[1]))
+	_devolver_o_save()
+
+func test_the_diary_divides_the_story_by_the_parts_of_the_script():
+	var screen := preload("res://scripts/LevelSelectScreen.gd")
+	assert_eq(screen.ABAS, ["História", "Cadernos", "1ª versão"])
+	assert_eq(screen.CAPITULOS_DA_ABA, [[4], [101, 102, 103], [1, 2, 3]])
+	for lvl in LevelCatalog.campanha():
+		assert_false(lvl.trecho.is_empty(), lvl.id)
 	var diary = preload("res://scenes/LevelSelectScreen.tscn").instantiate()
 	add_child_autofree(diary)
 	await wait_frames(3)
-	assert_eq(diary._abas.selecionado, 2)
+	var nomes: Array = diary._cards_container.get_children() \
+		.filter(func(c): return c.has_meta(preload("res://scripts/LevelSelectScreen.gd").NOME_DE_CADERNO)) \
+		.map(func(c): return c.find_children("*", "Label", true, false)[0].text)
+	assert_eq(nomes, ["Prólogo · anos atrás", "O exame", "O treino escondido", "O segredo", "Babá em casa",
+		"O bairro", "Por ela", "A véspera", "Rumo à estação", "O embarque", "Cartas da turnê"])
 
-func test_the_trial_chapter_is_open():
-	for id in _ids():
-		assert_true(SaveManager.is_level_unlocked(id), id)
+func test_leaving_a_scene_returns_the_diary_to_its_tab():
+	for caso in [["hist_de_venda", 0], ["ch1_tempo_partitura", 2], ["arcade_suzuki_1_1_1", 1]]:
+		SceneManager.level_left = caso[0]
+		var diary = preload("res://scenes/LevelSelectScreen.tscn").instantiate()
+		add_child_autofree(diary)
+		await wait_frames(3)
+		assert_eq(diary._abas.selecionado, caso[1], caso[0])
 
-func test_the_diary_lists_the_new_story_in_its_own_tab():
-	var screen := preload("res://scripts/LevelSelectScreen.gd")
-	assert_eq(screen.ABAS[2], "Em teste")
-	assert_eq(screen.CAPITULOS_DA_ABA, [[1, 2, 3], [101, 102, 103], [4]])
-	assert_false(LevelCatalog.get_chapter_info(4).get("title", "").is_empty())
+## A história conta só a memória; o capítulo fica para a primeira versão.
+func test_the_bilhete_of_the_story_has_no_chapter_number():
+	var modal = preload("res://scenes/StoryIntroModal.tscn").instantiate()
+	add_child_autofree(modal)
+	modal.setup(LevelCatalog.by_id("hist_primeira_aula"))
+	assert_eq(modal._chapter_tag_lbl.text, "MEMÓRIA 2")
+
+func test_one_note_is_singular():
+	var Cartao := preload("res://scripts/CartaoMemoria.gd")
+	var cartao = Cartao.new("4", "O sapo", "", 1, 0, false)
+	add_child_autofree(cartao)
+	assert_eq(cartao.notas_lbl.text, "1 nota")

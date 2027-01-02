@@ -2,6 +2,8 @@ extends Node
 ## Autoload singleton — Gerenciamento e persistência de dados do jogador.
 ## Salva níveis desbloqueados, estrelas, recordes e preferências.
 
+const Laboratorio := preload("res://scripts/Laboratorio.gd")
+
 const DEFAULT_SAVE_PATH := "user://save_data.json"
 ## Cena 1.1: a única da campanha que já nasce desbloqueada.
 const FIRST_LEVEL_ID := "ch1_tempo_partitura"
@@ -130,11 +132,22 @@ func is_level_unlocked(level_id: String) -> bool:
 		"arcade_suzuki_2_1_1",
 		"arcade_suzuki_3_1_1"
 	]
-	# A história nova está em teste: todas as fases abertas.
-	if level_id in default_unlocked or level_id.begins_with("hist_"):
-		return true
 	var unlocked: Array = _data.get("unlocked_levels", [])
-	return level_id in unlocked
+	if level_id in default_unlocked or level_id in unlocked:
+		return true
+	return level_id.begins_with("hist_") and _cena_da_historia_aberta(level_id)
+
+## Na história cada cena concluída abre a seguinte. Vale pelas estrelas, e não só pela lista do
+## save: quem concluiu cenas quando estavam todas abertas não tem a seguinte anotada.
+func _cena_da_historia_aberta(level_id: String) -> bool:
+	if Laboratorio.tudo_aberto() or get_level_stars(level_id) > 0:
+		return true
+	var anterior := ""
+	for lvl in LevelCatalog.campanha():
+		if lvl.id == level_id:
+			return anterior == "" or get_level_stars(anterior) > 0
+		anterior = lvl.id
+	return false
 
 func unlock_level(level_id: String) -> bool:
 	if level_id.is_empty():

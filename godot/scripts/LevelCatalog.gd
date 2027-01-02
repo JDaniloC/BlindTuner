@@ -27,9 +27,9 @@ const CHAPTER_INFO := {
 		"status": "available"
 	},
 	4: {
-		"title": "Capítulo 4: De venda",
+		"title": "História",
 		"subtitle": "A primeira aula, anos depois, do outro lado.",
-		"description": "A história nova, em teste: poucas notas, várias oitavas e controles sem cor.",
+		"description": "A história: poucas notas, várias oitavas e controles sem cor.",
 		"status": "available"
 	},
 	101: {
@@ -398,6 +398,7 @@ func _nova_historia() -> Array:
 		lvl.dialogue_before = cena.get("antes", []).duplicate(true)
 		lvl.cutscene = cena.get("cena", "")
 		lvl.cutscene_before = cena.get("cena_antes", "")
+		lvl.trecho = NovaHistoria.TRECHOS.get(str(cena["fase"]).left(3), "")
 		lvl.aula = cena.get("aula", []).duplicate(true)
 		lvl.aula_retorno = cena.get("retorno", {}).duplicate()
 		# O chamado mostra só a cor; nome e Hz não aparecem.
@@ -490,8 +491,13 @@ func by_chapter(chapter_num: int) -> Array:
 			res.append(lvl)
 	return res
 
+## A campanha principal, em ordem: o que a Capa conta e o que "Continuar" segue.
+func campanha() -> Array:
+	return by_chapter(NovaHistoria.CAPITULO)
+
 func get_first_level() -> Resource:
-	return ALL[0] if not ALL.is_empty() else null
+	var historia := campanha()
+	return historia[0] if not historia.is_empty() else null
 
 func get_next_level(current_id: String) -> Resource:
 	for i in range(ALL.size()):
@@ -499,10 +505,10 @@ func get_next_level(current_id: String) -> Resource:
 			if i + 1 < ALL.size():
 				var curr_lvl = ALL[i]
 				var next_lvl = ALL[i + 1]
-				# O fim do Capítulo 3 (Campanha da História) encerra a narrativa principal
+				# O fim do Capítulo 3 encerra a primeira versão da história.
 				if curr_lvl.chapter <= 3 and next_lvl.chapter > 3:
 					return null
-				# A história nova não emenda com os cadernos.
+				# A história não emenda com os cadernos.
 				if (curr_lvl.chapter == NovaHistoria.CAPITULO) != (next_lvl.chapter == NovaHistoria.CAPITULO):
 					return null
 				return next_lvl

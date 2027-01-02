@@ -4,6 +4,8 @@ extends RefCounted
 ## Sem class_name (usar por preload).
 
 const PREFERENCIA := "lab_cadernos"
+## Para testar a história sem ter de jogar até a cena.
+const TUDO_ABERTO := "lab_tudo_aberto"
 const HOJE := "hoje"
 const SO_SOAM := "so_soam"
 const EM_DO := "em_do"
@@ -29,6 +31,9 @@ const VERSAO_EM_DO := {
 		"notas": ["C4", "C4", "G4", "G4", "A4", "A4", "G4", "F4", "F4", "E4", "E4", "D4", "D4", "C4"],
 	},
 }
+
+static func tudo_aberto() -> bool:
+	return SaveManager.get_preference(TUDO_ABERTO, false) == true
 
 static func modo() -> String:
 	var salvo = SaveManager.get_preference(PREFERENCIA, HOJE)

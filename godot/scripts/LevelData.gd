@@ -21,6 +21,8 @@ class_name LevelData
 @export var cutscene: String = ""  # cena animada depois de vencer (ver Cena.CENAS)
 @export var cutscene_before: String = ""  # cena animada entre o bilhete e a música
 ## A aula da infância: falas e toques no lugar da música (ver Aula.gd); vazia nas outras fases.
+## Na história, o nome do trecho do roteiro em que a cena está.
+@export var trecho: String = ""
 @export var aula: Array = []
 ## O que a aula diz a cada toque: {"erro", "acerto", "melhor"}.
 @export var aula_retorno: Dictionary = {}
@@ -84,10 +86,14 @@ func is_valid() -> bool:
 func total_steps() -> int:
 	return notes.size()
 
-## O número como o jogador o vê: "1.3"; nos cadernos (capítulos 101 a 103), "C1.3".
+## O número como o jogador o vê: "13" na história, "C1.3" nos cadernos (capítulos 101 a 103) e
+## "1.3" na primeira versão.
 func number_label() -> String:
 	if chapter >= 100:
 		return "C%d.%d" % [chapter - 100, level_number]
+	# A história (capítulo 4) conta as cenas em sequência, sem o número do capítulo.
+	if chapter == 4:
+		return str(level_number)
 	return "%d.%d" % [chapter, level_number]
 
 ## Como a cena aparece nos menus: "1.3 O Cancelamento"; nos cadernos, "C1.3 ...".

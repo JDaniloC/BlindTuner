@@ -389,6 +389,7 @@ func test_the_cards_of_the_scenes_not_reached_say_what_is_missing():
 
 	var screen: Control = LevelSelectScene.instantiate()
 	_screen.add_child(screen)
+	screen._mostrar_aba(screen.ABA_DA_PRIMEIRA_VERSAO)
 	await wait_frames(2)
 
 	var buttons := _card_buttons(screen)

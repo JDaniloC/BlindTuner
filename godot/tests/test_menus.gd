@@ -60,8 +60,7 @@ func _fresh_save() -> void:
 ## Concluir uma cena da campanha libera a seguinte, como no jogo.
 func _finish(level_id: String, stars := 2) -> void:
 	SaveManager.record_level_completion(level_id, stars, 10.0, 0, 4)
-	var campaign: Array = LevelCatalog.ALL.filter(func(l): return l.chapter <= 3).map(
-		func(l): return l.id)
+	var campaign: Array = LevelCatalog.campanha().map(func(l): return l.id)
 	var at := campaign.find(level_id)
 	if at >= 0 and at + 1 < campaign.size():
 		SaveManager.unlock_level(campaign[at + 1])
@@ -79,14 +78,14 @@ func test_the_cover_offers_to_start_until_a_scene_is_done():
 	_fresh_save()
 	var menu = _cover()
 	assert_eq(menu._play_btn.text, "Começar")
-	assert_eq(menu._play_btn.get("apoio"), "1.1 O Tempo da Partitura")
+	assert_eq(menu._play_btn.get("apoio"), "1 Plim, plim!")
 	assert_eq(menu._stars_label.text, "Abra os ouvidos para o primeiro acorde")
-	_finish("ch1_tempo_partitura", 3)
+	_finish("hist_plim_plim", 3)
 	menu._update_stars_display()
 	await wait_frames(2)
 	assert_eq(menu._play_btn.text, "Continuar")
-	assert_eq(menu._play_btn.get("apoio"), "1.2 A Gaveta Trancada")
-	assert_eq(menu._stars_label.text, "1 de 10 lembranças ·")
+	assert_eq(menu._play_btn.get("apoio"), "2 A primeira aula")
+	assert_eq(menu._stars_label.text, "1 de 86 lembranças ·")
 	assert_eq(menu._stars_count.text, "3 estrelas")
 	assert_true(menu._star.is_visible_in_tree(), "a estrela é desenhada entre os dois")
 
@@ -99,20 +98,23 @@ func test_only_the_campaign_counts_on_the_cover():
 	assert_eq(menu._stars_label.text, "Abra os ouvidos para o primeiro acorde")
 	assert_false(menu._stars_count.visible)
 	assert_false(menu._star.visible)
-	_finish("ch1_tempo_partitura", 1)
+	_finish("ch1_tempo_partitura", 3)
 	menu._update_stars_display()
-	assert_eq(menu._stars_label.text, "1 de 10 lembranças ·")
+	assert_eq(menu._play_btn.text, "Começar", "a primeira versão também não")
+	_finish("hist_plim_plim", 1)
+	menu._update_stars_display()
+	assert_eq(menu._stars_label.text, "1 de 86 lembranças ·")
 	assert_eq(menu._stars_count.text, "1 estrela", "só a estrela da campanha")
 
 func test_with_every_scene_done_the_cover_points_to_the_diary():
 	_fresh_save()
-	for level in LevelCatalog.ALL.filter(func(l): return l.chapter <= 3):
+	for level in LevelCatalog.campanha():
 		_finish(level.id, 3)
 	var menu = _cover()
 	assert_eq(menu._play_btn.text, "Continuar")
 	assert_eq(menu._play_btn.get("apoio"), "Diário de memórias")
-	assert_eq(menu._stars_label.text, "10 de 10 lembranças ·")
-	assert_eq(menu._stars_count.text, "30 estrelas")
+	assert_eq(menu._stars_label.text, "86 de 86 lembranças ·")
+	assert_eq(menu._stars_count.text, "258 estrelas")
 
 ## Os quatro botões do desenho, presos embaixo; o cabeçalho preso em cima; o rádio no
 ## meio do vão que sobra num telefone comprido.
@@ -144,7 +146,7 @@ func test_the_cover_opens_with_the_focus_on_continue_and_says_so():
 	await wait_frames(3)
 	assert_true(menu._play_btn.has_focus())
 	assert_eq(AccessibleAnnouncer._last_announced_text,
-		"Menu. Começar: O Tempo da Partitura. 4 opções.")
+		"Menu. Começar: Plim, plim!. 4 opções.")
 	menu._select_btn.grab_focus()
 	assert_string_ends_with(AccessibleAnnouncer._last_announced_text, "Botão 2 de 4.")
 	menu._sandbox_btn.grab_focus()
@@ -153,7 +155,7 @@ func test_the_cover_opens_with_the_focus_on_continue_and_says_so():
 	assert_string_ends_with(AccessibleAnnouncer._last_announced_text, "Botão 4 de 4.")
 	menu._play_btn.grab_focus()
 	assert_eq(AccessibleAnnouncer._last_announced_text,
-		"Começar: O Tempo da Partitura. Botão 1 de 4.")
+		"Começar: Plim, plim!. Botão 1 de 4.")
 
 ## Um dedo que encosta em `from`, anda `motion` em passos e levanta, ou tem o toque cancelado
 ## pelo sistema (o gesto de voltar).
@@ -373,7 +375,7 @@ func test_after_resetting_the_progress_the_menu_starts_at_the_first_scene():
 	LevelManager.select_level("ch3_rumo_estacao")
 	await _open_the_sheet(settings)
 	settings._confirm_btn.pressed.emit()
-	assert_eq(LevelManager.get_current_level().id, SaveManager.FIRST_LEVEL_ID)
+	assert_eq(LevelManager.get_current_level().id, "hist_plim_plim")
 
 func test_the_reset_button_opens_a_sheet_and_erases_nothing_by_itself():
 	var settings = _settings_on_a_phone()
@@ -471,8 +473,8 @@ func test_vibration_only_happens_with_the_switch_on():
 func test_level_select_screen_instantiation():
 	var diary = LevelSelectScene.instantiate()
 	add_child_autofree(diary)
-	assert_eq(diary._abas.botoes.map(func(b): return b.text), ["Capítulos", "Cadernos", "Em teste"])
-	assert_eq(diary._abas.selecionado, 0, "abre em Capítulos")
+	assert_eq(diary._abas.botoes.map(func(b): return b.text), ["História", "Cadernos", "1ª versão"])
+	assert_eq(diary._abas.selecionado, 0, "abre na história")
 	assert_eq(diary._back_btn.theme_type_variation, &"BotaoVoltar")
 	assert_gt(diary._cards_container.get_child_count(), 0)
 	assert_eq(diary.find_children("*", "OptionButton", true, false), [], "o seletor virou abas")
@@ -702,7 +704,7 @@ func test_the_diary_opens_showing_the_first_memory():
 	_fresh_save()
 	var diary = _diary_on_a_phone()
 	await wait_frames(4)
-	var first: Button = _card(diary, "ch1_tempo_partitura")
+	var first: Button = _card(diary, "hist_plim_plim")
 	assert_eq(diary._first_focusable, first)
 	assert_true(first.has_focus())
 	assert_eq(diary._scroll.scroll_vertical, 0, "o primeiro já está à vista")
@@ -711,7 +713,7 @@ func test_the_diary_opens_showing_the_first_memory():
 	assert_eq(first.etiqueta.find_children("*", "Label", true, false)[0].text, "PRÓXIMA")
 	assert_eq(first.theme_type_variation, &"CartaoProximo")
 	assert_eq(AccessibleAnnouncer._last_announced_text,
-		"Diário de memórias. Próxima lembrança: 1.1 O Tempo da Partitura. 10 lembranças.")
+		"Diário de memórias. Próxima lembrança: 1 Plim, plim!. 86 lembranças.")
 
 ## Quadros de DESENHO (process_frame): é a unidade em que o Diário espera para rolar. O
 ## `wait_frames` do GUT conta passos de física, e depois de um quadro lento o motor roda vários
@@ -729,7 +731,7 @@ func _wait_for_the_roll() -> void:
 ## quadro lento logo depois de abrir.
 func _diary_on_the_eighth_memory(stall_msec := 0) -> Node:
 	_fresh_save()
-	var campaign: Array = LevelCatalog.ALL.filter(func(l): return l.chapter <= 3)
+	var campaign: Array = LevelCatalog.campanha()
 	for level in campaign.slice(0, 7):
 		_finish(level.id, 2)
 	var diary = _diary_on_a_phone()
@@ -738,7 +740,7 @@ func _diary_on_the_eighth_memory(stall_msec := 0) -> Node:
 	return diary
 
 func _assert_rolled_to_the_eighth(diary: Node) -> void:
-	var next = LevelCatalog.ALL.filter(func(l): return l.chapter <= 3)[7]
+	var next = LevelCatalog.campanha()[7]
 	var card: Button = _card(diary, next.id)
 	assert_eq(diary._first_focusable, card)
 	assert_true(card.has_focus())
@@ -746,7 +748,7 @@ func _assert_rolled_to_the_eighth(diary: Node) -> void:
 	_assert_in_view(diary, card, "ao abrir")
 	assert_eq(_tagged(diary), [card])
 	assert_string_contains(AccessibleAnnouncer._last_announced_text,
-		"Próxima lembrança: %d.%d %s." % [next.chapter, next.level_number, next.title])
+		"Próxima lembrança: %s." % next.numbered_title())
 
 func test_the_diary_opens_rolled_to_the_next_memory():
 	var diary := _diary_on_the_eighth_memory()
@@ -785,7 +787,7 @@ func test_switching_to_the_notebooks_keeps_the_focus_on_the_tab_and_shows_the_ne
 		"Cadernos. Próxima lembrança: C1.1 %s. 31 músicas." %
 			LevelCatalog.by_id("arcade_suzuki_1_1_1").title)
 	await _open_tab(diary, 0)
-	assert_eq(_cards(diary).size(), 10, "e volta aos capítulos")
+	assert_eq(_cards(diary).size(), 86, "e volta à história")
 
 ## Quem sai de uma lembrança dos cadernos volta aos cadernos, no cartão dela. Vale uma vez: da
 ## próxima, e para quem vem da Capa, o Diário abre nos capítulos.
@@ -812,12 +814,12 @@ func test_coming_back_from_a_notebook_reopens_the_notebooks_on_it():
 
 func test_coming_back_from_a_story_scene_stays_on_the_chapters():
 	_fresh_save()
-	SceneManager.set("level_left", "ch1_tempo_partitura")
-	_finish("ch1_tempo_partitura", 2)
+	SceneManager.set("level_left", "hist_plim_plim")
+	_finish("hist_plim_plim", 2)
 	var diary = _diary_on_a_phone()
 	await wait_frames(4)
 	assert_eq(diary._abas.selecionado, 0)
-	assert_eq(diary._first_focusable, _card(diary, "ch1_gaveta_trancada"), "na próxima a afinar")
+	assert_eq(diary._first_focusable, _card(diary, "hist_primeira_aula"), "na próxima a afinar")
 
 ## Da partida para o Diário (vitória, Sair da Pausa ou o Voltar do Bilhete).
 func test_leaving_a_notebook_scene_for_the_diary_remembers_where_from():
@@ -876,7 +878,7 @@ func test_every_card_of_the_diary_holds_what_it_shows():
 	for level in LevelCatalog.ALL:
 		SaveManager.unlock_level(level.id)
 	var diary = _diary_on_a_phone()
-	for i in 2:
+	for i in [0, 2, 1]:  # os cadernos por último: as partes são abertas logo abaixo
 		await wait_frames(2)
 		await _open_tab(diary, i)
 		for card: Button in _cards(diary):
@@ -902,12 +904,12 @@ func test_a_closed_card_says_what_is_missing_and_opens_nothing():
 	_fresh_save()
 	var diary = _diary_on_a_phone()
 	await wait_frames(4)
-	var card: Button = _card(diary, "ch2_sem_baba")
-	assert_eq(card.text, "2.1 · Afine 1.3 para abrir")
+	var card: Button = _card(diary, "hist_primeira_aula")
+	assert_eq(card.text, "2 · Afine 1 para abrir")
 	assert_eq(card.theme_type_variation, &"CartaoFechado")
 	assert_eq(card.size, Vector2(624, 96))
 	assert_eq(card.focus_mode, Control.FOCUS_ALL)
-	assert_eq(card.accessibility_name, "Memória 2.1 bloqueada. Afine 1.3 para abrir.")
+	assert_eq(card.accessibility_name, "Memória 2 bloqueada. Afine 1 para abrir.")
 	card.grab_focus()
 	await wait_frames(3)
 	assert_eq(AccessibleAnnouncer._last_announced_text, card.accessibility_name)
@@ -933,7 +935,7 @@ func test_a_tap_on_an_open_card_starts_its_scene():
 	SceneManager._is_transitioning = false
 	_tap_at(diary.get_viewport(), diary._first_focusable.get_global_rect().get_center())
 	assert_signal_emit_count(SceneManager, "transition_started", 1)
-	assert_eq(LevelManager.get_current_level().id, "ch1_tempo_partitura")
+	assert_eq(LevelManager.get_current_level().id, "hist_plim_plim")
 	if SceneManager._is_transitioning:
 		await wait_for_signal(SceneManager.transition_finished, 3.0)
 	get_tree().unload_current_scene()

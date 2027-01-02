@@ -13,6 +13,15 @@ const Modos := preload("res://scripts/InputModeSettings.gd")
 
 const CAPITULO := 4
 
+## Os trechos do roteiro, pelo começo da "fase": é como o Diário divide a história. Os três últimos
+## são o Ato IV, depois do epílogo.
+const TRECHOS := {
+	"T00": "Prólogo: anos atrás", "T01": "O exame", "T02": "O treino escondido", "T03": "O segredo",
+	"T04": "Babá em casa", "T05": "O bairro", "T06": "Por ela", "T07": "A véspera",
+	"T08": "Rumo à estação", "T09": "O embarque", "T10": "Cartas da turnê", "T11": "Cartas da turnê",
+	"T12": "Cartas da turnê",
+}
+
 ## Cor do piso de cada cenário do roteiro; sem arte própria, é o que diz onde se está.
 const PISOS := {
 	"CEN-sala-antiga": Color("#D9B077"), "CEN-sala": Color("#C8A878"), "CEN-quarto": Color("#8B5A2B"), "CEN-consultorio": Color("#C4D6CF"),

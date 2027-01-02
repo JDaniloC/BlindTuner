@@ -138,8 +138,8 @@ func _apply_data(data: Resource) -> void:
 	var cue := clampi(int(data.get("default_cue_level")), 0, NOMES_DA_PISTA.size() - 1)
 	var cue_name: String = NOMES_DA_PISTA[cue]
 
-	# Os cadernos não são capítulos da história: a linha deles diz só a memória.
-	_chapter_tag_lbl.text = "MEMÓRIA %s" % number if ch >= 100 \
+	# A história e os cadernos dizem só a memória; a primeira versão, também o capítulo.
+	_chapter_tag_lbl.text = "MEMÓRIA %s" % number if ch >= 4 \
 		else "CAPÍTULO %d · MEMÓRIA %s" % [ch, number]
 	_title_lbl.text = title
 	_song_lbl.text = TextoPeca.sem_quebra(song)

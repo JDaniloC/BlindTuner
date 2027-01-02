@@ -31,6 +31,9 @@ var etiqueta: PanelContainer
 var _miolo: MarginContainer
 var _coluna: VBoxContainer
 
+static func quantas_notas(notas: int) -> String:
+	return "1 nota" if notas == 1 else "%d notas" % notas
+
 func _init(numero := "", titulo := "", peca := "", notas := 0, ganhas := 0, proximo := false) -> void:
 	theme_type_variation = &"CartaoProximo" if proximo else &"CartaoMemoria"
 	custom_minimum_size = Vector2(0, ALTURA)
@@ -80,7 +83,7 @@ func _init(numero := "", titulo := "", peca := "", notas := 0, ganhas := 0, prox
 		estrela.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		rodape.add_child(estrela)
 		estrelas.append(estrela)
-	notas_lbl = _texto(rodape, "%d notas" % notas, &"ApoioCartao")
+	notas_lbl = _texto(rodape, quantas_notas(notas), &"ApoioCartao")
 	notas_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	notas_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 

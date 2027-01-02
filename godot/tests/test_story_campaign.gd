@@ -204,7 +204,7 @@ func test_next_level_walks_the_story_and_ends_at_the_wagon_door():
 	assert_null(LevelCatalog.get_next_level(SCENES[-1].id))
 
 func test_a_new_save_opens_only_the_first_scene_of_the_story():
-	assert_eq(LevelCatalog.get_first_level().id, SCENES[0].id)
+	assert_eq(LevelCatalog.by_chapter(1)[0].id, SCENES[0].id)
 	assert_eq(SaveManager.get_default_data()["unlocked_levels"], [SCENES[0].id])
 	for i in range(SCENES.size()):
 		assert_eq(SaveManager.is_level_unlocked(SCENES[i].id), i == 0, SCENES[i].id)
@@ -223,7 +223,7 @@ func test_the_diary_keeps_the_bilhetes_to_itself():
 	add_child_autofree(screen)
 	for scene in SCENES:
 		SaveManager.unlock_level(scene.id)
-	screen._mostrar_aba(0)
+	screen._mostrar_aba(screen.ABA_DA_PRIMEIRA_VERSAO)
 	var text := _diary_text(screen)
 	for s in SCENES:
 		assert_string_contains(text, LevelCatalog.by_id(s.id).title)
@@ -248,6 +248,7 @@ func test_chapters_carry_the_names_of_the_acts():
 	var names := ["A Casa Pesada", "O Bairro", "A Estação de Trem"]
 	var screen: Control = LevelSelectScene.instantiate()
 	add_child_autofree(screen)
+	screen._mostrar_aba(screen.ABA_DA_PRIMEIRA_VERSAO)
 	var text := _diary_text(screen)
 	for i in range(names.size()):
 		var info: Dictionary = LevelCatalog.get_chapter_info(i + 1)

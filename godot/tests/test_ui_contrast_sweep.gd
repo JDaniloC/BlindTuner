@@ -670,7 +670,7 @@ func test_settings_screen_and_reset_sheet_contrast():
 func test_the_cover_and_its_exit_sheet_contrast():
 	SaveManager.save_file_path = "user://test_contrast_save.json"
 	SaveManager.load_data()
-	SaveManager.record_level_completion("ch1_tempo_partitura", 3, 42.0, 0, 5)
+	SaveManager.record_level_completion("hist_plim_plim", 3, 42.0, 0, 5)
 	var menu := _mount(MainMenuScene)
 	await wait_frames(4)
 	var falhas := _sweep(menu)

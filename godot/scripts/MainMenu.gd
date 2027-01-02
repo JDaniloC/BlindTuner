@@ -179,7 +179,7 @@ func _apresentar() -> void:
 # --- Progresso ---------------------------------------------------------------
 
 func _campanha() -> Array:
-	return LevelCatalog.ALL.filter(func(l): return l.chapter <= 3)
+	return LevelCatalog.campanha()
 
 ## A primeira cena da campanha liberada e ainda não concluída, ou null. Vale o save: o app
 ## reaberto não lembra a cena atual.
@@ -210,7 +210,7 @@ func _update_stars_display() -> void:
 	var next := _proxima_cena()
 	_play_btn.text = "Começar" if done == 0 else "Continuar"
 	_play_btn.apoio = "Diário de memórias" if next == null \
-		else "%d.%d %s" % [next.chapter, next.level_number, next.title]
+		else next.numbered_title()
 
 # --- Ações -------------------------------------------------------------------
 

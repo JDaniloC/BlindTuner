@@ -344,10 +344,9 @@ func _mostrar_abertura(lvl_data) -> void:
 	)
 	_abertura = lvl_data
 
-## O título entra na pílula e a música começa. Só a campanha numera as memórias.
+## O título entra na pílula e a música começa. Só a história numera as memórias.
 func _comecar_musica(lvl_data) -> void:
-	var memory := "Memória %d.%d" % [lvl_data.chapter, lvl_data.level_number] \
-			if lvl_data.chapter <= 4 else ""
+	var memory := "Memória %s" % lvl_data.number_label() if lvl_data.chapter <= 4 else ""
 	_note_panel.show_title(memory, lvl_data.title)
 	if not lvl_data.aula.is_empty():
 		_aula.comecar(lvl_data)

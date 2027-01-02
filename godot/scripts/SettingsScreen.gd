@@ -39,6 +39,7 @@ var _vision_toggle: ChaveTrilho
 var _mode_seg: Segmentado
 var _vibration_toggle: ChaveTrilho
 var _lab_seg: Segmentado
+var _abrir_tudo_toggle: ChaveTrilho
 var _credits_btn: BotaoLinha
 var _reset_btn: BotaoLinha
 var _close_btn: Button
@@ -157,8 +158,11 @@ func _montar_laboratorio() -> void:
 	legenda.text = Laboratorio.LEGENDA
 	legenda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	coluna.add_child(legenda)
+	_abrir_tudo_toggle = _chave("Abrir todas as cenas", Laboratorio.tudo_aberto(),
+			func(ligada: bool): SaveManager.set_preference(Laboratorio.TUDO_ABERTO, ligada))
 	secao.visible = not em_partida
 	cartao.visible = not em_partida
+	_abrir_tudo_toggle.visible = not em_partida
 
 func _montar_sobre() -> void:
 	_secao("Sobre")
